@@ -49,7 +49,7 @@ To try the extension: Chrome, `chrome://extensions`, turn on Developer mode, **L
 | Section | Route | Holds |
 | --- | --- | --- |
 | **Games** | [`/games`](https://lorestep.akshitbansal.dev/games) | 126 franchises, 690 games, 104 storylines |
-| **Movies & Series** | [`/screen`](https://lorestep.akshitbansal.dev/screen) | 6 chronologies, 322 titles, 29 blocks: the MCU, Star Wars, the DCEU, the new DCU, Middle-earth, and Marvel on screen in full |
+| **Movies & Series** | [`/screen`](https://lorestep.akshitbansal.dev/screen) | 6 chronologies, 292 titles, 29 blocks: the MCU, Star Wars, the DCEU, the new DCU, Middle-earth, and Marvel on screen in full |
 | **Books** | [`/books`](https://lorestep.akshitbansal.dev/books) | Nothing yet. No dataset has been written, and the section says so rather than showing invented titles |
 
 <table>

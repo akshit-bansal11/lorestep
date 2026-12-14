@@ -23,7 +23,7 @@ export default function Page() {
       </p>
       <p className="max-w-prose text-[16px] text-faint leading-relaxed">
         The games and screen sections are built from real datasets: 690 games across 126 franchises,
-        and 322 titles across six chronologies.
+        and 292 titles across six chronologies.
       </p>
     </main>
   );
