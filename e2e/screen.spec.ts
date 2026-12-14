@@ -8,7 +8,7 @@ const OVERFLOW_MARGIN = 200;
  *
  * `globals.css` once carried `html, body { overflow: hidden }` as a base reset — correct for the
  * games app, which is a fixed `h-dvh` frame with its own internal scrollers, and fatal for every
- * ordinary document-flow page. The MCU chronology is the tallest of them at 97 entries, so it
+ * ordinary document-flow page. The MCU chronology runs to 78 entries, so it
  * rendered its overflow with no way to reach it. Nothing in the component tree was wrong, which
  * is precisely why the unit suite stayed green through it.
  */

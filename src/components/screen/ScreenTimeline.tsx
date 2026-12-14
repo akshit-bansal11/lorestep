@@ -11,20 +11,24 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 function Meta({ entry }: { entry: ScreenEntry }) {
-  const bits: string[] = [];
-  if (entry.type !== null) bits.push(TYPE_LABEL[entry.type] ?? entry.type);
-  if (entry.year !== null) bits.push(String(entry.year));
-  if (entry.chronologicalYear !== null) bits.push(entry.chronologicalYear);
-  if (entry.seasons !== null) bits.push(`${entry.seasons} seasons`);
-  if (entry.episodes !== null) bits.push(`${entry.episodes} ep`);
-  if (entry.tag !== null) bits.push(entry.tag);
+  // Keyed by field, not by text: a film set in the year it came out would
+  // otherwise render two identical bits under one key. That case shows once.
+  const bits: [string, string][] = [];
+  if (entry.type !== null) bits.push(["type", TYPE_LABEL[entry.type] ?? entry.type]);
+  if (entry.year !== null) bits.push(["year", String(entry.year)]);
+  if (entry.chronologicalYear !== null && entry.chronologicalYear !== String(entry.year)) {
+    bits.push(["chronologicalYear", entry.chronologicalYear]);
+  }
+  if (entry.seasons !== null) bits.push(["seasons", `${entry.seasons} seasons`]);
+  if (entry.episodes !== null) bits.push(["episodes", `${entry.episodes} ep`]);
+  if (entry.tag !== null) bits.push(["tag", entry.tag]);
 
   if (bits.length === 0) return null;
 
   return (
     <span className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
-      {bits.map((bit, index) => (
-        <span className="flex items-center gap-2" key={bit}>
+      {bits.map(([field, bit], index) => (
+        <span className="flex items-center gap-2" key={field}>
           {index > 0 ? <span aria-hidden="true">·</span> : null}
           <span>{bit}</span>
         </span>
