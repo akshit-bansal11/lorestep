@@ -9,3 +9,4 @@ Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
 - Audit fixes (UI, a11y, CI, extension) on `fix/house-rules-review`; see CHANGELOG.md Unreleased.
 - Neon Auth: production live; extension sign-in not yet tested live (OPEN_ITEMS.md). Extension
   client contract: `docs/EXTENSION.md`; routes and auth allowlist: `docs/ROUTE-REGISTER.md`.
+- Watch orders (`claude/project-thread-6lp0uh`): 17 chronologies in `src/data/screen.json`, main line first, side groups (`side: true`) in end dropdowns. Run `npm run data:seed` to publish.

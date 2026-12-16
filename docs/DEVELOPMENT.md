@@ -130,7 +130,7 @@ That script replaces rather than merges, because the JSON files are complete sna
 
 The schema is created by that script rather than by drizzle-kit migrations. The dataset is a snapshot that is always reseeded whole, so there is no state to migrate between versions. If this ever grows per-user rows that must survive a schema change, that stops being true and drizzle-kit earns its place.
 
-`src/data/screen.json` carries two deliberate decisions. Entries with `kind: "marker"` are not watchable — they place a run of episodes against the films around them ("AoS S1 Ep 1–7 · Before Thor: The Dark World") — and are excluded from title counts. `type: null` means the source never said whether something was a film or a series; it means unknown, not "other".
+`src/data/screen.json` carries two deliberate decisions. Entries with `kind: "marker"` are not watchable — they place a run of episodes against the films around them ("AoS S1 Ep 1–7 · Before Thor: The Dark World") — and are excluded from title counts. `type: null` means the source never said whether something was a film or a series; it means unknown, not "other". Each chronology is its main in-universe line first; groups with `side: true` (spin-offs, separate continuities, other settings) come last and render as collapsed dropdowns.
 
 `npm run data:check` validates the games JSON for what types cannot catch: duplicate ids, an `order` that skips a number, a game naming an arc its franchise never declared, a storyline split into non-adjacent blocks.
 

@@ -15,6 +15,9 @@ export interface ScreenGroup {
   id: string;
   name: string;
   blurb: string;
+  /** A spin-off, separate continuity or other setting. Shown after the main
+   *  line, collapsed in a dropdown. Absent on rows seeded before it existed. */
+  side?: boolean;
 }
 
 export interface ScreenEntry {
