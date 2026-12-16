@@ -2,9 +2,15 @@
 
 import { useState } from "react";
 import ModalDialog from "@/components/log/ModalDialog";
-import { LOG_DANGER_CLASS, LOG_SECONDARY_CLASS } from "@/constants/log/classes";
+import {
+  LOG_CONTROL_CLASS,
+  LOG_DANGER_CLASS,
+  LOG_LABEL_CLASS,
+  LOG_SECONDARY_CLASS,
+} from "@/constants/log/classes";
 import { LISTS_COPY } from "@/constants/log/lists-copy";
 import type { ApiResult } from "@/types/api/api";
+import { cn } from "@/utils/cn";
 import { failureMessage } from "@/utils/log/failure-message";
 
 const copy = LISTS_COPY.remove;
@@ -12,6 +18,8 @@ const copy = LISTS_COPY.remove;
 interface DeleteListDialogProps {
   open: boolean;
   name: string;
+  /** Titles on the list, so the owner sees what goes with it. */
+  count: number;
   onClose: () => void;
   onConfirm: () => Promise<ApiResult<null>>;
   onDeleted: () => void;
@@ -19,7 +27,8 @@ interface DeleteListDialogProps {
 
 type ConfirmBodyProps = Omit<DeleteListDialogProps, "open">;
 
-function ConfirmBody({ name, onClose, onConfirm, onDeleted }: ConfirmBodyProps) {
+function ConfirmBody({ name, count, onClose, onConfirm, onDeleted }: ConfirmBodyProps) {
+  const [typed, setTyped] = useState("");
   const [working, setWorking] = useState(false);
   const [failure, setFailure] = useState("");
 
@@ -37,7 +46,25 @@ function ConfirmBody({ name, onClose, onConfirm, onDeleted }: ConfirmBodyProps) 
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[13px] text-muted">{copy.body}</p>
+      <p className="text-[13px] text-muted">
+        {copy.onList.replace(
+          "{count}",
+          (count === 1 ? LISTS_COPY.count.one : LISTS_COPY.count.other).replace("{n}", String(count)),
+        )}{" "}
+        {copy.body}
+      </p>
+      <label className={LOG_LABEL_CLASS}>
+        {copy.typeName.replace("{name}", name)}
+        <input
+          autoCapitalize="off"
+          autoComplete="off"
+          className={cn(LOG_CONTROL_CLASS, "w-full")}
+          onChange={(event) => setTyped(event.target.value)}
+          spellCheck={false}
+          type="text"
+          value={typed}
+        />
+      </label>
       <div role="alert">
         {failure !== "" && <p className="text-[13px] text-danger">{failure}</p>}
       </div>
@@ -45,7 +72,7 @@ function ConfirmBody({ name, onClose, onConfirm, onDeleted }: ConfirmBodyProps) 
         <button className={LOG_SECONDARY_CLASS} onClick={onClose} type="button">
           {LISTS_COPY.form.cancel}
         </button>
-        <button className={LOG_DANGER_CLASS} disabled={working} onClick={confirm} type="button">
+        <button className={LOG_DANGER_CLASS} disabled={working || typed.trim() !== name} onClick={confirm} type="button">
           {copy.confirm}
           <span className="sr-only"> {name}</span>
         </button>

@@ -21,6 +21,8 @@ interface LibraryTableProps {
   view: LibraryView;
   items: readonly Entry[];
   loading: boolean;
+  /** The rows shown are the last answer while a new one loads. */
+  refreshing: boolean;
   /** Why the load failed, or null. */
   failure: ApiFailure | null;
   /** True when a status or search filter is narrowing the list. */
@@ -46,6 +48,7 @@ export default function LibraryTable({
   view,
   items,
   loading,
+  refreshing,
   failure,
   filtered,
   hasMore,
@@ -109,7 +112,7 @@ export default function LibraryTable({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div aria-busy={refreshing} className="flex flex-col gap-3">
       {view === "cards" && <LibraryCards items={items} onOpen={onOpen} />}
       {view === "list" && <LibraryList items={items} onOpen={onOpen} />}
       {view === "table" && (

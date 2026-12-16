@@ -9,6 +9,8 @@ interface ModalDialogProps {
   title: string;
   /** Fired when the dialog closes, including by Escape. Idempotent: it may fire after `open` is already false. */
   onClose: () => void;
+  /** Fired on Escape before the dialog closes; return true to keep it open (an unsaved draft). */
+  onCancel?: () => boolean;
   /** A side panel, or a centred box. */
   variant: "drawer" | "centre";
   /** Where focus lands on open: the heading, or the first text field when the dialog is a search. */
@@ -26,6 +28,7 @@ export default function ModalDialog({
   open,
   title,
   onClose,
+  onCancel,
   variant,
   initialFocus,
   children,
@@ -55,6 +58,9 @@ export default function ModalDialog({
           ? "m-0 mr-0 ml-auto h-dvh w-full max-w-md"
           : "m-auto w-[calc(100%-2rem)] max-w-lg rounded-overlay shadow-[var(--tone-cast)]",
       )}
+      onCancel={(event) => {
+        if (onCancel?.() === true) event.preventDefault();
+      }}
       onClose={onClose}
       ref={dialog}
     >

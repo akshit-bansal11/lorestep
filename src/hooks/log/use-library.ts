@@ -27,6 +27,7 @@ import {
 /** One answered load. `key` ties it to the filters it answered, so a stale one never shows. */
 interface Loaded {
   key: string;
+  kind: MediaKind;
   items: Entry[];
   nextCursor: string | null;
   failure: ApiFailure | null;
@@ -73,17 +74,30 @@ export function useLibrary() {
       setMore({ loading: false, failure: null });
       setLoaded(
         result.ok
-          ? { key, items: result.data.items, nextCursor: result.data.nextCursor, failure: null }
-          : { key, items: [], nextCursor: null, failure: result.failure },
+          ? {
+              key,
+              kind,
+              items: result.data.items,
+              nextCursor: result.data.nextCursor,
+              failure: null,
+            }
+          : { key, kind, items: [], nextCursor: null, failure: result.failure },
       );
     });
     return () => {
       cancelled = true;
     };
-  }, [filters, key]);
+  }, [filters, key, kind]);
 
   const current = loaded?.key === key ? loaded : null;
-  const items = useMemo(() => sortEntries(current?.items ?? [], sort), [current, sort]);
+  // A new search or status filter keeps the last answer for the same type on screen while the
+  // next one loads, instead of swapping the list for a skeleton on every keystroke.
+  const previous =
+    current === null && loaded !== null && loaded.kind === kind && loaded.failure === null
+      ? loaded
+      : null;
+  const shown = current ?? previous;
+  const items = useMemo(() => sortEntries(shown?.items ?? [], sort), [shown, sort]);
 
   const loadMore = useCallback(async () => {
     if (current === null || current.nextCursor === null) return;
@@ -150,7 +164,8 @@ export function useLibrary() {
     search,
     sort,
     items,
-    loading: current === null,
+    loading: shown === null,
+    refreshing: previous !== null,
     failure: current?.failure ?? null,
     hasMore: (current?.nextCursor ?? null) !== null,
     more,

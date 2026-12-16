@@ -65,14 +65,27 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
     document.getElementById(moveButtonId(item.id, next))?.focus();
   }
 
-  async function remove(item: ListItem) {
-    if (busy) return;
-    const result = await detail.remove(item);
+  async function undoRemove(item: ListItem, index: number) {
+    const result = await detail.restore(item, index);
     setNotice({
       text: result.ok
-        ? copy.item.removed.replace("{title}", item.title)
+        ? copy.item.restored.replace("{title}", item.title)
         : failureMessage(result.failure),
     });
+  }
+
+  async function remove(item: ListItem) {
+    if (busy) return;
+    const index = list?.items.findIndex((x) => x.id === item.id) ?? -1;
+    const result = await detail.remove(item);
+    setNotice(
+      result.ok
+        ? {
+            text: copy.item.removed.replace("{title}", item.title),
+            onUndo: () => void undoRemove(item, Math.max(index, 0)),
+          }
+        : { text: failureMessage(result.failure) },
+    );
   }
 
   function renamed(name: string) {
@@ -82,7 +95,7 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
 
   if (detail.loading) {
     return (
-      <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
+      <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
         <div aria-live="polite" role="status">
           <p className="sr-only">{copy.detail.loading}</p>
           <div aria-hidden="true" className="flex flex-col">
@@ -102,7 +115,7 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
     const failure = detail.failure ?? { status: 0, code: "", message: "", retryAfterSec: null };
     const missing = failure.status === 404;
     return (
-      <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
+      <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
         <div className={cn(CARD_CLASS, "flex flex-col items-start gap-3 p-5")} role="alert">
           <h1 className="font-medium text-[16px] text-ink">
             {missing ? copy.detail.notFound.title : copy.error.title}
@@ -126,7 +139,7 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
 
   const total = list.items.length;
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
       <ListHeader
         list={list}
         onAdd={() => setDialog("add")}
@@ -176,6 +189,7 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
         open={dialog === "add"}
       />
       <DeleteListDialog
+        count={total}
         name={list.name}
         onClose={closeDialog}
         onConfirm={detail.destroy}

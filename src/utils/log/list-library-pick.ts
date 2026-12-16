@@ -22,8 +22,10 @@ export function isInList(entry: Entry, items: readonly ListItem[]): boolean {
   );
 }
 
-/** A list item from a library entry; null for a kind the list API does not know. */
-export function listItemFromEntry(entry: Entry): ListItemCreate | null {
+/** A list item from a library entry or a stored list item; null for a kind the list API does not know. */
+export function listItemFromEntry(
+  entry: Pick<Entry, "kind" | "title" | "year" | "ext" | "imageUrl">,
+): ListItemCreate | null {
   const kind = entry.kind;
   if (!isMediaKind(kind)) return null;
   const source = EXT_SOURCES.find((candidate) => candidate === entry.ext?.source);
