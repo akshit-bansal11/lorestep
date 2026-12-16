@@ -36,6 +36,10 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - The empty Books card on the home page faded its text to 60% opacity, below WCAG AA contrast. It is drawn with a dashed border instead.
 - On a phone, the games toolbar's filters could not wrap and pushed the whole page sideways.
 
+### Security
+
+- Next.js moves to 16.5.2: 16.0.0 to 16.4.4 carry a critical advisory. CI now fails on any high or critical `npm audit` finding.
+
 ## [0.2.0] - 2026-10-16
 
 ### Added
