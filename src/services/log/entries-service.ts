@@ -3,7 +3,7 @@ import { and, desc, eq, gt, isNull, type SQL, sql } from "drizzle-orm";
 import { PG_CHECK_VIOLATION, PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
 import { ENTRY_LIMITS } from "@/constants/log/entries";
 import { db } from "@/lib/db/client";
-import { pgErrorCode } from "@/lib/db/pg-error-code";
+import { pgConstraint, pgErrorCode } from "@/lib/db/pg-error-code";
 import { entries, games } from "@/lib/db/schema";
 import { statusDatesInsert, statusDatesSet } from "@/lib/db/status-dates";
 import { HttpError } from "@/lib/http/http-error";
@@ -38,7 +38,11 @@ function rethrowAsClientError(error: unknown): never {
     throw new HttpError(409, "duplicate", "This title is already in your library.");
   }
   if (code === PG_CHECK_VIOLATION) {
-    throw new HttpError(400, "invalid_body", "Only games have a shelf, device or storefront.");
+    const message =
+      pgConstraint(error) === "entries_shelf_game_only"
+        ? "Only games have a shelf, device or storefront."
+        : "One of these values is not allowed.";
+    throw new HttpError(400, "invalid_body", message);
   }
   throw error;
 }

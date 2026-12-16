@@ -28,6 +28,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Migration `0003_entries_enriched_at` on production: run the gated "Migrate production" workflow
   before or with the deploy that ships `entries.enriched_at`, or every whole-row read of `entries`
   (account export, enrichment) fails on the missing column. Closes when the workflow run is green.
+- Migrations `0004_list_items_user_ext_idx` and `0005_ext_pair_checks` on production: run the
+  gated "Migrate production" workflow. Neither is needed by the code (an index; `NOT VALID`
+  checks). `0005` leaves existing rows unchecked: `ALTER TABLE ... VALIDATE CONSTRAINT` each of
+  `entries_ext_pair`, `entries_ext_id_length`, `list_items_ext_pair`, `list_items_ext_id_length`
+  once a query shows no row violates them. Closes when both migrations ran and all four validate.
 
 ## Deferred
 
