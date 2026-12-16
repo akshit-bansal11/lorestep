@@ -1,41 +1,32 @@
-import { NextResponse } from "next/server";
+import { RATE_LIMITS } from "@/constants/http/rate-limits";
+import { clientIp } from "@/lib/http/client-ip";
+import { enforceRateLimit } from "@/lib/http/enforce-rate-limit";
+import { HttpError } from "@/lib/http/http-error";
+import { readJson } from "@/lib/http/read-json";
+import { fail, ok } from "@/lib/http/respond";
+import { PRICES_MAX_GAMES, pricesBodySchema } from "@/schemas/canon/prices";
 import type { PriceMap, PriceQuote } from "@/types/canon/price";
 
 const LOOKUP_URL = "https://api.isthereanydeal.com/games/lookup/v1";
 const PRICES_URL = "https://api.isthereanydeal.com/games/prices/v3";
-const MAX_GAMES = 60;
+/** 60 `{id, query}` pairs from today's catalog (~130 bytes each) fit several times over. */
+const BODY_BYTES = 32_768;
 /** ITAD throttles aggressively; 60 lookups fired at once reliably earns a 429. */
 const LOOKUP_CONCURRENCY = 4;
 const RETRY_DELAY_MS = 1200;
 
-class RateLimited extends Error {
-  constructor() {
-    super("IsThereAnyDeal is rate limiting this key. Wait a minute and try again.");
-    this.name = "RateLimited";
-  }
-}
+const rateLimited = () =>
+  new HttpError(
+    429,
+    "provider_rate_limited",
+    "IsThereAnyDeal is rate limiting this key. Wait a minute and try again.",
+  );
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-interface RequestedGame {
-  id: string;
-  query: string;
-}
-
-function parseBody(body: unknown): RequestedGame[] | null {
-  if (body === null || typeof body !== "object") return null;
-  const games = (body as { games?: unknown }).games;
-  if (!Array.isArray(games) || games.length === 0 || games.length > MAX_GAMES) return null;
-
-  const parsed: RequestedGame[] = [];
-  for (const item of games) {
-    if (item === null || typeof item !== "object") return null;
-    const { id, query } = item as { id?: unknown; query?: unknown };
-    if (typeof id !== "string" || typeof query !== "string" || query === "") return null;
-    parsed.push({ id, query });
-  }
-  return parsed;
-}
+/** A provider deal link, kept only when it is https (it lands in an `href`, SEC-28). */
+const httpsOnly = (url: string) =>
+  URL.canParse(url) && new URL(url).protocol === "https:" ? url : "";
 
 async function lookupId(title: string, key: string): Promise<string | null> {
   const url = `${LOOKUP_URL}?key=${key}&title=${encodeURIComponent(title)}`;
@@ -50,7 +41,7 @@ async function lookupId(title: string, key: string): Promise<string | null> {
         await sleep(RETRY_DELAY_MS);
         continue;
       }
-      throw new RateLimited();
+      throw rateLimited();
     }
 
     if (!response.ok) return null;
@@ -68,13 +59,20 @@ async function mapLimited<In, Out>(
 ): Promise<Out[]> {
   const results: Out[] = new Array<Out>(items.length);
   let cursor = 0;
+  // Once one runner throws (an ITAD 429), the others stop taking items instead of spending more.
+  let aborted = false;
 
   const runners = Array.from({ length: Math.min(LOOKUP_CONCURRENCY, items.length) }, async () => {
-    while (cursor < items.length) {
+    while (!aborted && cursor < items.length) {
       const index = cursor;
       cursor += 1;
       const item = items[index];
-      if (item !== undefined) results[index] = await worker(item);
+      try {
+        if (item !== undefined) results[index] = await worker(item);
+      } catch (error) {
+        aborted = true;
+        throw error;
+      }
     }
   });
 
@@ -103,75 +101,82 @@ function readQuote(entry: unknown): { id: string; quote: PriceQuote } | null {
       currency: typeof deal.price?.currency === "string" ? deal.price.currency : "USD",
       shop: typeof deal.shop?.name === "string" ? deal.shop.name : "Unknown",
       cut: typeof deal.cut === "number" ? deal.cut : 0,
-      url: typeof deal.url === "string" ? deal.url : "",
+      url: typeof deal.url === "string" ? httpsOnly(deal.url) : "",
     },
   };
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
-  const key = process.env.ITAD_API_KEY;
-  if (key === undefined || key === "") {
-    return NextResponse.json(
-      { error: "ITAD_API_KEY is not set. Add it to .env.local and restart the dev server." },
-      { status: 501 },
-    );
-  }
-
-  let body: unknown;
+/** Current best price per game from IsThereAnyDeal. Public, so IP-limited (it spends the ITAD key). */
+export async function POST(request: Request) {
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Malformed JSON body." }, { status: 400 });
-  }
-
-  const games = parseBody(body);
-  if (games === null) {
-    return NextResponse.json(
-      { error: `Expected { games: [{ id, query }] } with 1-${MAX_GAMES} entries.` },
-      { status: 400 },
-    );
-  }
-
-  try {
-    const looked = await mapLimited(games, async (game) => ({
-      game,
-      itadId: await lookupId(game.query, key),
-    }));
-    const byItadId = new Map<string, string>();
-    for (const { game, itadId } of looked) {
-      if (itadId !== null && !byItadId.has(itadId)) byItadId.set(itadId, game.id);
+    const ip = clientIp(request.headers);
+    if (ip === null) {
+      throw new HttpError(403, "ip_unresolved", "This request could not be attributed.");
     }
-    if (byItadId.size === 0) return NextResponse.json({ prices: {} });
+    await enforceRateLimit(`prices:${ip}`, RATE_LIMITS.prices);
 
-    const response = await fetch(`${PRICES_URL}?key=${key}&country=US&capacity=1`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify([...byItadId.keys()]),
-      cache: "no-store",
-    });
-    if (response.status === 429) throw new RateLimited();
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: `IsThereAnyDeal responded ${response.status}.` },
-        { status: 502 },
+    const key = process.env.ITAD_API_KEY;
+    if (key === undefined || key === "") {
+      throw new HttpError(
+        501,
+        "not_configured",
+        "ITAD_API_KEY is not set. Add it to .env.local and restart the dev server.",
       );
     }
 
-    const payload: unknown = await response.json();
-    const prices: PriceMap = {};
-    if (Array.isArray(payload)) {
-      for (const entry of payload) {
-        const read = readQuote(entry);
-        const gameId = read === null ? undefined : byItadId.get(read.id);
-        if (read !== null && gameId !== undefined) prices[gameId] = read.quote;
-      }
+    const body = pricesBodySchema.safeParse(await readJson(request, BODY_BYTES));
+    if (!body.success) {
+      throw new HttpError(
+        400,
+        "invalid_body",
+        `Expected { games: [{ id, query }] } with 1-${PRICES_MAX_GAMES} entries.`,
+      );
     }
-    return NextResponse.json({ prices });
+    return ok({ prices: await priceGames(body.data.games, key) });
   } catch (error) {
-    if (error instanceof RateLimited) {
-      return NextResponse.json({ error: error.message }, { status: 429 });
-    }
-    console.error("price refresh failed", error);
-    return NextResponse.json({ error: "Price lookup failed." }, { status: 502 });
+    if (error instanceof HttpError) return fail(error);
+    console.error("Price lookup failed", error instanceof Error ? error.name : typeof error);
+    return fail(new HttpError(502, "provider_unavailable", "Price lookup failed."));
   }
+}
+
+async function priceGames(
+  games: readonly { id: string; query: string }[],
+  key: string,
+): Promise<PriceMap> {
+  const looked = await mapLimited(games, async (game) => ({
+    game,
+    itadId: await lookupId(game.query, key),
+  }));
+  const byItadId = new Map<string, string>();
+  for (const { game, itadId } of looked) {
+    if (itadId !== null && !byItadId.has(itadId)) byItadId.set(itadId, game.id);
+  }
+  if (byItadId.size === 0) return {};
+
+  const response = await fetch(`${PRICES_URL}?key=${key}&country=US&capacity=1`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify([...byItadId.keys()]),
+    cache: "no-store",
+  });
+  if (response.status === 429) throw rateLimited();
+  if (!response.ok) {
+    throw new HttpError(
+      502,
+      "provider_unavailable",
+      `IsThereAnyDeal responded ${response.status}.`,
+    );
+  }
+
+  const payload: unknown = await response.json();
+  const prices: PriceMap = {};
+  if (Array.isArray(payload)) {
+    for (const entry of payload) {
+      const read = readQuote(entry);
+      const gameId = read === null ? undefined : byItadId.get(read.id);
+      if (read !== null && gameId !== undefined) prices[gameId] = read.quote;
+    }
+  }
+  return prices;
 }

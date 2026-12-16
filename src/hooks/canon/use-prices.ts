@@ -14,15 +14,15 @@ import {
 
 function readError(payload: unknown, fallback: string): string {
   if (payload !== null && typeof payload === "object") {
-    const { error } = payload as { error?: unknown };
-    if (typeof error === "string") return error;
+    const { error } = payload as { error?: { message?: unknown } };
+    if (typeof error?.message === "string") return error.message;
   }
   return fallback;
 }
 
 function readPrices(payload: unknown): PriceMap {
   if (payload === null || typeof payload !== "object") return {};
-  const { prices } = payload as { prices?: unknown };
+  const prices = (payload as { data?: { prices?: unknown } }).data?.prices;
   return prices !== null && typeof prices === "object" ? (prices as PriceMap) : {};
 }
 
