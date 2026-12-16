@@ -17,7 +17,9 @@ export async function readText(request: Request, maxBytes: number): Promise<stri
     if (done) break;
     size += value.byteLength;
     if (size > maxBytes) {
-      await reader.cancel();
+      // Not awaited: on a cloned request this is one branch of a tee, and its cancel promise settles
+      // only once the other branch (the original, still unread) is cancelled too, so awaiting hangs.
+      void reader.cancel().catch(() => undefined);
       throw tooLarge;
     }
     chunks.push(value);
