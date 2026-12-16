@@ -67,14 +67,14 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
         value={query}
       />
 
-      <ul className="max-h-80 overflow-y-auto p-1.5" id={listId} role="listbox">
+      <div className="max-h-80 overflow-y-auto p-1.5" id={listId} role="listbox">
         {hits.length === 0 ? (
-          <li className="px-3 py-6 text-center text-[12px] text-faint" role="presentation">
+          <div className="px-3 py-6 text-center text-[12px] text-faint">
             {query.trim() === "" ? "Start typing a series or game title." : "Nothing matches."}
-          </li>
+          </div>
         ) : (
           hits.map((hit, index) => (
-            <li key={`${hit.kind}-${hit.id}`} role="presentation">
+            <div key={`${hit.kind}-${hit.id}`}>
               <button
                 aria-selected={index === active}
                 className={cn(
@@ -95,10 +95,10 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
                 <span className="flex-1 truncate text-[13px] text-ink">{hit.label}</span>
                 <span className="shrink-0 text-[10px] text-faint tabular-nums">{hit.sub}</span>
               </button>
-            </li>
+            </div>
           ))
         )}
-      </ul>
+      </div>
 
       <p
         aria-live="polite"
