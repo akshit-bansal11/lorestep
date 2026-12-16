@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { TITLE_CLASS } from "@/constants/canon/ui";
 import { cn } from "@/utils/cn";
 
@@ -37,7 +37,9 @@ export default function ModalDialog({
   const heading = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
 
-  useEffect(() => {
+  // A layout effect, so close() (and its focus return) runs before any passive effect in the same
+  // commit that moves focus on purpose, such as the Undo that appears after a delete.
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (element === null) return;
     if (open && !element.open) {
