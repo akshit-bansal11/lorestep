@@ -33,11 +33,14 @@ export function mapIgdbSearch(items: IgdbSearchItem[]): SearchResult[] {
 export async function searchIgdb(query: string): Promise<ProviderSearch> {
   const access = await getIgdbAccess();
   if (access === null) return { results: [], error: "Game search is not configured." };
+  // A query of only quotes or backslashes strips to "", which IGDB answers with an error.
+  const text = igdbText(query);
+  if (text === "") return { results: [], error: "" };
 
   const res = await safeFetchJson<IgdbSearchItem[]>("https://api.igdb.com/v4/games", {
     method: "POST",
     headers: igdbHeaders(access),
-    body: `search "${igdbText(query)}"; fields id,name,cover.url,first_release_date,summary,aggregated_rating,total_rating,rating; limit 20;`,
+    body: `search "${text}"; fields id,name,cover.url,first_release_date,summary,aggregated_rating,total_rating,rating; limit 20;`,
   });
   if (!res.ok || !Array.isArray(res.data)) {
     return { results: [], error: "Game search is unavailable." };

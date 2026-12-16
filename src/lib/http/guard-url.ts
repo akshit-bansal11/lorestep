@@ -74,9 +74,11 @@ export async function fetchGuardedText(
     } catch {
       return null;
     }
+    if (!res.ok) await res.body?.cancel();
     if (res.status >= 300 && res.status < 400) {
       const location = res.headers.get("location");
       if (location === null) return null;
+      if (!URL.canParse(location, url)) throw new UnsafeUrlError("malformed redirect");
       const next = assertSafeUrl(new URL(location, url).href);
       if (next.hostname !== url.hostname) throw new UnsafeUrlError("redirect to another host");
       url = next;

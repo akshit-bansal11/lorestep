@@ -32,7 +32,8 @@ export async function POST(request: NextRequest) {
     const userId = await guardMutation(request, "entries", RATE_LIMITS.entriesWrite);
     const body = entryCreateSchema.safeParse(await readJson(request, ENTRY_LIMITS.bodyBytes));
     if (!body.success) throw new HttpError(400, "invalid_body", "Check the entry's fields.");
-    return ok(await createEntry(userId, body.data), { status: 201 });
+    const entry = await createEntry(userId, body.data);
+    return ok(entry, { status: 201, headers: { Location: `/api/v1/entries/${entry.id}` } });
   } catch (error) {
     return fail(error);
   }

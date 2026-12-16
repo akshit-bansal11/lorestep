@@ -66,6 +66,7 @@ describe("fetchGuardedText", () => {
     ["a plain http URL", "http://www.netflix.com/title/1"],
     ["another allowlisted host", "https://www.imdb.com/title/tt1"],
     ["an unlisted host", "https://evil.example/"],
+    ["a malformed URL", "https://[bad"],
   ])("rejects a redirect to %s", async (_name, location) => {
     const fetchImpl = vi.fn().mockResolvedValueOnce(redirect(location));
 

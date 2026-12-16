@@ -30,7 +30,13 @@ async function fetchMetadata({
 export async function getMetadata(
   params: MetadataParams,
 ): Promise<{ data: MetadataResult | null; cached: boolean }> {
-  const key = [params.type, params.id, params.title, params.year].join("|");
+  // JSON, not a joined string: a title holding the separator cannot collide with another key.
+  const key = JSON.stringify([
+    params.type,
+    params.id ?? null,
+    params.title ?? null,
+    params.year ?? null,
+  ]);
   const hit = cache.get(key);
   if (hit !== undefined) return { data: hit, cached: true };
 
