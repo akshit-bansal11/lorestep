@@ -98,8 +98,9 @@ test.describe("the signed-in lists", () => {
     await page.getByRole("button", { name: "Remove Dune" }).click();
     await expect(rows).toHaveCount(1);
 
-    // Delete the list: the confirm names it, and the overview is empty again.
+    // Delete the list: the confirm names it and asks for the name, and the overview is empty again.
     await page.getByRole("button", { name: "Delete list" }).click();
+    await page.getByLabel("Type the list name").fill("Weekend marathon");
     await page.getByRole("button", { name: "Delete list Weekend marathon" }).click();
     await expect(page).toHaveURL(/\/lists$/);
     await expect(page.getByRole("heading", { name: "No lists yet" })).toBeVisible();

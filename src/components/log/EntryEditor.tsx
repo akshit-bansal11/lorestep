@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
 import ModalDialog from "@/components/log/ModalDialog";
 import ProgressFields from "@/components/log/ProgressFields";
@@ -34,24 +34,53 @@ interface EntryEditorProps {
   entry: Entry | null;
   onClose: () => void;
   onSave: (entry: Entry, patch: LocalPatch) => Promise<ApiResult<Entry>>;
-  onDelete: (entry: Entry) => void;
+  /** Resolves once the server has answered; the drawer stays open on a failure. */
+  onDelete: (entry: Entry) => Promise<ApiResult<null>>;
 }
 
 interface EditorFormProps {
   entry: Entry;
+  /** Set while the draft differs from the entry, read by the dialog on Escape. */
+  dirtyRef: RefObject<boolean>;
+  asking: boolean;
+  onAsk: (asking: boolean) => void;
   onClose: () => void;
   onSave: EntryEditorProps["onSave"];
   onDelete: EntryEditorProps["onDelete"];
 }
 
 /** The form lives apart so its draft starts fresh from the entry each time the drawer opens. */
-function EditorForm({ entry, onClose, onSave, onDelete }: EditorFormProps) {
+function EditorForm({
+  entry,
+  dirtyRef,
+  asking,
+  onAsk,
+  onClose,
+  onSave,
+  onDelete,
+}: EditorFormProps) {
   const [draft, setDraft] = useState<EntryDraft>(() => draftFromEntry(entry));
   const [errors, setErrors] = useState(() => validateDraft(entry, draft));
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState("");
   const kind = isMediaKind(entry.kind) ? entry.kind : null;
+  const dirty = Object.keys(patchFromDraft(entry, draft)).length > 0;
+
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    return () => {
+      dirtyRef.current = false;
+    };
+  }, [dirty, dirtyRef]);
+
+  async function destroy() {
+    setSaving(true);
+    setFailure("");
+    const result = await onDelete(entry);
+    setSaving(false);
+    if (!result.ok) setFailure(failureMessage(result.failure));
+  }
 
   function change(field: DraftField, value: string) {
     const next = { ...draft, [field]: value };
@@ -147,22 +176,35 @@ function EditorForm({ entry, onClose, onSave, onDelete }: EditorFormProps) {
         {failure !== "" && <p className="text-[12px] text-danger">{failure}</p>}
       </div>
 
+      <div role="alert">
+        {asking && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[13px] text-ink">{copy.discardPrompt}</p>
+            <button className={LOG_DANGER_CLASS} onClick={onClose} type="button">
+              {copy.discard}
+            </button>
+            <button className={LOG_SECONDARY_CLASS} onClick={() => onAsk(false)} type="button">
+              {copy.keepEditing}
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap gap-2">
         <button className={LOG_PRIMARY_CLASS} disabled={saving} type="submit">
           {saving ? copy.saving : copy.save}
         </button>
-        <button className={LOG_SECONDARY_CLASS} onClick={onClose} type="button">
+        <button
+          className={LOG_SECONDARY_CLASS}
+          onClick={() => (dirty ? onAsk(true) : onClose())}
+          type="button"
+        >
           {copy.close}
         </button>
       </div>
 
       <div className="mt-2 border-line border-t pt-4">
-        <button
-          className={LOG_DANGER_CLASS}
-          disabled={saving}
-          onClick={() => onDelete(entry)}
-          type="button"
-        >
+        <button className={LOG_DANGER_CLASS} disabled={saving} onClick={destroy} type="button">
           {copy.delete}
         </button>
       </div>
@@ -172,19 +214,35 @@ function EditorForm({ entry, onClose, onSave, onDelete }: EditorFormProps) {
 
 /** The right-hand drawer for one entry: every editable field, saved together (UX-14 keeps input on failure). */
 export default function EntryEditor({ entry, onClose, onSave, onDelete }: EntryEditorProps) {
+  const dirtyRef = useRef(false);
+  const [asking, setAsking] = useState(false);
+
+  const close = () => {
+    setAsking(false);
+    onClose();
+  };
+
   return (
     <ModalDialog
       initialFocus="heading"
-      onClose={onClose}
+      onCancel={() => {
+        if (!dirtyRef.current) return false;
+        setAsking(true);
+        return true;
+      }}
+      onClose={close}
       open={entry !== null}
       title={entry === null ? "" : copy.title.replace("{title}", entry.title)}
       variant="drawer"
     >
       {entry !== null && (
         <EditorForm
+          asking={asking}
+          dirtyRef={dirtyRef}
           entry={entry}
           key={entry.id}
-          onClose={onClose}
+          onAsk={setAsking}
+          onClose={close}
           onDelete={onDelete}
           onSave={onSave}
         />

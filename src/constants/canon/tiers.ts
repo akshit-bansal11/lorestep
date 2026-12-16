@@ -17,3 +17,6 @@ export const TIER_OPTIONS = [
   { id: "opt", label: "Optional" },
   { id: "skip", label: "Skippable" },
 ] as const;
+
+/** The tier's one visible name: the column header, the filter and the detail field. */
+export const TIER_FIELD_LABEL = "Skip?";

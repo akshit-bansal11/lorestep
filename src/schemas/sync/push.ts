@@ -8,6 +8,7 @@ import {
   SYNC_LIMITS,
   SYNC_PLATFORMS,
 } from "@/constants/sync/sync";
+import { httpsUrl } from "@/schemas/https-url";
 import { cleanTitle } from "@/utils/log/norm-title";
 
 /**
@@ -24,7 +25,7 @@ export const syncMarkSchema = z.object({
     .transform((kind) => (kind === "" ? undefined : kind)),
   year: z.int().min(YEAR_MIN).max(YEAR_MAX).optional(),
   url: z
-    .union([z.url({ protocol: /^https$/ }).max(SYNC_LIMITS.url), z.literal("")])
+    .union([httpsUrl(SYNC_LIMITS.url), z.literal("")])
     .optional()
     .transform((url) => (url === "" ? undefined : url)),
   status: z.enum(CANONICAL_STATUSES).nullable(),

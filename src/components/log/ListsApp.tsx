@@ -33,7 +33,7 @@ export default function ListsApp() {
   }
 
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={APP_TITLE_CLASS}>{copy.title}</h1>
         <button

@@ -7,10 +7,12 @@ interface ArcChipsProps {
   arcs: readonly Arc[];
   activeId: string;
   countFor: (arcId: string) => number;
+  /** Every game in the franchise, including any that belong to no storyline. */
+  total: number;
   onSelect: (arcId: string) => void;
 }
 
-export default function ArcChips({ arcs, activeId, countFor, onSelect }: ArcChipsProps) {
+export default function ArcChips({ arcs, activeId, countFor, total, onSelect }: ArcChipsProps) {
   const chip = (id: string, label: string, count: number) => {
     const active = activeId === id;
     return (
@@ -35,11 +37,7 @@ export default function ArcChips({ arcs, activeId, countFor, onSelect }: ArcChip
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="pr-1 text-[10px] text-faint uppercase tracking-[0.14em]">Storylines</span>
-      {chip(
-        "",
-        "All",
-        arcs.reduce((sum, arc) => sum + countFor(arc.id), 0),
-      )}
+      {chip("", "All", total)}
       {arcs.map((arc) => chip(arc.id, arc.name, countFor(arc.id)))}
     </div>
   );

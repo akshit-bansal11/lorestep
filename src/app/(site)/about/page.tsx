@@ -5,15 +5,19 @@ import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS, TEXT_LINK_CLASS } from "@/co
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
 
+const TITLE = "About — Lorestep";
+const DESCRIPTION =
+  "What Lorestep is, how its story order is decided, what it does not do, and where its data comes from.";
+
 export const metadata: Metadata = {
-  title: "About — Lorestep",
-  description:
-    "What Lorestep is, how its story order is decided, what it does not do, and where its data comes from.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 export default function Page() {
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-12 py-16 lg:py-24")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-12 py-16 lg:py-24")}>
       <header className="flex flex-col gap-3">
         <h1 className={PAGE_TITLE_CLASS}>About Lorestep</h1>
         <p className={PROSE_CLASS}>

@@ -12,13 +12,18 @@ import {
   TEXT_LINK_CLASS,
 } from "@/constants/canon/ui";
 import { DOCS_SECTIONS } from "@/constants/docs/sections";
+import { HOME_WAYS } from "@/constants/home/copy";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
 
+const TITLE = "Docs — Lorestep";
+const DESCRIPTION =
+  "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.";
+
 export const metadata: Metadata = {
-  title: "Docs — Lorestep",
-  description:
-    "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 const listNames = (items: readonly { label: string }[]) =>
@@ -29,6 +34,7 @@ export default function Page() {
     // Contents above the sections on a phone; a sticky sidebar beside them from
     // lg up, with the sections flowing into two columns from xl.
     <main
+      id="main"
       className={cn(
         PAGE_CLASS,
         "grid flex-1 grid-cols-1 content-start gap-12 py-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14 lg:py-24 2xl:grid-cols-[15rem_minmax(0,1fr)]",
@@ -52,8 +58,8 @@ export default function Page() {
       <div className="gap-x-14 xl:columns-2">
         <ProseSection className="mb-14 break-inside-avoid" id="using" title="Using the site">
           <p className={PROSE_CLASS}>
-            The home page lists three sections: Games, Movies &amp; Series, and Books. Books is
-            empty for now.
+            The home page offers three ways in: {HOME_WAYS.map((way) => way.title).join(", ")}. The
+            header also links to Games, and the footer to Books, which is empty for now.
           </p>
           <p className={PROSE_CLASS}>
             <strong className="font-medium text-ink">Games</strong> opens on a grid of every

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { fetchPrices } from "@/lib/api/prices-client";
 import type { Game } from "@/types/canon/canon";
 import type { PriceMap, PriceStatus } from "@/types/canon/price";
 import { shouldAutoRefresh } from "@/utils/canon/price-freshness";
@@ -12,38 +13,17 @@ import {
   subscribePrices,
 } from "@/utils/canon/prices-store";
 
-function readError(payload: unknown, fallback: string): string {
-  if (payload !== null && typeof payload === "object") {
-    const { error } = payload as { error?: unknown };
-    if (typeof error === "string") return error;
-  }
-  return fallback;
-}
-
-function readPrices(payload: unknown): PriceMap {
-  if (payload === null || typeof payload !== "object") return {};
-  const { prices } = payload as { prices?: unknown };
-  return prices !== null && typeof prices === "object" ? (prices as PriceMap) : {};
-}
-
 function getServerFetchedAt(): number | null {
   return null;
 }
 
-function fetchPrices(games: readonly Game[]): Promise<PriceMap> {
-  const body = JSON.stringify({
-    games: games.map((game) => ({ id: game.id, query: game.query })),
-  });
-
-  return fetch("/api/prices", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-  }).then(async (response) => {
-    const payload: unknown = await response.json();
-    if (!response.ok) throw new Error(readError(payload, `Request failed (${response.status})`));
-    return readPrices(payload);
-  });
+/** Rejects with the server's own sentence, else a plain one. */
+async function loadPrices(games: readonly Game[]): Promise<PriceMap> {
+  const result = await fetchPrices(games);
+  if (result.ok) return result.data;
+  const { status, message } = result.failure;
+  if (message !== "") throw new Error(message);
+  throw new Error(status === 0 ? "Price lookup failed." : `Request failed (${status})`);
 }
 
 export interface UsePrices {
@@ -77,7 +57,7 @@ export function usePrices(autoGames: readonly Game[]): UsePrices {
       if (games.length === 0) return;
       setStatus("loading");
       setMessage("");
-      fetchPrices(games).then(settle).catch(fail);
+      loadPrices(games).then(settle).catch(fail);
     },
     [settle, fail],
   );
@@ -104,7 +84,7 @@ export function usePrices(autoGames: readonly Game[]): UsePrices {
 
     // Kick the request off first so every state update lands in a promise
     // continuation — react-hooks/set-state-in-effect forbids synchronous ones.
-    const pending = fetchPrices(wanted);
+    const pending = loadPrices(wanted);
     Promise.resolve()
       .then(() => {
         setStatus("loading");

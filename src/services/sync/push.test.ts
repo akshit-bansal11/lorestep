@@ -3,7 +3,8 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ENTRY_LIMITS } from "@/constants/log/entries";
-import { KEEP, pushMarks } from "@/services/sync/push";
+import { KEEP } from "@/lib/db/keep";
+import { pushMarks } from "@/services/sync/push";
 import type { SyncMark } from "@/types/sync/sync";
 
 // Each `select` answers the next queued result and `where` records its condition. Writes are

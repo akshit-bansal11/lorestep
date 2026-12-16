@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { NUM_CLASS, SECTION_TITLE_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import { cn } from "@/utils/cn";
@@ -76,10 +77,19 @@ function Row({ entry, position }: { entry: ScreenEntry; position: number }) {
   );
 }
 
-function GroupHeader({ group }: { group: ScreenGroup }) {
+/** The group's title and blurb; `marker` goes before the title (the dropdown arrow). */
+function GroupHeader({ group, marker }: { group: ScreenGroup; marker?: ReactNode }) {
+  const title = <h2 className={SECTION_TITLE_CLASS}>{group.name}</h2>;
   return (
     <>
-      <h2 className={SECTION_TITLE_CLASS}>{group.name}</h2>
+      {marker === undefined ? (
+        title
+      ) : (
+        <span className="flex items-center gap-2">
+          {marker}
+          {title}
+        </span>
+      )}
       {group.blurb === "" ? null : (
         <p className="max-w-prose text-[16px] text-muted leading-relaxed">{group.blurb}</p>
       )}
@@ -130,20 +140,17 @@ export default function ScreenTimeline({ franchise }: ScreenTimelineProps) {
               key={block.group.id}
             >
               <summary className="flex cursor-pointer list-none flex-col gap-1 [&::-webkit-details-marker]:hidden">
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="text-faint transition-transform duration-[160ms] group-open/side:rotate-90 motion-reduce:transition-none"
-                  >
-                    ▸
-                  </span>
-                  <h2 className={SECTION_TITLE_CLASS}>{block.group.name}</h2>
-                </span>
-                {block.group.blurb === "" ? null : (
-                  <p className="max-w-prose text-[16px] text-muted leading-relaxed">
-                    {block.group.blurb}
-                  </p>
-                )}
+                <GroupHeader
+                  group={block.group}
+                  marker={
+                    <span
+                      aria-hidden="true"
+                      className="text-faint transition-transform duration-[160ms] group-open/side:rotate-90 motion-reduce:transition-none"
+                    >
+                      ▸
+                    </span>
+                  }
+                />
               </summary>
               {list}
             </details>

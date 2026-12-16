@@ -6,16 +6,20 @@ import { cn } from "@/utils/cn";
 
 export const revalidate = 3600;
 
+const TITLE = "Movies & Series — Lorestep";
+const DESCRIPTION = "Watch orders across films and series, in in-universe chronology.";
+
 export const metadata: Metadata = {
-  title: "Movies & Series — Lorestep",
-  description: "Watch orders across films and series, in in-universe chronology.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 export default async function Page() {
   const franchises = await listScreen();
 
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
       <header className="flex flex-col gap-3">
         <h1 className={PAGE_TITLE_CLASS}>Movies &amp; Series</h1>
         <p className={PROSE_CLASS}>

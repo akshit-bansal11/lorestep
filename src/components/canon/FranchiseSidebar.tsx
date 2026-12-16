@@ -65,12 +65,18 @@ export default function FranchiseSidebar({
       </div>
 
       <nav aria-label="Franchises" className="min-h-0 flex-1 overflow-y-auto p-1.5">
-        <button className={rowClass(gridActive)} onClick={onShowGrid} type="button">
+        <button
+          aria-current={gridActive ? "true" : undefined}
+          className={rowClass(gridActive)}
+          onClick={onShowGrid}
+          type="button"
+        >
           <span className="flex-1 truncate">All franchises</span>
           <span className="text-[10px] text-faint tabular-nums">{franchises.length}</span>
         </button>
 
         <button
+          aria-current={!gridActive && activeId === ALL_FRANCHISES ? "true" : undefined}
           className={rowClass(!gridActive && activeId === ALL_FRANCHISES)}
           onClick={() => onSelect(ALL_FRANCHISES)}
           type="button"
@@ -89,6 +95,7 @@ export default function FranchiseSidebar({
             const active = !gridActive && franchise.id === activeId;
             return (
               <button
+                aria-current={active ? "true" : undefined}
                 className={cn(rowClass(active), "flex-col items-stretch gap-1")}
                 key={franchise.id}
                 onClick={() => onSelect(franchise.id)}

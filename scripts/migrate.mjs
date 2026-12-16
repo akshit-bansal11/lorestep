@@ -13,7 +13,7 @@
 // point at the managed `neon_auth."user"` table (PLAN.md section 12, N-9).
 //
 // It refuses a non-localhost database outside CI unless --allow-remote is passed: production
-// migrations run from .github/workflows/migrate.yml, behind the `production` environment.
+// migrations run from .github/workflows/migrate.yml, behind the `production-migrations` environment.
 //
 // Usage:
 //   npm run db:migrate                                apply every pending migration

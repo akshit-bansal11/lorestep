@@ -132,6 +132,7 @@
   function render() {
     // Keep focus on the same row's control across a redraw.
     const focusKey = document.activeElement?.closest?.(".row")?.dataset.key;
+    const focusFilter = document.activeElement?.dataset?.filter;
 
     const q = D.normTitle(query) || query.trim().toLowerCase();
     const all = groups();
@@ -183,6 +184,10 @@
     $("match").checked = D.store.settings().match;
 
     if (focusKey) list.querySelector(`.row[data-key="${CSS.escape(focusKey)}"] select`)?.focus();
+    if (focusFilter)
+      $("tabs")
+        .querySelector(`[data-filter="${CSS.escape(focusFilter)}"]`)
+        ?.focus();
   }
 
   $("tabs").addEventListener("click", (e) => {
@@ -190,7 +195,6 @@
     if (!b) return;
     filter = b.dataset.filter;
     render();
-    $("tabs").querySelector(`[data-filter="${filter}"]`)?.focus();
   });
 
   let typing = 0;

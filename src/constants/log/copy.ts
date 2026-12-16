@@ -69,6 +69,9 @@ export const LIBRARY_COPY = {
     save: "Save changes",
     saving: "Saving…",
     close: "Close",
+    discardPrompt: "Discard your unsaved changes?",
+    discard: "Discard",
+    keepEditing: "Keep editing",
     delete: "Delete",
     saved: "Saved {title}.",
     errors: {

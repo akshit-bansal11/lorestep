@@ -5,7 +5,8 @@ import ArcSectionRow from "@/components/canon/ArcSectionRow";
 import CanonRow from "@/components/canon/CanonRow";
 import SortableHeader from "@/components/canon/SortableHeader";
 import { COLUMNS, FRANCHISE_COLUMN } from "@/constants/canon/columns";
-import { CHUNK_SIZE, STAGGER_LIMIT } from "@/constants/canon/motion";
+import { CANON_COPY } from "@/constants/canon/copy";
+import { CHUNK_SIZE } from "@/constants/canon/motion";
 import { CONTROL_CLASS } from "@/constants/canon/ui";
 import { useChunked } from "@/hooks/canon/use-chunked";
 import type { Entry, Franchise } from "@/types/canon/canon";
@@ -23,6 +24,7 @@ interface CanonTableProps {
   userEntries: UserEntries;
   prices: PriceMap;
   focusGameId: string;
+  onFlashDone: () => void;
   onFieldChange: (gameId: string, field: UserField, value: string) => void;
   onOpenGame: (gameId: string) => void;
   onResetFilters: () => void;
@@ -36,18 +38,26 @@ export default function CanonTable({
   userEntries,
   prices,
   focusGameId,
+  onFlashDone,
   onFieldChange,
   onOpenGame,
   onResetFilters,
 }: CanonTableProps) {
   const showFranchise = franchise === null;
   const columns = showFranchise ? [FRANCHISE_COLUMN, ...COLUMNS] : COLUMNS;
-  const [visible, loading] = useChunked(entries, CHUNK_SIZE);
+  const resetKey = [
+    franchise?.id ?? "",
+    sort.key,
+    sort.direction,
+    entries.length,
+    entries[0]?.game.id ?? "",
+    entries.at(-1)?.game.id ?? "",
+  ].join("|");
+  const [visible, loading] = useChunked(entries, CHUNK_SIZE, resetKey);
 
   // Storyline sections only make sense while the rows are still in story order.
   // Sort by price and the sections would interleave meaninglessly.
   const sections = groupArcs(visible, sort.key === "order" ? franchise : null);
-  let printed = 0;
 
   return (
     <div className="h-full overflow-auto overscroll-contain">
@@ -65,7 +75,7 @@ export default function CanonTable({
           </tr>
         </thead>
 
-        <tbody className="stagger">
+        <tbody>
           {entries.length === 0 ? (
             <tr>
               <td className="px-2 py-16 text-center" colSpan={columns.length}>
@@ -90,23 +100,19 @@ export default function CanonTable({
                     span={columns.length}
                   />
                 )}
-                {section.entries.map((entry) => {
-                  const index = Math.min(printed, STAGGER_LIMIT);
-                  printed += 1;
-                  return (
-                    <CanonRow
-                      entry={entry}
-                      flash={entry.game.id === focusGameId}
-                      index={index}
-                      key={entry.game.id}
-                      onFieldChange={onFieldChange}
-                      onOpen={onOpenGame}
-                      quote={prices[entry.game.id]}
-                      showFranchise={showFranchise}
-                      user={userEntries[entry.game.id]}
-                    />
-                  );
-                })}
+                {section.entries.map((entry) => (
+                  <CanonRow
+                    entry={entry}
+                    flash={entry.game.id === focusGameId}
+                    key={entry.game.id}
+                    onFieldChange={onFieldChange}
+                    onFlashDone={onFlashDone}
+                    onOpen={onOpenGame}
+                    quote={prices[entry.game.id]}
+                    showFranchise={showFranchise}
+                    user={userEntries[entry.game.id]}
+                  />
+                ))}
               </Fragment>
             ))
           )}
@@ -114,7 +120,9 @@ export default function CanonTable({
           {loading ? (
             <tr>
               <td className="px-2 py-3 text-center text-[11px] text-faint" colSpan={columns.length}>
-                <span className="anim-pulse">Loading the rest…</span>
+                <span className="anim-pulse" role="status">
+                  {CANON_COPY.loadingRest}
+                </span>
               </td>
             </tr>
           ) : null}

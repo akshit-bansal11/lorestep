@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 
-import { KEEP } from "@/services/sync/push";
+import { KEEP } from "@/lib/db/keep";
 
 /**
  * True when enrichment may move this entry's kind to anime: the extension created it (an

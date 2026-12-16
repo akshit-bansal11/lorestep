@@ -30,6 +30,7 @@ export default function ListLibraryPicker({ existing, onAdd }: ListLibraryPicker
   const shown = filterEntriesByTitle(library.items, term);
 
   async function add(entry: Entry) {
+    if (adding !== null) return;
     const body = listItemFromEntry(entry);
     if (body === null) return;
     setAdding(entry.id);
@@ -81,7 +82,7 @@ export default function ListLibraryPicker({ existing, onAdd }: ListLibraryPicker
       {!library.loading && library.failure === null && library.items.length === 0 && (
         <p className="text-[13px] text-muted">{copy.libraryEmpty}</p>
       )}
-      {library.items.length > 0 && shown.length === 0 && (
+      {library.items.length > 0 && shown.length === 0 && !library.hasMore && (
         <p className="text-[13px] text-muted">
           {copy.libraryNone.replace("{q}", `"${term.trim()}"`)}
         </p>
@@ -94,9 +95,11 @@ export default function ListLibraryPicker({ existing, onAdd }: ListLibraryPicker
             return (
               <li key={entry.id}>
                 <button
-                  className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-1 py-2 text-left transition-colors duration-[160ms] hover:bg-raise disabled:opacity-60 motion-reduce:transition-none"
-                  disabled={inList || adding !== null}
-                  onClick={() => add(entry)}
+                  className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-1 py-2 text-left transition-colors duration-[160ms] hover:bg-raise aria-disabled:pointer-events-none aria-disabled:opacity-60 motion-reduce:transition-none"
+                  aria-disabled={inList || adding !== null}
+                  onClick={() => {
+                    if (!inList) void add(entry);
+                  }}
                   type="button"
                 >
                   <span className="text-[13px] text-ink">{entry.title}</span>

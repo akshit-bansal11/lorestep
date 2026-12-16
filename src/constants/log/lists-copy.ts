@@ -46,13 +46,10 @@ export const LISTS_COPY = {
   item: {
     up: "Move up",
     down: "Move down",
-    upLabel: "Move {title} up",
-    downLabel: "Move {title} down",
     remove: "Remove",
-    removeLabel: "Remove {title}",
     moved: "Moved {title} to position {pos} of {total}.",
     removed: "Removed {title}.",
-    position: "Position {pos}",
+    restored: "Put {title} back.",
   },
   addDialog: {
     tabsLabel: "Where to add from",
@@ -81,7 +78,9 @@ export const LISTS_COPY = {
   },
   remove: {
     title: "Delete {name}?",
-    body: "The list goes away. The titles stay in your library.",
+    body: "Deleting removes the list only. The titles stay in your library.",
+    onList: "{count} on this list.",
+    typeName: "Type the list name, {name}, to confirm.",
     confirm: "Delete list",
     deleted: "Deleted {name}.",
   },

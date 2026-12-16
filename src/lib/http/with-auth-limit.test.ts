@@ -255,8 +255,31 @@ describe("withAuthLimit", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it("proxies GET get-session without limiting it", async () => {
+  it("counts GET get-session per IP, and proxies it unlimited when the IP is unresolved", async () => {
+    expect(await (await call(["get-session"], IP, "GET")).text()).toBe("proxied");
+    expect(rateLimit.mock.calls).toEqual([["auth:session:1.2.3.4", 120, 60]]);
+
+    rateLimit.mockClear();
     expect(await (await call(["get-session"], {}, "GET")).text()).toBe("proxied");
     expect(rateLimit).not.toHaveBeenCalled();
+  });
+
+  it("answers 503 for a credential bucket while the limiter store is down", async () => {
+    rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30, unavailable: true });
+    const response = await post(["sign-in", "email"], EMAIL_BODY);
+    expect(response.status).toBe(503);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("keeps the default bucket fail-open while the limiter store is down", async () => {
+    rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30, unavailable: true });
+    expect(await (await call(["sign-out"])).text()).toBe("proxied");
+  });
+
+  it("answers 413 for an email-limited body over the cap", async () => {
+    const big = JSON.stringify({ email: "a@example.com", pad: "x".repeat(9000) });
+    const response = await post(["sign-in", "email"], big);
+    expect(response.status).toBe(413);
+    expect(handler).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import {
   clearAllEntries,
   getEntriesSnapshot,
   getServerEntriesSnapshot,
+  replaceAllEntries,
   setEntryField,
   subscribeEntries,
 } from "@/utils/canon/entries-store";
@@ -15,6 +16,7 @@ export interface UseEntries {
   entries: UserEntries;
   setField: (gameId: string, field: UserField, value: string) => void;
   clearEntries: () => void;
+  restoreEntries: (entries: UserEntries) => void;
 }
 
 /** Writes land in the local cache first; signed in, `queuePush` also sends them to the account. */
@@ -30,5 +32,5 @@ export function useEntries(): UseEntries {
     getServerEntriesSnapshot,
   );
 
-  return { entries, setField, clearEntries: clearAllEntries };
+  return { entries, setField, clearEntries: clearAllEntries, restoreEntries: replaceAllEntries };
 }

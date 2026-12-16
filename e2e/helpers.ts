@@ -78,7 +78,7 @@ export async function openDetail(page: Page, title: string): Promise<Locator> {
   await rowFor(page, title)
     .getByRole("button", { name: `Open details for ${title}` })
     .click();
-  const drawer = page.getByRole("dialog", { name: `${title} details` });
+  const drawer = page.getByRole("dialog", { name: title });
   await expect(drawer).toBeVisible();
   return drawer;
 }

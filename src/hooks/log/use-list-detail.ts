@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/log-client";
 import type { ApiFailure, ApiResult } from "@/types/api/api";
 import type { ListItem, ListItemCreate, ListPatch, ListWithItems } from "@/types/log/list";
+import { listItemFromEntry } from "@/utils/log/list-library-pick";
 import { moveItem } from "@/utils/log/list-move";
 
 interface Loaded {
@@ -19,6 +20,8 @@ interface Loaded {
   list: ListWithItems | null;
   failure: ApiFailure | null;
 }
+
+const GONE: ApiFailure = { status: 0, code: "", message: "", retryAfterSec: null };
 
 const withItems = (list: ListWithItems, items: readonly ListItem[]): ListWithItems => ({
   ...list,
@@ -99,6 +102,41 @@ export function useListDetail(id: string) {
     [id, change],
   );
 
+  /** Undo of remove: add the title again, then put it back at `index`. */
+  const restore = useCallback(
+    async (item: ListItem, index: number): Promise<ApiResult<null>> => {
+      const input = listItemFromEntry(item);
+      if (input === null) return { ok: false, failure: GONE };
+      setBusy(true);
+      const created = await addListItem(id, input);
+      if (!created.ok) {
+        setBusy(false);
+        return created;
+      }
+      // Read the server's order rather than trusting this closure's list, which may be stale.
+      const fresh = await fetchList(id);
+      if (!fresh.ok) {
+        setBusy(false);
+        reload();
+        return fresh;
+      }
+      const items = fresh.data.items.filter((x) => x.id !== created.data.id);
+      items.splice(Math.min(index, items.length), 0, created.data);
+      const ordered = await reorderListItems(
+        id,
+        items.map((x) => x.id),
+      );
+      setBusy(false);
+      if (!ordered.ok) {
+        reload();
+        return ordered;
+      }
+      change((prev) => withItems(prev, items));
+      return ordered;
+    },
+    [id, change, reload],
+  );
+
   /** Swap with a neighbour: shown at once, put back if the order call fails. */
   const move = useCallback(
     async (index: number, delta: -1 | 1): Promise<ApiResult<null> | null> => {
@@ -130,6 +168,7 @@ export function useListDetail(id: string) {
     rename,
     add,
     remove,
+    restore,
     move,
     destroy,
   };

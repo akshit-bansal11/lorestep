@@ -38,6 +38,7 @@ export async function generateMetadata({
   return {
     title: `${franchise.title} — Lorestep`,
     description: franchise.description,
+    openGraph: { title: `${franchise.title} — Lorestep`, description: franchise.description },
   };
 }
 
@@ -50,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const markers = franchise.entries.length - titles;
 
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
       <header className="flex flex-col gap-3">
         <Link className={cn(CONTROL_CLASS, "inline-flex w-fit items-center px-3")} href="/screen">
           ← Movies &amp; Series

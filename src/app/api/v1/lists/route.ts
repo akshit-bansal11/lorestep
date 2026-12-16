@@ -26,7 +26,8 @@ export async function POST(request: NextRequest) {
     const userId = await guardMutation(request, "lists", RATE_LIMITS.entriesWrite);
     const body = listCreateSchema.safeParse(await readJson(request, LIST_LIMITS.bodyBytes));
     if (!body.success) throw new HttpError(400, "invalid_body", "Check the list's name and kinds.");
-    return ok(await createList(userId, body.data), { status: 201 });
+    const list = await createList(userId, body.data);
+    return ok(list, { status: 201, headers: { Location: `/api/v1/lists/${list.id}` } });
   } catch (error) {
     return fail(error);
   }

@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import FranchiseCard from "@/components/canon/FranchiseCard";
-import { CHUNK_SIZE, STAGGER_LIMIT } from "@/constants/canon/motion";
+import { CANON_COPY } from "@/constants/canon/copy";
+import { CHUNK_SIZE } from "@/constants/canon/motion";
 import { APP_TITLE_CLASS } from "@/constants/canon/ui";
 import { useChunked } from "@/hooks/canon/use-chunked";
 import type { Franchise } from "@/types/canon/canon";
@@ -28,14 +29,13 @@ export default function FranchiseGrid({
 }: FranchiseGridProps) {
   const needle = query.trim().toLowerCase();
 
-  // Memoised because useChunked resets on a new array identity: an unmemoised
-  // filter would hand it a fresh array every render and loop forever.
+  // Memoised so the chunk slice is not rebuilt on every render.
   const matched = useMemo(
     () => franchises.filter((franchise) => matchesFranchise(franchise, needle)),
     [franchises, needle],
   );
 
-  const [shown, loading] = useChunked(matched, CHUNK_SIZE);
+  const [shown, loading] = useChunked(matched, CHUNK_SIZE, needle);
 
   const games = franchises.reduce((sum, franchise) => sum + franchise.games.length, 0);
 
@@ -69,11 +69,10 @@ export default function FranchiseGrid({
             Nothing matches “{query}”. Try a game title instead of a series name.
           </p>
         ) : (
-          <div className="stagger grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-            {shown.map((franchise, index) => (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {shown.map((franchise) => (
               <FranchiseCard
                 franchise={franchise}
-                index={Math.min(index, STAGGER_LIMIT)}
                 key={franchise.id}
                 onSelect={onSelect}
                 stats={statsFor(franchise, userEntries)}
@@ -83,7 +82,7 @@ export default function FranchiseGrid({
         )}
 
         <p aria-live="polite" className="text-[11px] text-faint">
-          {loading ? "Loading more…" : `${matched.length} shown`}
+          {loading ? CANON_COPY.loadingMore : `${matched.length} shown`}
         </p>
       </div>
     </div>

@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { cn } from "@/utils/cn";
 
+const TITLE = "Books — Lorestep";
+const DESCRIPTION = "Reading orders for connected book series. Not yet written.";
+
 export const metadata: Metadata = {
-  title: "Books — Lorestep",
-  description: "Reading orders for connected book series. Not yet written.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 /**
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
  */
 export default function Page() {
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col justify-center gap-5 py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col justify-center gap-5 py-16")}>
       <h1 className={PAGE_TITLE_CLASS}>Books</h1>
       <p className={PROSE_CLASS}>
         Reading orders for connected book series will live here. Nothing has been written yet — no

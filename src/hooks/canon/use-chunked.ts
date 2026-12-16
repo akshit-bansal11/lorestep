@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-interface Slice<T> {
-  items: readonly T[];
+interface Slice {
+  key: string;
   count: number;
 }
 
@@ -13,30 +13,32 @@ interface Slice<T> {
  * animation stutter; one chunk per task keeps the main thread free between them.
  * Returns the slice to render plus whether more is still arriving.
  *
- * `items` must be referentially stable between renders — the reset below keys on
- * its identity, so an unmemoised array rebuilt every render loops forever.
+ * The slice collapses back to the first chunk only when `resetKey` changes (the
+ * scope, sort, filter or row count), never when `items` is merely a new array.
+ * Editing one row far down rebuilds the array; resetting then would drop the
+ * reader back to the top of a table they had scrolled.
  */
-export function useChunked<T>(items: readonly T[], step: number): [T[], boolean] {
-  const [slice, setSlice] = useState<Slice<T>>({ items, count: step });
+export function useChunked<T>(items: readonly T[], step: number, resetKey: string): [T[], boolean] {
+  const [slice, setSlice] = useState<Slice>({ key: resetKey, count: step });
 
   // Resetting during render is React's own answer to "the input changed, drop
   // the derived state" — an effect would paint the stale slice for one frame.
-  if (slice.items !== items) setSlice({ items, count: step });
+  if (slice.key !== resetKey) setSlice({ key: resetKey, count: step });
 
-  const count = slice.items === items ? slice.count : step;
+  const count = slice.key === resetKey ? slice.count : step;
   const done = count >= items.length;
 
   useEffect(() => {
-    if (slice.items !== items || slice.count >= items.length) return;
+    if (slice.key !== resetKey || slice.count >= items.length) return;
 
     const timer = setTimeout(() => {
       setSlice((current) =>
-        current.items === items ? { items, count: current.count + step } : current,
+        current.key === resetKey ? { key: resetKey, count: current.count + step } : current,
       );
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [slice, items, step]);
+  }, [slice, resetKey, items.length, step]);
 
   return [items.slice(0, count), !done];
 }

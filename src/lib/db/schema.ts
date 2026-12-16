@@ -241,6 +241,8 @@ export const entries = pgTable(
     check("entries_progress_object", sql`jsonb_typeof(${table.progress}) = 'object'`),
     check("entries_repeat_count_check", sql`${table.repeatCount} >= 0`),
     check("entries_ext_source_check", sql`${table.extSource} IN (${EXT_SOURCES_SQL})`),
+    check("entries_ext_pair", sql`(${table.extSource} IS NULL) = (${table.extId} IS NULL)`),
+    check("entries_ext_id_length", sql`char_length(${table.extId}) <= 64`),
     httpsUrlCheck("entries_image_url_check", table.imageUrl),
     uniqueIndex("entries_user_game_key")
       .on(table.userId, table.gameId)
@@ -368,10 +370,13 @@ export const listItems = pgTable(
     check("list_items_kind_check", sql`${table.kind} IN (${KINDS_SQL})`),
     check("list_items_title_length", sql`char_length(${table.title}) BETWEEN 1 AND 160`),
     check("list_items_ext_source_check", sql`${table.extSource} IN (${EXT_SOURCES_SQL})`),
+    check("list_items_ext_pair", sql`(${table.extSource} IS NULL) = (${table.extId} IS NULL)`),
+    check("list_items_ext_id_length", sql`char_length(${table.extId}) <= 64`),
     httpsUrlCheck("list_items_image_url_check", table.imageUrl),
     uniqueIndex("list_items_list_ext_key")
       .on(table.listId, table.extSource, table.extId)
       .where(sql`${table.extId} IS NOT NULL`),
     index("list_items_list_sort_idx").on(table.listId, table.sortOrder),
+    index("list_items_user_ext_idx").on(table.userId, table.extSource, table.extId),
   ],
 );

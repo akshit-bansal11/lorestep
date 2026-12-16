@@ -175,7 +175,7 @@ Uptime monitoring and a deploy heartbeat live in Better Stack rather than in thi
 
 Durations, easings and a radius scale live as custom properties in `globals.css`. Every duration is `calc(<ms> * var(--motion-scale))`, and `prefers-reduced-motion` sets that scale to `0` — one switch turns off every entrance, stagger and transition without an `!important` reset anywhere. The two looping animations (the pulse and the skeleton sweep) are switched off explicitly in the same query, since a zero-duration infinite animation is not the same as a stopped one.
 
-Long lists arrive in chunks of 60 rather than in one commit, so a 690-row table paints immediately and the entrance animations do not stutter. Only the first two dozen rows carry a stagger delay.
+Long lists arrive in chunks of 60 rather than in one commit, so a 690-row table paints immediately and the entrance animations do not stutter.
 
 ## Prices
 

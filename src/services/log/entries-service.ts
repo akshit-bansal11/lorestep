@@ -3,7 +3,7 @@ import { and, desc, eq, gt, isNull, type SQL, sql } from "drizzle-orm";
 import { PG_CHECK_VIOLATION, PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
 import { ENTRY_LIMITS } from "@/constants/log/entries";
 import { db } from "@/lib/db/client";
-import { pgErrorCode } from "@/lib/db/pg-error-code";
+import { pgConstraint, pgErrorCode } from "@/lib/db/pg-error-code";
 import { entries, games } from "@/lib/db/schema";
 import { statusDatesInsert, statusDatesSet } from "@/lib/db/status-dates";
 import { HttpError } from "@/lib/http/http-error";
@@ -19,6 +19,7 @@ import type {
 } from "@/types/log/entry";
 import { decodeCursor, encodeCursor } from "@/utils/log/entry-cursor";
 import { cleanTitle, normTitle } from "@/utils/log/norm-title";
+import { truncate } from "@/utils/truncate";
 
 /*
  * Every query names `user_id` in the same WHERE as the record id (SEC-01/02), so a foreign id reads
@@ -37,7 +38,11 @@ function rethrowAsClientError(error: unknown): never {
     throw new HttpError(409, "duplicate", "This title is already in your library.");
   }
   if (code === PG_CHECK_VIOLATION) {
-    throw new HttpError(400, "invalid_body", "Only games have a shelf, device or storefront.");
+    const message =
+      pgConstraint(error) === "entries_shelf_game_only"
+        ? "Only games have a shelf, device or storefront."
+        : "One of these values is not allowed.";
+    throw new HttpError(400, "invalid_body", message);
   }
   throw error;
 }
@@ -217,7 +222,7 @@ export async function setGameEntry(
   return createEntry(userId, {
     kind: "game",
     gameId,
-    title: cleanTitle(game.title).slice(0, ENTRY_LIMITS.title) || gameId,
+    title: truncate(cleanTitle(game.title), ENTRY_LIMITS.title) || gameId,
     ...state,
     device,
     storefront,

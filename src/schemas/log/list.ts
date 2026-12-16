@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ENTRY_LIMITS, EXT_SOURCES, YEAR_MAX, YEAR_MIN } from "@/constants/log/entries";
 import { LIST_LIMITS } from "@/constants/log/lists";
 import { MEDIA_KINDS } from "@/constants/metadata/metadata";
+import { httpsUrl } from "@/schemas/https-url";
 import { cleanTitle } from "@/utils/log/norm-title";
 
 const listFields = z.strictObject({
@@ -28,10 +29,7 @@ export const listItemSchema = z
     year: z.number().int().min(YEAR_MIN).max(YEAR_MAX).nullable().optional(),
     extSource: z.enum(EXT_SOURCES).optional(),
     extId: z.string().min(1).max(ENTRY_LIMITS.extId).optional(),
-    imageUrl: z
-      .url({ protocol: /^https$/ })
-      .max(ENTRY_LIMITS.imageUrl)
-      .optional(),
+    imageUrl: httpsUrl(ENTRY_LIMITS.imageUrl).optional(),
   })
   .refine((item) => (item.extSource === undefined) === (item.extId === undefined), {
     path: ["extId"],

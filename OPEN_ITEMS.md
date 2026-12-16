@@ -28,9 +28,24 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Migration `0003_entries_enriched_at` on production: run the gated "Migrate production" workflow
   before or with the deploy that ships `entries.enriched_at`, or every whole-row read of `entries`
   (account export, enrichment) fails on the missing column. Closes when the workflow run is green.
+- Migrations `0004_list_items_user_ext_idx` and `0005_ext_pair_checks` on production: run the
+  gated "Migrate production" workflow. Neither is needed by the code (an index; `NOT VALID`
+  checks). `0005` leaves existing rows unchecked: `ALTER TABLE ... VALIDATE CONSTRAINT` each of
+  `entries_ext_pair`, `entries_ext_id_length`, `list_items_ext_pair`, `list_items_ext_id_length`
+  once a query shows no row violates them. Closes when both migrations ran and all four validate.
+- Commits pushed by `format-fix.yml` and `lockfile.yml` use `GITHUB_TOKEN`, so they start no CI run
+  (GitHub rule). Re-run CI by hand or push an empty commit; a PAT would lift it and is not wanted.
+  Closes when accepted or a GitHub App token is chosen.
+- `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
+  GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
+  gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
 
 ## Deferred
 
+- No script CSP (SEC-15): `next.config.ts` sends only `frame-ancestors 'none'` plus HSTS, nosniff,
+  Referrer-Policy and Permissions-Policy. A nonce-based `script-src` needs a per-request nonce set
+  in the proxy and read by every inline script, and pages rendering per request. Closes when the
+  proxy sets a nonce CSP and the pages pass with it enforced.
 - CI and `migrate.yml` run Node 24, whose support ended 2026-10-20 (CI-D03 wants 26). Out of M1's
   scope. Closes when every workflow's `node-version` is an Active LTS release.
 - DB-22 plans for migration 0002 are UNVERIFIED: the expected `EXPLAIN` shape of the hot queries
@@ -67,6 +82,14 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - No skip link exists (UI-25; spotted, not fixed). Closes when a skip link is added and tested.
 - Like/dislike, per-item detail panels, and the extension showing a title's place in story order are planned and not built. Closes when each is built or dropped from the plan.
 - TMDB and IGDB keys are needed for synopses and posters. Closes when both are provisioned.
+
+- Library, lists and list-detail load their first page in a client effect (FE-07). Moving it to the
+  server needs the page to read the Neon Auth session and pass the first page down, plus a
+  loading and error contract change in `use-library`, `use-lists` and `use-list-detail`. Closes
+  when those pages receive server-fetched initial data.
+- Home order demo (`OrderDemo.tsx`) keeps its DOM in story order and moves rows by transform, so
+  the reading order for release order differs from the visual one. Closes when the DOM reorders
+  with a FLIP animation. (The toggles no longer shift layout on mount.)
 
 ## Accepted
 

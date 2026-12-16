@@ -5,15 +5,16 @@ import {
   TITLE_JOINERS,
   TITLE_NORM_MIN,
 } from "@/constants/log/entries";
+import { truncate } from "@/utils/truncate";
 
 /** Port of the extension's `cleanTitle`: strips invisible and spoofing characters, collapses spaces. */
 export function cleanTitle(value: string): string {
-  return value
+  const clean = value
     .replace(TITLE_BREAKS, " ")
     .replace(TITLE_FORMAT, (char) => (TITLE_JOINERS.has(char.codePointAt(0) ?? 0) ? char : ""))
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, TITLE_CLEAN_MAX);
+    .trim();
+  return truncate(clean, TITLE_CLEAN_MAX);
 }
 
 /**

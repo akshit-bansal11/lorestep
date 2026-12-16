@@ -64,19 +64,18 @@ export default function LibraryApp() {
     return result;
   }
 
+  // The editor closes only once the server agreed; on a failure it stays open and shows why.
   async function deleteEntry(entry: Entry) {
-    setEditing(null);
     const result = await remove(entry);
-    setNotice(
-      result.ok
-        ? {
-            text: copy.remove.done
-              .replace("{title}", entry.title)
-              .replace("{sec}", String(UNDO_WINDOW_SEC)),
-            onUndo: () => undoDelete(entry),
-          }
-        : { text: failureMessage(result.failure) },
-    );
+    if (!result.ok) return result;
+    setEditing(null);
+    setNotice({
+      text: copy.remove.done
+        .replace("{title}", entry.title)
+        .replace("{sec}", String(UNDO_WINDOW_SEC)),
+      onUndo: () => undoDelete(entry),
+    });
+    return result;
   }
 
   function added(entry: Entry, partial: boolean) {
@@ -96,7 +95,7 @@ export default function LibraryApp() {
   }
 
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-4 py-8 lg:py-10")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={APP_TITLE_CLASS}>{copy.title}</h1>
         <button className={LOG_PRIMARY_CLASS} onClick={() => setAdding(true)} type="button">
@@ -153,6 +152,7 @@ export default function LibraryApp() {
         items={library.items}
         kind={filters.kind}
         loading={library.loading}
+        refreshing={library.refreshing}
         loadingMore={library.more.loading}
         moreFailure={library.more.failure}
         onAdd={() => setAdding(true)}

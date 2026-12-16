@@ -4,7 +4,7 @@ import { useState } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
 import ModalDialog from "@/components/log/ModalDialog";
 import { LOG_CONTROL_CLASS, LOG_LABEL_CLASS, LOG_SECONDARY_CLASS } from "@/constants/log/classes";
-import { KIND_NAMES, LIBRARY_COPY } from "@/constants/log/copy";
+import { LIBRARY_COPY } from "@/constants/log/copy";
 import { KIND_TABS } from "@/constants/log/library";
 import { useMetadataSearch } from "@/hooks/log/use-metadata-search";
 import { fetchMetadata } from "@/lib/api/log-client";
@@ -13,6 +13,7 @@ import type { Entry } from "@/types/log/entry";
 import type { EntryCreateInput } from "@/types/log/entry-input";
 import type { MediaKind, SearchResult } from "@/types/metadata/metadata";
 import { cn } from "@/utils/cn";
+import { describeResult } from "@/utils/log/describe-result";
 import { entryFromResult } from "@/utils/log/entry-from-result";
 import { failureMessage } from "@/utils/log/failure-message";
 import { isMediaKind } from "@/utils/log/media-kind";
@@ -36,10 +37,6 @@ interface AddFormProps {
   onClose: () => void;
 }
 
-function describe(result: SearchResult): string {
-  return [KIND_NAMES[result.type], result.year].filter(Boolean).join(" · ");
-}
-
 function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
   const [term, setTerm] = useState("");
   const [type, setType] = useState<MediaKind | "">(defaultKind);
@@ -50,6 +47,7 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
     !search.loading && !search.idle && search.failure === null && search.results.length === 0;
 
   async function add(result: SearchResult) {
+    if (adding !== null) return;
     setAdding(result);
     setFailure("");
     // A metadata miss never blocks the add: the title, year and id from the search are enough.
@@ -123,13 +121,13 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
           {search.results.map((result) => (
             <li key={`${result.type}-${result.id}`}>
               <button
-                className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-1 py-2 text-left transition-colors duration-[160ms] hover:bg-raise disabled:opacity-60 motion-reduce:transition-none"
-                disabled={adding !== null}
+                className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-1 py-2 text-left transition-colors duration-[160ms] hover:bg-raise aria-disabled:pointer-events-none aria-disabled:opacity-60 motion-reduce:transition-none"
+                aria-disabled={adding !== null}
                 onClick={() => add(result)}
                 type="button"
               >
                 <span className="text-[13px] text-ink">{result.title}</span>
-                <span className="text-[11px] text-muted">{describe(result)}</span>
+                <span className="text-[11px] text-muted">{describeResult(result)}</span>
                 <span className="sr-only">{copy.pick.replace("{title}", result.title)}</span>
               </button>
             </li>

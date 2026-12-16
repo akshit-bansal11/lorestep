@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CANON_COPY } from "@/constants/canon/copy";
 import { CONTROL_CLASS } from "@/constants/canon/ui";
 import type { PriceStatus } from "@/types/canon/price";
 import { cn } from "@/utils/cn";
 
 const UPDATE_HINT_ID = "update-data-hint";
+/** How long Undo stays on offer after clearing the tracked games. */
+const UNDO_MS = 8000;
 
 interface ToolbarActionsProps {
   shown: number;
@@ -18,6 +21,7 @@ interface ToolbarActionsProps {
   onCopyCsv: () => Promise<boolean>;
   onResetFilters: () => void;
   onClearEntries: () => void;
+  onUndoClear: () => void;
 }
 
 export default function ToolbarActions({
@@ -31,9 +35,13 @@ export default function ToolbarActions({
   onCopyCsv,
   onResetFilters,
   onClearEntries,
+  onUndoClear,
 }: ToolbarActionsProps) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [armed, setArmed] = useState(false);
+  // How many marks the last wipe removed, while Undo is still on offer.
+  const [wiped, setWiped] = useState(0);
   const [hint, setHint] = useState<{ top: number; left: number } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -59,7 +67,11 @@ export default function ToolbarActions({
   const copy = () => {
     void onCopyCsv().then((ok) => {
       setCopied(ok);
-      later(() => setCopied(false), 1600);
+      setCopyFailed(!ok);
+      later(() => {
+        setCopied(false);
+        setCopyFailed(false);
+      }, 1600);
     });
   };
 
@@ -74,7 +86,14 @@ export default function ToolbarActions({
       return;
     }
     setArmed(false);
+    setWiped(tracked);
+    later(() => setWiped(0), UNDO_MS);
     onClearEntries();
+  };
+
+  const undo = () => {
+    setWiped(0);
+    onUndoClear();
   };
 
   return (
@@ -119,20 +138,23 @@ export default function ToolbarActions({
         Click to fetch latest accurate data
       </span>
 
-      {priceMessage === "" ? null : (
-        <span
-          className={cn(
-            "max-w-64 truncate px-1 text-[11px]",
-            priceStatus === "error" ? "text-danger" : "text-faint",
-          )}
-          title={priceMessage}
-        >
-          {priceMessage}
-        </span>
-      )}
+      <span
+        className="max-w-64 truncate px-1 text-[11px] text-faint"
+        role="status"
+        title={priceMessage}
+      >
+        {priceStatus === "error" ? "" : priceMessage}
+      </span>
+      <span
+        className="max-w-64 truncate px-1 text-[11px] text-danger"
+        role="alert"
+        title={priceMessage}
+      >
+        {priceStatus === "error" ? priceMessage : ""}
+      </span>
 
       <button className={cn(CONTROL_CLASS, "whitespace-nowrap")} onClick={copy} type="button">
-        {copied ? "Copied" : "Copy CSV"}
+        {copied ? "Copied" : copyFailed ? "Could not copy" : "Copy CSV"}
       </button>
 
       <button
@@ -150,11 +172,19 @@ export default function ToolbarActions({
         onClick={clear}
         type="button"
       >
-        {showArmed ? "Confirm wipe" : "Clear tracking"}
+        {showArmed ? `Wipe all ${tracked} tracked games?` : "Clear tracking"}
       </button>
 
-      <span aria-live="polite" className="sr-only">
-        {showArmed ? "Clear tracking armed. Activate again to wipe every tracked game." : ""}
+      {wiped > 0 ? (
+        <button className={cn(CONTROL_CLASS, "whitespace-nowrap")} onClick={undo} type="button">
+          Undo: restore {wiped} tracked games
+        </button>
+      ) : null}
+
+      <span aria-live="polite" className="sr-only" role="status">
+        {showArmed ? `Activate again to wipe all ${tracked} tracked games.` : ""}
+        {copyFailed ? CANON_COPY.copyFailed : ""}
+        {wiped > 0 ? `Cleared ${wiped} tracked games. Undo is available.` : ""}
       </span>
     </div>
   );

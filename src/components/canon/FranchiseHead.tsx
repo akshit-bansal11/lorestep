@@ -72,7 +72,13 @@ export default function FranchiseHead({
       </details>
 
       {arcs.length > 0 ? (
-        <ArcChips activeId={activeArc} arcs={arcs} countFor={arcCountFor} onSelect={onSelectArc} />
+        <ArcChips
+          activeId={activeArc}
+          arcs={arcs}
+          countFor={arcCountFor}
+          onSelect={onSelectArc}
+          total={franchise.games.length}
+        />
       ) : null}
     </div>
   );

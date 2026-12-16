@@ -13,7 +13,7 @@ interface AuthShellProps {
 /** The frame every auth page shares: one centred column, a heading, a card, a way across. */
 export default function AuthShell({ title, lead, children, footer }: AuthShellProps) {
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col items-center py-12 lg:py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col items-center py-12 lg:py-16")}>
       <div className="flex w-full max-w-sm flex-col gap-6">
         <header className="flex flex-col gap-2">
           <h1 className={APP_TITLE_CLASS}>{title}</h1>

@@ -4,7 +4,7 @@ import OptionSelect from "@/components/canon/OptionSelect";
 import { DEVICES } from "@/constants/canon/devices";
 import { PLATFORM_FILTERS, STATUS_FILTER_OPTIONS } from "@/constants/canon/filters";
 import { STOREFRONTS } from "@/constants/canon/storefronts";
-import { TIER_OPTIONS } from "@/constants/canon/tiers";
+import { TIER_FIELD_LABEL, TIER_OPTIONS } from "@/constants/canon/tiers";
 import { CONTROL_CLASS } from "@/constants/canon/ui";
 import type { FilterState } from "@/types/canon/table";
 import { cn } from "@/utils/cn";
@@ -40,7 +40,7 @@ export default function FilterControls({ filter, onChange }: FilterControlsProps
         label="Filter by skip tier"
         onChange={(tier) => onChange({ tier })}
         options={TIER_OPTIONS}
-        placeholder="Skip?"
+        placeholder={TIER_FIELD_LABEL}
         value={filter.tier}
       />
 

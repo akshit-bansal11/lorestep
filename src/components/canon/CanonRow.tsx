@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import GameCell from "@/components/canon/GameCell";
 import OptionSelect from "@/components/canon/OptionSelect";
 import PriceCell from "@/components/canon/PriceCell";
+import { DURATION } from "@/constants/canon/motion";
 import { FIELD_LABEL, STATUSES } from "@/constants/canon/statuses";
 import { TIER_LABEL } from "@/constants/canon/tiers";
 import { CELL_CLASS, NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
@@ -18,8 +19,8 @@ interface CanonRowProps {
   user: UserEntry | undefined;
   quote: PriceQuote | undefined;
   showFranchise: boolean;
-  index: number;
   flash: boolean;
+  onFlashDone: () => void;
   onFieldChange: (gameId: string, field: UserField, value: string) => void;
   onOpen: (gameId: string) => void;
 }
@@ -29,8 +30,8 @@ export default function CanonRow({
   user,
   quote,
   showFranchise,
-  index,
   flash,
+  onFlashDone,
   onFieldChange,
   onOpen,
 }: CanonRowProps) {
@@ -40,9 +41,14 @@ export default function CanonRow({
 
   // Arriving from the palette: bring the row into view rather than leaving the
   // reader to hunt for it in a table that can be nine hundred rows long.
+  // Once the flash has played the target is cleared, so a later remount of this row
+  // (a filter change, another chunk) does not pull the scroll back to it.
   useEffect(() => {
-    if (flash) rowRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [flash]);
+    if (!flash) return;
+    rowRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    const timer = setTimeout(onFlashDone, DURATION.macro);
+    return () => clearTimeout(timer);
+  }, [flash, onFlashDone]);
 
   const userSelect = (field: UserField, placeholder: string) => (
     <OptionSelect
@@ -62,7 +68,6 @@ export default function CanonRow({
         flash && "anim-flash",
       )}
       ref={rowRef}
-      style={{ "--row-index": index }}
     >
       {showFranchise ? (
         <td className={cn(CELL_CLASS, TITLE_CLASS, "text-[13px] text-faint")}>

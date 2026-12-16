@@ -24,7 +24,10 @@ export default async function Page() {
   const devices = await listDeviceSessions();
 
   return (
-    <main className={cn(PAGE_CLASS, "flex max-w-3xl flex-1 flex-col gap-6 py-8 lg:py-10")}>
+    <main
+      id="main"
+      className={cn(PAGE_CLASS, "flex max-w-3xl flex-1 flex-col gap-6 py-8 lg:py-10")}
+    >
       <h1 className={APP_TITLE_CLASS}>{ACCOUNT_COPY.title}</h1>
       <ProfileCard user={{ name: user.name, email: user.email, image: user.image ?? null }} />
       <DevicesList currentId={session.id} devices={devices} />
