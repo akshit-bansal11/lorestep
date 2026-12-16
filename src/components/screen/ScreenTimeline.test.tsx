@@ -50,4 +50,22 @@ describe("ScreenTimeline", () => {
     expect(screen.getAllByText("2021")).toHaveLength(1);
     expect(screen.getAllByText("2016")).toHaveLength(1);
   });
+
+  it("puts side groups in a collapsed dropdown after the main line", () => {
+    const franchise = {
+      ...makeFranchise([
+        makeEntry({ id: "main", name: "Main Film", order: 0 }),
+        makeEntry({ id: "side", name: "Side Film", order: 1, group: "spin-offs" }),
+      ]),
+      groups: [{ id: "spin-offs", name: "Spin-offs", blurb: "Skip freely.", side: true }],
+    };
+    const { container } = render(<ScreenTimeline franchise={franchise} />);
+
+    const dropdown = container.querySelector("details");
+    expect(dropdown).not.toBeNull();
+    expect(dropdown?.open).toBe(false);
+    expect(dropdown?.textContent).toContain("Side Film");
+    expect(dropdown?.textContent).not.toContain("Main Film");
+    expect(screen.getByText("Main Film")).toBeTruthy();
+  });
 });

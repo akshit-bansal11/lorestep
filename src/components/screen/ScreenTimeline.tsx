@@ -76,6 +76,17 @@ function Row({ entry, position }: { entry: ScreenEntry; position: number }) {
   );
 }
 
+function GroupHeader({ group }: { group: ScreenGroup }) {
+  return (
+    <>
+      <h2 className={SECTION_TITLE_CLASS}>{group.name}</h2>
+      {group.blurb === "" ? null : (
+        <p className="max-w-prose text-[16px] text-muted leading-relaxed">{group.blurb}</p>
+      )}
+    </>
+  );
+}
+
 interface ScreenTimelineProps {
   franchise: ScreenFranchise;
 }
@@ -97,27 +108,59 @@ export default function ScreenTimeline({ franchise }: ScreenTimelineProps) {
 
   return (
     <div className="flex flex-col gap-7">
-      {blocks.map((block) => (
-        <section className="flex flex-col gap-2" key={block.group?.id ?? "ungrouped"}>
-          {block.group === null ? null : (
-            <header className="flex flex-col gap-1">
-              <h2 className={SECTION_TITLE_CLASS}>{block.group.name}</h2>
-              {block.group.blurb === "" ? null : (
-                <p className="max-w-prose text-[16px] text-muted leading-relaxed">
-                  {block.group.blurb}
-                </p>
-              )}
-            </header>
-          )}
-          {/* The rail runs through the centre of the numbered stops. */}
+      {blocks.map((block) => {
+        // A dropdown is not part of the main run, so its stops count from one.
+        const side = block.group?.side === true;
+        if (side) position = 0;
+
+        const list = (
+          // The rail runs through the centre of the numbered stops.
           <ol className="relative m-0 flex list-none flex-col p-0 before:absolute before:top-3 before:bottom-3 before:left-[13.5px] before:w-px before:bg-line">
             {block.entries.map((entry) => {
               if (entry.kind === "title") position += 1;
               return <Row entry={entry} key={entry.id} position={position} />;
             })}
           </ol>
-        </section>
-      ))}
+        );
+
+        if (block.group !== null && side) {
+          return (
+            <details
+              className="group/side flex flex-col gap-2 rounded-card border border-line p-4"
+              key={block.group.id}
+            >
+              <summary className="flex cursor-pointer list-none flex-col gap-1 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="text-faint transition-transform duration-[160ms] group-open/side:rotate-90 motion-reduce:transition-none"
+                  >
+                    ▸
+                  </span>
+                  <h2 className={SECTION_TITLE_CLASS}>{block.group.name}</h2>
+                </span>
+                {block.group.blurb === "" ? null : (
+                  <p className="max-w-prose text-[16px] text-muted leading-relaxed">
+                    {block.group.blurb}
+                  </p>
+                )}
+              </summary>
+              {list}
+            </details>
+          );
+        }
+
+        return (
+          <section className="flex flex-col gap-2" key={block.group?.id ?? "ungrouped"}>
+            {block.group === null ? null : (
+              <header className="flex flex-col gap-1">
+                <GroupHeader group={block.group} />
+              </header>
+            )}
+            {list}
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -101,7 +101,7 @@ export const games = pgTable(
 
 /**
  * Movies and series chronologies. Entries are nested rather than split into
- * their own table: 339 across six rows, read whole, never queried across.
+ * their own table: a few hundred across a handful of rows, read whole, never queried across.
  */
 export const screenFranchises = pgTable(
   "screen_franchises",
