@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ImportBanner from "@/components/auth/ImportBanner";
 import AppHeader from "@/components/canon/AppHeader";
-import Backdrop from "@/components/canon/Backdrop";
 import CanonTable from "@/components/canon/CanonTable";
 import CommandPalette from "@/components/canon/CommandPalette";
 import FilterControls from "@/components/canon/FilterControls";
@@ -13,7 +12,11 @@ import FranchiseSidebar from "@/components/canon/FranchiseSidebar";
 import GameDetail from "@/components/canon/GameDetail";
 import ShortcutsDialog from "@/components/canon/ShortcutsDialog";
 import ToolbarActions from "@/components/canon/ToolbarActions";
+import ModalDialog from "@/components/log/ModalDialog";
+import SkipLink from "@/components/site/SkipLink";
+import { CANON_COPY } from "@/constants/canon/copy";
 import { EMPTY_FILTER } from "@/constants/canon/filters";
+import { TITLE_CLASS } from "@/constants/canon/ui";
 import { ALL_FRANCHISES } from "@/constants/canon/views";
 import { useEntries } from "@/hooks/canon/use-entries";
 import { useHotkeys } from "@/hooks/canon/use-hotkeys";
@@ -21,11 +24,14 @@ import { usePrices } from "@/hooks/canon/use-prices";
 import type { Entry, Franchise } from "@/types/canon/canon";
 import type { SearchHit } from "@/types/canon/search";
 import type { FilterState, SortKey, SortState } from "@/types/canon/table";
+import type { UserEntries } from "@/types/canon/user";
 import { filterEntries } from "@/utils/canon/filter-entries";
 import { statsFor } from "@/utils/canon/franchise-stats";
 import { formatHash, parseHash } from "@/utils/canon/hash-view";
 import { sortEntries } from "@/utils/canon/sort-entries";
 import { toCsv } from "@/utils/canon/to-csv";
+import { wrapIndex } from "@/utils/canon/wrap-index";
+import { cn } from "@/utils/cn";
 
 const PRICE_BATCH = 60;
 
@@ -64,7 +70,18 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
   const [filter, setFilter] = useState<FilterState>(EMPTY_FILTER);
   const navInputRef = useRef<HTMLInputElement>(null);
 
-  const { entries: userEntries, setField, clearEntries } = useEntries();
+  const { entries: userEntries, setField, clearEntries, restoreEntries } = useEntries();
+  const clearedRef = useRef<UserEntries>({});
+
+  const onClearEntries = useCallback(() => {
+    clearedRef.current = userEntries;
+    clearEntries();
+  }, [userEntries, clearEntries]);
+
+  const onUndoClear = useCallback(() => restoreEntries(clearedRef.current), [restoreEntries]);
+
+  // The palette scrolls to its pick once; clearing the target stops a later remount re-scrolling.
+  const onFlashDone = useCallback(() => setFocusGameId(""), []);
 
   const franchise = useMemo(
     () => FRANCHISES.find((item) => item.id === activeId) ?? null,
@@ -159,7 +176,7 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
   const step = useCallback(
     (delta: number) => {
       const at = FRANCHISES.findIndex((item) => item.id === activeId);
-      const next = FRANCHISES[(at + delta + FRANCHISES.length) % FRANCHISES.length];
+      const next = FRANCHISES[wrapIndex(at, delta, FRANCHISES.length)];
       if (next !== undefined) openFranchise(next.id);
     },
     [FRANCHISES, activeId, openFranchise],
@@ -218,8 +235,9 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
 
   return (
     <div className="flex h-dvh flex-col text-[13px]">
+      <SkipLink />
       <AppHeader
-        crumb={gridView ? "" : (franchise?.name ?? "Every game")}
+        crumb={gridView ? "" : (franchise?.name ?? CANON_COPY.everyGame)}
         onHome={showGrid}
         onOpenNav={() => setNavOpen(true)}
         onOpenPalette={() => setPaletteOpen(true)}
@@ -232,16 +250,19 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
           {sidebar}
         </aside>
 
-        {navOpen ? (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
-            <Backdrop label="Close the franchise list" onClose={() => setNavOpen(false)} />
-            <div className="anim-slide-left relative h-full w-72 max-w-[85vw] bg-surface shadow-[var(--tone-cast)]">
-              {sidebar}
-            </div>
-          </div>
-        ) : null}
+        <div className="lg:hidden">
+          <ModalDialog
+            initialFocus="heading"
+            onClose={() => setNavOpen(false)}
+            open={navOpen}
+            title="Franchises"
+            variant="drawer"
+          >
+            {sidebar}
+          </ModalDialog>
+        </div>
 
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <main id="main" className="flex min-h-0 min-w-0 flex-1 flex-col">
           {gridView ? (
             <FranchiseGrid
               franchises={FRANCHISES}
@@ -252,6 +273,7 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
             />
           ) : (
             <>
+              {franchise === null ? <h1 className={cn(TITLE_CLASS, "shrink-0 border-line border-b px-3 py-3 text-[22px] text-ink")}>{CANON_COPY.everyGame}</h1> : null}
               {franchise === null || stats === null ? null : (
                 <FranchiseHead
                   activeArc={activeArc}
@@ -266,7 +288,7 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
                 <FilterControls filter={filter} onChange={onFilterChange} />
                 <ToolbarActions
                   filtersActive={filtersActive}
-                  onClearEntries={clearEntries}
+                  onClearEntries={onClearEntries}
                   onCopyCsv={onCopyCsv}
                   onRefreshPrices={onRefreshPrices}
                   onResetFilters={() => setFilter(EMPTY_FILTER)}
@@ -274,6 +296,7 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
                   priceStatus={priceStatus}
                   shown={rows.length}
                   total={scoped.length}
+                  onUndoClear={onUndoClear}
                   tracked={Object.keys(userEntries).length}
                 />
               </div>
@@ -283,6 +306,7 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
                   entries={rows}
                   focusGameId={focusGameId}
                   franchise={franchise}
+                  onFlashDone={onFlashDone}
                   onFieldChange={setField}
                   onOpenGame={setDetailId}
                   onResetFilters={() => setFilter(EMPTY_FILTER)}
@@ -297,19 +321,23 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
         </main>
       </div>
 
-      {paletteOpen ? (
-        <CommandPalette
-          franchises={FRANCHISES}
-          onClose={() => setPaletteOpen(false)}
-          onPick={onPick}
-        />
-      ) : null}
+      <ModalDialog
+        initialFocus="field"
+        onClose={() => setPaletteOpen(false)}
+        open={paletteOpen}
+        title="Jump to a franchise or game"
+        variant="centre"
+      >
+        <CommandPalette franchises={FRANCHISES} onPick={onPick} />
+      </ModalDialog>
 
-      {shortcutsOpen ? <ShortcutsDialog onClose={() => setShortcutsOpen(false)} /> : null}
+      <ShortcutsDialog onClose={() => setShortcutsOpen(false)} open={shortcutsOpen} />
 
-      {detail === undefined ? null : (
-        <GameDetail entry={detail} onClose={() => setDetailId("")} quote={prices[detail.game.id]} />
-      )}
+      <GameDetail
+        entry={detail}
+        onClose={() => setDetailId("")}
+        quote={detail === undefined ? undefined : prices[detail.game.id]}
+      />
     </div>
   );
 }

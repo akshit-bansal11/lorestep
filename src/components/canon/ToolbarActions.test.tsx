@@ -7,6 +7,7 @@ interface Overrides {
   tracked?: number;
   filtersActive?: boolean;
   onClearEntries?: () => void;
+  onUndoClear?: () => void;
   onRefreshPrices?: () => void;
 }
 
@@ -14,6 +15,7 @@ function renderToolbar({
   tracked = 0,
   filtersActive = false,
   onClearEntries = vi.fn(),
+  onUndoClear = vi.fn(),
   onRefreshPrices = vi.fn(),
 }: Overrides = {}) {
   return render(
@@ -23,6 +25,7 @@ function renderToolbar({
       onCopyCsv={vi.fn(() => Promise.resolve(true))}
       onRefreshPrices={onRefreshPrices}
       onResetFilters={vi.fn()}
+      onUndoClear={onUndoClear}
       priceMessage=""
       priceStatus="idle"
       shown={5}
@@ -70,7 +73,7 @@ describe("ToolbarActions", () => {
     await user.click(button("Clear tracking"));
 
     expect(onClearEntries).not.toHaveBeenCalled();
-    expect(button("Confirm wipe")).toBeTruthy();
+    expect(button("Wipe all 3 tracked games?")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Clear tracking" })).toBeNull();
   });
 
@@ -80,11 +83,25 @@ describe("ToolbarActions", () => {
     renderToolbar({ tracked: 3, onClearEntries });
 
     await user.click(button("Clear tracking"));
-    await user.click(button("Confirm wipe"));
+    await user.click(button("Wipe all 3 tracked games?"));
 
     expect(onClearEntries).toHaveBeenCalledTimes(1);
     expect(button("Clear tracking")).toBeTruthy();
   });
+
+  it("offers Undo with the count after a wipe", async () => {
+    const user = userEvent.setup();
+    const onUndoClear = vi.fn();
+    renderToolbar({ tracked: 3, onUndoClear });
+
+    await user.click(button("Clear tracking"));
+    await user.click(button("Wipe all 3 tracked games?"));
+    await user.click(button("Undo: restore 3 tracked games"));
+
+    expect(onUndoClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Undo: restore 3 tracked games" })).toBeNull();
+  });
+
   it("labels the refresh button Update data and runs it on click", async () => {
     const onRefreshPrices = vi.fn();
     renderToolbar({ onRefreshPrices });

@@ -1,48 +1,29 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Backdrop from "@/components/canon/Backdrop";
 import HotkeyList from "@/components/canon/HotkeyList";
+import ModalDialog from "@/components/log/ModalDialog";
 import { CONTROL_CLASS } from "@/constants/canon/ui";
 import { cn } from "@/utils/cn";
 
 interface ShortcutsDialogProps {
+  open: boolean;
   onClose: () => void;
 }
 
-export default function ShortcutsDialog({ onClose }: ShortcutsDialogProps) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-
+export default function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <Backdrop label="Close the shortcut list" onClose={onClose} />
+    <ModalDialog
+      initialFocus="heading"
+      onClose={onClose}
+      open={open}
+      title="Keyboard shortcuts"
+      variant="centre"
+    >
+      <HotkeyList />
 
-      <div
-        aria-label="Keyboard shortcuts"
-        aria-modal="true"
-        className={cn(
-          "anim-lift relative w-full max-w-sm rounded-overlay",
-          "bg-surface p-4 shadow-[var(--tone-cast)]",
-        )}
-        role="dialog"
-      >
-        <h2 className="mb-3 font-medium text-[14px] text-ink">Keyboard shortcuts</h2>
-
-        <HotkeyList />
-
-        <button
-          className={cn(CONTROL_CLASS, "mt-4 w-full")}
-          onClick={onClose}
-          ref={closeRef}
-          type="button"
-        >
-          Close
-        </button>
-      </div>
-    </div>
+      <button className={cn(CONTROL_CLASS, "w-full")} onClick={onClose} type="button">
+        Close
+      </button>
+    </ModalDialog>
   );
 }

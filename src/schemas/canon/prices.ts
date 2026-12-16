@@ -10,3 +10,16 @@ export const pricesBodySchema = z.object({
     .min(1)
     .max(PRICES_MAX_GAMES),
 });
+
+const priceQuoteSchema = z.object({
+  amount: z.number(),
+  currency: z.string(),
+  shop: z.string(),
+  cut: z.number(),
+  url: z.string(),
+});
+
+/** `POST /api/prices` 200 body: `{ data: { prices } }`, keyed by catalog id. */
+export const pricesResponseSchema = z.object({
+  data: z.object({ prices: z.record(z.string(), priceQuoteSchema) }),
+});

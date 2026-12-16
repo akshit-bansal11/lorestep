@@ -53,7 +53,7 @@
   --dur-1: calc(90ms * var(--motion-scale));
   --dur-2: calc(160ms * var(--motion-scale));
   --dur-3: calc(260ms * var(--motion-scale));
-  --dur-4: calc(420ms * var(--motion-scale));
+  --dur-4: calc(400ms * var(--motion-scale));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -276,13 +276,6 @@ pre {
 
 .anim-pulse {
   animation: pulse-soft 1.4s var(--ease-in-out) infinite;
-}
-
-/* Row entrance stagger. The delay is capped by only tagging the first screenful
-   of rows — a 700-row table would otherwise take 40 seconds to finish arriving. */
-.stagger > * {
-  animation: rise var(--dur-3) var(--ease-out) both;
-  animation-delay: calc(var(--row-index, 0) * 14ms * var(--motion-scale));
 }
 
 .skeleton {

@@ -9,11 +9,10 @@ import { cn } from "@/utils/cn";
 interface FranchiseCardProps {
   franchise: Franchise;
   stats: FranchiseStats;
-  index: number;
   onSelect: (franchiseId: string) => void;
 }
 
-export default function FranchiseCard({ franchise, stats, index, onSelect }: FranchiseCardProps) {
+export default function FranchiseCard({ franchise, stats, onSelect }: FranchiseCardProps) {
   const years = franchise.games.map((game) => game.year);
   const first = Math.min(...years);
   const last = Math.max(...years);
@@ -27,7 +26,6 @@ export default function FranchiseCard({ franchise, stats, index, onSelect }: Fra
         "active:translate-y-0 motion-reduce:hover:translate-y-0",
       )}
       onClick={() => onSelect(franchise.id)}
-      style={{ "--row-index": index }}
       type="button"
     >
       <span className="flex items-baseline gap-2">
