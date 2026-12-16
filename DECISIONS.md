@@ -586,3 +586,17 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
   so unmarked rows cannot hold the head of the queue.
 - Revisit when: the owner wants a way to change an entry's kind on the site (then the guard can
   relax), or the candidate sort shows up in slow queries.
+
+## 2026-12-16 Credential and per-email auth limits fail closed
+
+- Context: server audit, BE-07. Every limiter failed open (2026-11-08 entry), so a `rate_limits`
+  outage removed the brute-force ceiling on sign-in and the mail cap on password reset.
+- Options: keep failing open everywhere; fail closed everywhere; fail closed only for the
+  credential (`auth:<path>:<ip>`) and per-email buckets.
+- Choice: only those buckets (`failClosed` on their `RATE_LIMITS` entries): 503 `unavailable`
+  while the store is down. The default `auth:<ip>` bucket, `get-session` and every per-user API
+  limit still fail open (BE-06), so a store outage blocks sign-in and reset only, which need the
+  database anyway.
+- Consequence: a `rate_limits` outage stops every auth POST except sign-out and `oauth2/consent`
+  (sign-in, sign-up, social start, reset, `oauth2/continue`); the signed-in app keeps working.
+- Revisit when: the limiter moves off the app database.

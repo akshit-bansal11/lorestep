@@ -31,6 +31,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Deferred
 
+- No script CSP (SEC-15): `next.config.ts` sends only `frame-ancestors 'none'` plus HSTS, nosniff,
+  Referrer-Policy and Permissions-Policy. A nonce-based `script-src` needs a per-request nonce set
+  in the proxy and read by every inline script, and pages rendering per request. Closes when the
+  proxy sets a nonce CSP and the pages pass with it enforced.
 - CI and `migrate.yml` run Node 24, whose support ended 2026-10-20 (CI-D03 wants 26). Out of M1's
   scope. Closes when every workflow's `node-version` is an Active LTS release.
 - DB-22 plans for migration 0002 are UNVERIFIED: the expected `EXPLAIN` shape of the hot queries

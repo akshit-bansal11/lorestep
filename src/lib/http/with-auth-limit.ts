@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import {
+  AUTH_BODY_BYTES,
   AUTH_EMAIL_LIMITED_PATHS,
   AUTH_NON_CREDENTIAL_PATHS,
   AUTH_PROXY_PATHS,
@@ -10,6 +11,7 @@ import { RATE_LIMITS } from "@/constants/http/rate-limits";
 import { clientIp } from "@/lib/http/client-ip";
 import { enforceRateLimit } from "@/lib/http/enforce-rate-limit";
 import { HttpError } from "@/lib/http/http-error";
+import { readText } from "@/lib/http/read-text";
 import { fail } from "@/lib/http/respond";
 import type { AuthRouteHandler } from "@/types/auth/auth";
 
@@ -54,7 +56,7 @@ export async function readEmailBody(request: Request): Promise<{ hash: string; b
   }
   // A clone: the original request (its body unread, byte-identical to this one) is what is
   // forwarded, because Neon's Next handler needs the NextRequest itself, not a rebuilt Request.
-  const body = await request.clone().text();
+  const body = await readText(request.clone(), AUTH_BODY_BYTES);
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
@@ -78,7 +80,9 @@ export async function readEmailBody(request: Request): Promise<{ hash: string; b
  * the brute-force ceiling: 40/h for sign-in, 5/h for reset, which sends mail). The path is in
  * both keys, so a sign-in lockout never blocks a reset.
  * The original request is forwarded unchanged (its body is the one validated, read from a
- * clone). 429 past any cap, 403 when the IP cannot be resolved.
+ * clone). 429 past any cap, 403 when the IP cannot be resolved. The credential and email buckets
+ * fail closed (503) while the limiter store is down. GET `get-session` counts in
+ * `auth:session:<ip>` when the IP resolves (fail open, like the default bucket).
  */
 export function withAuthLimit(handler: AuthRouteHandler): AuthRouteHandler {
   return async (request, context) => {
@@ -89,8 +93,11 @@ export function withAuthLimit(handler: AuthRouteHandler): AuthRouteHandler {
       if (!allowed.includes(path) || segments.join("/") !== path) {
         throw new HttpError(404, "not_found", "Not found.");
       }
+      const ip = clientIp(request.headers);
+      if (request.method === "GET" && ip !== null) {
+        await enforceRateLimit(`auth:session:${ip}`, RATE_LIMITS.authSession);
+      }
       if (request.method === "POST") {
-        const ip = clientIp(request.headers);
         if (ip === null) {
           throw new HttpError(403, "ip_unresolved", "This request could not be attributed.");
         }

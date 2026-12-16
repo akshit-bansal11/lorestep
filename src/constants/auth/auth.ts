@@ -39,6 +39,9 @@ export const AUTH_EMAIL_LIMITED_PATHS: readonly string[] = [
   "request-password-reset",
 ];
 
+/** Largest body `readEmailBody` reads from an email-limited POST before answering 413 (API-08). */
+export const AUTH_BODY_BYTES = 8192;
+
 /** Characters a decoded auth path segment may never contain (traversal and double encoding). */
 export const AUTH_SEGMENT_FORBIDDEN = /[/\\%]/;
 

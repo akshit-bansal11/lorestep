@@ -81,8 +81,10 @@ describe("rateLimit", () => {
 
     await expect(rateLimit("ip:203.0.113.7", 3, 60, NOW)).resolves.toMatchObject({
       allowed: true,
+      unavailable: true,
     });
     expect(warn).toHaveBeenCalledOnce();
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("203.0.113.7");
   });
 });
 

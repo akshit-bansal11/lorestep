@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
+import { pgErrorCode } from "@/lib/db/pg-error-code";
 import { rateLimits } from "@/lib/db/schema";
 import type { RateLimitResult } from "@/types/http/http";
 
@@ -34,7 +35,9 @@ export function userBucketNeedle(userId: string): string {
  * overrides BACKEND-SPEC BE-10's token bucket; DECISIONS.md). The window length is part of the
  * bucket key so two limits on one bucket never share a row.
  *
- * Fails OPEN (BE-06): if the store is unreachable the request is allowed and the outage logged.
+ * Fails OPEN (BE-06): if the store is unreachable the request is allowed, flagged `unavailable` (so
+ * `enforceRateLimit` can fail closed for credential buckets, BE-07) and the outage logged with the
+ * bucket prefix and SQLSTATE only: the rest of the key is a client IP or user id (BE-22).
  */
 export async function rateLimit(
   bucket: string,
@@ -58,7 +61,10 @@ export async function rateLimit(
       .returning({ count: rateLimits.count });
     return { allowed: row !== undefined && row.count <= limit, retryAfterSec };
   } catch (error) {
-    console.warn(`Rate limiter unreachable; ${bucket} allowed (fail open)`, error);
-    return { allowed: true, retryAfterSec };
+    console.warn("Rate limiter unreachable", {
+      bucket: bucket.split(":")[0],
+      code: pgErrorCode(error),
+    });
+    return { allowed: true, retryAfterSec, unavailable: true };
   }
 }
