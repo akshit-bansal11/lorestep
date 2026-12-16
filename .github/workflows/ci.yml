@@ -173,3 +173,15 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  # The single check the branch rules require. It fails if any job above failed
+  # or was cancelled; a skipped job (the build on pull requests) counts as passed.
+  result:
+    name: CI result
+    runs-on: ubuntu-latest
+    needs: [check, extension, build, e2e]
+    if: ${{ always() }}
+    steps:
+      - name: Fail if any job failed or was cancelled
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
