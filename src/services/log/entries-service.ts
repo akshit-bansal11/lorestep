@@ -19,6 +19,7 @@ import type {
 } from "@/types/log/entry";
 import { decodeCursor, encodeCursor } from "@/utils/log/entry-cursor";
 import { cleanTitle, normTitle } from "@/utils/log/norm-title";
+import { truncate } from "@/utils/truncate";
 
 /*
  * Every query names `user_id` in the same WHERE as the record id (SEC-01/02), so a foreign id reads
@@ -217,7 +218,7 @@ export async function setGameEntry(
   return createEntry(userId, {
     kind: "game",
     gameId,
-    title: cleanTitle(game.title).slice(0, ENTRY_LIMITS.title) || gameId,
+    title: truncate(cleanTitle(game.title), ENTRY_LIMITS.title) || gameId,
     ...state,
     device,
     storefront,

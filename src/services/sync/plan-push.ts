@@ -3,6 +3,7 @@ import { SYNC_LIMITS } from "@/constants/sync/sync";
 import { kindForNew, matchEntry } from "@/services/sync/match-entry";
 import type { PushPlan, SyncCandidate, SyncLink, SyncMark } from "@/types/sync/sync";
 import { normTitle } from "@/utils/log/norm-title";
+import { truncate } from "@/utils/truncate";
 
 const linkKey = (platform: string, platformId: string) => `${platform}:${platformId}`;
 
@@ -62,7 +63,7 @@ export function planPush(
         type: "create",
         id: entry.id,
         kind,
-        title: mark.title.slice(0, ENTRY_LIMITS.title),
+        title: truncate(mark.title, ENTRY_LIMITS.title),
         titleNorm,
         year: entry.year,
         status: mark.status,

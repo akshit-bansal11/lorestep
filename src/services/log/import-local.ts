@@ -7,6 +7,7 @@ import { HttpError } from "@/lib/http/http-error";
 import { toCanonical } from "@/mappers/log/status-mapper";
 import type { CatalogGame, ImportResult, ImportRow, LocalMarks } from "@/types/log/import";
 import { cleanTitle, normTitle } from "@/utils/log/norm-title";
+import { truncate } from "@/utils/truncate";
 
 /**
  * Local marks -> insert rows, through the status mapper so the stored `(status, shelf)` is exactly
@@ -17,7 +18,7 @@ export function toImportRows(marks: LocalMarks, catalog: readonly CatalogGame[])
   return Object.entries(marks).flatMap(([gameId, mark]) => {
     const raw = titles.get(gameId);
     if (raw === undefined) return [];
-    const title = cleanTitle(raw).slice(0, ENTRY_LIMITS.title) || gameId;
+    const title = truncate(cleanTitle(raw), ENTRY_LIMITS.title) || gameId;
     return [
       {
         game_id: gameId,
