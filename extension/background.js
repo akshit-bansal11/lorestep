@@ -63,10 +63,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
   if (msg?.type === "lorestep:signout") {
     // Token first (auth.signOut), then every sync:* key; the marks themselves stay.
-    auth.signOut().then(async (r) => {
-      await sync.purge();
-      reply(r);
-    });
+    auth
+      .signOut()
+      .then(async (r) => {
+        await sync.purge();
+        reply(r);
+      })
+      .catch((e) => reply({ ok: false, error: String(e?.message || e) }));
     return true;
   }
   if (msg?.type === "lorestep:sync-now") {
