@@ -37,7 +37,7 @@ export default function FilterControls({ filter, onChange }: FilterControlsProps
 
       <OptionSelect
         className="w-28"
-        label={`Filter by ${TIER_FIELD_LABEL}`}
+        label="Filter by skip tier"
         onChange={(tier) => onChange({ tier })}
         options={TIER_OPTIONS}
         placeholder={TIER_FIELD_LABEL}
