@@ -4,6 +4,17 @@ import { useChunked } from "@/hooks/canon/use-chunked";
 
 const rows = (n: number) => Array.from({ length: n }, (_, i) => i);
 
+// Each chunk's timer is scheduled by the effect after the previous chunk commits, so one task runs
+// per act() call; runAllTimers inside a single act() would only ever see the first one.
+const nextTask = () =>
+  act(() => {
+    vi.runOnlyPendingTimers();
+  });
+
+const revealAll = (more: () => boolean) => {
+  for (let i = 0; i < 20 && more(); i++) nextTask();
+};
+
 describe("useChunked", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
@@ -12,9 +23,9 @@ describe("useChunked", () => {
     const items = rows(5);
     const { result } = renderHook(() => useChunked(items, 2, "k"));
     expect(result.current[0]).toHaveLength(2);
-    act(() => {
-      vi.runAllTimers();
-    });
+    nextTask();
+    expect(result.current[0]).toHaveLength(4);
+    nextTask();
     expect(result.current[0]).toHaveLength(5);
     expect(result.current[1]).toBe(false);
   });
@@ -23,9 +34,8 @@ describe("useChunked", () => {
     const { result, rerender } = renderHook(({ items }) => useChunked(items, 2, "same"), {
       initialProps: { items: rows(5) },
     });
-    act(() => {
-      vi.runAllTimers();
-    });
+    revealAll(() => result.current[1]);
+    expect(result.current[0]).toHaveLength(5);
     rerender({ items: rows(5) });
     expect(result.current[0]).toHaveLength(5);
   });
@@ -34,9 +44,7 @@ describe("useChunked", () => {
     const { result, rerender } = renderHook(({ key }) => useChunked(rows(5), 2, key), {
       initialProps: { key: "a" },
     });
-    act(() => {
-      vi.runAllTimers();
-    });
+    revealAll(() => result.current[1]);
     rerender({ key: "b" });
     expect(result.current[0]).toHaveLength(2);
   });
