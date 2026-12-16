@@ -10,6 +10,7 @@ import {
 } from "@/constants/log/entries";
 import { CANONICAL_STATUSES, LIBRARY_STATUSES, SHELVES } from "@/constants/log/statuses";
 import { MEDIA_KINDS } from "@/constants/metadata/metadata";
+import { httpsUrl } from "@/schemas/https-url";
 import { isValidOption } from "@/utils/canon/entry-options";
 import { cleanTitle } from "@/utils/log/norm-title";
 
@@ -55,10 +56,7 @@ const entryFields = z.strictObject({
       id: z.string().min(1).max(ENTRY_LIMITS.extId),
     })
     .nullable(),
-  imageUrl: z
-    .url({ protocol: /^https$/ })
-    .max(ENTRY_LIMITS.imageUrl)
-    .nullable(),
+  imageUrl: httpsUrl(ENTRY_LIMITS.imageUrl).nullable(),
   startedAt: instant,
   completedAt: instant,
 });
