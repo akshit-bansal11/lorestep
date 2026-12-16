@@ -38,6 +38,12 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Commits pushed by `format-fix.yml` and `lockfile.yml` use `GITHUB_TOKEN`, so they start no CI run
   (GitHub rule). Re-run CI by hand or push an empty commit; a PAT would lift it and is not wanted.
   Closes when accepted or a GitHub App token is chosen.
+- Dependency graph is off, so ci.yml's "Dependency review" job fails ("not supported on this
+  repository") and holds `ci-ok` red. Owner step: turn on Dependency graph at
+  https://github.com/akshit-bansal11/lorestep/settings/security_analysis. Closes when that job is green.
+- `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
+  GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
+  gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
 
 ## Deferred
 
