@@ -49,7 +49,10 @@ function ConfirmBody({ name, count, onClose, onConfirm, onDeleted }: ConfirmBody
       <p className="text-[13px] text-muted">
         {copy.onList.replace(
           "{count}",
-          (count === 1 ? LISTS_COPY.count.one : LISTS_COPY.count.other).replace("{n}", String(count)),
+          (count === 1 ? LISTS_COPY.count.one : LISTS_COPY.count.other).replace(
+            "{n}",
+            String(count),
+          ),
         )}{" "}
         {copy.body}
       </p>
@@ -72,7 +75,12 @@ function ConfirmBody({ name, count, onClose, onConfirm, onDeleted }: ConfirmBody
         <button className={LOG_SECONDARY_CLASS} onClick={onClose} type="button">
           {LISTS_COPY.form.cancel}
         </button>
-        <button className={LOG_DANGER_CLASS} disabled={working || typed.trim() !== name} onClick={confirm} type="button">
+        <button
+          className={LOG_DANGER_CLASS}
+          disabled={working || typed.trim() !== name}
+          onClick={confirm}
+          type="button"
+        >
           {copy.confirm}
           <span className="sr-only"> {name}</span>
         </button>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HotkeyList from "@/components/canon/HotkeyList";
 import ProseSection from "@/components/site/ProseSection";
-import { HOME_WAYS } from "@/constants/home/copy";
 import { STATUSES } from "@/constants/canon/statuses";
 import { TIER_OPTIONS } from "@/constants/canon/tiers";
 import {
@@ -13,6 +12,7 @@ import {
   TEXT_LINK_CLASS,
 } from "@/constants/canon/ui";
 import { DOCS_SECTIONS } from "@/constants/docs/sections";
+import { HOME_WAYS } from "@/constants/home/copy";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
 

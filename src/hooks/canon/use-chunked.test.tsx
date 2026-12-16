@@ -20,10 +20,9 @@ describe("useChunked", () => {
   });
 
   it("keeps the revealed rows when only the array identity changes", () => {
-    const { result, rerender } = renderHook(
-      ({ items }) => useChunked(items, 2, "same"),
-      { initialProps: { items: rows(5) } },
-    );
+    const { result, rerender } = renderHook(({ items }) => useChunked(items, 2, "same"), {
+      initialProps: { items: rows(5) },
+    });
     act(() => {
       vi.runAllTimers();
     });
@@ -32,10 +31,9 @@ describe("useChunked", () => {
   });
 
   it("collapses to the first chunk when the reset key changes", () => {
-    const { result, rerender } = renderHook(
-      ({ key }) => useChunked(rows(5), 2, key),
-      { initialProps: { key: "a" } },
-    );
+    const { result, rerender } = renderHook(({ key }) => useChunked(rows(5), 2, key), {
+      initialProps: { key: "a" },
+    });
     act(() => {
       vi.runAllTimers();
     });

@@ -50,7 +50,15 @@ interface EditorFormProps {
 }
 
 /** The form lives apart so its draft starts fresh from the entry each time the drawer opens. */
-function EditorForm({ entry, dirtyRef, asking, onAsk, onClose, onSave, onDelete }: EditorFormProps) {
+function EditorForm({
+  entry,
+  dirtyRef,
+  asking,
+  onAsk,
+  onClose,
+  onSave,
+  onDelete,
+}: EditorFormProps) {
   const [draft, setDraft] = useState<EntryDraft>(() => draftFromEntry(entry));
   const [errors, setErrors] = useState(() => validateDraft(entry, draft));
   const [shown, setShown] = useState(false);
@@ -196,12 +204,7 @@ function EditorForm({ entry, dirtyRef, asking, onAsk, onClose, onSave, onDelete 
       </div>
 
       <div className="mt-2 border-line border-t pt-4">
-        <button
-          className={LOG_DANGER_CLASS}
-          disabled={saving}
-          onClick={destroy}
-          type="button"
-        >
+        <button className={LOG_DANGER_CLASS} disabled={saving} onClick={destroy} type="button">
           {copy.delete}
         </button>
       </div>

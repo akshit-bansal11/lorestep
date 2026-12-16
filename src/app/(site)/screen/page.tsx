@@ -7,8 +7,7 @@ import { cn } from "@/utils/cn";
 export const revalidate = 3600;
 
 const TITLE = "Movies & Series — Lorestep";
-const DESCRIPTION =
-  "Watch orders across films and series, in in-universe chronology.";
+const DESCRIPTION = "Watch orders across films and series, in in-universe chronology.";
 
 export const metadata: Metadata = {
   title: TITLE,

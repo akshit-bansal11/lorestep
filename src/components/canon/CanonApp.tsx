@@ -273,7 +273,16 @@ export default function CanonApp({ franchises: FRANCHISES }: CanonAppProps) {
             />
           ) : (
             <>
-              {franchise === null ? <h1 className={cn(TITLE_CLASS, "shrink-0 border-line border-b px-3 py-3 text-[22px] text-ink")}>{CANON_COPY.everyGame}</h1> : null}
+              {franchise === null ? (
+                <h1
+                  className={cn(
+                    TITLE_CLASS,
+                    "shrink-0 border-line border-b px-3 py-3 text-[22px] text-ink",
+                  )}
+                >
+                  {CANON_COPY.everyGame}
+                </h1>
+              ) : null}
               {franchise === null || stats === null ? null : (
                 <FranchiseHead
                   activeArc={activeArc}

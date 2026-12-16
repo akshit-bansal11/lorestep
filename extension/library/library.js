@@ -184,7 +184,10 @@
     $("match").checked = D.store.settings().match;
 
     if (focusKey) list.querySelector(`.row[data-key="${CSS.escape(focusKey)}"] select`)?.focus();
-    if (focusFilter) $("tabs").querySelector(`[data-filter="${CSS.escape(focusFilter)}"]`)?.focus();
+    if (focusFilter)
+      $("tabs")
+        .querySelector(`[data-filter="${CSS.escape(focusFilter)}"]`)
+        ?.focus();
   }
 
   $("tabs").addEventListener("click", (e) => {

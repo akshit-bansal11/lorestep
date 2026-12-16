@@ -46,17 +46,17 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
         className={cn("m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0", !mounted && "invisible")}
         inert={!mounted}
       >
-          {franchises.map((candidate) => (
-            <button
-              key={candidate.id}
-              type="button"
-              aria-pressed={candidate.id === franchise.id}
-              onClick={() => setFranchiseId(candidate.id)}
-              className={cn(DEMO_TOGGLE_CLASS, "bg-raise")}
-            >
-              {candidate.name}
-            </button>
-          ))}
+        {franchises.map((candidate) => (
+          <button
+            key={candidate.id}
+            type="button"
+            aria-pressed={candidate.id === franchise.id}
+            onClick={() => setFranchiseId(candidate.id)}
+            className={cn(DEMO_TOGGLE_CLASS, "bg-raise")}
+          >
+            {candidate.name}
+          </button>
+        ))}
       </fieldset>
 
       <div className="mt-5 mb-3.5 flex flex-wrap items-end justify-between gap-4">
@@ -77,17 +77,17 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
           )}
           inert={!mounted}
         >
-            {DEMO_ORDER_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={option === order}
-                onClick={() => setOrder(option)}
-                className={DEMO_TOGGLE_CLASS}
-              >
-                {DEMO_ORDER_LABEL[option]}
-              </button>
-            ))}
+          {DEMO_ORDER_OPTIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === order}
+              onClick={() => setOrder(option)}
+              className={DEMO_TOGGLE_CLASS}
+            >
+              {DEMO_ORDER_LABEL[option]}
+            </button>
+          ))}
         </fieldset>
       </div>
 

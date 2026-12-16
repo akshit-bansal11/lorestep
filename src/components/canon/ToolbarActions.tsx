@@ -138,10 +138,18 @@ export default function ToolbarActions({
         Click to fetch latest accurate data
       </span>
 
-      <span className="max-w-64 truncate px-1 text-[11px] text-faint" role="status" title={priceMessage}>
+      <span
+        className="max-w-64 truncate px-1 text-[11px] text-faint"
+        role="status"
+        title={priceMessage}
+      >
         {priceStatus === "error" ? "" : priceMessage}
       </span>
-      <span className="max-w-64 truncate px-1 text-[11px] text-danger" role="alert" title={priceMessage}>
+      <span
+        className="max-w-64 truncate px-1 text-[11px] text-danger"
+        role="alert"
+        title={priceMessage}
+      >
         {priceStatus === "error" ? priceMessage : ""}
       </span>
 

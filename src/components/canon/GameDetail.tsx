@@ -43,7 +43,9 @@ export default function GameDetail({ entry, quote, onClose }: GameDetailProps) {
       title={entry?.game.title ?? ""}
       variant="drawer"
     >
-      {entry === undefined ? null : <GameDetailBody entry={entry} onClose={onClose} quote={quote} />}
+      {entry === undefined ? null : (
+        <GameDetailBody entry={entry} onClose={onClose} quote={quote} />
+      )}
     </ModalDialog>
   );
 }
@@ -73,76 +75,76 @@ function GameDetailBody({
       </p>
 
       <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-        <Field label="Released" value={String(game.year)} />
-        <Field label="Length" value={game.hours === null ? "Unknown" : `${game.hours}h`} />
-        <Field label="Best version" value={game.version} />
-        <Field label="Runs on" value={game.platform} />
-        <Field label="Where" value={game.storefront} />
-        <Field label={TIER_FIELD_LABEL} value={TIER_LABEL[game.tier]} />
-        <Field label="List price" value={game.msrp} />
-        <Field label="Best now" value={priceLine(quote)} />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          <Field label="Released" value={String(game.year)} />
+          <Field label="Length" value={game.hours === null ? "Unknown" : `${game.hours}h`} />
+          <Field label="Best version" value={game.version} />
+          <Field label="Runs on" value={game.platform} />
+          <Field label="Where" value={game.storefront} />
+          <Field label={TIER_FIELD_LABEL} value={TIER_LABEL[game.tier]} />
+          <Field label="List price" value={game.msrp} />
+          <Field label="Best now" value={priceLine(quote)} />
+        </div>
+
+        <section className="flex flex-col gap-1.5">
+          <h3 className="text-[11px] text-faint">Why here</h3>
+          <p className="text-[12px] text-muted leading-relaxed">{game.note}</p>
+        </section>
+
+        {genres.length === 0 ? null : (
+          <section className="flex flex-col gap-1.5">
+            <h3 className="text-[11px] text-faint">Genres</h3>
+            <p className="text-[12px] text-muted">{genres.join(" · ")}</p>
+          </section>
+        )}
+
+        {game.editions.length === 0 ? null : (
+          <section className="flex flex-col gap-2">
+            <h3 className="text-[11px] text-faint">Editions</h3>
+            <ul className="flex flex-col gap-2">
+              {game.editions.map((edition) => (
+                <li
+                  className={cn(
+                    "rounded-card p-2.5",
+                    edition.recommended ? "bg-raise" : "bg-canvas",
+                  )}
+                  key={`${edition.name}-${edition.year}`}
+                >
+                  <span className="flex items-baseline gap-2">
+                    <span
+                      className={cn(
+                        "flex-1 text-[12px]",
+                        edition.recommended ? "text-ink" : "text-muted",
+                      )}
+                    >
+                      {edition.recommended ? "✓ " : ""}
+                      {edition.name}
+                    </span>
+                    <span className="text-[10px] text-faint tabular-nums">{edition.year}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-faint leading-relaxed">
+                    {edition.platforms} — {edition.note}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
-      <section className="flex flex-col gap-1.5">
-        <h3 className="text-[11px] text-faint">Why here</h3>
-        <p className="text-[12px] text-muted leading-relaxed">{game.note}</p>
-      </section>
-
-      {genres.length === 0 ? null : (
-        <section className="flex flex-col gap-1.5">
-          <h3 className="text-[11px] text-faint">Genres</h3>
-          <p className="text-[12px] text-muted">{genres.join(" · ")}</p>
-        </section>
-      )}
-
-      {game.editions.length === 0 ? null : (
-        <section className="flex flex-col gap-2">
-          <h3 className="text-[11px] text-faint">Editions</h3>
-          <ul className="flex flex-col gap-2">
-            {game.editions.map((edition) => (
-              <li
-                className={cn(
-                  "rounded-card p-2.5",
-                  edition.recommended ? "bg-raise" : "bg-canvas",
-                )}
-                key={`${edition.name}-${edition.year}`}
-              >
-                <span className="flex items-baseline gap-2">
-                  <span
-                    className={cn(
-                      "flex-1 text-[12px]",
-                      edition.recommended ? "text-ink" : "text-muted",
-                    )}
-                  >
-                    {edition.recommended ? "✓ " : ""}
-                    {edition.name}
-                  </span>
-                  <span className="text-[10px] text-faint tabular-nums">{edition.year}</span>
-                </span>
-                <span className="mt-0.5 block text-[11px] text-faint leading-relaxed">
-                  {edition.platforms} — {edition.note}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
-
-    <footer className="flex flex-col gap-2 border-line border-t pt-3">
-      <a
-        className={cn(CONTROL_CLASS, "flex items-center justify-center")}
-        href={quote?.url === undefined || quote.url === "" ? storeUrl(game) : quote.url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        Open on {quote?.shop ?? game.storefront} ↗
-      </a>
-      <button className={cn(CONTROL_CLASS, "w-full")} onClick={onClose} type="button">
-        Close
-      </button>
-    </footer>
+      <footer className="flex flex-col gap-2 border-line border-t pt-3">
+        <a
+          className={cn(CONTROL_CLASS, "flex items-center justify-center")}
+          href={quote?.url === undefined || quote.url === "" ? storeUrl(game) : quote.url}
+          rel="noreferrer"
+          target="_blank"
+        >
+          Open on {quote?.shop ?? game.storefront} ↗
+        </a>
+        <button className={cn(CONTROL_CLASS, "w-full")} onClick={onClose} type="button">
+          Close
+        </button>
+      </footer>
     </>
   );
 }
