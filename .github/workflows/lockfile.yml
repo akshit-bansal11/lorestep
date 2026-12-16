@@ -41,6 +41,10 @@ jobs:
           node-version: 24
       - name: Regenerate lockfile without running install scripts
         run: npm install --package-lock-only --ignore-scripts
+      # Non-breaking security fixes inside the ranges package.json allows. What needs a major upgrade is left
+      # for ci.yml's audit step to report, so this job never moves a major version on its own.
+      - name: Apply non-breaking audit fixes
+        run: npm audit fix --package-lock-only --ignore-scripts || echo "::notice::Some advisories need a major upgrade; ci.yml's audit step reports them."
       - name: Commit the lockfile to the branch
         shell: bash
         env:
