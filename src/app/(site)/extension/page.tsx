@@ -36,7 +36,7 @@ const ITEMS = [...EXTENSION_FEATURES, ...EXTENSION_LIBRARY_ITEMS];
 
 export default function Page() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" className="flex flex-1 flex-col">
       <section aria-labelledby="extension-title" className={SECTION_GAP_CLASS}>
         <div className={cn(PAGE_CLASS, "grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-24")}>
           <div className="flex flex-col gap-8">

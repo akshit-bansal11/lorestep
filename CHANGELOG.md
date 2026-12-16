@@ -24,6 +24,15 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Fixed
 
+- The games table no longer collapses to its first 60 rows when one status far down is edited, and the palette scroll no longer re-fires on later remounts.
+- The command palette, shortcuts list, game detail and mobile franchise list are real modal dialogs (focus kept inside, background inert, focus returned), and the palette is a labelled combobox with a visible focus ring.
+- A skip link and `id="main"` on every page; the active franchise is marked with `aria-current`; the "Every game" view has a heading.
+- Clearing all tracked games names the count and offers Undo; a failed CSV copy and price errors are announced.
+- Removing a title from a list can be undone; deleting a list shows its title count and asks for its name; the library entry editor stays open when a delete fails and asks before discarding unsaved edits.
+- The list add dialog keeps its search when you switch tabs, result buttons keep focus while an add is in flight, and the library search keeps the last rows while it reloads.
+- Prices are fetched through the shared API client and validated.
+- Stepping back with '[' from "Every game" lands on the last franchise, not the second to last.
+- Entrance stagger on data rows is gone, and the longest motion is 400ms.
 - The empty Books card on the home page faded its text to 60% opacity, below WCAG AA contrast. It is drawn with a dashed border instead.
 - On a phone, the games toolbar's filters could not wrap and pushed the whole page sideways.
 

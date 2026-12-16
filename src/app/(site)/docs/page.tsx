@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HotkeyList from "@/components/canon/HotkeyList";
 import ProseSection from "@/components/site/ProseSection";
+import { HOME_WAYS } from "@/constants/home/copy";
 import { STATUSES } from "@/constants/canon/statuses";
 import { TIER_OPTIONS } from "@/constants/canon/tiers";
 import {
@@ -33,6 +34,7 @@ export default function Page() {
     // Contents above the sections on a phone; a sticky sidebar beside them from
     // lg up, with the sections flowing into two columns from xl.
     <main
+      id="main"
       className={cn(
         PAGE_CLASS,
         "grid flex-1 grid-cols-1 content-start gap-12 py-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14 lg:py-24 2xl:grid-cols-[15rem_minmax(0,1fr)]",
@@ -56,8 +58,8 @@ export default function Page() {
       <div className="gap-x-14 xl:columns-2">
         <ProseSection className="mb-14 break-inside-avoid" id="using" title="Using the site">
           <p className={PROSE_CLASS}>
-            The home page lists three sections: Games, Movies &amp; Series, and Books. Books is
-            empty for now.
+            The home page offers three ways in: {HOME_WAYS.map((way) => way.title).join(", ")}. The
+            header also links to Games, and the footer to Books, which is empty for now.
           </p>
           <p className={PROSE_CLASS}>
             <strong className="font-medium text-ink">Games</strong> opens on a grid of every

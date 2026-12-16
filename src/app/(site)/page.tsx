@@ -35,7 +35,7 @@ export default async function Page() {
   const metalGear = franchises.find((franchise) => franchise.id === DEMO_NOTE_FRANCHISE_ID);
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" className="flex flex-1 flex-col">
       <HomeHero counts={counts} demo={<OrderDemo franchises={buildDemo(franchises)} />} />
       <FranchiseReel names={reelNames(franchises, screen)} />
       <ThreeWays counts={counts} />

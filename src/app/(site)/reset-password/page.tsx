@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 /** `ResetForm` reads the link's query string on the client, so the page itself stays prerendered. */
 export default function Page() {
   return (
-    <Suspense fallback={<main className="flex-1" />}>
+    <Suspense fallback={<main className="flex-1" id="main" />}>
       <ResetForm />
     </Suspense>
   );

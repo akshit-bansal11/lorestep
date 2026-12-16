@@ -22,7 +22,8 @@ import { releaseRank } from "@/utils/home/order-demo";
 
 /**
  * Story/release switch. The DOM stays in story order and each row moves by transform, so the
- * server render (and a visitor without JS) gets the first franchise in story order, no controls.
+ * server render (and a visitor without JS) gets the first franchise in story order, with the controls
+ * laid out but hidden and inert.
  */
 export default function OrderDemo({ franchises, className }: OrderDemoProps) {
   const mounted = useMounted();
@@ -38,11 +39,13 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
 
   return (
     <div className={cn("min-w-0 rounded-overlay bg-surface p-[clamp(18px,2vw,28px)]", className)}>
-      {mounted ? (
-        <fieldset
-          aria-label={DEMO_FRANCHISE_GROUP_LABEL}
-          className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0"
-        >
+      {/* Always laid out, hidden and inert until hydration, so the toggles appearing shifts nothing. */}
+      <fieldset
+        aria-hidden={!mounted}
+        aria-label={DEMO_FRANCHISE_GROUP_LABEL}
+        className={cn("m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0", !mounted && "invisible")}
+        inert={!mounted}
+      >
           {franchises.map((candidate) => (
             <button
               key={candidate.id}
@@ -54,8 +57,7 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
               {candidate.name}
             </button>
           ))}
-        </fieldset>
-      ) : null}
+      </fieldset>
 
       <div className="mt-5 mb-3.5 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -66,11 +68,15 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
             {DEMO_STATUS[order]}
           </p>
         </div>
-        {mounted ? (
-          <fieldset
-            aria-label={DEMO_ORDER_GROUP_LABEL}
-            className="m-0 inline-flex min-w-0 rounded-full border-0 bg-canvas p-1"
-          >
+        <fieldset
+          aria-hidden={!mounted}
+          aria-label={DEMO_ORDER_GROUP_LABEL}
+          className={cn(
+            "m-0 inline-flex min-w-0 rounded-full border-0 bg-canvas p-1",
+            !mounted && "invisible",
+          )}
+          inert={!mounted}
+        >
             {DEMO_ORDER_OPTIONS.map((option) => (
               <button
                 key={option}
@@ -82,8 +88,7 @@ export default function OrderDemo({ franchises, className }: OrderDemoProps) {
                 {DEMO_ORDER_LABEL[option]}
               </button>
             ))}
-          </fieldset>
-        ) : null}
+        </fieldset>
       </div>
 
       <ol className="relative" style={{ height: size * DEMO_ROW_HEIGHT }}>

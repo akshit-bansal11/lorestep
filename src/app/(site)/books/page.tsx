@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function Page() {
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col justify-center gap-5 py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col justify-center gap-5 py-16")}>
       <h1 className={PAGE_TITLE_CLASS}>Books</h1>
       <p className={PROSE_CLASS}>
         Reading orders for connected book series will live here. Nothing has been written yet — no

@@ -82,6 +82,14 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Like/dislike, per-item detail panels, and the extension showing a title's place in story order are planned and not built. Closes when each is built or dropped from the plan.
 - TMDB and IGDB keys are needed for synopses and posters. Closes when both are provisioned.
 
+- Library, lists and list-detail load their first page in a client effect (FE-07). Moving it to the
+  server needs the page to read the Neon Auth session and pass the first page down, plus a
+  loading and error contract change in `use-library`, `use-lists` and `use-list-detail`. Closes
+  when those pages receive server-fetched initial data.
+- Home order demo (`OrderDemo.tsx`) keeps its DOM in story order and moves rows by transform, so
+  the reading order for release order differs from the visual one. Closes when the DOM reorders
+  with a FLIP animation. (The toggles no longer shift layout on mount.)
+
 ## Accepted
 
 - Auth is Neon-managed (DECISIONS.md, "Neon Auth replaces Better-Auth"); these properties are

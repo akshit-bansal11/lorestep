@@ -20,7 +20,7 @@ export default async function Page() {
   const franchises = await listScreen();
 
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
       <header className="flex flex-col gap-3">
         <h1 className={PAGE_TITLE_CLASS}>Movies &amp; Series</h1>
         <p className={PROSE_CLASS}>

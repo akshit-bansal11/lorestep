@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-12 py-16 lg:py-24")}>
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-12 py-16 lg:py-24")}>
       <header className="flex flex-col gap-3">
         <h1 className={PAGE_TITLE_CLASS}>About Lorestep</h1>
         <p className={PROSE_CLASS}>
