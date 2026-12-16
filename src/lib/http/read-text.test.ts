@@ -18,7 +18,7 @@ function streamed(chunks: string[]): Request {
 
 describe("readText", () => {
   it("returns a body at or under the cap", async () => {
-    expect(await readText(streamed(["{\"a\":", "\"é\"}"]), 10)).toBe('{"a":"é"}');
+    expect(await readText(streamed(['{"a":', '"é"}']), 10)).toBe('{"a":"é"}');
   });
 
   it("returns an empty string for no body", async () => {
