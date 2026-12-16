@@ -7,10 +7,10 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 ### Added
 
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
-- **A header on every page**, with the logo, the sections, the current one marked, and the light/dark switch, which until now only existed in the games view.
+- **A header on every page**, with the logo, the sections, the current one marked.
 - **Issue forms** for a wrong or missing entry, a bug and a feature, and a pull request template. Blank issues are off, and security reports are pointed to a private advisory.
 - CONTRIBUTING gains a field-by-field guide to the data.
-- **Screenshots in the README**, in both themes, and a shorter README that leads with why story order matters. The developer material moves, intact, to `docs/DEVELOPMENT.md`, which the Docs page now links.
+- **Screenshots in the README**, and a shorter README that leads with why story order matters. The developer material moves, intact, to `docs/DEVELOPMENT.md`, which the Docs page now links.
 
 ### Changed
 
@@ -18,10 +18,9 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - **Dark only.** The site and Lorestep for Chrome 0.9.0 use Plotline's palette, with Big Shoulders Display, Gloock and Hanken Grotesk, and the light/dark switch is gone. The home page is rebuilt, and `/extension` is new.
 - **The site lives at lorestep.akshitbansal.dev.** Its canonical address, sitemap, `robots.txt` and link-preview card all name it, and is-it-canon.vercel.app redirects to it, path for path, whenever that host is attached to the project.
 - **Every page uses the width of the screen**, up to 1760px, rather than a 768px column. Wide screens fill with columns and grids instead of longer lines: the home page's headline sits beside its numbers, About flows into two or three columns, Docs gets a sticky contents sidebar with its sections in two columns, a chronology's notes sit beside their titles, and card grids grow to three, four or five across. Type steps up on large screens.
-- **A warm palette with one accent colour**, in both themes. The accent marks what is active, current or a link, and the focus ring is drawn in it.
+- **A warm palette with one accent colour**. The accent marks what is active, current or a link, and the focus ring is drawn in it.
 - **A new home page**: a headline and the two ways in, the dataset's counts up front, the three sections, and a three-step "how it works".
 - **Chronologies read as a timeline**: a rail through numbered stops that light up on hover, with placement notes set in from it.
-- The light/dark switch shows a sun or a moon rather than a half-filled circle.
 
 ### Fixed
 

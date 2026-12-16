@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // No page may be framed (clickjacking, notably the OAuth consent page's Allow button), plus the
-  // static hardening headers (SEC-15/16). A nonce script CSP is deferred (OPEN_ITEMS.md).
+  // static hardening headers (SEC-16). SEC-15 (script CSP) is NOT yet met: no nonce CSP is built
+  // (OPEN_ITEMS.md, Deferred).
   async headers() {
     return [
       {
