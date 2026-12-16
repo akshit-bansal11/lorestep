@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
+  // "./" resolves against metadataBase and the page path, so each page names itself.
+  alternates: { canonical: "./" },
   // No `url`: every page inherits this block, and a fixed one would point every
   // shared link's card at the home page.
   openGraph: {
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

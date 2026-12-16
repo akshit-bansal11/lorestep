@@ -38,6 +38,7 @@ export async function generateMetadata({
   return {
     title: `${franchise.title} — Lorestep`,
     description: franchise.description,
+    openGraph: { title: `${franchise.title} — Lorestep`, description: franchise.description },
   };
 }
 

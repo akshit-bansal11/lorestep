@@ -22,10 +22,14 @@ import { EXTENSION_SERVICES } from "@/constants/extension/services";
 import { EXTENSION_FEATURES } from "@/constants/home/extension-section";
 import { cn } from "@/utils/cn";
 
+const TITLE = "Lorestep for Chrome";
+const DESCRIPTION =
+  "Mark what you watch on Netflix, Prime Video, JioHotstar, ZEE5, HBO Max and Crunchyroll. Works without an account and syncs to your Lorestep library when you have one.";
+
 export const metadata: Metadata = {
-  title: "Lorestep for Chrome",
-  description:
-    "Mark what you watch on Netflix, Prime Video, JioHotstar, ZEE5, HBO Max and Crunchyroll. Works without an account and syncs to your Lorestep library when you have one.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 const ITEMS = [...EXTENSION_FEATURES, ...EXTENSION_LIBRARY_ITEMS];

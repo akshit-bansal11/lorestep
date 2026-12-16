@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { cn } from "@/utils/cn";
 
+const TITLE = "Books — Lorestep";
+const DESCRIPTION =
+  "Reading orders for connected book series. Not yet written.";
+
 export const metadata: Metadata = {
-  title: "Books — Lorestep",
-  description: "Reading orders for connected book series. Not yet written.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 /**

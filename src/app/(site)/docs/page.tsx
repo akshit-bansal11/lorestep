@@ -15,10 +15,14 @@ import { DOCS_SECTIONS } from "@/constants/docs/sections";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
 
+const TITLE = "Docs — Lorestep";
+const DESCRIPTION =
+  "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.";
+
 export const metadata: Metadata = {
-  title: "Docs — Lorestep",
-  description:
-    "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 const listNames = (items: readonly { label: string }[]) =>

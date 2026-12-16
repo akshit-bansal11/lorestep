@@ -16,10 +16,14 @@ import { reelNames } from "@/utils/home/reel-names";
 
 export const revalidate = 3600;
 
+const TITLE = "Lorestep — story order for connected franchises";
+const DESCRIPTION =
+  "What to play, watch and read, in in-universe order rather than release order. Games, movies and series, and books.";
+
 export const metadata: Metadata = {
-  title: "Lorestep — story order for connected franchises",
-  description:
-    "What to play, watch and read, in in-universe order rather than release order. Games, movies and series, and books.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 export default async function Page() {

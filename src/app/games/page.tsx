@@ -10,10 +10,14 @@ import { listFranchises } from "@/lib/db/queries";
  */
 export const revalidate = 3600;
 
+const TITLE = "Games — Lorestep";
+const DESCRIPTION =
+  "Connected game franchises sorted by in-universe chronology rather than release order.";
+
 export const metadata: Metadata = {
-  title: "Games — Lorestep",
-  description:
-    "Connected game franchises sorted by in-universe chronology rather than release order.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
 };
 
 export default async function Page() {
