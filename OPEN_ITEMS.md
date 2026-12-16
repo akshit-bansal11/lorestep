@@ -33,6 +33,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   checks). `0005` leaves existing rows unchecked: `ALTER TABLE ... VALIDATE CONSTRAINT` each of
   `entries_ext_pair`, `entries_ext_id_length`, `list_items_ext_pair`, `list_items_ext_id_length`
   once a query shows no row violates them. Closes when both migrations ran and all four validate.
+- Branch protection on `main` requiring the `ci-ok` check (ci.yml aggregates every job; a skipped job
+  passes). Owner step, in repository settings. Closes when a pull request cannot merge on a red CI.
+- Commits pushed by `format-fix.yml` and `lockfile.yml` use `GITHUB_TOKEN`, so they start no CI run
+  (GitHub rule). Re-run CI by hand or push an empty commit; a PAT would lift it and is not wanted.
+  Closes when accepted or a GitHub App token is chosen.
 
 ## Deferred
 
