@@ -858,11 +858,53 @@
         "seasons": null,
         "episodes": null,
         "tag": "upcoming",
-        "note": "Releases Dec 17, 2027."
+        "note": "Dated Dec 17, 2027. Disney reaffirmed it in November 2026, but production reports suggest it could slip."
+      },
+      {
+        "id": "black-panther-3",
+        "order": 60,
+        "group": null,
+        "kind": "title",
+        "name": "Black Panther 3",
+        "type": "movie",
+        "year": 2028,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 15, 2028. Ryan Coogler returns to direct."
+      },
+      {
+        "id": "shang-chi-and-the-legend-of-the-ten-rings-2",
+        "order": 61,
+        "group": null,
+        "kind": "title",
+        "name": "Shang-Chi and the Legend of the Ten Rings 2",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In development, no date."
+      },
+      {
+        "id": "nova",
+        "order": 62,
+        "group": null,
+        "kind": "title",
+        "name": "Nova",
+        "type": "tv",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In early development, no date."
       },
       {
         "id": "daredevil-season-1",
-        "order": 60,
+        "order": 63,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 1)",
@@ -876,7 +918,7 @@
       },
       {
         "id": "jessica-jones-season-1",
-        "order": 61,
+        "order": 64,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 1)",
@@ -890,7 +932,7 @@
       },
       {
         "id": "daredevil-season-2",
-        "order": 62,
+        "order": 65,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 2)",
@@ -904,7 +946,7 @@
       },
       {
         "id": "luke-cage-season-1",
-        "order": 63,
+        "order": 66,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Luke Cage (Season 1)",
@@ -918,7 +960,7 @@
       },
       {
         "id": "iron-fist-season-1",
-        "order": 64,
+        "order": 67,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Iron Fist (Season 1)",
@@ -932,7 +974,7 @@
       },
       {
         "id": "the-defenders",
-        "order": 65,
+        "order": 68,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Defenders",
@@ -946,7 +988,7 @@
       },
       {
         "id": "the-punisher-season-1",
-        "order": 66,
+        "order": 69,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Punisher (Season 1)",
@@ -960,7 +1002,7 @@
       },
       {
         "id": "jessica-jones-season-2",
-        "order": 67,
+        "order": 70,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 2)",
@@ -974,7 +1016,7 @@
       },
       {
         "id": "luke-cage-season-2",
-        "order": 68,
+        "order": 71,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Luke Cage (Season 2)",
@@ -988,7 +1030,7 @@
       },
       {
         "id": "iron-fist-season-2",
-        "order": 69,
+        "order": 72,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Iron Fist (Season 2)",
@@ -1002,7 +1044,7 @@
       },
       {
         "id": "daredevil-season-3",
-        "order": 70,
+        "order": 73,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 3)",
@@ -1016,7 +1058,7 @@
       },
       {
         "id": "the-punisher-season-2",
-        "order": 71,
+        "order": 74,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Punisher (Season 2)",
@@ -1030,7 +1072,7 @@
       },
       {
         "id": "jessica-jones-season-3",
-        "order": 72,
+        "order": 75,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 3)",
@@ -1044,7 +1086,7 @@
       },
       {
         "id": "what-if-season-1",
-        "order": 73,
+        "order": 76,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 1)",
@@ -1058,7 +1100,7 @@
       },
       {
         "id": "marvel-zombies",
-        "order": 74,
+        "order": 77,
         "group": "alternate-universes",
         "kind": "title",
         "name": "Marvel Zombies",
@@ -1072,7 +1114,7 @@
       },
       {
         "id": "what-if-season-2",
-        "order": 75,
+        "order": 78,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 2)",
@@ -1086,7 +1128,7 @@
       },
       {
         "id": "what-if-season-3",
-        "order": 76,
+        "order": 79,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 3)",
@@ -1100,7 +1142,7 @@
       },
       {
         "id": "the-fantastic-four-first-steps",
-        "order": 77,
+        "order": 80,
         "group": "alternate-universes",
         "kind": "title",
         "name": "The Fantastic Four: First Steps",
@@ -1114,7 +1156,7 @@
       },
       {
         "id": "x-men-97-season-1",
-        "order": 78,
+        "order": 81,
         "group": "alternate-universes",
         "kind": "title",
         "name": "X-Men '97 (Season 1)",
@@ -1128,7 +1170,7 @@
       },
       {
         "id": "x-men-97-season-2",
-        "order": 79,
+        "order": 82,
         "group": "alternate-universes",
         "kind": "title",
         "name": "X-Men '97 (Season 2)",
@@ -1142,7 +1184,7 @@
       },
       {
         "id": "your-friendly-neighborhood-spider-man-season-1",
-        "order": 80,
+        "order": 83,
         "group": "alternate-universes",
         "kind": "title",
         "name": "Your Friendly Neighborhood Spider-Man (Season 1)",
@@ -1156,7 +1198,7 @@
       },
       {
         "id": "m-o-d-o-k",
-        "order": 81,
+        "order": 84,
         "group": "alternate-universes",
         "kind": "title",
         "name": "M.O.D.O.K.",
@@ -1170,7 +1212,7 @@
       },
       {
         "id": "hit-monkey",
-        "order": 82,
+        "order": 85,
         "group": "alternate-universes",
         "kind": "title",
         "name": "Hit-Monkey",
@@ -1181,6 +1223,48 @@
         "episodes": null,
         "tag": null,
         "note": "Hulu adult animation. Its own continuity, set apart from the MCU films."
+      },
+      {
+        "id": "your-friendly-neighborhood-spider-man-season-2",
+        "order": 86,
+        "group": "alternate-universes",
+        "kind": "title",
+        "name": "Your Friendly Neighborhood Spider-Man (Season 2)",
+        "type": "animated",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Was slated for late 2026; no confirmed date."
+      },
+      {
+        "id": "x-men-97-season-3",
+        "order": 87,
+        "group": "alternate-universes",
+        "kind": "title",
+        "name": "X-Men '97 (Season 3)",
+        "type": "animated",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Announced, no date."
+      },
+      {
+        "id": "marvel-zombies-season-2",
+        "order": 88,
+        "group": "alternate-universes",
+        "kind": "title",
+        "name": "Marvel Zombies (Season 2)",
+        "type": "animated",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In development, no date."
       }
     ]
   },
@@ -1479,8 +1563,22 @@
         "note": "A year after Revenge of the Sith."
       },
       {
-        "id": "solo-a-star-wars-story",
+        "id": "maul-shadow-lord-season-2",
         "order": 18,
+        "group": "canon-spin-offs",
+        "kind": "title",
+        "name": "Maul: Shadow Lord (Season 2)",
+        "type": "animated",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Confirmed for Disney+, no date."
+      },
+      {
+        "id": "solo-a-star-wars-story",
+        "order": 19,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Solo: A Star Wars Story",
@@ -1494,7 +1592,7 @@
       },
       {
         "id": "obi-wan-kenobi",
-        "order": 19,
+        "order": 20,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Obi-Wan Kenobi",
@@ -1508,7 +1606,7 @@
       },
       {
         "id": "andor",
-        "order": 20,
+        "order": 21,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Andor",
@@ -1522,7 +1620,7 @@
       },
       {
         "id": "star-wars-rebels",
-        "order": 21,
+        "order": 22,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Star Wars Rebels",
@@ -1536,7 +1634,7 @@
       },
       {
         "id": "rogue-one-a-star-wars-story",
-        "order": 22,
+        "order": 23,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Rogue One: A Star Wars Story",
@@ -1550,7 +1648,7 @@
       },
       {
         "id": "the-mandalorian",
-        "order": 23,
+        "order": 24,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Mandalorian",
@@ -1564,7 +1662,7 @@
       },
       {
         "id": "the-book-of-boba-fett",
-        "order": 24,
+        "order": 25,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Book of Boba Fett",
@@ -1578,7 +1676,7 @@
       },
       {
         "id": "ahsoka",
-        "order": 25,
+        "order": 26,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Ahsoka",
@@ -1592,7 +1690,7 @@
       },
       {
         "id": "ahsoka-season-2",
-        "order": 26,
+        "order": 27,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Ahsoka (Season 2)",
@@ -1606,7 +1704,7 @@
       },
       {
         "id": "skeleton-crew",
-        "order": 27,
+        "order": 28,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Skeleton Crew",
@@ -1620,7 +1718,7 @@
       },
       {
         "id": "the-mandalorian-and-grogu",
-        "order": 28,
+        "order": 29,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Mandalorian and Grogu",
@@ -1634,7 +1732,7 @@
       },
       {
         "id": "star-wars-resistance",
-        "order": 29,
+        "order": 30,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Star Wars Resistance",
@@ -1648,7 +1746,7 @@
       },
       {
         "id": "star-wars-starfighter",
-        "order": 30,
+        "order": 31,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Star Wars: Starfighter",
@@ -1662,7 +1760,7 @@
       },
       {
         "id": "star-wars-clone-wars-2003",
-        "order": 31,
+        "order": 32,
         "group": "legends-branch",
         "kind": "title",
         "name": "Star Wars: Clone Wars (2003)",
@@ -1676,7 +1774,7 @@
       },
       {
         "id": "the-star-wars-holiday-special",
-        "order": 32,
+        "order": 33,
         "group": "legends-branch",
         "kind": "title",
         "name": "The Star Wars Holiday Special",
@@ -1690,7 +1788,7 @@
       },
       {
         "id": "caravan-of-courage-an-ewok-adventure",
-        "order": 33,
+        "order": 34,
         "group": "legends-branch",
         "kind": "title",
         "name": "Caravan of Courage: An Ewok Adventure",
@@ -1704,7 +1802,7 @@
       },
       {
         "id": "ewoks-the-battle-for-endor",
-        "order": 34,
+        "order": 35,
         "group": "legends-branch",
         "kind": "title",
         "name": "Ewoks: The Battle for Endor",
@@ -1718,7 +1816,7 @@
       },
       {
         "id": "star-wars-droids",
-        "order": 35,
+        "order": 36,
         "group": "legends-branch",
         "kind": "title",
         "name": "Star Wars: Droids",
@@ -1732,7 +1830,7 @@
       },
       {
         "id": "ewoks",
-        "order": 36,
+        "order": 37,
         "group": "legends-branch",
         "kind": "title",
         "name": "Ewoks",
@@ -1746,7 +1844,7 @@
       },
       {
         "id": "star-wars-visions",
-        "order": 37,
+        "order": 38,
         "group": "standalone",
         "kind": "title",
         "name": "Star Wars: Visions",
@@ -1760,7 +1858,7 @@
       },
       {
         "id": "star-wars-visions-presents-the-ninth-jedi",
-        "order": 38,
+        "order": 39,
         "group": "standalone",
         "kind": "title",
         "name": "Star Wars: Visions Presents – The Ninth Jedi",
@@ -2230,12 +2328,12 @@
         "kind": "title",
         "name": "The Batman Part II",
         "type": "movie",
-        "year": 2027,
+        "year": 2028,
         "chronologicalYear": null,
         "seasons": null,
         "episodes": null,
         "tag": "upcoming",
-        "note": "Releases Oct 1, 2027."
+        "note": "Releases Feb 18, 2028, after repeated delays."
       },
       {
         "id": "dynamic-duo",
@@ -4012,11 +4110,53 @@
         "seasons": null,
         "episodes": null,
         "tag": "upcoming",
-        "note": "Releases Dec 17, 2027."
+        "note": "Dated Dec 17, 2027. Disney reaffirmed it in November 2026, but production reports suggest it could slip."
+      },
+      {
+        "id": "black-panther-3",
+        "order": 103,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Black Panther 3",
+        "type": "movie",
+        "year": 2028,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 15, 2028. Ryan Coogler returns to direct."
+      },
+      {
+        "id": "shang-chi-and-the-legend-of-the-ten-rings-2",
+        "order": 104,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Shang-Chi and the Legend of the Ten Rings 2",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In development, no date."
+      },
+      {
+        "id": "nova",
+        "order": 105,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Nova",
+        "type": "tv",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In early development, no date."
       },
       {
         "id": "x-men-first-class",
-        "order": 103,
+        "order": 106,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: First Class",
@@ -4030,7 +4170,7 @@
       },
       {
         "id": "x-men-origins-wolverine",
-        "order": 104,
+        "order": 107,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men Origins: Wolverine",
@@ -4044,7 +4184,7 @@
       },
       {
         "id": "x-men",
-        "order": 105,
+        "order": 108,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men",
@@ -4058,7 +4198,7 @@
       },
       {
         "id": "x2-x-men-united",
-        "order": 106,
+        "order": 109,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X2: X-Men United",
@@ -4072,7 +4212,7 @@
       },
       {
         "id": "x-men-the-last-stand",
-        "order": 107,
+        "order": 110,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: The Last Stand",
@@ -4086,7 +4226,7 @@
       },
       {
         "id": "the-wolverine",
-        "order": 108,
+        "order": 111,
         "group": "fox-x-men",
         "kind": "title",
         "name": "The Wolverine",
@@ -4100,7 +4240,7 @@
       },
       {
         "id": "x-men-days-of-future-past",
-        "order": 109,
+        "order": 112,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: Days of Future Past",
@@ -4114,7 +4254,7 @@
       },
       {
         "id": "x-men-apocalypse",
-        "order": 110,
+        "order": 113,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: Apocalypse",
@@ -4128,7 +4268,7 @@
       },
       {
         "id": "dark-phoenix",
-        "order": 111,
+        "order": 114,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Dark Phoenix",
@@ -4142,7 +4282,7 @@
       },
       {
         "id": "deadpool",
-        "order": 112,
+        "order": 115,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Deadpool",
@@ -4156,7 +4296,7 @@
       },
       {
         "id": "deadpool-2",
-        "order": 113,
+        "order": 116,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Deadpool 2",
@@ -4170,7 +4310,7 @@
       },
       {
         "id": "the-new-mutants",
-        "order": 114,
+        "order": 117,
         "group": "fox-x-men",
         "kind": "title",
         "name": "The New Mutants",
@@ -4184,7 +4324,7 @@
       },
       {
         "id": "logan",
-        "order": 115,
+        "order": 118,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Logan",
@@ -4198,7 +4338,7 @@
       },
       {
         "id": "spider-man",
-        "order": 116,
+        "order": 119,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man",
@@ -4212,7 +4352,7 @@
       },
       {
         "id": "spider-man-2",
-        "order": 117,
+        "order": 120,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man 2",
@@ -4226,7 +4366,7 @@
       },
       {
         "id": "spider-man-3",
-        "order": 118,
+        "order": 121,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man 3",
@@ -4240,7 +4380,7 @@
       },
       {
         "id": "the-amazing-spider-man",
-        "order": 119,
+        "order": 122,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "The Amazing Spider-Man",
@@ -4254,7 +4394,7 @@
       },
       {
         "id": "the-amazing-spider-man-2",
-        "order": 120,
+        "order": 123,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "The Amazing Spider-Man 2",
@@ -4268,7 +4408,7 @@
       },
       {
         "id": "madame-web",
-        "order": 121,
+        "order": 124,
         "group": "ssu",
         "kind": "title",
         "name": "Madame Web",
@@ -4282,7 +4422,7 @@
       },
       {
         "id": "venom",
-        "order": 122,
+        "order": 125,
         "group": "ssu",
         "kind": "title",
         "name": "Venom",
@@ -4296,7 +4436,7 @@
       },
       {
         "id": "venom-let-there-be-carnage",
-        "order": 123,
+        "order": 126,
         "group": "ssu",
         "kind": "title",
         "name": "Venom: Let There Be Carnage",
@@ -4310,7 +4450,7 @@
       },
       {
         "id": "morbius",
-        "order": 124,
+        "order": 127,
         "group": "ssu",
         "kind": "title",
         "name": "Morbius",
@@ -4324,7 +4464,7 @@
       },
       {
         "id": "kraven-the-hunter",
-        "order": 125,
+        "order": 128,
         "group": "ssu",
         "kind": "title",
         "name": "Kraven the Hunter",
@@ -4338,7 +4478,7 @@
       },
       {
         "id": "venom-the-last-dance",
-        "order": 126,
+        "order": 129,
         "group": "ssu",
         "kind": "title",
         "name": "Venom: The Last Dance",
@@ -4352,7 +4492,7 @@
       },
       {
         "id": "spider-man-into-the-spider-verse",
-        "order": 127,
+        "order": 130,
         "group": "spider-verse",
         "kind": "title",
         "name": "Spider-Man: Into the Spider-Verse",
@@ -4366,7 +4506,7 @@
       },
       {
         "id": "spider-man-across-the-spider-verse",
-        "order": 128,
+        "order": 131,
         "group": "spider-verse",
         "kind": "title",
         "name": "Spider-Man: Across the Spider-Verse",
@@ -4380,7 +4520,7 @@
       },
       {
         "id": "spider-man-beyond-the-spider-verse",
-        "order": 129,
+        "order": 132,
         "group": "spider-verse",
         "kind": "title",
         "name": "Spider-Man: Beyond the Spider-Verse",
@@ -4394,7 +4534,7 @@
       },
       {
         "id": "blade",
-        "order": 130,
+        "order": 133,
         "group": "standalone",
         "kind": "title",
         "name": "Blade",
@@ -4408,7 +4548,7 @@
       },
       {
         "id": "blade-ii",
-        "order": 131,
+        "order": 134,
         "group": "standalone",
         "kind": "title",
         "name": "Blade II",
@@ -4422,7 +4562,7 @@
       },
       {
         "id": "blade-trinity",
-        "order": 132,
+        "order": 135,
         "group": "standalone",
         "kind": "title",
         "name": "Blade: Trinity",
@@ -4436,7 +4576,7 @@
       },
       {
         "id": "hulk",
-        "order": 133,
+        "order": 136,
         "group": "standalone",
         "kind": "title",
         "name": "Hulk",
@@ -4450,7 +4590,7 @@
       },
       {
         "id": "daredevil",
-        "order": 134,
+        "order": 137,
         "group": "standalone",
         "kind": "title",
         "name": "Daredevil",
@@ -4464,7 +4604,7 @@
       },
       {
         "id": "elektra",
-        "order": 135,
+        "order": 138,
         "group": "standalone",
         "kind": "title",
         "name": "Elektra",
@@ -4478,7 +4618,7 @@
       },
       {
         "id": "the-punisher",
-        "order": 136,
+        "order": 139,
         "group": "standalone",
         "kind": "title",
         "name": "The Punisher",
@@ -4492,7 +4632,7 @@
       },
       {
         "id": "punisher-war-zone",
-        "order": 137,
+        "order": 140,
         "group": "standalone",
         "kind": "title",
         "name": "Punisher: War Zone",
@@ -4506,7 +4646,7 @@
       },
       {
         "id": "ghost-rider",
-        "order": 138,
+        "order": 141,
         "group": "standalone",
         "kind": "title",
         "name": "Ghost Rider",
@@ -4520,7 +4660,7 @@
       },
       {
         "id": "ghost-rider-spirit-of-vengeance",
-        "order": 139,
+        "order": 142,
         "group": "standalone",
         "kind": "title",
         "name": "Ghost Rider: Spirit of Vengeance",
@@ -4534,7 +4674,7 @@
       },
       {
         "id": "fantastic-four",
-        "order": 140,
+        "order": 143,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four",
@@ -4548,7 +4688,7 @@
       },
       {
         "id": "fantastic-four-rise-of-the-silver-surfer",
-        "order": 141,
+        "order": 144,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four: Rise of the Silver Surfer",
@@ -4562,7 +4702,7 @@
       },
       {
         "id": "fantastic-four-2015",
-        "order": 142,
+        "order": 145,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four (2015)",
@@ -4576,7 +4716,7 @@
       },
       {
         "id": "what-if-season-1",
-        "order": 143,
+        "order": 146,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 1)",
@@ -4590,7 +4730,7 @@
       },
       {
         "id": "marvel-zombies",
-        "order": 144,
+        "order": 147,
         "group": "animated-alternates",
         "kind": "title",
         "name": "Marvel Zombies",
@@ -4604,7 +4744,7 @@
       },
       {
         "id": "what-if-season-2",
-        "order": 145,
+        "order": 148,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 2)",
@@ -4618,7 +4758,7 @@
       },
       {
         "id": "what-if-season-3",
-        "order": 146,
+        "order": 149,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 3)",
@@ -4632,7 +4772,7 @@
       },
       {
         "id": "the-fantastic-four-first-steps",
-        "order": 147,
+        "order": 150,
         "group": "animated-alternates",
         "kind": "title",
         "name": "The Fantastic Four: First Steps",
@@ -4646,7 +4786,7 @@
       },
       {
         "id": "x-men-97-season-1",
-        "order": 148,
+        "order": 151,
         "group": "animated-alternates",
         "kind": "title",
         "name": "X-Men '97 (Season 1)",
@@ -4660,7 +4800,7 @@
       },
       {
         "id": "x-men-97-season-2",
-        "order": 149,
+        "order": 152,
         "group": "animated-alternates",
         "kind": "title",
         "name": "X-Men '97 (Season 2)",
@@ -4674,7 +4814,7 @@
       },
       {
         "id": "your-friendly-neighborhood-spider-man-season-1",
-        "order": 150,
+        "order": 153,
         "group": "animated-alternates",
         "kind": "title",
         "name": "Your Friendly Neighborhood Spider-Man (Season 1)",
@@ -5291,7 +5431,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "upcoming",
-        "note": "Matt Shakman directs. Reported as not a direct sequel to Kingdom."
+        "note": "Reported to be directed by Matt Shakman and expected in 2027, not a direct sequel to Kingdom. No date yet."
       }
     ]
   },
@@ -5702,6 +5842,20 @@
         "episodes": null,
         "tag": null,
         "note": ""
+      },
+      {
+        "id": "untitled-pirates-of-the-caribbean-film",
+        "order": 5,
+        "group": null,
+        "kind": "title",
+        "name": "Untitled Pirates of the Caribbean film",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In development. No script, director or cast confirmed."
       }
     ]
   },
