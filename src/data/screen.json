@@ -3,7 +3,7 @@
     "id": "mcu",
     "order": 0,
     "title": "Marvel Cinematic Universe",
-    "description": "The main Marvel Studios line: every released film and Disney+ series in in-universe order, following Marvel's official timeline. The Netflix Defenders shows and the alternate-universe stories sit in dropdowns at the end. Updated through December 2026.",
+    "description": "The main Marvel Studios line: every released film and Disney+ series in in-universe order, following Marvel's official timeline. The Netflix Defenders shows and the alternate-universe stories sit in dropdowns at the end. Upcoming titles are tagged. Updated through December 2026.",
     "source": "watch-orders",
     "groups": [
       {
@@ -819,8 +819,50 @@
         "note": "White Vision's story, set around Brand New Day."
       },
       {
-        "id": "daredevil-season-1",
+        "id": "avengers-doomsday",
         "order": 57,
+        "group": null,
+        "kind": "title",
+        "name": "Avengers: Doomsday",
+        "type": "movie",
+        "year": 2026,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 18, 2026."
+      },
+      {
+        "id": "daredevil-born-again-season-3",
+        "order": 58,
+        "group": null,
+        "kind": "title",
+        "name": "Daredevil: Born Again (Season 3)",
+        "type": "tv",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Renewed; releases March 2027."
+      },
+      {
+        "id": "avengers-secret-wars",
+        "order": 59,
+        "group": null,
+        "kind": "title",
+        "name": "Avengers: Secret Wars",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 17, 2027."
+      },
+      {
+        "id": "daredevil-season-1",
+        "order": 60,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 1)",
@@ -834,7 +876,7 @@
       },
       {
         "id": "jessica-jones-season-1",
-        "order": 58,
+        "order": 61,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 1)",
@@ -848,7 +890,7 @@
       },
       {
         "id": "daredevil-season-2",
-        "order": 59,
+        "order": 62,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 2)",
@@ -862,7 +904,7 @@
       },
       {
         "id": "luke-cage-season-1",
-        "order": 60,
+        "order": 63,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Luke Cage (Season 1)",
@@ -876,7 +918,7 @@
       },
       {
         "id": "iron-fist-season-1",
-        "order": 61,
+        "order": 64,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Iron Fist (Season 1)",
@@ -890,7 +932,7 @@
       },
       {
         "id": "the-defenders",
-        "order": 62,
+        "order": 65,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Defenders",
@@ -904,7 +946,7 @@
       },
       {
         "id": "the-punisher-season-1",
-        "order": 63,
+        "order": 66,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Punisher (Season 1)",
@@ -918,7 +960,7 @@
       },
       {
         "id": "jessica-jones-season-2",
-        "order": 64,
+        "order": 67,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 2)",
@@ -932,7 +974,7 @@
       },
       {
         "id": "luke-cage-season-2",
-        "order": 65,
+        "order": 68,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Luke Cage (Season 2)",
@@ -946,7 +988,7 @@
       },
       {
         "id": "iron-fist-season-2",
-        "order": 66,
+        "order": 69,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Iron Fist (Season 2)",
@@ -960,7 +1002,7 @@
       },
       {
         "id": "daredevil-season-3",
-        "order": 67,
+        "order": 70,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Daredevil (Season 3)",
@@ -974,7 +1016,7 @@
       },
       {
         "id": "the-punisher-season-2",
-        "order": 68,
+        "order": 71,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "The Punisher (Season 2)",
@@ -988,7 +1030,7 @@
       },
       {
         "id": "jessica-jones-season-3",
-        "order": 69,
+        "order": 72,
         "group": "netflix-defenders",
         "kind": "title",
         "name": "Jessica Jones (Season 3)",
@@ -1002,7 +1044,7 @@
       },
       {
         "id": "what-if-season-1",
-        "order": 70,
+        "order": 73,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 1)",
@@ -1016,7 +1058,7 @@
       },
       {
         "id": "marvel-zombies",
-        "order": 71,
+        "order": 74,
         "group": "alternate-universes",
         "kind": "title",
         "name": "Marvel Zombies",
@@ -1030,7 +1072,7 @@
       },
       {
         "id": "what-if-season-2",
-        "order": 72,
+        "order": 75,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 2)",
@@ -1044,7 +1086,7 @@
       },
       {
         "id": "what-if-season-3",
-        "order": 73,
+        "order": 76,
         "group": "alternate-universes",
         "kind": "title",
         "name": "What If…? (Season 3)",
@@ -1058,7 +1100,7 @@
       },
       {
         "id": "the-fantastic-four-first-steps",
-        "order": 74,
+        "order": 77,
         "group": "alternate-universes",
         "kind": "title",
         "name": "The Fantastic Four: First Steps",
@@ -1072,7 +1114,7 @@
       },
       {
         "id": "x-men-97-season-1",
-        "order": 75,
+        "order": 78,
         "group": "alternate-universes",
         "kind": "title",
         "name": "X-Men '97 (Season 1)",
@@ -1086,7 +1128,7 @@
       },
       {
         "id": "x-men-97-season-2",
-        "order": 76,
+        "order": 79,
         "group": "alternate-universes",
         "kind": "title",
         "name": "X-Men '97 (Season 2)",
@@ -1100,7 +1142,7 @@
       },
       {
         "id": "your-friendly-neighborhood-spider-man-season-1",
-        "order": 77,
+        "order": 80,
         "group": "alternate-universes",
         "kind": "title",
         "name": "Your Friendly Neighborhood Spider-Man (Season 1)",
@@ -1111,6 +1153,34 @@
         "episodes": 10,
         "tag": null,
         "note": "An alternate take on Peter's first year. Not on the Sacred Timeline."
+      },
+      {
+        "id": "m-o-d-o-k",
+        "order": 81,
+        "group": "alternate-universes",
+        "kind": "title",
+        "name": "M.O.D.O.K.",
+        "type": "animated",
+        "year": 2021,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": 10,
+        "tag": null,
+        "note": "Hulu adult animation. Its own continuity, set apart from the MCU films."
+      },
+      {
+        "id": "hit-monkey",
+        "order": 82,
+        "group": "alternate-universes",
+        "kind": "title",
+        "name": "Hit-Monkey",
+        "type": "animated",
+        "year": 2021,
+        "chronologicalYear": null,
+        "seasons": 2,
+        "episodes": null,
+        "tag": null,
+        "note": "Hulu adult animation. Its own continuity, set apart from the MCU films."
       }
     ]
   },
@@ -1297,8 +1367,22 @@
         "note": "The end of the High Republic, a century before The Phantom Menace. Cancelled after one season."
       },
       {
-        "id": "the-clone-wars",
+        "id": "star-wars-young-jedi-adventures",
         "order": 10,
+        "group": "canon-spin-offs",
+        "kind": "title",
+        "name": "Star Wars: Young Jedi Adventures",
+        "type": "animated",
+        "year": 2023,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "Preschool series set in the High Republic era."
+      },
+      {
+        "id": "the-clone-wars",
+        "order": 11,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Clone Wars",
@@ -1312,7 +1396,7 @@
       },
       {
         "id": "the-clone-wars-series",
-        "order": 11,
+        "order": 12,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Clone Wars (Series)",
@@ -1326,7 +1410,7 @@
       },
       {
         "id": "tales-of-the-jedi",
-        "order": 12,
+        "order": 13,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Tales of the Jedi",
@@ -1340,7 +1424,7 @@
       },
       {
         "id": "tales-of-the-empire",
-        "order": 13,
+        "order": 14,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Tales of the Empire",
@@ -1354,7 +1438,7 @@
       },
       {
         "id": "tales-of-the-underworld",
-        "order": 14,
+        "order": 15,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Tales of the Underworld",
@@ -1368,7 +1452,7 @@
       },
       {
         "id": "the-bad-batch",
-        "order": 15,
+        "order": 16,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Bad Batch",
@@ -1382,7 +1466,7 @@
       },
       {
         "id": "maul-shadow-lord",
-        "order": 16,
+        "order": 17,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Maul: Shadow Lord",
@@ -1396,7 +1480,7 @@
       },
       {
         "id": "solo-a-star-wars-story",
-        "order": 17,
+        "order": 18,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Solo: A Star Wars Story",
@@ -1410,7 +1494,7 @@
       },
       {
         "id": "obi-wan-kenobi",
-        "order": 18,
+        "order": 19,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Obi-Wan Kenobi",
@@ -1424,7 +1508,7 @@
       },
       {
         "id": "andor",
-        "order": 19,
+        "order": 20,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Andor",
@@ -1438,7 +1522,7 @@
       },
       {
         "id": "star-wars-rebels",
-        "order": 20,
+        "order": 21,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Star Wars Rebels",
@@ -1452,7 +1536,7 @@
       },
       {
         "id": "rogue-one-a-star-wars-story",
-        "order": 21,
+        "order": 22,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Rogue One: A Star Wars Story",
@@ -1466,7 +1550,7 @@
       },
       {
         "id": "the-mandalorian",
-        "order": 22,
+        "order": 23,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Mandalorian",
@@ -1480,7 +1564,7 @@
       },
       {
         "id": "the-book-of-boba-fett",
-        "order": 23,
+        "order": 24,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Book of Boba Fett",
@@ -1494,7 +1578,7 @@
       },
       {
         "id": "ahsoka",
-        "order": 24,
+        "order": 25,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Ahsoka",
@@ -1507,8 +1591,22 @@
         "note": ""
       },
       {
+        "id": "ahsoka-season-2",
+        "order": 26,
+        "group": "canon-spin-offs",
+        "kind": "title",
+        "name": "Ahsoka (Season 2)",
+        "type": "tv",
+        "year": 2027,
+        "chronologicalYear": "9 ABY",
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Premieres Jan 20 on Disney+."
+      },
+      {
         "id": "skeleton-crew",
-        "order": 25,
+        "order": 27,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Skeleton Crew",
@@ -1522,7 +1620,7 @@
       },
       {
         "id": "the-mandalorian-and-grogu",
-        "order": 26,
+        "order": 28,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "The Mandalorian and Grogu",
@@ -1536,7 +1634,7 @@
       },
       {
         "id": "star-wars-resistance",
-        "order": 27,
+        "order": 29,
         "group": "canon-spin-offs",
         "kind": "title",
         "name": "Star Wars Resistance",
@@ -1549,8 +1647,22 @@
         "note": "Starts before The Force Awakens and runs alongside Episodes VII–VIII."
       },
       {
+        "id": "star-wars-starfighter",
+        "order": 30,
+        "group": "canon-spin-offs",
+        "kind": "title",
+        "name": "Star Wars: Starfighter",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases May 28, 2027. Set about five years after The Rise of Skywalker."
+      },
+      {
         "id": "star-wars-clone-wars-2003",
-        "order": 28,
+        "order": 31,
         "group": "legends-branch",
         "kind": "title",
         "name": "Star Wars: Clone Wars (2003)",
@@ -1564,7 +1676,7 @@
       },
       {
         "id": "the-star-wars-holiday-special",
-        "order": 29,
+        "order": 32,
         "group": "legends-branch",
         "kind": "title",
         "name": "The Star Wars Holiday Special",
@@ -1578,7 +1690,7 @@
       },
       {
         "id": "caravan-of-courage-an-ewok-adventure",
-        "order": 30,
+        "order": 33,
         "group": "legends-branch",
         "kind": "title",
         "name": "Caravan of Courage: An Ewok Adventure",
@@ -1592,7 +1704,7 @@
       },
       {
         "id": "ewoks-the-battle-for-endor",
-        "order": 31,
+        "order": 34,
         "group": "legends-branch",
         "kind": "title",
         "name": "Ewoks: The Battle for Endor",
@@ -1605,8 +1717,36 @@
         "note": ""
       },
       {
+        "id": "star-wars-droids",
+        "order": 35,
+        "group": "legends-branch",
+        "kind": "title",
+        "name": "Star Wars: Droids",
+        "type": "animated",
+        "year": 1985,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "Saturday-morning cartoon."
+      },
+      {
+        "id": "ewoks",
+        "order": 36,
+        "group": "legends-branch",
+        "kind": "title",
+        "name": "Ewoks",
+        "type": "animated",
+        "year": 1985,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "Saturday-morning cartoon."
+      },
+      {
         "id": "star-wars-visions",
-        "order": 32,
+        "order": 37,
         "group": "standalone",
         "kind": "title",
         "name": "Star Wars: Visions",
@@ -1620,7 +1760,7 @@
       },
       {
         "id": "star-wars-visions-presents-the-ninth-jedi",
-        "order": 33,
+        "order": 38,
         "group": "standalone",
         "kind": "title",
         "name": "Star Wars: Visions Presents – The Ninth Jedi",
@@ -2014,8 +2154,22 @@
         "note": "About a year after Superman."
       },
       {
-        "id": "joker",
+        "id": "man-of-tomorrow",
         "order": 6,
+        "group": "chapter-one-gods-and-monsters",
+        "kind": "title",
+        "name": "Man of Tomorrow",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases July 9, 2027."
+      },
+      {
+        "id": "joker",
+        "order": 7,
         "group": "elseworlds",
         "kind": "title",
         "name": "Joker",
@@ -2029,7 +2183,7 @@
       },
       {
         "id": "joker-folie-deux",
-        "order": 7,
+        "order": 8,
         "group": "elseworlds",
         "kind": "title",
         "name": "Joker: Folie à Deux",
@@ -2043,7 +2197,7 @@
       },
       {
         "id": "the-batman",
-        "order": 8,
+        "order": 9,
         "group": "elseworlds",
         "kind": "title",
         "name": "The Batman",
@@ -2057,7 +2211,7 @@
       },
       {
         "id": "the-penguin",
-        "order": 9,
+        "order": 10,
         "group": "elseworlds",
         "kind": "title",
         "name": "The Penguin",
@@ -2068,6 +2222,34 @@
         "episodes": 8,
         "tag": null,
         "note": "Set a week after The Batman."
+      },
+      {
+        "id": "the-batman-part-ii",
+        "order": 11,
+        "group": "elseworlds",
+        "kind": "title",
+        "name": "The Batman Part II",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Oct 1, 2027."
+      },
+      {
+        "id": "dynamic-duo",
+        "order": 12,
+        "group": "elseworlds",
+        "kind": "title",
+        "name": "Dynamic Duo",
+        "type": "animated",
+        "year": 2028,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Animated Batman and Robin film, releasing June 30, 2028. Not confirmed as DCU."
       }
     ]
   },
@@ -2082,6 +2264,11 @@
         "id": "the-hobbit-trilogy",
         "name": "The Hobbit Trilogy",
         "blurb": "Bilbo's journey, set in TA 2941–2942. Watch in either theatrical or extended order."
+      },
+      {
+        "id": "between-the-trilogies",
+        "name": "Between the trilogies",
+        "blurb": "Set after The Hobbit and before The Fellowship of the Ring."
       },
       {
         "id": "the-lord-of-the-rings-trilogy",
@@ -2151,8 +2338,22 @@
         "note": "Extended Edition runs 2h 44m."
       },
       {
-        "id": "the-fellowship-of-the-ring",
+        "id": "the-lord-of-the-rings-the-hunt-for-gollum",
         "order": 3,
+        "group": "between-the-trilogies",
+        "kind": "title",
+        "name": "The Lord of the Rings: The Hunt for Gollum",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": "TA 3001–3018",
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 17, 2027. Aragorn hunts Gollum."
+      },
+      {
+        "id": "the-fellowship-of-the-ring",
+        "order": 4,
         "group": "the-lord-of-the-rings-trilogy",
         "kind": "title",
         "name": "The Fellowship of the Ring",
@@ -2166,7 +2367,7 @@
       },
       {
         "id": "the-two-towers",
-        "order": 4,
+        "order": 5,
         "group": "the-lord-of-the-rings-trilogy",
         "kind": "title",
         "name": "The Two Towers",
@@ -2180,7 +2381,7 @@
       },
       {
         "id": "the-return-of-the-king",
-        "order": 5,
+        "order": 6,
         "group": "the-lord-of-the-rings-trilogy",
         "kind": "title",
         "name": "The Return of the King",
@@ -2194,7 +2395,7 @@
       },
       {
         "id": "the-rings-of-power-season-1",
-        "order": 6,
+        "order": 7,
         "group": "the-rings-of-power",
         "kind": "title",
         "name": "The Rings of Power (Season 1)",
@@ -2208,7 +2409,7 @@
       },
       {
         "id": "the-rings-of-power-season-2",
-        "order": 7,
+        "order": 8,
         "group": "the-rings-of-power",
         "kind": "title",
         "name": "The Rings of Power (Season 2)",
@@ -2222,7 +2423,7 @@
       },
       {
         "id": "the-rings-of-power-season-3",
-        "order": 8,
+        "order": 9,
         "group": "the-rings-of-power",
         "kind": "title",
         "name": "The Rings of Power (Season 3)",
@@ -2235,8 +2436,22 @@
         "note": "Picks up after a multi-year time jump, in the War of the Elves and Sauron. Premiered November 11, 2026."
       },
       {
+        "id": "the-rings-of-power-season-4",
+        "order": 10,
+        "group": "the-rings-of-power",
+        "kind": "title",
+        "name": "The Rings of Power (Season 4)",
+        "type": "tv",
+        "year": null,
+        "chronologicalYear": "Second Age",
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Renewed, no date yet."
+      },
+      {
         "id": "the-war-of-the-rohirrim",
-        "order": 9,
+        "order": 11,
         "group": "the-war-of-the-rohirrim",
         "kind": "title",
         "name": "The War of the Rohirrim",
@@ -2250,7 +2465,7 @@
       },
       {
         "id": "the-hobbit-1977",
-        "order": 10,
+        "order": 12,
         "group": "bakshi-rankinbass",
         "kind": "title",
         "name": "The Hobbit (1977)",
@@ -2264,7 +2479,7 @@
       },
       {
         "id": "the-lord-of-the-rings-1978",
-        "order": 11,
+        "order": 13,
         "group": "bakshi-rankinbass",
         "kind": "title",
         "name": "The Lord of the Rings (1978)",
@@ -2278,7 +2493,7 @@
       },
       {
         "id": "the-return-of-the-king-1980",
-        "order": 12,
+        "order": 14,
         "group": "bakshi-rankinbass",
         "kind": "title",
         "name": "The Return of the King (1980)",
@@ -3758,8 +3973,50 @@
         "note": "White Vision's story, set around Brand New Day."
       },
       {
-        "id": "x-men-first-class",
+        "id": "avengers-doomsday",
         "order": 100,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Avengers: Doomsday",
+        "type": "movie",
+        "year": 2026,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 18, 2026."
+      },
+      {
+        "id": "daredevil-born-again-season-3",
+        "order": 101,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Daredevil: Born Again (Season 3)",
+        "type": "tv",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Renewed; releases March 2027."
+      },
+      {
+        "id": "avengers-secret-wars",
+        "order": 102,
+        "group": "mcu-doomsday",
+        "kind": "title",
+        "name": "Avengers: Secret Wars",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 17, 2027."
+      },
+      {
+        "id": "x-men-first-class",
+        "order": 103,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: First Class",
@@ -3773,7 +4030,7 @@
       },
       {
         "id": "x-men-origins-wolverine",
-        "order": 101,
+        "order": 104,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men Origins: Wolverine",
@@ -3787,7 +4044,7 @@
       },
       {
         "id": "x-men",
-        "order": 102,
+        "order": 105,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men",
@@ -3801,7 +4058,7 @@
       },
       {
         "id": "x2-x-men-united",
-        "order": 103,
+        "order": 106,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X2: X-Men United",
@@ -3815,7 +4072,7 @@
       },
       {
         "id": "x-men-the-last-stand",
-        "order": 104,
+        "order": 107,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: The Last Stand",
@@ -3829,7 +4086,7 @@
       },
       {
         "id": "the-wolverine",
-        "order": 105,
+        "order": 108,
         "group": "fox-x-men",
         "kind": "title",
         "name": "The Wolverine",
@@ -3843,7 +4100,7 @@
       },
       {
         "id": "x-men-days-of-future-past",
-        "order": 106,
+        "order": 109,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: Days of Future Past",
@@ -3857,7 +4114,7 @@
       },
       {
         "id": "x-men-apocalypse",
-        "order": 107,
+        "order": 110,
         "group": "fox-x-men",
         "kind": "title",
         "name": "X-Men: Apocalypse",
@@ -3871,7 +4128,7 @@
       },
       {
         "id": "dark-phoenix",
-        "order": 108,
+        "order": 111,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Dark Phoenix",
@@ -3885,7 +4142,7 @@
       },
       {
         "id": "deadpool",
-        "order": 109,
+        "order": 112,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Deadpool",
@@ -3899,7 +4156,7 @@
       },
       {
         "id": "deadpool-2",
-        "order": 110,
+        "order": 113,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Deadpool 2",
@@ -3913,7 +4170,7 @@
       },
       {
         "id": "the-new-mutants",
-        "order": 111,
+        "order": 114,
         "group": "fox-x-men",
         "kind": "title",
         "name": "The New Mutants",
@@ -3927,7 +4184,7 @@
       },
       {
         "id": "logan",
-        "order": 112,
+        "order": 115,
         "group": "fox-x-men",
         "kind": "title",
         "name": "Logan",
@@ -3941,7 +4198,7 @@
       },
       {
         "id": "spider-man",
-        "order": 113,
+        "order": 116,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man",
@@ -3955,7 +4212,7 @@
       },
       {
         "id": "spider-man-2",
-        "order": 114,
+        "order": 117,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man 2",
@@ -3969,7 +4226,7 @@
       },
       {
         "id": "spider-man-3",
-        "order": 115,
+        "order": 118,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "Spider-Man 3",
@@ -3983,7 +4240,7 @@
       },
       {
         "id": "the-amazing-spider-man",
-        "order": 116,
+        "order": 119,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "The Amazing Spider-Man",
@@ -3997,7 +4254,7 @@
       },
       {
         "id": "the-amazing-spider-man-2",
-        "order": 117,
+        "order": 120,
         "group": "sony-spider-man",
         "kind": "title",
         "name": "The Amazing Spider-Man 2",
@@ -4011,7 +4268,7 @@
       },
       {
         "id": "madame-web",
-        "order": 118,
+        "order": 121,
         "group": "ssu",
         "kind": "title",
         "name": "Madame Web",
@@ -4025,7 +4282,7 @@
       },
       {
         "id": "venom",
-        "order": 119,
+        "order": 122,
         "group": "ssu",
         "kind": "title",
         "name": "Venom",
@@ -4039,7 +4296,7 @@
       },
       {
         "id": "venom-let-there-be-carnage",
-        "order": 120,
+        "order": 123,
         "group": "ssu",
         "kind": "title",
         "name": "Venom: Let There Be Carnage",
@@ -4053,7 +4310,7 @@
       },
       {
         "id": "morbius",
-        "order": 121,
+        "order": 124,
         "group": "ssu",
         "kind": "title",
         "name": "Morbius",
@@ -4067,7 +4324,7 @@
       },
       {
         "id": "kraven-the-hunter",
-        "order": 122,
+        "order": 125,
         "group": "ssu",
         "kind": "title",
         "name": "Kraven the Hunter",
@@ -4081,7 +4338,7 @@
       },
       {
         "id": "venom-the-last-dance",
-        "order": 123,
+        "order": 126,
         "group": "ssu",
         "kind": "title",
         "name": "Venom: The Last Dance",
@@ -4095,7 +4352,7 @@
       },
       {
         "id": "spider-man-into-the-spider-verse",
-        "order": 124,
+        "order": 127,
         "group": "spider-verse",
         "kind": "title",
         "name": "Spider-Man: Into the Spider-Verse",
@@ -4109,7 +4366,7 @@
       },
       {
         "id": "spider-man-across-the-spider-verse",
-        "order": 125,
+        "order": 128,
         "group": "spider-verse",
         "kind": "title",
         "name": "Spider-Man: Across the Spider-Verse",
@@ -4122,8 +4379,22 @@
         "note": "Ends on a cliffhanger; Beyond the Spider-Verse is still to come."
       },
       {
+        "id": "spider-man-beyond-the-spider-verse",
+        "order": 129,
+        "group": "spider-verse",
+        "kind": "title",
+        "name": "Spider-Man: Beyond the Spider-Verse",
+        "type": "animated",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases June 18, 2027."
+      },
+      {
         "id": "blade",
-        "order": 126,
+        "order": 130,
         "group": "standalone",
         "kind": "title",
         "name": "Blade",
@@ -4137,7 +4408,7 @@
       },
       {
         "id": "blade-ii",
-        "order": 127,
+        "order": 131,
         "group": "standalone",
         "kind": "title",
         "name": "Blade II",
@@ -4151,7 +4422,7 @@
       },
       {
         "id": "blade-trinity",
-        "order": 128,
+        "order": 132,
         "group": "standalone",
         "kind": "title",
         "name": "Blade: Trinity",
@@ -4165,7 +4436,7 @@
       },
       {
         "id": "hulk",
-        "order": 129,
+        "order": 133,
         "group": "standalone",
         "kind": "title",
         "name": "Hulk",
@@ -4179,7 +4450,7 @@
       },
       {
         "id": "daredevil",
-        "order": 130,
+        "order": 134,
         "group": "standalone",
         "kind": "title",
         "name": "Daredevil",
@@ -4193,7 +4464,7 @@
       },
       {
         "id": "elektra",
-        "order": 131,
+        "order": 135,
         "group": "standalone",
         "kind": "title",
         "name": "Elektra",
@@ -4207,7 +4478,7 @@
       },
       {
         "id": "the-punisher",
-        "order": 132,
+        "order": 136,
         "group": "standalone",
         "kind": "title",
         "name": "The Punisher",
@@ -4221,7 +4492,7 @@
       },
       {
         "id": "punisher-war-zone",
-        "order": 133,
+        "order": 137,
         "group": "standalone",
         "kind": "title",
         "name": "Punisher: War Zone",
@@ -4235,7 +4506,7 @@
       },
       {
         "id": "ghost-rider",
-        "order": 134,
+        "order": 138,
         "group": "standalone",
         "kind": "title",
         "name": "Ghost Rider",
@@ -4249,7 +4520,7 @@
       },
       {
         "id": "ghost-rider-spirit-of-vengeance",
-        "order": 135,
+        "order": 139,
         "group": "standalone",
         "kind": "title",
         "name": "Ghost Rider: Spirit of Vengeance",
@@ -4263,7 +4534,7 @@
       },
       {
         "id": "fantastic-four",
-        "order": 136,
+        "order": 140,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four",
@@ -4277,7 +4548,7 @@
       },
       {
         "id": "fantastic-four-rise-of-the-silver-surfer",
-        "order": 137,
+        "order": 141,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four: Rise of the Silver Surfer",
@@ -4291,7 +4562,7 @@
       },
       {
         "id": "fantastic-four-2015",
-        "order": 138,
+        "order": 142,
         "group": "standalone",
         "kind": "title",
         "name": "Fantastic Four (2015)",
@@ -4305,7 +4576,7 @@
       },
       {
         "id": "what-if-season-1",
-        "order": 139,
+        "order": 143,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 1)",
@@ -4319,7 +4590,7 @@
       },
       {
         "id": "marvel-zombies",
-        "order": 140,
+        "order": 144,
         "group": "animated-alternates",
         "kind": "title",
         "name": "Marvel Zombies",
@@ -4333,7 +4604,7 @@
       },
       {
         "id": "what-if-season-2",
-        "order": 141,
+        "order": 145,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 2)",
@@ -4347,7 +4618,7 @@
       },
       {
         "id": "what-if-season-3",
-        "order": 142,
+        "order": 146,
         "group": "animated-alternates",
         "kind": "title",
         "name": "What If…? (Season 3)",
@@ -4361,7 +4632,7 @@
       },
       {
         "id": "the-fantastic-four-first-steps",
-        "order": 143,
+        "order": 147,
         "group": "animated-alternates",
         "kind": "title",
         "name": "The Fantastic Four: First Steps",
@@ -4375,7 +4646,7 @@
       },
       {
         "id": "x-men-97-season-1",
-        "order": 144,
+        "order": 148,
         "group": "animated-alternates",
         "kind": "title",
         "name": "X-Men '97 (Season 1)",
@@ -4389,7 +4660,7 @@
       },
       {
         "id": "x-men-97-season-2",
-        "order": 145,
+        "order": 149,
         "group": "animated-alternates",
         "kind": "title",
         "name": "X-Men '97 (Season 2)",
@@ -4403,7 +4674,7 @@
       },
       {
         "id": "your-friendly-neighborhood-spider-man-season-1",
-        "order": 146,
+        "order": 150,
         "group": "animated-alternates",
         "kind": "title",
         "name": "Your Friendly Neighborhood Spider-Man (Season 1)",
@@ -4531,8 +4802,22 @@
         "note": ""
       },
       {
-        "id": "skull-island",
+        "id": "godzilla-x-kong-supernova",
         "order": 7,
+        "group": null,
+        "kind": "title",
+        "name": "Godzilla x Kong: Supernova",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases March 26, 2027."
+      },
+      {
+        "id": "skull-island",
+        "order": 8,
         "group": "spin-offs",
         "kind": "title",
         "name": "Skull Island",
@@ -4555,8 +4840,8 @@
     "groups": [
       {
         "id": "prequel-series",
-        "name": "Prequel series",
-        "blurb": "Set well before the films, with a different cast.",
+        "name": "Prequels and spin-offs",
+        "blurb": "Set before or beside the films, with different casts.",
         "side": true
       }
     ],
@@ -4632,8 +4917,22 @@
         "note": ""
       },
       {
-        "id": "the-continental-from-the-world-of-john-wick",
+        "id": "john-wick-chapter-5",
         "order": 5,
+        "group": null,
+        "kind": "title",
+        "name": "John Wick: Chapter 5",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "In development, no date. Set after Chapter 4."
+      },
+      {
+        "id": "the-continental-from-the-world-of-john-wick",
+        "order": 6,
         "group": "prequel-series",
         "kind": "title",
         "name": "The Continental: From the World of John Wick",
@@ -4644,6 +4943,34 @@
         "episodes": 3,
         "tag": null,
         "note": "Prequel miniseries about Winston and Charon."
+      },
+      {
+        "id": "john-wick-animated-prequel",
+        "order": 7,
+        "group": "prequel-series",
+        "kind": "title",
+        "name": "John Wick animated prequel",
+        "type": "animated",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Anime-style film about the task Viggo gave John. In development, no date."
+      },
+      {
+        "id": "caine",
+        "order": 8,
+        "group": "prequel-series",
+        "kind": "title",
+        "name": "Caine",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Donnie Yen spin-off. In development, no date."
       }
     ]
   },
@@ -4778,7 +5105,7 @@
     "groups": [
       {
         "id": "earlier-continuities",
-        "name": "Earlier continuities",
+        "name": "Earlier and other continuities",
         "blurb": "Separate stories that do not connect to the 2011 line.",
         "side": true
       }
@@ -4923,6 +5250,48 @@
         "episodes": null,
         "tag": null,
         "note": "Tim Burton's standalone reimagining."
+      },
+      {
+        "id": "planet-of-the-apes-1974-series",
+        "order": 10,
+        "group": "earlier-continuities",
+        "kind": "title",
+        "name": "Planet of the Apes (1974 series)",
+        "type": "tv",
+        "year": 1974,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": 14,
+        "tag": null,
+        "note": "Live-action CBS series."
+      },
+      {
+        "id": "return-to-the-planet-of-the-apes",
+        "order": 11,
+        "group": "earlier-continuities",
+        "kind": "title",
+        "name": "Return to the Planet of the Apes",
+        "type": "animated",
+        "year": 1975,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": 13,
+        "tag": null,
+        "note": "Animated NBC series."
+      },
+      {
+        "id": "untitled-planet-of-the-apes-film",
+        "order": 12,
+        "group": "earlier-continuities",
+        "kind": "title",
+        "name": "Untitled Planet of the Apes film",
+        "type": "movie",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Matt Shakman directs. Reported as not a direct sequel to Kingdom."
       }
     ]
   },
@@ -4976,8 +5345,22 @@
         "note": ""
       },
       {
-        "id": "dune-prophecy-season-1",
+        "id": "dune-part-three",
         "order": 2,
+        "group": null,
+        "kind": "title",
+        "name": "Dune: Part Three",
+        "type": "movie",
+        "year": 2026,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Releases Dec 18, 2026. Adapts Dune Messiah."
+      },
+      {
+        "id": "dune-prophecy-season-1",
+        "order": 3,
         "group": "prequel-series",
         "kind": "title",
         "name": "Dune: Prophecy (Season 1)",
@@ -4990,8 +5373,22 @@
         "note": "The founding of the Bene Gesserit."
       },
       {
+        "id": "dune-prophecy-season-2",
+        "order": 4,
+        "group": "prequel-series",
+        "kind": "title",
+        "name": "Dune: Prophecy (Season 2)",
+        "type": "tv",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Renewed; expected 2027, no date yet."
+      },
+      {
         "id": "dune-1984",
-        "order": 3,
+        "order": 5,
         "group": "earlier-adaptations",
         "kind": "title",
         "name": "Dune (1984)",
@@ -5005,7 +5402,7 @@
       },
       {
         "id": "frank-herbert-s-dune",
-        "order": 4,
+        "order": 6,
         "group": "earlier-adaptations",
         "kind": "title",
         "name": "Frank Herbert's Dune",
@@ -5019,7 +5416,7 @@
       },
       {
         "id": "frank-herbert-s-children-of-dune",
-        "order": 5,
+        "order": 7,
         "group": "earlier-adaptations",
         "kind": "title",
         "name": "Frank Herbert's Children of Dune",
@@ -5037,132 +5434,30 @@
     "id": "wizarding-world",
     "order": 11,
     "title": "Wizarding World",
-    "description": "The eight Harry Potter films in story order. The Fantastic Beasts prequels, set decades earlier and optional, sit in a dropdown at the end. Updated through December 2026.",
+    "description": "The Wizarding World films in story order: the Fantastic Beasts prequels, then the eight Harry Potter films. HBO's new Harry Potter series is a standalone reboot and sits in a dropdown at the end. Upcoming titles are tagged. Updated through December 2026.",
     "source": "watch-orders",
     "groups": [
       {
         "id": "fantastic-beasts",
         "name": "Fantastic Beasts",
-        "blurb": "Prequels set 1926–1932, with a different cast. Optional.",
+        "blurb": "Prequels set 1926–1945, decades before Harry's story."
+      },
+      {
+        "id": "harry-potter",
+        "name": "Harry Potter",
+        "blurb": "The eight films, 1991–1998."
+      },
+      {
+        "id": "reboot",
+        "name": "Reboot",
+        "blurb": "A separate continuity.",
         "side": true
       }
     ],
     "entries": [
       {
-        "id": "harry-potter-and-the-sorcerer-s-stone",
-        "order": 0,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Sorcerer's Stone",
-        "type": "movie",
-        "year": 2001,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-chamber-of-secrets",
-        "order": 1,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Chamber of Secrets",
-        "type": "movie",
-        "year": 2002,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-prisoner-of-azkaban",
-        "order": 2,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Prisoner of Azkaban",
-        "type": "movie",
-        "year": 2004,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-goblet-of-fire",
-        "order": 3,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Goblet of Fire",
-        "type": "movie",
-        "year": 2005,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-order-of-the-phoenix",
-        "order": 4,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Order of the Phoenix",
-        "type": "movie",
-        "year": 2007,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-half-blood-prince",
-        "order": 5,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Half-Blood Prince",
-        "type": "movie",
-        "year": 2009,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-deathly-hallows-part-1",
-        "order": 6,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Deathly Hallows – Part 1",
-        "type": "movie",
-        "year": 2010,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
-        "id": "harry-potter-and-the-deathly-hallows-part-2",
-        "order": 7,
-        "group": null,
-        "kind": "title",
-        "name": "Harry Potter and the Deathly Hallows – Part 2",
-        "type": "movie",
-        "year": 2011,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "fantastic-beasts-and-where-to-find-them",
-        "order": 8,
+        "order": 0,
         "group": "fantastic-beasts",
         "kind": "title",
         "name": "Fantastic Beasts and Where to Find Them",
@@ -5176,7 +5471,7 @@
       },
       {
         "id": "fantastic-beasts-the-crimes-of-grindelwald",
-        "order": 9,
+        "order": 1,
         "group": "fantastic-beasts",
         "kind": "title",
         "name": "Fantastic Beasts: The Crimes of Grindelwald",
@@ -5190,7 +5485,7 @@
       },
       {
         "id": "fantastic-beasts-the-secrets-of-dumbledore",
-        "order": 10,
+        "order": 2,
         "group": "fantastic-beasts",
         "kind": "title",
         "name": "Fantastic Beasts: The Secrets of Dumbledore",
@@ -5201,6 +5496,132 @@
         "episodes": null,
         "tag": null,
         "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-sorcerer-s-stone",
+        "order": 3,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Sorcerer's Stone",
+        "type": "movie",
+        "year": 2001,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-chamber-of-secrets",
+        "order": 4,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Chamber of Secrets",
+        "type": "movie",
+        "year": 2002,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-prisoner-of-azkaban",
+        "order": 5,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Prisoner of Azkaban",
+        "type": "movie",
+        "year": 2004,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-goblet-of-fire",
+        "order": 6,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Goblet of Fire",
+        "type": "movie",
+        "year": 2005,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-order-of-the-phoenix",
+        "order": 7,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Order of the Phoenix",
+        "type": "movie",
+        "year": 2007,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-half-blood-prince",
+        "order": 8,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Half-Blood Prince",
+        "type": "movie",
+        "year": 2009,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-deathly-hallows-part-1",
+        "order": 9,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Deathly Hallows – Part 1",
+        "type": "movie",
+        "year": 2010,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-and-the-deathly-hallows-part-2",
+        "order": 10,
+        "group": "harry-potter",
+        "kind": "title",
+        "name": "Harry Potter and the Deathly Hallows – Part 2",
+        "type": "movie",
+        "year": 2011,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "harry-potter-hbo-series",
+        "order": 11,
+        "group": "reboot",
+        "kind": "title",
+        "name": "Harry Potter (HBO series)",
+        "type": "tv",
+        "year": 2027,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "A standalone reboot of the books, not connected to the films. Premiere date not yet announced."
       }
     ]
   },
@@ -5455,6 +5876,20 @@
         "episodes": null,
         "tag": null,
         "note": ""
+      },
+      {
+        "id": "untitled-matrix-film",
+        "order": 5,
+        "group": null,
+        "kind": "title",
+        "name": "Untitled Matrix film",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Drew Goddard is writing and directing. No date yet."
       }
     ]
   },
@@ -5605,13 +6040,13 @@
     "id": "transformers",
     "order": 16,
     "title": "Transformers",
-    "description": "The current live-action continuity in story order, starting from the Cybertron origin. The Michael Bay films are a separate continuity and sit in a dropdown at the end. Updated through December 2026.",
+    "description": "One linear order for the live-action films: Transformers One, Bumblebee, Rise of the Beasts, then the five Michael Bay films. The 1986 film and the animated series sit in a dropdown at the end. Upcoming titles are tagged. Updated through December 2026.",
     "source": "watch-orders",
     "groups": [
       {
-        "id": "bay-era",
-        "name": "Bay-era films",
-        "blurb": "The original live-action series, a separate continuity from the films above.",
+        "id": "other-continuities",
+        "name": "Other continuities",
+        "blurb": "The 1986 film and the animated series, each its own continuity.",
         "side": true
       }
     ],
@@ -5624,7 +6059,7 @@
         "name": "Transformers One",
         "type": "animated",
         "year": 2024,
-        "chronologicalYear": "Cybertron, long before Earth",
+        "chronologicalYear": "Cybertron, billions of years earlier",
         "seasons": null,
         "episodes": null,
         "tag": null,
@@ -5661,7 +6096,7 @@
       {
         "id": "transformers",
         "order": 3,
-        "group": "bay-era",
+        "group": null,
         "kind": "title",
         "name": "Transformers",
         "type": "movie",
@@ -5675,7 +6110,7 @@
       {
         "id": "transformers-revenge-of-the-fallen",
         "order": 4,
-        "group": "bay-era",
+        "group": null,
         "kind": "title",
         "name": "Transformers: Revenge of the Fallen",
         "type": "movie",
@@ -5689,7 +6124,7 @@
       {
         "id": "transformers-dark-of-the-moon",
         "order": 5,
-        "group": "bay-era",
+        "group": null,
         "kind": "title",
         "name": "Transformers: Dark of the Moon",
         "type": "movie",
@@ -5703,7 +6138,7 @@
       {
         "id": "transformers-age-of-extinction",
         "order": 6,
-        "group": "bay-era",
+        "group": null,
         "kind": "title",
         "name": "Transformers: Age of Extinction",
         "type": "movie",
@@ -5717,11 +6152,165 @@
       {
         "id": "transformers-the-last-knight",
         "order": 7,
-        "group": "bay-era",
+        "group": null,
         "kind": "title",
         "name": "Transformers: The Last Knight",
         "type": "movie",
         "year": 2017,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-g-i-joe-crossover",
+        "order": 8,
+        "group": null,
+        "kind": "title",
+        "name": "Transformers/G.I. Joe crossover",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Announced, no date yet."
+      },
+      {
+        "id": "untitled-josh-cooley-transformers-film",
+        "order": 9,
+        "group": null,
+        "kind": "title",
+        "name": "Untitled Josh Cooley Transformers film",
+        "type": "movie",
+        "year": null,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": "upcoming",
+        "note": "Green-lit, no title or date yet."
+      },
+      {
+        "id": "the-transformers-the-movie",
+        "order": 10,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "The Transformers: The Movie",
+        "type": "animated",
+        "year": 1986,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "Set in 2005, in the separate G1 continuity."
+      },
+      {
+        "id": "the-transformers",
+        "order": 11,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "The Transformers",
+        "type": "animated",
+        "year": 1984,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "The original G1 cartoon."
+      },
+      {
+        "id": "beast-wars-transformers",
+        "order": 12,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Beast Wars: Transformers",
+        "type": "animated",
+        "year": 1996,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-animated",
+        "order": 13,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: Animated",
+        "type": "animated",
+        "year": 2007,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-prime",
+        "order": 14,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: Prime",
+        "type": "animated",
+        "year": 2010,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-robots-in-disguise",
+        "order": 15,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: Robots in Disguise",
+        "type": "animated",
+        "year": 2015,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-cyberverse",
+        "order": 16,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: Cyberverse",
+        "type": "animated",
+        "year": 2018,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": ""
+      },
+      {
+        "id": "transformers-war-for-cybertron-trilogy",
+        "order": 17,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: War for Cybertron Trilogy",
+        "type": "animated",
+        "year": 2020,
+        "chronologicalYear": null,
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "Netflix: Siege, Earthrise and Kingdom."
+      },
+      {
+        "id": "transformers-earthspark",
+        "order": 18,
+        "group": "other-continuities",
+        "kind": "title",
+        "name": "Transformers: EarthSpark",
+        "type": "animated",
+        "year": 2022,
         "chronologicalYear": null,
         "seasons": null,
         "episodes": null,
