@@ -98,6 +98,39 @@ describe("useLibrary", () => {
     expect(view.result.current.items.find((e) => e.id === "a")?.status).toBe("completed");
   });
 
+  it("returns the server's entry when a date update succeeds", async () => {
+    const view = await loaded();
+    const updated = { ...dune, startedAt: "2026-12-18T12:00:00.000Z" };
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: true, data: updated });
+
+    let result: Awaited<ReturnType<typeof view.result.current.update>> | undefined;
+    await act(async () => {
+      result = await view.result.current.update(dune, {
+        startedAt: "2026-12-18T12:00:00.000Z",
+      });
+    });
+
+    expect(result).toEqual({ ok: true, data: updated });
+    expect(view.result.current.items.find((e) => e.id === "a")?.startedAt).toBe(
+      "2026-12-18T12:00:00.000Z",
+    );
+  });
+
+  it("returns the failure when a date update fails", async () => {
+    const view = await loaded();
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: false, failure: offline });
+
+    let result: Awaited<ReturnType<typeof view.result.current.update>> | undefined;
+    await act(async () => {
+      result = await view.result.current.update(dune, {
+        completedAt: "2026-12-18T12:00:00.000Z",
+      });
+    });
+
+    expect(result).toEqual({ ok: false, failure: offline });
+    expect(view.result.current.items.find((e) => e.id === "a")?.completedAt).toBeNull();
+  });
+
   it("removes a deleted entry and puts it back when the delete fails", async () => {
     const view = await loaded();
     vi.mocked(deleteEntry).mockResolvedValueOnce({ ok: false, failure: offline });

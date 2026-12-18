@@ -33,7 +33,15 @@ export type DraftErrors = Partial<Record<DraftField, string>>;
 /** The patch fields the editor can change; the rest of an entry is read-only here. */
 export type LocalPatch = Pick<
   EntryPatchInput,
-  "status" | "shelf" | "rating" | "notes" | "progress" | "device" | "storefront"
+  | "status"
+  | "shelf"
+  | "rating"
+  | "notes"
+  | "progress"
+  | "device"
+  | "storefront"
+  | "startedAt"
+  | "completedAt"
 >;
 
 export type LibraryView = "cards" | "list" | "table";
