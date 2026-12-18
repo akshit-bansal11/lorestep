@@ -69,6 +69,7 @@ export default function App() {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [notice, setNotice] = useState<HiddenGame | null>(null);
+  const [menuError, setMenuError] = useState("");
   const [folderAction, setFolderAction] = useState<FolderAction | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const ready = state.phase === "ready" ? state : null;
@@ -126,9 +127,9 @@ export default function App() {
     return gameMenu(game, browse.folders, browse.memberships, {
       play,
       setMembership: (folderId, gameId, member) =>
-        void folders.setMembership(folderId, gameId, member),
-      setRating: (id, rating) => void setRating(id, rating),
-      setHidden: (id, hidden) => void toggleHidden(id, hidden),
+        reportMenu(folders.setMembership(folderId, gameId, member)),
+      setRating: (id, rating) => reportMenu(setRating(id, rating)),
+      setHidden: (id, hidden) => reportMenu(toggleHidden(id, hidden)),
     });
   });
 
@@ -172,6 +173,11 @@ export default function App() {
     const message = await folders.remove(id);
     if (message === null) searchRef.current?.focus();
     return message;
+  }
+
+  // A menu has no control of its own to show an error next to, so it goes to the action bar.
+  function reportMenu(result: Promise<string | null>) {
+    result.then((message) => setMenuError(message ?? ""));
   }
 
   async function toggleHidden(id: number, hidden: boolean) {
@@ -281,6 +287,7 @@ export default function App() {
         <ActionBar
           game={selectedGame}
           launch={ready ? ready.launch : { status: "idle" }}
+          error={menuError}
           onPlay={play}
         >
           {selectedGame && (

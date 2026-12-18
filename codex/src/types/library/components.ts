@@ -51,6 +51,8 @@ export interface ActionBarProps {
   game: Game | null;
   launch: LaunchState;
   onPlay: (id: number) => void;
+  /** A failed action from somewhere without its own error slot, such as a context menu. */
+  error?: string;
   children?: ReactNode;
 }
 
