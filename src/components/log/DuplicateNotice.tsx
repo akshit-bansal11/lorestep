@@ -25,7 +25,10 @@ export default function DuplicateNotice({
 
   if (error) {
     return (
-      <div className="flex flex-col gap-3 rounded-card border border-line bg-raise p-3" role="alert">
+      <div
+        className="flex flex-col gap-3 rounded-card border border-line bg-raise p-3"
+        role="alert"
+      >
         <p className="text-[13px] text-ink">{DUPLICATE_COPY.unavailable}</p>
         <div className="flex flex-wrap gap-2">
           <button className={LOG_SECONDARY_CLASS} onClick={onAddAnyway} type="button">

@@ -1,5 +1,4 @@
 import { safeFetchJson } from "@/lib/http/safe-fetch";
-import { createTtlCache } from "@/lib/metadata/cache";
 import {
   type IgdbAltTitleRow,
   type MalAltTitles,
@@ -9,6 +8,7 @@ import {
   type TmdbAltTitlesResponse,
   type TmdbTranslationsResponse,
 } from "@/lib/metadata/alt-titles/map-alt-titles";
+import { createTtlCache } from "@/lib/metadata/cache";
 import { getIgdbAccess, igdbHeaders } from "@/lib/providers/igdb-auth";
 import { tmdbRequest } from "@/lib/providers/tmdb-request";
 import type { ExtSource } from "@/types/log/duplicate";
