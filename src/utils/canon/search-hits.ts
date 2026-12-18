@@ -1,4 +1,3 @@
-import type { Franchise } from "@/types/canon/canon";
 import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 
 /** 0 = no match. Higher is a better match; a prefix beats a word start beats a substring. */
@@ -8,12 +7,6 @@ function score(haystack: string, needle: string): number {
   if (at === -1) return 0;
   if (at === 0) return 3;
   return text[at - 1] === " " ? 2 : 1;
-}
-
-export function matchesFranchise(franchise: Franchise, needle: string): boolean {
-  if (needle === "") return true;
-  if (score(franchise.name, needle) > 0) return true;
-  return franchise.games.some((game) => score(game.title, needle) > 0);
 }
 
 /**
