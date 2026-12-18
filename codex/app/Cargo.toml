@@ -1,0 +1,21 @@
+[package]
+name = "codex-app"
+description = "Lorestep Codex desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "lorestep-codex"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+codex-core.workspace = true
+# custom-protocol: serve the page from the binary, never from a dev server, so
+# `cargo build --release` makes the real app without the Tauri CLI (as in Salted).
+tauri = { version = "2.13.0", features = ["custom-protocol"] }

@@ -617,3 +617,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-18 Lorestep Codex lives in `codex/`, not its own repo
+
+- Context: docs/CODEX.md specifies a Windows desktop game library; it needs a home.
+- Options: a separate repo; a self-contained folder here, as `extension/` was done.
+- Choice: `codex/`. Own `package.json`, Cargo workspace and `biome.json` (extends the root); the root ESLint, `tsc` and stylelint configs ignore it; its own `codex` job in ci.yml is in `ci-ok`'s needs.
+- Consequence: the root `check` job's `biome ci .` also formats `codex/`; the site's Vercel project sees the folder; one PR can carry a Codex milestone. Codex releases (M8) need a tag scheme that does not collide with the site's. No Dependabot entry for `codex/` yet.
+- Revisit when: Codex CI time slows the site's checks, or Codex needs its own release cadence and permissions.
