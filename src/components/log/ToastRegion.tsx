@@ -16,31 +16,10 @@ export default function ToastRegion() {
   useEffect(() => {
     const el = listRef.current;
     if (el === null || typeof el.showPopover !== "function") return;
-    if (toasts.length === 0) {
-      if (typeof el.hidePopover === "function") {
-        try {
-          el.hidePopover();
-        } catch {
-          // Already closed.
-        }
-      }
-      return;
-    }
-    try {
-      if (typeof el.hidePopover === "function") el.hidePopover();
-    } catch {
-      // Not open yet on first toast.
-    }
+    // Hide then show re-enters the top layer, so the region sits above a dialog opened since.
+    // hidePopover() on a closed popover is a no-op; removal from the DOM closes it on unmount.
+    el.hidePopover();
     el.showPopover();
-    return () => {
-      if (typeof el.hidePopover === "function") {
-        try {
-          el.hidePopover();
-        } catch {
-          // Already closed or unmounted.
-        }
-      }
-    };
   }, [toasts]);
 
   if (toasts.length === 0) return null;
