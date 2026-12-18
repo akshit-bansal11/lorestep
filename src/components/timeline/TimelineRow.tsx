@@ -1,0 +1,67 @@
+import type { ReactNode } from "react";
+import TimelineMeta from "@/components/timeline/TimelineMeta";
+import { NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
+import type { TimelineRow as TimelineRowData } from "@/types/canon/timeline";
+import { cn } from "@/utils/cn";
+
+interface TimelineRowProps {
+  row: TimelineRowData;
+  position: number;
+  detail?: ReactNode;
+}
+
+export default function TimelineRow({ row, position, detail }: TimelineRowProps) {
+  // A marker is not a thing to watch — it explains where a run of episodes sits
+  // against the films around it. Rendering it as another numbered title would
+  // claim it is watchable and throw the count off.
+  if (row.kind === "marker") {
+    return (
+      <li className="flex gap-3 py-1.5 pl-11" id={row.id}>
+        <span className="text-[16px] text-faint italic leading-relaxed">↳ {row.title}</span>
+      </li>
+    );
+  }
+
+  const hasDetail = detail !== undefined && detail !== null;
+
+  return (
+    <li
+      className="group relative flex scroll-mt-24 gap-3 rounded-card py-2 pr-2 transition-colors duration-[160ms] target:bg-surface hover:bg-surface motion-reduce:transition-none"
+      id={row.id}
+    >
+      <span
+        className={cn(
+          TITLE_CLASS,
+          NUM_CLASS,
+          "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-[14px] text-faint",
+          "transition-colors duration-[160ms] group-hover:border-accent group-hover:text-accent motion-reduce:transition-none",
+        )}
+      >
+        {position}
+      </span>
+      {/* Title and details on the left, the note beside them from lg up, so a
+          wide screen spreads each row across instead of leaving it empty. */}
+      <span
+        className={cn(
+          "grid flex-1 grid-cols-1 gap-1 pt-1 lg:gap-x-10",
+          hasDetail
+            ? "lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)_auto] 2xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)_auto]"
+            : "lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]",
+        )}
+      >
+        <span className="flex flex-col gap-1">
+          <span className="text-[16px] text-ink leading-tight">{row.title}</span>
+          <TimelineMeta bits={row.bits} />
+        </span>
+        {row.note === "" ? null : (
+          <span className="max-w-prose text-[16px] text-muted leading-relaxed">{row.note}</span>
+        )}
+        {hasDetail ? (
+          <span className="flex flex-col items-start gap-2 lg:col-start-3 lg:items-end">
+            {detail}
+          </span>
+        ) : null}
+      </span>
+    </li>
+  );
+}

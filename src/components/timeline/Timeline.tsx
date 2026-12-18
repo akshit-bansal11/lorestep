@@ -1,0 +1,75 @@
+import type { ReactNode } from "react";
+import TimelineGroupHeader from "@/components/timeline/TimelineGroupHeader";
+import TimelineRow from "@/components/timeline/TimelineRow";
+import type { TimelineBlock, TimelineRow as TimelineRowData } from "@/types/canon/timeline";
+
+interface TimelineProps {
+  blocks: readonly TimelineBlock[];
+  renderDetail?: (row: TimelineRowData) => ReactNode;
+}
+
+export default function Timeline({ blocks, renderDetail }: TimelineProps) {
+  let position = 0;
+
+  return (
+    <div className="flex flex-col gap-7">
+      {blocks.map((block) => {
+        // A dropdown or standalone storyline is not part of the previous run, so its stops count from one.
+        if (block.restart) position = 0;
+
+        const list = (
+          // The rail runs through the centre of the numbered stops.
+          <ol className="relative m-0 flex list-none flex-col p-0 before:absolute before:top-3 before:bottom-3 before:left-[13.5px] before:w-px before:bg-line">
+            {block.rows.map((row) => {
+              if (row.kind === "title") position += 1;
+              return (
+                <TimelineRow
+                  detail={row.kind === "title" ? renderDetail?.(row) : undefined}
+                  key={row.id}
+                  position={position}
+                  row={row}
+                />
+              );
+            })}
+          </ol>
+        );
+
+        if (block.collapsed) {
+          return (
+            <details
+              className="group/side flex flex-col gap-2 rounded-card border border-line p-4"
+              key={block.id}
+            >
+              <summary className="flex cursor-pointer list-none flex-col gap-1 [&::-webkit-details-marker]:hidden">
+                <TimelineGroupHeader
+                  blurb={block.blurb}
+                  marker={
+                    <span
+                      aria-hidden="true"
+                      className="text-faint transition-transform duration-[160ms] group-open/side:rotate-90 motion-reduce:transition-none"
+                    >
+                      ▸
+                    </span>
+                  }
+                  title={block.title}
+                />
+              </summary>
+              {list}
+            </details>
+          );
+        }
+
+        return (
+          <section className="flex flex-col gap-2" key={block.id}>
+            {block.title === null && block.blurb === "" ? null : (
+              <header className="flex flex-col gap-1">
+                <TimelineGroupHeader blurb={block.blurb} title={block.title} />
+              </header>
+            )}
+            {list}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
