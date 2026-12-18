@@ -4,14 +4,14 @@ import { FOLDERS_HEADING, NEW_FOLDER } from "@/constants/folder-copy";
 import { PLATFORM_LABELS, RETRY_LABEL } from "@/constants/labels";
 import { APP_TITLE } from "@/constants/library-copy";
 import { LIBRARY_HEADING, NAV_LABEL, STORES_HEADING, VIEW_ICONS } from "@/constants/nav";
+import { CORE_PLATFORMS, PLATFORMS } from "@/constants/platforms";
 import { viewLabel } from "@/lib/library/view-label";
-import type { Platform, ViewId } from "@/types/library";
+import type { ViewId } from "@/types/library";
 import type { NavRailProps } from "@/types/library/folder-tree";
 import NavItem from "./NavItem";
 import StoreErrorRow from "./StoreErrorRow";
 
 const VIEWS = ["all", "installed", "hidden"] as const;
-const PLATFORMS: readonly Platform[] = ["steam", "epic", "gog"];
 
 export default function NavRail({
   view,
@@ -57,6 +57,9 @@ export default function NavRail({
         <ul className="nav-list" aria-labelledby="nav-stores">
           {PLATFORMS.map((platform) => {
             const error = stores.find((store) => store.platform === platform)?.error ?? null;
+            if (error === null && counts[platform] === 0 && !CORE_PLATFORMS.includes(platform)) {
+              return null;
+            }
             return error === null ? (
               <NavItem
                 key={platform}

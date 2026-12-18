@@ -9,9 +9,7 @@ function matchesView(game: Game, view: ViewId): boolean {
       return true;
     case "installed":
       return game.installDir !== null;
-    case "steam":
-    case "epic":
-    case "gog":
+    default:
       return game.platform === view;
   }
 }
@@ -40,6 +38,12 @@ export function viewCounts(games: readonly Game[]): Record<ViewId, number> {
     steam: 0,
     epic: 0,
     gog: 0,
+    ubisoft: 0,
+    ea: 0,
+    battlenet: 0,
+    xbox: 0,
+    amazon: 0,
+    itch: 0,
   };
   for (const game of games) {
     if (game.hidden) {

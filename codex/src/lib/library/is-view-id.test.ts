@@ -2,7 +2,21 @@ import { describe, expect, it } from "vitest";
 import { isViewId } from "./is-view-id";
 
 describe("isViewId", () => {
-  it.each(["all", "installed", "hidden", "steam", "epic", "gog"])("accepts %s", (value) => {
+  const accepted = [
+    "all",
+    "installed",
+    "hidden",
+    "steam",
+    "epic",
+    "gog",
+    "ubisoft",
+    "ea",
+    "battlenet",
+    "xbox",
+    "amazon",
+    "itch",
+  ];
+  it.each(accepted)("accepts %s", (value) => {
     expect(isViewId(value)).toBe(true);
   });
 

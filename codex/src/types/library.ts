@@ -1,4 +1,13 @@
-export type Platform = "steam" | "epic" | "gog";
+export type Platform =
+  | "steam"
+  | "epic"
+  | "gog"
+  | "ubisoft"
+  | "ea"
+  | "battlenet"
+  | "xbox"
+  | "amazon"
+  | "itch";
 export type ViewId = "all" | "installed" | "hidden" | Platform;
 export type View = { kind: "smart"; id: ViewId } | { kind: "folder"; id: number };
 

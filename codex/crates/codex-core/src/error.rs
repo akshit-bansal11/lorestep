@@ -72,3 +72,21 @@ pub enum ProviderError {
     #[error("this store action is not available yet")]
     Unsupported,
 }
+
+impl ProviderError {
+    /// Another app's SQLite file that exists but could not be read.
+    pub(crate) fn sqlite(path: &std::path::Path, source: rusqlite::Error) -> Self {
+        Self::Parse {
+            what: path.display().to_string(),
+            detail: source.to_string(),
+        }
+    }
+
+    /// A registry key that exists but could not be read.
+    pub(crate) fn registry(key: &str, source: io::Error) -> Self {
+        Self::Registry {
+            key: key.to_owned(),
+            source,
+        }
+    }
+}

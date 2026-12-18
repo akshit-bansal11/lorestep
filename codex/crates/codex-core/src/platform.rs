@@ -7,11 +7,27 @@ pub enum Platform {
     Steam,
     Epic,
     Gog,
+    Ubisoft,
+    Ea,
+    Battlenet,
+    Xbox,
+    Amazon,
+    Itch,
 }
 
 impl Platform {
-    /// Every store M1 reads, in sidebar order.
-    pub const ALL: [Platform; 3] = [Platform::Steam, Platform::Epic, Platform::Gog];
+    /// Every store Codex reads, in sidebar order.
+    pub const ALL: [Platform; 9] = [
+        Platform::Steam,
+        Platform::Epic,
+        Platform::Gog,
+        Platform::Ubisoft,
+        Platform::Ea,
+        Platform::Battlenet,
+        Platform::Xbox,
+        Platform::Amazon,
+        Platform::Itch,
+    ];
 
     /// The value stored in `games.platform` and sent to the UI.
     pub fn as_str(self) -> &'static str {
@@ -19,6 +35,12 @@ impl Platform {
             Platform::Steam => "steam",
             Platform::Epic => "epic",
             Platform::Gog => "gog",
+            Platform::Ubisoft => "ubisoft",
+            Platform::Ea => "ea",
+            Platform::Battlenet => "battlenet",
+            Platform::Xbox => "xbox",
+            Platform::Amazon => "amazon",
+            Platform::Itch => "itch",
         }
     }
 
@@ -28,6 +50,12 @@ impl Platform {
             "steam" => Some(Platform::Steam),
             "epic" => Some(Platform::Epic),
             "gog" => Some(Platform::Gog),
+            "ubisoft" => Some(Platform::Ubisoft),
+            "ea" => Some(Platform::Ea),
+            "battlenet" => Some(Platform::Battlenet),
+            "xbox" => Some(Platform::Xbox),
+            "amazon" => Some(Platform::Amazon),
+            "itch" => Some(Platform::Itch),
             _ => None,
         }
     }
@@ -38,6 +66,12 @@ impl Platform {
             Platform::Steam => "Steam",
             Platform::Epic => "Epic",
             Platform::Gog => "GOG",
+            Platform::Ubisoft => "Ubisoft Connect",
+            Platform::Ea => "EA app",
+            Platform::Battlenet => "Battle.net",
+            Platform::Xbox => "Xbox",
+            Platform::Amazon => "Amazon Games",
+            Platform::Itch => "itch.io",
         }
     }
 }

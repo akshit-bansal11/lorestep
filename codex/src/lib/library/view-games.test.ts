@@ -27,7 +27,20 @@ function makeMembership(overrides: Partial<Membership> = {}): Membership {
   };
 }
 
-const ALL_VIEWS: readonly ViewId[] = ["all", "installed", "hidden", "steam", "epic", "gog"];
+const ALL_VIEWS: readonly ViewId[] = [
+  "all",
+  "installed",
+  "hidden",
+  "steam",
+  "epic",
+  "gog",
+  "ubisoft",
+  "ea",
+  "battlenet",
+  "xbox",
+  "amazon",
+  "itch",
+];
 
 describe("viewGames and viewCounts", () => {
   const steamInstalled = makeGame({ id: 1, platform: "steam", installDir: "C:/Games/One" });
@@ -81,6 +94,12 @@ describe("viewGames and viewCounts", () => {
       steam: 2,
       epic: 1,
       gog: 1,
+      ubisoft: 0,
+      ea: 0,
+      battlenet: 0,
+      xbox: 0,
+      amazon: 0,
+      itch: 0,
     });
   });
 
@@ -97,6 +116,12 @@ describe("viewGames and viewCounts", () => {
       steam: 0,
       epic: 0,
       gog: 0,
+      ubisoft: 0,
+      ea: 0,
+      battlenet: 0,
+      xbox: 0,
+      amazon: 0,
+      itch: 0,
     });
   });
 });
