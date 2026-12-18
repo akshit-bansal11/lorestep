@@ -2,7 +2,6 @@
 
 import EntryRow from "@/components/log/EntryRow";
 import LibraryCards from "@/components/log/LibraryCards";
-import LibraryList from "@/components/log/LibraryList";
 import { CARD_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import { LOG_SECONDARY_CLASS, LOG_TH_CLASS } from "@/constants/log/classes";
 import { KIND_NAMES, LIBRARY_COPY } from "@/constants/log/copy";
@@ -116,7 +115,6 @@ export default function LibraryTable({
   return (
     <div aria-busy={refreshing} className="flex flex-col gap-3">
       {view === "cards" && <LibraryCards items={items} onOpen={onOpen} onSave={onSave} />}
-      {view === "list" && <LibraryList items={items} onOpen={onOpen} />}
       {view === "table" && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">

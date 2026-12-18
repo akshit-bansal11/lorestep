@@ -44,4 +44,4 @@ export type LocalPatch = Pick<
   | "completedAt"
 >;
 
-export type LibraryView = "cards" | "list" | "table";
+export type LibraryView = "cards" | "table";
