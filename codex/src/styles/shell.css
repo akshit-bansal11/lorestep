@@ -1,0 +1,114 @@
+.app {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: thin solid var(--color-border);
+}
+
+.app-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-strong);
+}
+
+.search-box {
+  flex: 1;
+  max-width: 32rem;
+}
+
+.search-input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.search-input:hover {
+  background: var(--color-surface-hover);
+}
+
+.search-input:focus {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.search-input:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+}
+
+.view-header {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+  font-weight: var(--font-weight-strong);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) 0;
+  color: var(--color-text-muted);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state-hint {
+  color: var(--color-text-muted);
+}
+
+.empty-state-action {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.empty-state-action:hover {
+  background: var(--color-surface-hover);
+}
+
+.empty-state-action:active {
+  background: var(--color-surface-selected);
+}
+
+.empty-state-action:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+  opacity: 0.5;
+}

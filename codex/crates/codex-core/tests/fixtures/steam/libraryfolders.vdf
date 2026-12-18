@@ -1,0 +1,24 @@
+"libraryfolders"
+{
+	"0"
+	{
+		"path"		"C:\\Fixture\\Steam"
+		"label"		""
+		"contentid"		"1111111111111111111"
+		"totalsize"		"0"
+		"apps"
+		{
+			"1000001"		"5000000"
+			"228980"		"100"
+		}
+	}
+	"1"
+	{
+		"path"		"D:\\FixtureLibrary"
+		"label"		"Games"
+		"apps"
+		{
+			"1000002"		"3000000"
+		}
+	}
+}

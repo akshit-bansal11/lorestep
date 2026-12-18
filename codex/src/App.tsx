@@ -1,7 +1,102 @@
+import { useEffect, useRef, useState } from "react";
+import ActionBar from "@/components/library/ActionBar";
+import EmptyState from "@/components/library/EmptyState";
+import GameGrid from "@/components/library/GameGrid";
+import SearchBox from "@/components/library/SearchBox";
+import Sidebar from "@/components/library/Sidebar";
+import ViewHeader from "@/components/library/ViewHeader";
+import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
+import { useLibrary } from "@/hooks/library/use-library";
+import { useSavedView } from "@/hooks/library/use-saved-view";
+import { emptyKind } from "@/lib/library/empty-kind";
+import { searchGames } from "@/lib/library/search-games";
+import { tileId } from "@/lib/library/tile-id";
+import { viewCounts, viewGames } from "@/lib/library/view-games";
+import { viewLabel } from "@/lib/library/view-label";
+import type { Game } from "@/types/library";
+
+const NO_GAMES: Game[] = [];
+const TEXT_FIELD = "input, textarea, select, [contenteditable]";
+
 export default function App() {
+  const { state, retryScan, play } = useLibrary();
+  const [view, setView] = useSavedView();
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const ready = state.phase === "ready" ? state : null;
+  const games = ready ? ready.games : NO_GAMES;
+  const inView = viewGames(games, view);
+  const visible = searchGames(inView, query);
+  const counts = viewCounts(games);
+  const selectedGame = visible.find((game) => game.id === selectedId) ?? null;
+  const kind = emptyKind(state, visible.length, query);
+
+  useEffect(() => {
+    searchRef.current?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      const printable = event.key.length === 1 && event.key !== " ";
+      if (!printable || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof Element && event.target.closest(TEXT_FIELD)) return;
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  function focusGrid() {
+    const target = visible.find((game) => game.id === selectedId) ?? visible[0];
+    if (target) document.getElementById(tileId(target.id))?.focus();
+  }
+
   return (
-    <main>
-      <h1>Lorestep Codex</h1>
-    </main>
+    <>
+      <a className="skip-link" href="#games">
+        {SKIP_LINK_LABEL}
+      </a>
+      <div className="app">
+        <header className="topbar">
+          <h1 className="app-title">{APP_TITLE}</h1>
+          <SearchBox
+            value={query}
+            count={games.length}
+            inputRef={searchRef}
+            onChange={setQuery}
+            onArrowDown={focusGrid}
+          />
+        </header>
+        <Sidebar
+          view={view}
+          counts={counts}
+          stores={ready ? ready.stores : []}
+          onSelect={setView}
+          onRetry={retryScan}
+        />
+        <main id="games" tabIndex={-1} className="main">
+          <ViewHeader title={viewLabel(view)} count={visible.length} total={inView.length} />
+          {kind ? (
+            <EmptyState
+              kind={kind}
+              query={query}
+              message={state.phase === "failed" ? state.message : (ready?.scanError ?? "")}
+              onClearSearch={() => setQuery("")}
+            />
+          ) : (
+            <GameGrid
+              games={visible}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              onPlay={play}
+            />
+          )}
+        </main>
+        <ActionBar
+          game={selectedGame}
+          launch={ready ? ready.launch : { status: "idle" }}
+          onPlay={play}
+        />
+      </div>
+    </>
   );
 }

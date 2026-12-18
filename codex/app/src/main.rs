@@ -2,10 +2,41 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod commands;
+mod error;
+mod state;
+
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+
+use codex_core::library::Library;
+use codex_core::{paths, providers};
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 
+use crate::state::AppState;
+
+fn open_library() -> Result<Arc<Library>, String> {
+    let path = paths::library_db_path().map_err(|e| e.to_string())?;
+    Library::open(&path)
+        .map(Arc::new)
+        .map_err(|e| e.to_string())
+}
+
 fn main() {
+    let state = AppState {
+        library: open_library(),
+        providers: Arc::new(providers::all()),
+        scanning: Arc::new(AtomicBool::new(false)),
+    };
     tauri::Builder::default()
+        .manage(state)
+        .invoke_handler(tauri::generate_handler![
+            commands::library::get_library,
+            commands::library::rescan,
+            commands::launch::launch_game,
+            commands::settings::get_setting,
+            commands::settings::set_setting,
+        ])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(codex_core::APP_NAME)

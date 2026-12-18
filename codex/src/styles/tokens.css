@@ -1,0 +1,87 @@
+:root {
+  /* Raw palette (tier 1). Components never read these (DES-02). */
+  --amber-400: #e0a526;
+  --amber-700: #a86300;
+  --stone-950: #1b1a18;
+  --stone-900: #242321;
+  --stone-800: #2e2c29;
+  --stone-700: #3a3834;
+  --stone-500: #8a857d;
+  --stone-400: #a8a39b;
+  --stone-100: #ebe8e3;
+  --paper-50: #f6f4f0;
+  --paper-100: #fbfaf8;
+  --paper-200: #ebe8e2;
+  --paper-300: #d6d2ca;
+  --paper-500: #7a746b;
+  --ink-900: #23211e;
+  --ink-600: #5f5a52;
+  --white: #ffffff;
+  --red-300: #f19a8e;
+  --red-700: #a3281a;
+
+  /* Scales (DES-14, DES-15, DES-13, DES-16). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-pill: 999px;
+  --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-size-sm: 12px;
+  --line-height-sm: 16px;
+  --font-size-base: 14px;
+  --line-height-base: 20px;
+  --font-size-lg: 16px;
+  --line-height-lg: 24px;
+  --font-size-title: 20px;
+  --line-height-title: 28px;
+  --font-weight-regular: 400;
+  --font-weight-strong: 600;
+  --duration: 120ms;
+  --ease: ease-out;
+}
+
+/* Semantic roles (tier 2), dark. */
+:root {
+  color-scheme: dark;
+  --color-bg: var(--stone-950);
+  --color-surface: var(--stone-900);
+  --color-surface-hover: var(--stone-800);
+  --color-surface-selected: var(--stone-700);
+  --color-border: var(--stone-700);
+  --color-border-strong: var(--stone-500);
+  --color-text: var(--stone-100);
+  --color-text-muted: var(--stone-400);
+  --color-accent: var(--amber-400);
+  --color-on-accent: var(--stone-950);
+  --color-focus: var(--amber-400);
+  --color-danger: var(--red-300);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-bg: var(--paper-50);
+    --color-surface: var(--paper-100);
+    --color-surface-hover: var(--paper-200);
+    --color-surface-selected: var(--paper-300);
+    --color-border: var(--paper-300);
+    --color-border-strong: var(--paper-500);
+    --color-text: var(--ink-900);
+    --color-text-muted: var(--ink-600);
+    --color-accent: var(--amber-700);
+    --color-on-accent: var(--white);
+    --color-focus: var(--amber-700);
+    --color-danger: var(--red-700);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+}

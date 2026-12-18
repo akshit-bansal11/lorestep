@@ -6,7 +6,7 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
-- **Lorestep Codex, in development.** A Windows game library for Steam, Epic, GOG and more, in `codex/`. This first step is an empty window, its CI job and an unsigned test build; nothing is released. Spec: `docs/CODEX.md`.
+- **Lorestep Codex, in development.** Reads installed games from Steam, Epic and GOG, keeps them in a local library, shows them as a searchable grid and starts them through each store. Nothing is released. Spec: `docs/CODEX.md`.
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
 - **A header on every page**, with the logo, the sections, the current one marked.
 - **Issue forms** for a wrong or missing entry, a bug and a feature, and a pull request template. Blank issues are off, and security reports are pointed to a private advisory.
