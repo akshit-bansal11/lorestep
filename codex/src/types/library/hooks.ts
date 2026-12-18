@@ -1,5 +1,9 @@
 import type { FoldersState } from "@/hooks/folders/folders-reducer";
 import type { LibraryState } from "@/hooks/library/library-reducer";
+import type { Folder, Membership } from "@/types/folders";
+import type { Game, View, ViewId } from "@/types/library";
+import type { SortState } from "@/types/library/browse";
+import type { EmptyKind } from "@/types/library/components";
 
 export interface UseLibraryResult {
   state: LibraryState;
@@ -34,4 +38,31 @@ export interface UseFoldersResult {
   move: (id: number, parentId: number | null) => Promise<string | null>;
   remove: (id: number) => Promise<string | null>;
   setMembership: (folderId: number, gameId: number, member: boolean) => Promise<string | null>;
+}
+
+export interface BrowseArgs {
+  library: LibraryState;
+  foldersState: FoldersState;
+  view: View;
+  query: string;
+  sort: SortState;
+  expanded: ReadonlySet<number>;
+  selectedId: number | null;
+}
+
+export interface BrowseResult {
+  games: Game[];
+  folders: Folder[];
+  memberships: Membership[];
+  activeView: View;
+  activeFolder: Folder | null;
+  title: string;
+  visible: Game[];
+  total: number;
+  counts: Record<ViewId, number>;
+  folderCounts: Record<number, number>;
+  foldersError: string | null;
+  openIds: ReadonlySet<number>;
+  selectedGame: Game | null;
+  kind: EmptyKind | null;
 }

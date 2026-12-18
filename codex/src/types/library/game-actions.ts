@@ -23,3 +23,8 @@ export interface HiddenNoticeProps {
   title: string;
   onUndo: () => void;
 }
+
+export interface HiddenGame {
+  id: number;
+  title: string;
+}

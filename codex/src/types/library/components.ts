@@ -1,6 +1,6 @@
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { LaunchState } from "@/hooks/library/library-reducer";
-import type { Game, Platform, StoreStatus, ViewId } from "@/types/library";
+import type { Game, Platform } from "@/types/library";
 
 export type EmptyKind =
   | "loading"
@@ -12,14 +12,6 @@ export type EmptyKind =
   | "failed";
 
 export type GridStyle = CSSProperties & { [property: `--${string}`]: string };
-
-export interface SidebarProps {
-  view: ViewId;
-  counts: Record<ViewId, number>;
-  stores: StoreStatus[];
-  onSelect: (view: ViewId) => void;
-  onRetry: () => void;
-}
 
 export interface SidebarItemProps {
   label: string;
