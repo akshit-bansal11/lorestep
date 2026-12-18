@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useId } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
+import DuplicateNotice from "@/components/log/DuplicateNotice";
 import PinPicker from "@/components/log/PinPicker";
 import ProgressFields from "@/components/log/ProgressFields";
 import SelectField from "@/components/log/SelectField";
@@ -13,12 +15,14 @@ import {
   LOG_SECONDARY_CLASS,
 } from "@/constants/log/classes";
 import { STATUS_LABELS } from "@/constants/log/copy";
+import { DUPLICATE_COPY } from "@/constants/log/duplicate-copy";
 import { RATING_MAX, RATING_MIN } from "@/constants/log/entries";
 import { LOG_FORM_COPY } from "@/constants/log/log-form-copy";
 import { CANONICAL_STATUSES } from "@/constants/log/statuses";
 import { useLogForm } from "@/hooks/log/use-log-form";
 import type { TimelineLogTarget } from "@/types/canon/timeline";
 import type { Option } from "@/types/canon/user";
+import type { DuplicateMatch } from "@/types/log/duplicate";
 import type { DraftErrors, DraftField, EntryDraft } from "@/types/log/library";
 import { cn } from "@/utils/cn";
 import { isMediaKind } from "@/utils/log/media-kind";
@@ -42,8 +46,21 @@ interface LogFormProps {
 /** Quick-log form for adding a timeline entry directly to the signed-in reader's library. */
 export default function LogForm({ target, onClose }: LogFormProps) {
   const formId = useId();
-  const { draft, errors, setField, touch, pinned, pin, status, message, submit } =
-    useLogForm(target);
+  const router = useRouter();
+  const {
+    draft,
+    errors,
+    setField,
+    touch,
+    pinned,
+    pin,
+    status,
+    message,
+    duplicateStatus,
+    pendingDuplicates,
+    submit,
+    linkDuplicate,
+  } = useLogForm(target);
 
   if (status === "saved") {
     const savedTitle = draft.title.trim();
@@ -65,6 +82,10 @@ export default function LogForm({ target, onClose }: LogFormProps) {
   }
 
   const saving = status === "saving";
+  const checkingDuplicates = duplicateStatus === "checking";
+  const busy = saving || checkingDuplicates;
+  const showDuplicateNotice = duplicateStatus === "found" || duplicateStatus === "error";
+  const canLinkDuplicate = target.gameId !== null && target.gameId !== "";
   const multipleKinds = target.kindChoices.length > 1;
   const fixedKind = target.kind ?? target.kindChoices[0];
   const kindOptions: readonly Option[] = target.kindChoices.map((id) => ({
@@ -113,6 +134,19 @@ export default function LogForm({ target, onClose }: LogFormProps) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     await submit();
+  }
+
+  function openLibraryMatch(match: DuplicateMatch) {
+    const params = new URLSearchParams({ kind: match.kind, open: match.id });
+    onClose();
+    router.push(`/library?${params.toString()}`);
+  }
+
+  async function handleLinkDuplicate(match: DuplicateMatch) {
+    const linked = await linkDuplicate(match);
+    if (linked) {
+      openLibraryMatch(match);
+    }
   }
 
   return (
@@ -267,6 +301,21 @@ export default function LogForm({ target, onClose }: LogFormProps) {
 
       <PinPicker kind={draft.kind} onPin={pin} pinned={pinned} query={draft.title} />
 
+      <div aria-live="polite" role="status">
+        {checkingDuplicates && <p className="text-[13px] text-muted">{DUPLICATE_COPY.checking}</p>}
+      </div>
+
+      {showDuplicateNotice && (
+        <DuplicateNotice
+          error={duplicateStatus === "error"}
+          matches={pendingDuplicates}
+          onAddAnyway={() => submit(true)}
+          onLink={canLinkDuplicate ? handleLinkDuplicate : undefined}
+          onOpen={openLibraryMatch}
+          title={draft.title.trim()}
+        />
+      )}
+
       <div role="alert">
         {status === "error" && message !== "" && (
           <p className="text-[13px] text-danger">{message}</p>
@@ -274,7 +323,7 @@ export default function LogForm({ target, onClose }: LogFormProps) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button className={LOG_PRIMARY_CLASS} disabled={saving} type="submit">
+        <button className={LOG_PRIMARY_CLASS} disabled={busy} type="submit">
           {saving ? copy.actions.submitting : copy.actions.submit}
         </button>
         <button className={LOG_SECONDARY_CLASS} onClick={onClose} type="button">

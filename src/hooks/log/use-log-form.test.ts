@@ -3,12 +3,18 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LIBRARY_COPY } from "@/constants/log/copy";
 import { useLogForm } from "@/hooks/log/use-log-form";
+import { checkDuplicates } from "@/lib/api/duplicates-client";
 import { createEntry } from "@/lib/api/log-client";
 import type { TimelineLogTarget } from "@/types/canon/timeline";
 import { testEntry } from "@/utils/log/test-entry";
 
+vi.mock("@/lib/api/duplicates-client", () => ({
+  checkDuplicates: vi.fn(),
+}));
+
 vi.mock("@/lib/api/log-client", () => ({
   createEntry: vi.fn(),
+  patchEntry: vi.fn(),
 }));
 
 const movieTarget: TimelineLogTarget = {
@@ -30,6 +36,7 @@ const gameTarget: TimelineLogTarget = {
 describe("useLogForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(checkDuplicates).mockResolvedValue({ ok: true, data: [] });
   });
 
   afterEach(cleanup);
