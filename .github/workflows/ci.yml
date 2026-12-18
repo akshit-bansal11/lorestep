@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -49,7 +49,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       # Biome from the root lockfile; extension/biome.json extends the root config
@@ -101,7 +101,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: codex/package-lock.json
 
@@ -154,7 +154,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -220,7 +220,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci

@@ -95,7 +95,7 @@ Story order gets argued over, and a source settles it. [Report a wrong or missin
 
 ## Run it locally
 
-You need Node 24 and a [Neon](https://neon.tech) Postgres database: the content pages read it when they render.
+You need Node 26.15.1 (current LTS) and a [Neon](https://neon.tech) Postgres database: the content pages read it when they render.
 
 ```sh
 git clone https://github.com/akshit-bansal11/lorestep.git
