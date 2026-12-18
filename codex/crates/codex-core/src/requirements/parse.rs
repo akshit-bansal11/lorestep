@@ -16,8 +16,9 @@ enum Field {
 }
 
 /// Labels that start a new line when a whole tier arrives as one run of text.
-const LABELS: [&str; 12] = [
+const LABELS: [&str; 13] = [
     "operating system",
+    "video memory",
     "os",
     "processor",
     "cpu",
@@ -168,26 +169,33 @@ fn strip_html(text: &str) -> String {
 }
 
 /// A tier pasted as one line ("OS: Windows 10 Memory: 8 GB RAM") gets a break before each label.
-/// ponytail: only when the text has no line break at all; "Video Memory:" in a blob splits wrong.
+/// Only when the text has no line break at all. A label inside a longer one ("Memory" in "Video
+/// Memory:") is not a cut.
 fn split_blob(text: &str) -> String {
     if text.trim().contains('\n') {
         return text.to_owned();
     }
     let lower = text.to_ascii_lowercase();
-    let mut cuts: Vec<usize> = LABELS
+    let found: Vec<(usize, usize)> = LABELS
         .iter()
         .flat_map(|label| {
+            let needle = format!("{label}:");
             lower
-                .match_indices(&format!("{label}:"))
-                .map(|(i, _)| i)
-                .filter(|&i| {
-                    i > 0
-                        && lower[..i]
-                            .chars()
-                            .next_back()
-                            .is_some_and(|c| !c.is_alphanumeric())
-                })
+                .match_indices(&needle)
+                .map(|(i, _)| (i, i + needle.len()))
                 .collect::<Vec<_>>()
+        })
+        .collect();
+    let mut cuts: Vec<usize> = found
+        .iter()
+        .map(|&(i, _)| i)
+        .filter(|&i| {
+            i > 0
+                && lower[..i]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| !c.is_alphanumeric())
+                && !found.iter().any(|&(s, e)| s < i && i < e)
         })
         .collect();
     cuts.sort_unstable();
@@ -349,6 +357,13 @@ mod tests {
         assert_eq!(r.ram_mb, Some(16384));
         assert_eq!(r.storage_mb, Some(1536));
         assert_eq!(r.vram_mb, Some(2048));
+    }
+
+    #[test]
+    fn one_line_video_memory_is_not_system_memory() {
+        let r = parse("OS: Windows 10 Video Memory: 4 GB Memory: 8 GB RAM");
+        assert_eq!(r.vram_mb, Some(4096));
+        assert_eq!(r.ram_mb, Some(8192));
     }
 
     #[test]
