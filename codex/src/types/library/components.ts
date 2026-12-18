@@ -57,6 +57,8 @@ export interface ActionBarProps {
 export interface GameGridProps {
   games: Game[];
   selectedId: number | null;
+  tileLevel: number;
+  onTileLevelChange: (level: number) => void;
   onSelect: (id: number) => void;
   onPlay: (id: number) => void;
 }

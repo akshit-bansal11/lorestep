@@ -5,6 +5,7 @@ import GameGrid from "@/components/library/GameGrid";
 import SearchBox from "@/components/library/SearchBox";
 import Sidebar from "@/components/library/Sidebar";
 import ViewHeader from "@/components/library/ViewHeader";
+import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
 import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
 import { useLibrary } from "@/hooks/library/use-library";
 import { useSavedView } from "@/hooks/library/use-saved-view";
@@ -23,6 +24,7 @@ export default function App() {
   const [view, setView] = useSavedView();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [tileLevel, setTileLevel] = useState(DEFAULT_TILE_LEVEL);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const ready = state.phase === "ready" ? state : null;
@@ -86,6 +88,8 @@ export default function App() {
             <GameGrid
               games={visible}
               selectedId={selectedId}
+              tileLevel={tileLevel}
+              onTileLevelChange={setTileLevel}
               onSelect={setSelectedId}
               onPlay={play}
             />

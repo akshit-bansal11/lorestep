@@ -11,3 +11,14 @@ export interface GridSize {
   height: number;
   scrollTop: number;
 }
+
+export interface RovingNavArgs {
+  count: number;
+  columns: number;
+  pageRows: number;
+  ignoreKeys?: readonly string[];
+  idAt: (index: number) => number | null;
+  reveal: (index: number) => void;
+  onSelect: (id: number) => void;
+  onPlay: (id: number) => void;
+}
