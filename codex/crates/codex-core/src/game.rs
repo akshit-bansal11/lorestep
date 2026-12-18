@@ -36,4 +36,7 @@ pub struct Game {
     #[serde(skip)]
     pub work_dir: Option<String>,
     pub size_bytes: Option<i64>,
+    /// Half stars, 1 to 10; `None` is not rated.
+    pub rating: Option<i64>,
+    pub hidden: bool,
 }

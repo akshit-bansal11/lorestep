@@ -5,9 +5,9 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::types::Type;
-use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ffi, params};
+use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, ffi, params};
 
-use crate::error::CoreError;
+use crate::error::{CoreError, UserError};
 use crate::game::{FoundGame, Game};
 use crate::platform::Platform;
 
@@ -18,7 +18,7 @@ const MIGRATIONS: [&str; 2] = [
 ];
 const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
-const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
+const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -132,7 +132,24 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         launch_args: r.get(6)?,
         work_dir: r.get(7)?,
         size_bytes: r.get(8)?,
+        rating: r.get(9)?,
+        hidden: r.get(10)?,
     })
+}
+
+fn game_in(conn: &Connection, id: i64) -> Result<Option<Game>, CoreError> {
+    let sql = format!("{GAME_COLUMNS} WHERE id = ?1");
+    Ok(conn.query_row(&sql, [id], row_to_game).optional()?)
+}
+
+/// The `detail` column of `EXPLAIN QUERY PLAN`, for tests that pin an index.
+#[cfg(test)]
+fn query_plan(conn: &Connection, sql: &str, params: impl rusqlite::Params) -> Vec<String> {
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    stmt.query_map(params, |r| r.get(3))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
 }
 
 impl Library {
@@ -174,9 +191,32 @@ impl Library {
     }
 
     pub fn game(&self, id: i64) -> Result<Option<Game>, CoreError> {
+        game_in(&lock(&self.conn), id)
+    }
+
+    /// `None` clears the rating; `Some(n)` needs 1 to 10.
+    pub fn set_rating(&self, id: i64, rating: Option<i64>) -> Result<Game, CoreError> {
+        if rating.is_some_and(|n| !(1..=10).contains(&n)) {
+            return Err(UserError::RatingOutOfRange.into());
+        }
+        self.update_game(
+            "UPDATE games SET user_rating = ?2 WHERE id = ?1",
+            id,
+            rating,
+        )
+    }
+
+    pub fn set_hidden(&self, id: i64, hidden: bool) -> Result<Game, CoreError> {
+        self.update_game("UPDATE games SET hidden = ?2 WHERE id = ?1", id, hidden)
+    }
+
+    /// Runs one `UPDATE ... WHERE id = ?1` and re-reads the row under the same lock (the mutex is not re-entrant).
+    fn update_game(&self, sql: &str, id: i64, value: impl ToSql) -> Result<Game, CoreError> {
         let conn = lock(&self.conn);
-        let sql = format!("{GAME_COLUMNS} WHERE id = ?1");
-        Ok(conn.query_row(&sql, [id], row_to_game).optional()?)
+        if conn.execute(sql, params![id, value])? == 0 {
+            return Err(UserError::GameNotFound.into());
+        }
+        game_in(&conn, id)?.ok_or_else(|| UserError::GameNotFound.into())
     }
 
     /// Stores one provider's successful scan. Returns true when any row was inserted, changed or marked not installed.
@@ -493,6 +533,105 @@ mod tests {
             .unwrap();
 
         assert_eq!(on, 1);
+    }
+
+    fn lib_with_game() -> (Library, i64) {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let id = by_pid(&lib, "1").id;
+        (lib, id)
+    }
+
+    #[test]
+    fn set_rating_stores_the_value_and_none_clears_it() {
+        let (lib, id) = lib_with_game();
+
+        let rated = lib.set_rating(id, Some(7)).unwrap();
+        let cleared = lib.set_rating(id, None).unwrap();
+
+        assert_eq!(rated.rating, Some(7));
+        assert_eq!(cleared.rating, None);
+    }
+
+    #[test]
+    fn out_of_range_rating_is_refused_and_changes_nothing() {
+        let (lib, id) = lib_with_game();
+        lib.set_rating(id, Some(4)).unwrap();
+
+        let low = lib.set_rating(id, Some(0));
+        let high = lib.set_rating(id, Some(11));
+
+        assert!(matches!(
+            low,
+            Err(CoreError::User(UserError::RatingOutOfRange))
+        ));
+        assert!(matches!(
+            high,
+            Err(CoreError::User(UserError::RatingOutOfRange))
+        ));
+        assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(4));
+    }
+
+    #[test]
+    fn unknown_game_id_is_game_not_found_for_rating_and_hidden() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let rating = lib.set_rating(99, Some(3));
+        let hidden = lib.set_hidden(99, true);
+
+        assert!(matches!(
+            rating,
+            Err(CoreError::User(UserError::GameNotFound))
+        ));
+        assert!(matches!(
+            hidden,
+            Err(CoreError::User(UserError::GameNotFound))
+        ));
+    }
+
+    #[test]
+    fn set_hidden_toggles_and_games_lists_the_fields() {
+        let (lib, id) = lib_with_game();
+
+        let hidden = lib.set_hidden(id, true).unwrap();
+        let listed = lib.games().unwrap();
+        let shown = lib.set_hidden(id, false).unwrap();
+
+        assert!(hidden.hidden);
+        assert!(listed[0].hidden);
+        assert!(!shown.hidden);
+    }
+
+    #[test]
+    fn rescan_and_reappearing_game_keep_rating_and_hidden() {
+        let (lib, id) = lib_with_game();
+        lib.set_rating(id, Some(9)).unwrap();
+        lib.set_hidden(id, true).unwrap();
+        let renamed = FoundGame {
+            title: "Renamed Test Game".to_owned(),
+            ..found("1")
+        };
+
+        lib.apply_scan(Platform::Steam, &[renamed]).unwrap();
+        lib.apply_scan(Platform::Steam, &[]).unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+
+        let game = lib.game(id).unwrap().unwrap();
+        assert_eq!((game.rating, game.hidden), (Some(9), true));
+    }
+
+    #[test]
+    fn hidden_update_searches_by_primary_key() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+
+        let plan = query_plan(
+            &conn,
+            "UPDATE games SET hidden = ?2 WHERE id = ?1",
+            params![1, 1],
+        );
+
+        assert!(plan.iter().any(|d| d.starts_with("SEARCH games")));
     }
 
     #[test]

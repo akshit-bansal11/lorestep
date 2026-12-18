@@ -14,6 +14,26 @@ pub enum CoreError {
     DbTooNew(i64),
     #[error("LOCALAPPDATA is not set")]
     NoDataDir,
+    #[error(transparent)]
+    User(#[from] UserError),
+}
+
+/// A failure the user can fix; `Display` is safe to show and `code` is stable for the UI.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum UserError {
+    #[error("That game is no longer in the library.")]
+    GameNotFound,
+    #[error("A rating is from 1 (half a star) to 10 (five stars).")]
+    RatingOutOfRange,
+}
+
+impl UserError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::GameNotFound => "game_not_found",
+            Self::RatingOutOfRange => "rating_out_of_range",
+        }
+    }
 }
 
 /// A store reader's failure; one store failing never stops the others.
