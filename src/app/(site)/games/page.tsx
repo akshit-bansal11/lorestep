@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import ImportBanner from "@/components/auth/ImportBanner";
+import GamesPalette from "@/components/games/GamesPalette";
+import SectionCard from "@/components/site/SectionCard";
+import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
+import { listFranchises } from "@/lib/db/queries";
+import { toPaletteIndex } from "@/utils/canon/palette-index";
+import { cn } from "@/utils/cn";
+
+/**
+ * Canon data changes when someone edits it, which is rarely, so the page is
+ * statically generated and revalidated on a timer rather than queried per
+ * visitor. Verify with `next build`: this route must report as static, not as
+ * server-rendered on demand.
+ */
+export const revalidate = 3600;
+
+const TITLE = "Games — Lorestep";
+const DESCRIPTION =
+  "Connected game franchises sorted by in-universe chronology rather than release order.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION },
+};
+
+export default async function Page() {
+  const franchises = await listFranchises();
+  const palette = toPaletteIndex(franchises);
+
+  return (
+    <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
+      <header className="flex flex-col gap-3">
+        <h1 className={PAGE_TITLE_CLASS}>Games</h1>
+        <p className={PROSE_CLASS}>
+          Connected game franchises sorted by in-universe chronology rather than release order.
+        </p>
+        <GamesPalette franchises={palette} />
+      </header>
+
+      <ImportBanner />
+
+      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        {franchises.map((franchise) => {
+          const facts = [`${franchise.games.length} games`];
+          if (franchise.arcs !== undefined && franchise.arcs.length > 0) {
+            facts.push(`${franchise.arcs.length} storylines`);
+          }
+
+          return (
+            <li className="contents" key={franchise.id}>
+              <SectionCard
+                blurb={franchise.scope}
+                facts={facts}
+                href={`/games/${franchise.id}`}
+                title={franchise.name}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}
