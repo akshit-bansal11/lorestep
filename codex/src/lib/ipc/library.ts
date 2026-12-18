@@ -1,0 +1,23 @@
+// Every Rust command takes FLAT parameters named exactly as the keys sent here.
+// The only file that imports @tauri-apps/api.
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { LIBRARY_CHANGED_EVENT, STORES_EVENT } from "@/constants/library";
+import type { Game, StoreStatus } from "@/types/library";
+
+export const getLibrary = () => invoke<Game[]>("get_library");
+
+export const rescan = () => invoke<void>("rescan");
+
+export const launchGame = (id: number) => invoke<void>("launch_game", { id });
+
+export const getSetting = (key: string) => invoke<string | null>("get_setting", { key });
+
+export const setSetting = (key: string, value: string) =>
+  invoke<void>("set_setting", { key, value });
+
+export const onLibraryChanged = (cb: (games: Game[]) => void): Promise<UnlistenFn> =>
+  listen<Game[]>(LIBRARY_CHANGED_EVENT, (e) => cb(e.payload));
+
+export const onStores = (cb: (stores: StoreStatus[]) => void): Promise<UnlistenFn> =>
+  listen<StoreStatus[]>(STORES_EVENT, (e) => cb(e.payload));
