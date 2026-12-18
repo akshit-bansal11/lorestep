@@ -11,6 +11,10 @@ export interface Game {
   sizeBytes: number | null;
   rating: number | null;
   hidden: boolean;
+  /** Portrait (2:3) cover art the store reported, if any. */
+  coverUrl: string | null;
+  /** Wide hero/background art the store reported, if any. */
+  heroUrl: string | null;
 }
 
 export interface StoreStatus {

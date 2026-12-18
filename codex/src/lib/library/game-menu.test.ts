@@ -12,6 +12,8 @@ const GAME: Game = {
   sizeBytes: null,
   rating: 6,
   hidden: false,
+  coverUrl: null,
+  heroUrl: null,
 };
 
 function actions(): GameMenuActions {

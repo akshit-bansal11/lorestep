@@ -13,6 +13,8 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     sizeBytes: 1024,
     rating: null,
     hidden: false,
+    coverUrl: null,
+    heroUrl: null,
     ...overrides,
   };
 }

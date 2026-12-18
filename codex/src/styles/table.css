@@ -17,9 +17,12 @@
   height: var(--head-h);
   padding: 0;
   text-align: left;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: thin solid var(--color-border);
 }
 
 .game-table td {
@@ -30,12 +33,16 @@
   white-space: nowrap;
 }
 
-.game-table tbody tr[data-installed="false"] td {
-  opacity: 0.5;
-}
-
 .game-table tbody tr[data-installed]:hover {
   background: var(--color-surface-hover);
+}
+
+.game-table tbody tr:has(.row-title[aria-current="true"]) {
+  background: var(--color-surface-selected);
+}
+
+.game-table td:not(.col-title) {
+  color: var(--color-text-muted);
 }
 
 .game-table .col-title {
@@ -98,7 +105,6 @@
 
 .row-title[aria-current="true"] {
   font-weight: var(--font-weight-strong);
-  background: var(--color-surface-selected);
 }
 
 .sort-glyph {

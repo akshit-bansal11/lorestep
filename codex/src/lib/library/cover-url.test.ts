@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Game } from "@/types/library";
-import { coverUrl } from "./cover-url";
+import { coverSources } from "./cover-url";
+
+const STEAM = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps";
 
 function makeGame(overrides: Partial<Game> = {}): Game {
   return {
@@ -12,26 +14,43 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     sizeBytes: 1024,
     rating: null,
     hidden: false,
+    coverUrl: null,
+    heroUrl: null,
     ...overrides,
   };
 }
 
-describe("coverUrl", () => {
-  it("returns the Steam CDN cover URL for numeric Steam app ids", () => {
-    const game = makeGame({ platform: "steam", platformId: "42070" });
-
-    expect(coverUrl(game)).toBe(
-      "https://steamcdn-a.akamaihd.net/steam/apps/42070/library_600x900.jpg",
-    );
+describe("coverSources", () => {
+  it("tries the Steam portrait capsule, then the Steam header, for numeric app ids", () => {
+    expect(coverSources(makeGame({ platformId: "42070" }))).toEqual([
+      `${STEAM}/42070/library_600x900.jpg`,
+      `${STEAM}/42070/header.jpg`,
+    ]);
   });
 
-  it("returns null for non-numeric or empty Steam platformIds", () => {
-    expect(coverUrl(makeGame({ platform: "steam", platformId: "app-42" }))).toBeNull();
-    expect(coverUrl(makeGame({ platform: "steam", platformId: "" }))).toBeNull();
+  it("puts the store's own cover first", () => {
+    const game = makeGame({ platformId: "42070", coverUrl: "https://cdn.example/cover.jpg" });
+    expect(coverSources(game)[0]).toBe("https://cdn.example/cover.jpg");
+    expect(coverSources(game)).toHaveLength(3);
   });
 
-  it("returns null for Epic and GOG games even with numeric ids", () => {
-    expect(coverUrl(makeGame({ platform: "epic", platformId: "12345" }))).toBeNull();
-    expect(coverUrl(makeGame({ platform: "gog", platformId: "12345" }))).toBeNull();
+  it("does not list the same URL twice", () => {
+    const own = `${STEAM}/42070/library_600x900.jpg`;
+    expect(coverSources(makeGame({ platformId: "42070", coverUrl: own }))).toEqual([
+      own,
+      `${STEAM}/42070/header.jpg`,
+    ]);
+  });
+
+  it("has no Steam fallback for non-numeric or empty Steam ids", () => {
+    expect(coverSources(makeGame({ platformId: "app-42" }))).toEqual([]);
+    expect(coverSources(makeGame({ platformId: "" }))).toEqual([]);
+  });
+
+  it("uses only the store cover for Epic and GOG", () => {
+    expect(coverSources(makeGame({ platform: "epic", platformId: "12345" }))).toEqual([]);
+    expect(
+      coverSources(makeGame({ platform: "gog", platformId: "1", coverUrl: "https://g/c.jpg" })),
+    ).toEqual(["https://g/c.jpg"]);
   });
 });

@@ -12,6 +12,8 @@ const GAME: Game = {
   sizeBytes: null,
   rating: null,
   hidden: false,
+  coverUrl: null,
+  heroUrl: null,
 };
 
 function ready(overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {}): LibraryState {
