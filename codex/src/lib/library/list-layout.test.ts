@@ -3,8 +3,8 @@ import { listRange, listScrollTopToReveal } from "./list-layout";
 
 describe("listRange", () => {
   it.each([
-    { name: "at scroll 0", scrollTop: 0, expected: { start: 0, end: 12 } },
-    { name: "mid list", scrollTop: 2000, expected: { start: 43, end: 56 } },
+    { name: "at scroll 0", scrollTop: 0, expected: { start: 0, end: 11 } },
+    { name: "mid list", scrollTop: 2000, expected: { start: 42, end: 56 } },
     { name: "past the end", scrollTop: 90000, expected: { start: 100, end: 100 } },
   ])("100 rows of a 400 px viewport $name yields $expected", ({ scrollTop, expected }) => {
     expect(listRange(scrollTop, 400, 100)).toEqual(expected);

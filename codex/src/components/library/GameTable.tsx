@@ -48,9 +48,7 @@ export default function GameTable({
   const style: GridStyle = { "--row-h": `${ROW_HEIGHT}px`, "--head-h": `${TABLE_HEADER_HEIGHT}px` };
   const topSpace = (start - (before ? 1 : 0)) * ROW_HEIGHT;
   const bottomSpace = (games.length - end - (after ? 1 : 0)) * ROW_HEIGHT;
-  const spacerAt = (position: number) => indices.findIndex((index) => index >= position);
   const splitAt = before ? 1 : 0;
-  void spacerAt;
 
   return (
     <div ref={scrollRef} className="table-scroll">
