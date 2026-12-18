@@ -5,6 +5,14 @@ fn main() {
         "launch_game",
         "get_setting",
         "set_setting",
+        "get_folders",
+        "create_folder",
+        "rename_folder",
+        "move_folder",
+        "delete_folder",
+        "set_folder_membership",
+        "set_rating",
+        "set_hidden",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));

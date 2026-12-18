@@ -36,6 +36,14 @@ fn main() {
             commands::launch::launch_game,
             commands::settings::get_setting,
             commands::settings::set_setting,
+            commands::folders::get_folders,
+            commands::folders::create_folder,
+            commands::folders::rename_folder,
+            commands::folders::move_folder,
+            commands::folders::delete_folder,
+            commands::folders::set_folder_membership,
+            commands::games::set_rating,
+            commands::games::set_hidden,
         ])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

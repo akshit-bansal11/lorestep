@@ -10,6 +10,14 @@
     "allow-rescan",
     "allow-launch-game",
     "allow-get-setting",
-    "allow-set-setting"
+    "allow-set-setting",
+    "allow-get-folders",
+    "allow-create-folder",
+    "allow-rename-folder",
+    "allow-move-folder",
+    "allow-delete-folder",
+    "allow-set-folder-membership",
+    "allow-set-rating",
+    "allow-set-hidden"
   ]
 }
