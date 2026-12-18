@@ -1,0 +1,395 @@
+//! The library database: one SQLite file holding every game Codex knows and its settings.
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use rusqlite::types::Type;
+use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ffi, params};
+
+use crate::error::CoreError;
+use crate::game::{FoundGame, Game};
+use crate::platform::Platform;
+
+const SCHEMA_VERSION: i64 = 1;
+const SCHEMA: &str = include_str!("schema.sql");
+
+const GAME_COLUMNS: &str =
+    "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
+
+const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
+VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+ON CONFLICT (platform, platform_id) DO UPDATE SET
+    title = excluded.title, install_dir = excluded.install_dir, exe = excluded.exe,
+    launch_args = excluded.launch_args, work_dir = excluded.work_dir, size_bytes = excluded.size_bytes
+WHERE title IS NOT excluded.title OR install_dir IS NOT excluded.install_dir OR exe IS NOT excluded.exe
+   OR launch_args IS NOT excluded.launch_args OR work_dir IS NOT excluded.work_dir
+   OR size_bytes IS NOT excluded.size_bytes";
+
+/// Marks every game of one platform that the scan did not find as not installed.
+const BLANK_MISSING: &str = "UPDATE games SET install_dir = NULL
+WHERE platform = ?1 AND install_dir IS NOT NULL AND platform_id NOT IN (SELECT platform_id FROM found)";
+
+pub struct Library {
+    conn: Mutex<Connection>,
+}
+
+/// A panic while holding the lock leaves SQLite consistent (transactions roll back on drop), so a poisoned lock is safe to reuse.
+fn lock(m: &Mutex<Connection>) -> MutexGuard<'_, Connection> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+fn is_corrupt(e: &CoreError) -> bool {
+    matches!(
+        e,
+        CoreError::Db(rusqlite::Error::SqliteFailure(f, _))
+            if matches!(f.code, ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt)
+    )
+}
+
+/// Paths become text lossily: a non-UTF-8 path is not launchable from the UI anyway.
+fn path_text(p: &Path) -> String {
+    p.to_string_lossy().into_owned()
+}
+
+fn io_err(path: &Path, source: std::io::Error) -> CoreError {
+    CoreError::Io {
+        path: path.to_path_buf(),
+        source,
+    }
+}
+
+/// Sets pragmas, checks integrity and version, applies the schema.
+fn init(conn: Connection) -> Result<Connection, CoreError> {
+    conn.busy_timeout(Duration::from_millis(5000))?;
+    conn.query_row("PRAGMA journal_mode=WAL", [], |_| Ok(()))?;
+    conn.execute_batch("PRAGMA foreign_keys=ON;")?;
+    let check: String = conn.query_row("PRAGMA quick_check", [], |r| r.get(0))?;
+    if check != "ok" {
+        let corrupt = ffi::Error::new(ffi::SQLITE_CORRUPT);
+        return Err(rusqlite::Error::SqliteFailure(corrupt, Some(check)).into());
+    }
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version > SCHEMA_VERSION {
+        return Err(CoreError::DbTooNew(version));
+    }
+    conn.execute_batch(SCHEMA)?;
+    conn.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))?;
+    Ok(conn)
+}
+
+fn open_file(path: &Path) -> Result<Connection, CoreError> {
+    init(Connection::open(path)?)
+}
+
+/// Moves a damaged file aside as `library.db.corrupt-<unix seconds>`.
+fn quarantine(path: &Path) -> Result<(), CoreError> {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let mut target = path.as_os_str().to_owned();
+    target.push(format!(".corrupt-{secs}"));
+    fs::rename(path, PathBuf::from(target))
+        .map_err(|e| io_err(path, e))
+}
+
+fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
+    let raw: String = r.get(1)?;
+    let platform = Platform::parse(&raw).ok_or_else(|| {
+        let msg = format!("unknown platform {raw}");
+        rusqlite::Error::FromSqlConversionFailure(1, Type::Text, msg.into())
+    })?;
+    Ok(Game {
+        id: r.get(0)?,
+        platform,
+        platform_id: r.get(2)?,
+        title: r.get(3)?,
+        install_dir: r.get(4)?,
+        exe: r.get(5)?,
+        launch_args: r.get(6)?,
+        work_dir: r.get(7)?,
+        size_bytes: r.get(8)?,
+    })
+}
+
+impl Library {
+    /// Creates the folder, opens (or creates) the file, sets WAL, `busy_timeout` 5000 ms, `foreign_keys=ON`,
+    /// runs `PRAGMA quick_check`, applies the schema, sets `user_version`.
+    /// A file that is not a database or fails the check is renamed to `library.db.corrupt-<unix seconds>` and a fresh one is created.
+    /// `user_version` above SCHEMA_VERSION returns `CoreError::DbTooNew`.
+    pub fn open(path: &Path) -> Result<Library, CoreError> {
+        if let Some(dir) = path.parent() {
+            fs::create_dir_all(dir).map_err(|e| io_err(dir, e))?;
+        }
+        let conn = match open_file(path) {
+            Err(e) if is_corrupt(&e) => {
+                quarantine(path)?;
+                open_file(path)?
+            }
+            other => other?,
+        };
+        Ok(Library {
+            conn: Mutex::new(conn),
+        })
+    }
+
+    #[cfg(test)]
+    pub fn open_in_memory() -> Result<Library, CoreError> {
+        Ok(Library {
+            conn: Mutex::new(init(Connection::open_in_memory()?)?),
+        })
+    }
+
+    /// Every row, unordered (the UI sorts). Unbounded by design: one user's own library, one query at start-up (DB-04/DB-05 noted).
+    pub fn games(&self) -> Result<Vec<Game>, CoreError> {
+        let conn = lock(&self.conn);
+        let mut stmt = conn.prepare(GAME_COLUMNS)?;
+        let games = stmt.query_map([], row_to_game)?.collect::<Result<Vec<_>, _>>()?;
+        Ok(games)
+    }
+
+    pub fn game(&self, id: i64) -> Result<Option<Game>, CoreError> {
+        let conn = lock(&self.conn);
+        let sql = format!("{GAME_COLUMNS} WHERE id = ?1");
+        Ok(conn.query_row(&sql, [id], row_to_game).optional()?)
+    }
+
+    /// Stores one provider's successful scan. Returns true when any row was inserted, changed or marked not installed.
+    pub fn apply_scan(&self, platform: Platform, found: &[FoundGame]) -> Result<bool, CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        tx.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS found (platform_id TEXT PRIMARY KEY); DELETE FROM found;",
+        )?;
+        let mut changed = 0;
+        {
+            let mut upsert = tx.prepare(UPSERT)?;
+            let mut mark = tx.prepare("INSERT OR IGNORE INTO found VALUES (?1)")?;
+            for g in found {
+                changed += upsert.execute(params![
+                    platform.as_str(),
+                    g.platform_id,
+                    g.title,
+                    path_text(&g.install_dir),
+                    g.exe.as_deref().map(path_text),
+                    g.launch_args,
+                    g.work_dir.as_deref().map(path_text),
+                    g.size_bytes.and_then(|s| i64::try_from(s).ok()),
+                ])?;
+                mark.execute([&g.platform_id])?;
+            }
+        }
+        changed += tx.execute(BLANK_MISSING, [platform.as_str()])?;
+        tx.commit()?;
+        Ok(changed > 0)
+    }
+
+    pub fn setting(&self, key: &str) -> Result<Option<String>, CoreError> {
+        let conn = lock(&self.conn);
+        let value = conn
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0))
+            .optional()?;
+        Ok(value)
+    }
+
+    pub fn set_setting(&self, key: &str, value: &str) -> Result<(), CoreError> {
+        let conn = lock(&self.conn);
+        conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            [key, value],
+        )?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn found(platform_id: &str) -> FoundGame {
+        FoundGame {
+            platform: Platform::Steam,
+            platform_id: platform_id.to_owned(),
+            title: format!("Test Game {platform_id}"),
+            install_dir: PathBuf::from(format!(r"D:\Games\Test Game {platform_id}")),
+            exe: None,
+            launch_args: None,
+            work_dir: None,
+            size_bytes: Some(1024),
+        }
+    }
+
+    fn by_pid(lib: &Library, platform_id: &str) -> Game {
+        lib.games()
+            .unwrap()
+            .into_iter()
+            .find(|g| g.platform_id == platform_id)
+            .unwrap()
+    }
+
+    fn ids(lib: &Library) -> Vec<i64> {
+        let mut ids: Vec<i64> = lib.games().unwrap().iter().map(|g| g.id).collect();
+        ids.sort_unstable();
+        ids
+    }
+
+    #[test]
+    fn inserting_two_games_reports_change_and_lists_both() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let changed = lib.apply_scan(Platform::Steam, &[found("1"), found("2")]).unwrap();
+
+        assert!(changed);
+        assert_eq!(lib.games().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn identical_rescan_reports_no_change_and_keeps_ids() {
+        let lib = Library::open_in_memory().unwrap();
+        let scan = [found("1"), found("2")];
+        lib.apply_scan(Platform::Steam, &scan).unwrap();
+        let before = ids(&lib);
+
+        let changed = lib.apply_scan(Platform::Steam, &scan).unwrap();
+
+        assert!(!changed);
+        assert_eq!(ids(&lib), before);
+    }
+
+    #[test]
+    fn changed_title_reports_change_and_keeps_id() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let id = by_pid(&lib, "1").id;
+        let renamed = FoundGame {
+            title: "Renamed Test Game".to_owned(),
+            ..found("1")
+        };
+
+        let changed = lib.apply_scan(Platform::Steam, &[renamed]).unwrap();
+
+        assert!(changed);
+        assert_eq!(by_pid(&lib, "1").id, id);
+    }
+
+    #[test]
+    fn missing_game_keeps_row_and_favorite_but_loses_install_dir() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let id = by_pid(&lib, "1").id;
+        lock(&lib.conn)
+            .execute("UPDATE games SET favorite = 1 WHERE id = ?1", [id])
+            .unwrap();
+
+        let changed = lib.apply_scan(Platform::Steam, &[]).unwrap();
+
+        let game = lib.game(id).unwrap().unwrap();
+        let favorite: i64 = lock(&lib.conn)
+            .query_row("SELECT favorite FROM games WHERE id = ?1", [id], |r| r.get(0))
+            .unwrap();
+        assert!(changed);
+        assert_eq!(game.install_dir, None);
+        assert_eq!(favorite, 1);
+    }
+
+    #[test]
+    fn reappearing_game_gets_same_id_and_install_dir_back() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let id = by_pid(&lib, "1").id;
+        lib.apply_scan(Platform::Steam, &[]).unwrap();
+
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+
+        let game = by_pid(&lib, "1");
+        assert_eq!(game.id, id);
+        assert_eq!(game.install_dir, Some(r"D:\Games\Test Game 1".to_owned()));
+    }
+
+    #[test]
+    fn scanning_steam_does_not_blank_epic_game() {
+        let lib = Library::open_in_memory().unwrap();
+        let epic = FoundGame {
+            platform: Platform::Epic,
+            ..found("ns:item:app")
+        };
+        lib.apply_scan(Platform::Epic, &[epic]).unwrap();
+
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+
+        assert!(by_pid(&lib, "ns:item:app").install_dir.is_some());
+    }
+
+    #[test]
+    fn blank_out_update_searches_the_index() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[]).unwrap();
+        let conn = lock(&lib.conn);
+        let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {BLANK_MISSING}")).unwrap();
+
+        let details: Vec<String> = stmt
+            .query_map(["steam"], |r| r.get(3))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+
+        assert!(details.iter().any(|d| d.starts_with("SEARCH games")));
+        assert!(!details.iter().any(|d| d.starts_with("SCAN games")));
+    }
+
+    #[test]
+    fn setting_round_trips_and_unset_key_is_none() {
+        let lib = Library::open_in_memory().unwrap();
+
+        lib.set_setting("view", "grid").unwrap();
+
+        assert_eq!(lib.setting("view").unwrap(), Some("grid".to_owned()));
+        assert_eq!(lib.setting("unset").unwrap(), None);
+    }
+
+    #[test]
+    fn reopened_file_keeps_its_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        Library::open(&path)
+            .unwrap()
+            .apply_scan(Platform::Steam, &[found("1")])
+            .unwrap();
+
+        let reopened = Library::open(&path).unwrap();
+
+        assert_eq!(reopened.games().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn non_database_file_is_moved_aside_and_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        fs::write(&path, "not a database").unwrap();
+
+        let lib = Library::open(&path).unwrap();
+
+        let moved = fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|e| e.file_name().to_string_lossy().contains(".corrupt-"));
+        assert!(moved);
+        assert!(lib.games().unwrap().is_empty());
+    }
+
+    #[test]
+    fn newer_schema_version_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        drop(Library::open(&path).unwrap());
+        Connection::open(&path)
+            .unwrap()
+            .pragma_update(None, "user_version", 99)
+            .unwrap();
+
+        let result = Library::open(&path);
+
+        assert!(matches!(result, Err(CoreError::DbTooNew(99))));
+    }
+}
