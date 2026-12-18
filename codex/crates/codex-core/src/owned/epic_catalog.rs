@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::base64::{self, Alphabet};
 use crate::error::CoreError;
 use crate::game::OwnedGame;
 use crate::owned::https_url;
@@ -64,39 +65,6 @@ struct KeyImage {
     url: String,
 }
 
-/// Standard-alphabet base64 (`+`, `/`); whitespace is skipped and `=` padding is optional.
-/// `None` on any other byte, on data after padding, or on a dangling single character.
-fn decode_base64(text: &[u8]) -> Option<Vec<u8>> {
-    let mut out = Vec::with_capacity(text.len() / 4 * 3);
-    let (mut acc, mut bits, mut padded) = (0_u32, 0_u32, false);
-    for &b in text {
-        let value = match b {
-            b'A'..=b'Z' => b - b'A',
-            b'a'..=b'z' => b - b'a' + 26,
-            b'0'..=b'9' => b - b'0' + 52,
-            b'+' => 62,
-            b'/' => 63,
-            b'=' => {
-                padded = true;
-                continue;
-            }
-            _ if b.is_ascii_whitespace() => continue,
-            _ => return None,
-        };
-        if padded {
-            return None;
-        }
-        acc = (acc << 6) | u32::from(value);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits).to_le_bytes()[0]);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    (bits < 6).then_some(out)
-}
-
 /// `None` for DLC, non-games, a missing or unsafe id part, or a blank title.
 fn owned_game(item: Item) -> Option<OwnedGame> {
     let is_dlc = item.main_game_item.is_some_and(|m| !m.id.is_empty());
@@ -138,35 +106,14 @@ pub fn read_owned(path: &Path) -> Result<Vec<OwnedGame>, CoreError> {
         what: "Epic's catalog cache".to_owned(),
         detail,
     };
-    let json = decode_base64(&raw).ok_or_else(|| invalid("not base64".to_owned()))?;
+    let json =
+        base64::decode(&raw, Alphabet::Standard).ok_or_else(|| invalid("not base64".to_owned()))?;
     let items: Vec<Value> = serde_json::from_slice(&json).map_err(|e| invalid(e.to_string()))?;
     Ok(items
         .into_iter()
         .filter_map(|v| serde_json::from_value(v).ok())
         .filter_map(owned_game)
         .collect())
-}
-
-/// Base64-encodes `bytes` the way the launcher writes `catcache.bin`, so tests can build one.
-#[cfg(test)]
-fn encode_base64(bytes: &[u8]) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::new();
-    for chunk in bytes.chunks(3) {
-        let n = chunk
-            .iter()
-            .enumerate()
-            .fold(0_u32, |n, (i, &b)| n | u32::from(b) << (16 - 8 * i));
-        for i in 0..4 {
-            if i <= chunk.len() {
-                let index = usize::try_from((n >> (18 - 6 * i)) & 63).unwrap();
-                out.push(char::from(ALPHABET[index]));
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
 }
 
 #[cfg(test)]
@@ -176,6 +123,11 @@ mod tests {
     use super::*;
     use crate::provider::Provider;
     use crate::providers::epic::EpicProvider;
+
+    /// Base64-encodes `bytes` the way the launcher writes `catcache.bin`, so tests can build one.
+    fn encode_base64(bytes: &[u8]) -> String {
+        base64::encode(bytes, Alphabet::Standard, true)
+    }
 
     /// A synthetic catalog item; tests override fields with `json!` merges.
     fn item(id: &str, title: &str) -> Value {
@@ -204,34 +156,6 @@ mod tests {
         let text = serde_json::to_vec(items).unwrap();
         std::fs::write(&path, encode_base64(&text)).unwrap();
         read_owned(&path).unwrap()
-    }
-
-    #[test]
-    fn base64_round_trips_with_and_without_padding_and_whitespace() {
-        for text in ["", "a", "ab", "abc", "abcd", "Test catalog ~?>"] {
-            let encoded = encode_base64(text.as_bytes());
-            let unpadded = encoded.trim_end_matches('=');
-            let wrapped = format!(
-                "{}\r\n{}\n",
-                &encoded[..encoded.len() / 2],
-                &encoded[encoded.len() / 2..]
-            );
-
-            for input in [encoded.as_str(), unpadded, wrapped.as_str()] {
-                assert_eq!(
-                    decode_base64(input.as_bytes()).as_deref(),
-                    Some(text.as_bytes())
-                );
-            }
-        }
-        assert_eq!(decode_base64(b"TWFu"), Some(b"Man".to_vec()));
-    }
-
-    #[test]
-    fn base64_rejects_bad_bytes_data_after_padding_and_a_dangling_char() {
-        assert_eq!(decode_base64(b"TW!u"), None);
-        assert_eq!(decode_base64(b"TQ==TQ=="), None);
-        assert_eq!(decode_base64(b"TWFuT"), None);
     }
 
     #[test]

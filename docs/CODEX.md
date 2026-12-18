@@ -11,7 +11,8 @@ code wins and the gap goes in `DRIFT.md`.
 1. Drive the official launchers, never replace them. Steam, Epic, GOG and the rest keep doing
    downloads, DRM, updates and cloud saves; Codex tells them what to do.
 2. Local files first, network second. Installed games come from each launcher's manifests and the
-   registry. No login is needed for the core library.
+   registry. The app sits behind the user's Lorestep account (owner decision 2026-12-18), but a
+   stored sign-in opens the library offline (section 9, "Account").
 3. Zero cost when idle: no service, no polling, no tray process by default.
 4. Speed is the feature: every moment in section 8 has a budget.
 5. One store failing never breaks the app. Its row shows "Couldn't read Epic" and a Retry.
@@ -242,6 +243,29 @@ pub trait Provider {
 Launching uses `ShellExecuteExW`, following Flick's `crates/index-apps/src/launch.rs`
 (https://github.com/akshit-bansal11/flick). DRM stores always launch through their URI, never the
 game's exe.
+
+### Account
+
+Sign-in reuses Lorestep for Chrome's OAuth 2.1 authorization code + PKCE flow against Neon Auth
+(`docs/EXTENSION.md`, "Sign-in"): same authorize, token and userinfo endpoints, scope
+`openid email offline_access`, `resource` on both token requests, one refresh in flight, refresh
+60 s early, one retry on 401. Code: `codex/crates/codex-core/src/auth/`.
+
+- Desktop differences: the system browser and a loopback redirect
+  `http://127.0.0.1:<port>/callback` (RFC 8252 7.3). The port is the first free one of
+  47821 to 47830 (`auth::callback::PORTS`) until Neon is confirmed to accept any loopback port;
+  all ten redirect URIs must be registered with the Codex client. The listener binds 127.0.0.1
+  only, checks `state`, ends on exactly one valid callback, and times out after 5 minutes.
+- Client id: public, not a secret, read at compile time from the `CODEX_OAUTH_CLIENT_ID`
+  environment variable. A build without it shows "Sign-in isn't configured in this build."
+- Storage: the refresh token lives only in Windows Credential Manager (generic credential
+  `Lorestep Codex/refresh`, this user on this PC); the access token only in memory. Neither is
+  logged or sent to the WebView; the page sees only the status (`auth://changed`).
+- Offline: with a stored refresh token and Lorestep unreachable, the library opens with an
+  Offline badge and Codex retries (15 s, doubling to 5 min). A 400 or 401 on refresh deletes the
+  credential and signs out.
+- Sign out deletes the credential. No revocation request: Neon Auth documents none.
+- HTTP: `codex-core/src/net/http.rs`, WinHTTP, https only, never follows redirects, 1 MiB body cap.
 
 ## 10. Milestones
 

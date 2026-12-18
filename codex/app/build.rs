@@ -16,6 +16,10 @@ fn main() {
         "set_rating",
         "set_hidden",
         "run_check",
+        "auth_status",
+        "sign_in",
+        "cancel_sign_in",
+        "sign_out",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));
