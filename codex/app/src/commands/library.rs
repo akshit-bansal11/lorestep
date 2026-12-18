@@ -71,3 +71,15 @@ pub fn rescan_on_change(app: &AppHandle) {
         let _ = scan_and_emit(app, &library, &state.providers);
     }
 }
+
+/// Pushes the whole library to the page, after a play session opened or closed.
+pub fn push_games(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    if let Ok(games) = state
+        .library()
+        .and_then(|l| l.games().map_err(CommandError::from))
+    {
+        // The page only misses a playtime refresh if this fails; the next change sends it again.
+        let _ = app.emit("library://changed", games);
+    }
+}

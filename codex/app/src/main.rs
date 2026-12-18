@@ -6,13 +6,14 @@ mod commands;
 mod error;
 mod state;
 
-use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, OnceLock};
+use std::thread;
 
 use codex_core::library::Library;
-use codex_core::{paths, providers, watch};
+use codex_core::{paths, providers, sessions, watch};
 use tauri::window::{Effect, EffectsBuilder};
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::state::AppState;
 
@@ -23,15 +24,31 @@ fn open_library() -> Result<Arc<Library>, String> {
         .map_err(|e| e.to_string())
 }
 
+/// Starts the manifest watcher and the play-session tracker; neither runs without a library.
+fn start_background(app: &AppHandle) -> std::io::Result<()> {
+    let state = app.state::<AppState>();
+    let Ok(library) = state.library() else {
+        return Ok(());
+    };
+    let providers = Arc::clone(&state.providers);
+    let handle = app.clone();
+    thread::Builder::new()
+        .name("library-watcher".into())
+        .spawn(move || watch::run(&providers, || commands::library::rescan_on_change(&handle)))?;
+    let handle = app.clone();
+    let sender = sessions::spawn(library, move || commands::library::push_games(&handle))?;
+    // `set` fails only when already set, and this runs once.
+    let _ = state.sessions.set(sender);
+    Ok(())
+}
+
 fn main() {
-    let providers = Arc::new(providers::all());
-    let watching = Arc::clone(&providers);
     let state = AppState {
         library: open_library(),
-        providers: Arc::clone(&providers),
+        providers: Arc::new(providers::all()),
         scanning: Arc::new(AtomicBool::new(false)),
+        sessions: OnceLock::new(),
     };
-    let watch_library = state.library.is_ok();
     tauri::Builder::default()
         .manage(state)
         .invoke_handler(tauri::generate_handler![
@@ -66,15 +83,7 @@ fn main() {
                 // Ctrl+wheel and Ctrl+/-/0 belong to the app (tile size), not WebView zoom.
                 .zoom_hotkeys_enabled(false)
                 .build()?;
-            // No database, nothing to rescan into: the watcher only runs with a library.
-            if watch_library {
-                let handle = app.handle().clone();
-                std::thread::Builder::new()
-                    .name("library-watcher".into())
-                    .spawn(move || {
-                        watch::run(&watching, || commands::library::rescan_on_change(&handle));
-                    })?;
-            }
+            start_background(app.handle())?;
             Ok(())
         })
         .run(tauri::generate_context!())

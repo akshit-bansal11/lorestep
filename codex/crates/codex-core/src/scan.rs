@@ -7,6 +7,7 @@ use crate::error::CoreError;
 use crate::library::Library;
 use crate::owned::{epic_catalog, galaxy};
 use crate::platform::Platform;
+use crate::playtime;
 use crate::provider::Provider;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -25,17 +26,20 @@ pub struct ScanOutcome {
 /// Runs every provider; a provider's error is recorded in its `StoreStatus`, leaves that store's cached rows untouched,
 /// and never stops the others. Then adds every game GOG Galaxy and Epic's catalog cache say the user owns
 /// as a not-installed row. A game no store reports any more keeps its row and becomes not installed;
-/// rows are never deleted. Only a library database error returns `Err`.
+/// rows are never deleted. Last, Steam's own playtime is read from this PC, if it is there.
+/// Only a library database error returns `Err`.
 pub fn scan_all(
     providers: &[Box<dyn Provider>],
     library: &Library,
 ) -> Result<ScanOutcome, CoreError> {
-    scan_with_owned(
+    let mut outcome = scan_with_owned(
         providers,
         library,
         galaxy::default_db_path().as_deref(),
         epic_catalog::default_path().as_deref(),
-    )
+    )?;
+    outcome.changed |= library.set_steam_playtime(&playtime::read_local())?;
+    Ok(outcome)
 }
 
 /// Puts a failure to read owned games on `platform`'s status, unless it already has an error of its own.

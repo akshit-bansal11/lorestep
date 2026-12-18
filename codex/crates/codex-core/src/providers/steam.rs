@@ -175,7 +175,7 @@ fn scan_libraries(libraries: &[PathBuf]) -> Result<Vec<FoundGame>, ProviderError
     Ok(games)
 }
 
-fn steam_root() -> Result<Option<PathBuf>, ProviderError> {
+pub(crate) fn steam_root() -> Result<Option<PathBuf>, ProviderError> {
     let value =
         registry::read_string(Hive::CurrentUser, STEAM_KEY, "SteamPath").map_err(|source| {
             ProviderError::Registry {

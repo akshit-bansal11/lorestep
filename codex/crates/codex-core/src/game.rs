@@ -56,4 +56,8 @@ pub struct Game {
     pub cover_url: Option<String>,
     /// Wide store background, an `https://` URL; `None` when no store gave one.
     pub hero_url: Option<String>,
+    /// Minutes played in all: Codex's sessions, or Steam's own figure when that is larger.
+    pub play_minutes_total: i64,
+    /// Minutes played since local midnight.
+    pub play_minutes_today: i64,
 }

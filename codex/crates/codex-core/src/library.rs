@@ -12,16 +12,25 @@ use crate::game::{FoundGame, Game, OwnedGame};
 use crate::platform::Platform;
 
 mod folders;
+mod sessions;
 
 /// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
-const MIGRATIONS: [&str; 3] = [
+const MIGRATIONS: [&str; 4] = [
     include_str!("migrations/001-library.sql"),
     include_str!("migrations/002-folders.sql"),
     include_str!("migrations/003-art.sql"),
+    include_str!("migrations/004-sessions.sql"),
 ];
 const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
-const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden, cover_url, hero_url FROM games";
+/// The last two columns are seconds played: in all (Codex's sessions, or Steam's own figure when
+/// larger, since Steam also counts games Codex started), and since local midnight (a session across
+/// midnight counts only its part after).
+const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden, cover_url, hero_url,
+MAX(COALESCE(steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = games.id)),
+(SELECT COALESCE(SUM(MAX(0, ended_at - MAX(started_at, (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER))))), 0)
+ FROM sessions WHERE game_id = games.id)
+FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -151,6 +160,8 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         hidden: r.get(10)?,
         cover_url: r.get(11)?,
         hero_url: r.get(12)?,
+        play_minutes_total: r.get::<_, i64>(13)? / 60,
+        play_minutes_today: r.get::<_, i64>(14)? / 60,
     })
 }
 
