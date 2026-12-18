@@ -35,6 +35,7 @@
     "@logtail/next": "^0.4.0",
     "@neon/auth": "^0.8.2",
     "@neondatabase/serverless": "^1.1.0",
+    "@radix-ui/react-select": "^2.5.1",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
