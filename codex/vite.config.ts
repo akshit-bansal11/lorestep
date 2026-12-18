@@ -14,7 +14,5 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     retry: 0,
-    // ponytail: removed in the first test-file commit (M1 step 13); no tests exist until then.
-    passWithNoTests: true,
   },
 });
