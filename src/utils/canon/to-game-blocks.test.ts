@@ -77,10 +77,7 @@ describe("toGameBlocks", () => {
 
   it("puts games lacking an arc in a trailing untitled block", () => {
     const franchise = makeFranchise(
-      [
-        makeGame({ id: "g1", order: 1, arc: "first" }),
-        makeGame({ id: "loose", order: 2 }),
-      ],
+      [makeGame({ id: "g1", order: 1, arc: "first" }), makeGame({ id: "loose", order: 2 })],
       [{ id: "first", name: "First Arc", blurb: "" }],
     );
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import GameTimeline from "@/components/games/GameTimeline";
 import GamesPalette from "@/components/games/GamesPalette";
+import GameTimeline from "@/components/games/GameTimeline";
 import {
   CONTROL_CLASS,
   NUM_CLASS,

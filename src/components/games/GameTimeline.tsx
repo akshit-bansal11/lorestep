@@ -23,10 +23,7 @@ export default function GameTimeline({ franchise }: GameTimelineProps) {
     () => [...franchise.games].sort(byOrder).slice(0, PRICES_MAX_GAMES),
     [franchise],
   );
-  const byId = useMemo(
-    () => new Map(franchise.games.map((game) => [game.id, game])),
-    [franchise],
-  );
+  const byId = useMemo(() => new Map(franchise.games.map((game) => [game.id, game])), [franchise]);
   const { prices, status } = usePrices(autoGames);
 
   return (
