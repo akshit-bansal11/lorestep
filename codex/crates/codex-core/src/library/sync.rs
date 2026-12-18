@@ -5,7 +5,14 @@ use rusqlite::{OptionalExtension, Row, params};
 use super::{Library, lock};
 use crate::error::CoreError;
 use crate::platform::Platform;
+use crate::sync::merge::{LocalGame, RemoteGame, merge};
 use crate::sync::{LocalChange, SyncState};
+
+/// The local row and unsent changes a pulled entry lands on.
+const LOCAL_FOR_REMOTE: &str =
+    "SELECT g.id, g.user_rating, g.status, COALESCE(c.fields, 0), COALESCE(c.updated_at, 0)
+FROM games g LEFT JOIN sync_changes c ON c.game_id = g.id
+WHERE g.platform = ?1 AND g.platform_id = ?2";
 
 /// Changed games, oldest change first, with what a mark needs. Playtime is the same figure the
 /// library shows (`GAME_COLUMNS`).
@@ -91,6 +98,69 @@ impl Library {
             [at],
         )?;
         Ok(())
+    }
+
+    /// Merges pulled entries into the rows they link to (last write wins per field), then moves
+    /// the cursor (when `cursor` is given) and the last pull time, all in one transaction. These
+    /// writes are not recorded as local changes. Returns how many rows changed.
+    pub fn apply_remote(
+        &self,
+        remote: &[RemoteGame],
+        cursor: Option<&str>,
+        now: i64,
+    ) -> Result<usize, CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        tx.execute("UPDATE sync_state SET applying = 1 WHERE id = 1", [])?;
+        let mut changed = 0;
+        {
+            let mut find = tx.prepare(LOCAL_FOR_REMOTE)?;
+            let mut set_rating = tx.prepare("UPDATE games SET user_rating = ?2 WHERE id = ?1")?;
+            let mut set_status = tx.prepare("UPDATE games SET status = ?2 WHERE id = ?1")?;
+            let mut drop_change =
+                tx.prepare("DELETE FROM sync_changes WHERE game_id = ?1 AND fields & ~?2 = 0")?;
+            let mut clear_fields =
+                tx.prepare("UPDATE sync_changes SET fields = fields & ~?2 WHERE game_id = ?1")?;
+            for r in remote {
+                let found = find
+                    .query_row(params![r.platform.as_str(), r.platform_id], |row| {
+                        Ok((
+                            row.get::<_, i64>(0)?,
+                            LocalGame {
+                                rating: row.get(1)?,
+                                status: row.get(2)?,
+                                dirty_fields: row.get(3)?,
+                                dirty_at: row.get(4)?,
+                            },
+                        ))
+                    })
+                    .optional()?;
+                let Some((id, local)) = found else {
+                    continue;
+                };
+                let m = merge(&local, r);
+                if let Some(rating) = m.rating {
+                    set_rating.execute(params![id, rating])?;
+                }
+                if let Some(status) = &m.status {
+                    set_status.execute(params![id, status])?;
+                }
+                if m.clear_fields != 0 {
+                    drop_change.execute(params![id, m.clear_fields])?;
+                    clear_fields.execute(params![id, m.clear_fields])?;
+                }
+                if m.rating.is_some() || m.status.is_some() {
+                    changed += 1;
+                }
+            }
+        }
+        tx.execute(
+            "UPDATE sync_state SET applying = 0, cursor = COALESCE(?1, cursor), last_pull_at = ?2
+             WHERE id = 1",
+            params![cursor, now],
+        )?;
+        tx.commit()?;
+        Ok(changed)
     }
 
     /// Records a failed sync. `message` must be safe to show: never a token or a URL.
@@ -197,6 +267,60 @@ mod tests {
         assert_eq!(left.len(), 1);
         assert!(left[0].updated_at > sent.updated_at);
         assert_eq!(left[0].rating, Some(4));
+    }
+
+    fn remote(rating: i64, status: &str, at: i64) -> RemoteGame {
+        RemoteGame {
+            platform: Platform::Steam,
+            platform_id: "1".to_owned(),
+            status: Some(Some(status.to_owned())),
+            rating: Some(Some(rating)),
+            at,
+        }
+    }
+
+    #[test]
+    fn pulled_values_apply_without_being_queued_and_move_the_cursor() {
+        let (lib, id) = fresh_game();
+
+        let changed = lib
+            .apply_remote(&[remote(6, "completed", 5)], Some("c1"), 99)
+            .unwrap();
+
+        let status: Option<String> = lock(&lib.conn)
+            .query_row("SELECT status FROM games WHERE id = ?1", [id], |r| r.get(0))
+            .unwrap();
+        let state = lib.sync_state().unwrap();
+        assert_eq!(changed, 1);
+        assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(6));
+        assert_eq!(status.as_deref(), Some("completed"));
+        assert!(lib.pending_changes(10).unwrap().is_empty());
+        assert_eq!(
+            (state.cursor.as_deref(), state.last_pull_at),
+            (Some("c1"), Some(99))
+        );
+        lib.set_rating(id, Some(2)).unwrap();
+        assert_eq!(lib.pending_changes(10).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_newer_unsent_local_rating_survives_a_pull_and_an_older_one_loses() {
+        let (lib, id) = fresh_game();
+        lib.start_session(id, 1_000).unwrap();
+        lib.set_rating(id, Some(9)).unwrap();
+        let at = lib.pending_changes(10).unwrap()[0].updated_at;
+
+        lib.apply_remote(&[remote(3, "planned", at - 1)], None, 1)
+            .unwrap();
+        let kept = lib.game(id).unwrap().unwrap().rating;
+        lib.apply_remote(&[remote(3, "planned", at + 1)], None, 2)
+            .unwrap();
+
+        let left = lib.pending_changes(10).unwrap();
+        assert_eq!(kept, Some(9));
+        assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(3));
+        assert_eq!(left[0].fields, FIELD_PLAY);
+        assert_eq!(lib.sync_state().unwrap().cursor, None);
     }
 
     #[test]

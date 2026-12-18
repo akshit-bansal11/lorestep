@@ -1,6 +1,14 @@
 //! Sync with the user's Lorestep library: local changes go up as marks, Lorestep's changes come
 //! down by cursor, and each field's newest write wins.
+pub mod client;
+pub mod marks;
+pub mod merge;
+pub mod pull;
+pub mod timing;
+
 use crate::platform::Platform;
+
+pub use client::{SyncError, SyncOutcome, sync_once};
 
 /// `sync_changes.fields` bit: the rating changed.
 pub const FIELD_RATING: i64 = 1;
