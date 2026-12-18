@@ -625,3 +625,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `codex/`. Own `package.json`, Cargo workspace and `biome.json` (extends the root); the root ESLint, `tsc` and stylelint configs ignore it; its own `codex` job in ci.yml is in `ci-ok`'s needs.
 - Consequence: the root `check` job's `biome ci .` also formats `codex/`; the site's Vercel project sees the folder; one PR can carry a Codex milestone. Codex releases (M8) need a tag scheme that does not collide with the site's. No Dependabot entry for `codex/` yet.
 - Revisit when: Codex CI time slows the site's checks, or Codex needs its own release cadence and permissions.
+
+## 2026-12-18 Codex UI is React 19 and TypeScript on Vite
+
+- Context: Codex's Rust core does the work; the webview only draws (docs/CODEX.md section 9).
+- Options: Svelte 5; plain JavaScript with no build step (as `extension/`); React 19 with TypeScript.
+- Choice: React 19 + TypeScript + Vite. Same stack as Flick's desktop UI and the site, so conventions and components carry over; plain JS rejected because the UI grows past what hand-written DOM stays readable at (tile grid, folder tree, table, info panel); Svelte rejected as a second UI framework to learn and maintain.
+- Consequence: a build step. Any cargo command that compiles the app needs `codex/dist/` first, because Tauri embeds it (`npm run check` orders this). Idle memory against the 150 MB budget (section 8) is measured at M1, not assumed.
+- Revisit when: the UI bundle or idle memory misses the section 8 budget.
