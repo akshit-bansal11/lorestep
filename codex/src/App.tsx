@@ -28,10 +28,14 @@ import { useBrowse } from "@/hooks/library/use-browse";
 import { useLibrary } from "@/hooks/library/use-library";
 import { useSavedSetting } from "@/hooks/library/use-saved-setting";
 import { useShortcuts } from "@/hooks/library/use-shortcuts";
+import { useContextMenu } from "@/hooks/shell/use-context-menu";
+import { folderMenu } from "@/lib/folders/folder-menu";
+import { gameMenu } from "@/lib/library/game-menu";
 import { nextSort } from "@/lib/library/sort-by-column";
 import { tileId } from "@/lib/library/tile-id";
 import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
 import { decodeView, encodeView } from "@/lib/library/view";
+import { menuTarget } from "@/lib/shell/menu-target";
 import type { View } from "@/types/library";
 import type { Layout, SortState } from "@/types/library/browse";
 import type { FolderAction, FolderMode } from "@/types/library/folder-toolbar";
@@ -110,6 +114,24 @@ export default function App() {
     }
   }
 
+  useContextMenu((target) => {
+    const hit = menuTarget(target);
+    if (hit?.kind === "folder") {
+      selectView({ kind: "folder", id: hit.id });
+      return folderMenu((mode) => openFolderAction(hit.id, mode));
+    }
+    const game = hit === null ? undefined : visible.find((entry) => entry.id === hit.id);
+    if (!game) return null;
+    selectGame(game.id);
+    return gameMenu(game, browse.folders, browse.memberships, {
+      play,
+      setMembership: (folderId, gameId, member) =>
+        void folders.setMembership(folderId, gameId, member),
+      setRating: (id, rating) => void setRating(id, rating),
+      setHidden: (id, hidden) => void toggleHidden(id, hidden),
+    });
+  });
+
   useEffect(() => {
     searchRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
@@ -153,7 +175,7 @@ export default function App() {
   }
 
   async function toggleHidden(id: number, hidden: boolean) {
-    const title = selectedGame?.title ?? "";
+    const title = visible.find((game) => game.id === id)?.title ?? "";
     const message = await setHidden(id, hidden);
     if (message === null && hidden) {
       setNotice({ id, title });

@@ -1,5 +1,5 @@
 // Every Rust command takes FLAT parameters named exactly as the keys sent here.
-// The only file that imports @tauri-apps/api.
+// One of the lib/ipc files, the only place that imports @tauri-apps/api.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { LIBRARY_CHANGED_EVENT, STORES_EVENT } from "@/constants/library";

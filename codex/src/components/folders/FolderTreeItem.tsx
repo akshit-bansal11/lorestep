@@ -28,6 +28,7 @@ export default function FolderTreeItem({
     <div
       role="treeitem"
       id={folderRowId(row.id)}
+      data-folder-id={row.id}
       className="folder-row"
       aria-level={row.depth + 1}
       aria-setsize={row.setSize}

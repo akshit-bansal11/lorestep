@@ -26,6 +26,7 @@ export default function GameTile({
         type="button"
         id={tileId(game.id)}
         className="tile"
+        data-game-id={game.id}
         data-installed={installed}
         aria-current={selected ? "true" : undefined}
         tabIndex={tabbable ? 0 : -1}

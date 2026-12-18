@@ -16,7 +16,7 @@ export default function GameRow({
 }: GameRowProps) {
   const installed = game.installDir !== null;
   return (
-    <tr aria-rowindex={index + 2} data-installed={installed}>
+    <tr aria-rowindex={index + 2} data-installed={installed} data-game-id={game.id}>
       <td className="col-title">
         <button
           type="button"
