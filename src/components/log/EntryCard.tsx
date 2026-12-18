@@ -1,9 +1,9 @@
 "use client";
 
-import EntryPoster from "@/components/log/EntryPoster";
 import ProgressEditCell from "@/components/log/cells/ProgressEditCell";
 import RatingEditCell from "@/components/log/cells/RatingEditCell";
 import StatusEditCell from "@/components/log/cells/StatusEditCell";
+import EntryPoster from "@/components/log/EntryPoster";
 import { NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import { LIBRARY_COPY } from "@/constants/log/copy";
 import type { Entry } from "@/types/log/entry";
