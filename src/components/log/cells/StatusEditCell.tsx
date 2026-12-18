@@ -36,7 +36,11 @@ export default function StatusEditCell({
 
   return (
     <Select onValueChange={handleValueChange} value={value}>
-      <SelectTrigger aria-label={`Status of ${entry.title}`} className={className} size={size}>
+      <SelectTrigger
+        aria-label={LIBRARY_COPY.cells.status.replace("{title}", entry.title)}
+        className={className}
+        size={size}
+      >
         <StatusCell entry={entry} />
       </SelectTrigger>
       <SelectContent>

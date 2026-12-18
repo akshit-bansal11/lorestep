@@ -26,6 +26,13 @@ export const LIBRARY_COPY = {
   notSet: "Not set",
   complete: "Complete",
   open: "Edit {title}",
+  cells: {
+    status: "Status of {title}",
+    rating: "Rating of {title}",
+    progress: "Progress of {title}",
+    startedAt: "Started of {title}",
+    completedAt: "Completed of {title}",
+  },
   loading: "Loading your library…",
   loadMore: "Load more",
   loadingMore: "Loading more…",

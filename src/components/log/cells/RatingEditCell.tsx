@@ -2,6 +2,7 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { NUM_CLASS } from "@/constants/canon/ui";
+import { LIBRARY_COPY } from "@/constants/log/copy";
 import { RATING_MAX, RATING_MIN } from "@/constants/log/entries";
 import { SELECT_NONE_VALUE } from "@/constants/ui/select";
 import type { Entry } from "@/types/log/entry";
@@ -43,7 +44,7 @@ export default function RatingEditCell({
   return (
     <Select onValueChange={handleValueChange} value={value}>
       <SelectTrigger
-        aria-label={`Rating of ${entry.title}`}
+        aria-label={LIBRARY_COPY.cells.rating.replace("{title}", entry.title)}
         className={cn(NUM_CLASS, className)}
         size={size}
       >

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import ProgressCell from "@/components/log/ProgressCell";
 import ProgressFields from "@/components/log/ProgressFields";
 import { NUM_CLASS } from "@/constants/canon/ui";
+import { LIBRARY_COPY } from "@/constants/log/copy";
 import { PROGRESS_FIELDS } from "@/constants/log/library";
-import { SELECT_SIZE_CLASS } from "@/constants/ui/select";
+import { SELECT_SIZE_CLASS, SELECT_TRIGGER_CLASS } from "@/constants/ui/select";
 import type { Entry } from "@/types/log/entry";
 import type { DraftErrors, DraftField, EntryDraft, LocalPatch } from "@/types/log/library";
 import { cn } from "@/utils/cn";
@@ -123,13 +124,8 @@ export default function ProgressEditCell({
   return (
     <>
       <button
-        aria-label={`Progress of ${entry.title}`}
-        className={cn(
-          "inline-flex w-full items-center rounded-control border border-line bg-surface px-3 text-left font-sans text-[14px] font-medium text-ink transition-[color,border-color,background-color] duration-[160ms] hover:bg-raise focus-visible:border-accent motion-reduce:transition-none",
-          NUM_CLASS,
-          SELECT_SIZE_CLASS[size],
-          className,
-        )}
+        aria-label={LIBRARY_COPY.cells.progress.replace("{title}", entry.title)}
+        className={cn(SELECT_TRIGGER_CLASS, NUM_CLASS, SELECT_SIZE_CLASS[size], className)}
         popoverTarget={panelId}
         ref={triggerRef}
         type="button"

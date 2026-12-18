@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { NUM_CLASS } from "@/constants/canon/ui";
 import { LOG_CONTROL_CLASS } from "@/constants/log/classes";
+import { LIBRARY_COPY } from "@/constants/log/copy";
 import { SELECT_SIZE_CLASS } from "@/constants/ui/select";
 import type { Entry } from "@/types/log/entry";
 import type { LocalPatch } from "@/types/log/library";
@@ -38,6 +39,7 @@ export default function DateEditCell({
   const currentValue = entry[field];
   const currentInput = isoToDateInput(currentValue);
   const formatted = formatDate(currentValue);
+  const ariaLabel = LIBRARY_COPY.cells[field].replace("{title}", entry.title);
 
   useEffect(() => {
     if (editing) {
@@ -92,7 +94,7 @@ export default function DateEditCell({
   if (editing) {
     return (
       <input
-        aria-label={`${label} of ${entry.title}`}
+        aria-label={ariaLabel}
         className={cn(LOG_CONTROL_CLASS, size === "sm" && "h-8!", "w-full", NUM_CLASS, className)}
         defaultValue={currentInput}
         onBlur={(event) => {
@@ -111,7 +113,7 @@ export default function DateEditCell({
 
   return (
     <button
-      aria-label={`${label} of ${entry.title}`}
+      aria-label={ariaLabel}
       className={cn(
         "inline-flex w-full items-center rounded-control border border-line bg-surface px-3 text-left font-sans text-[14px] font-medium text-ink transition-[color,border-color,background-color] duration-[160ms] hover:bg-raise focus-visible:border-accent motion-reduce:transition-none",
         NUM_CLASS,
