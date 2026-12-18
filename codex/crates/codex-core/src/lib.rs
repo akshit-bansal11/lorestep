@@ -13,6 +13,7 @@ pub mod platform;
 pub mod provider;
 pub mod providers;
 pub mod registry;
+pub mod requirements;
 pub mod scan;
 pub mod vdf;
 
