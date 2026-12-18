@@ -5,9 +5,9 @@ import OptionSelect from "@/components/canon/OptionSelect";
 import EntryEditor from "@/components/log/EntryEditor";
 import KindTabs from "@/components/log/KindTabs";
 import LibraryTable from "@/components/log/LibraryTable";
-import NoticeBar from "@/components/log/NoticeBar";
 import SearchAddDialog from "@/components/log/SearchAddDialog";
 import StatusSelect from "@/components/log/StatusSelect";
+import ToastRegion from "@/components/log/ToastRegion";
 import ViewSwitcher from "@/components/log/ViewSwitcher";
 import { APP_TITLE_CLASS, PAGE_CLASS } from "@/constants/canon/ui";
 import { LOG_CONTROL_CLASS, LOG_PRIMARY_CLASS } from "@/constants/log/classes";
@@ -17,7 +17,7 @@ import { CANONICAL_STATUSES } from "@/constants/log/statuses";
 import { useLibrary } from "@/hooks/log/use-library";
 import { useOnline } from "@/hooks/log/use-online";
 import type { Entry } from "@/types/log/entry";
-import type { LocalPatch, Notice } from "@/types/log/library";
+import type { LocalPatch } from "@/types/log/library";
 import { cn } from "@/utils/cn";
 import { failureMessage } from "@/utils/log/failure-message";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@/utils/log/library-view-store";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
+import { showToast } from "@/utils/log/toast-store";
 
 const copy = LIBRARY_COPY;
 const SORT_IDS = SORT_CHOICES.map((option) => option.id);
@@ -42,25 +43,38 @@ export default function LibraryApp() {
   );
   const [editing, setEditing] = useState<Entry | null>(null);
   const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
   const { filters, create, update, remove, restore, setKind, setStatus, setSearch } = library;
 
-  const dismiss = useCallback(() => setNotice(null), []);
   const closeEditor = useCallback(() => setEditing(null), []);
   const closeAdd = useCallback(() => setAdding(false), []);
 
-  async function undoDelete(entry: Entry) {
+  async function undoDelete(entry: Entry): Promise<void> {
     const result = await restore(entry);
-    setNotice(
-      result.ok
-        ? { text: copy.remove.restored.replace("{title}", entry.title) }
-        : { text: failureMessage(result.failure), onUndo: () => undoDelete(entry) },
-    );
+    if (result.ok) {
+      showToast({
+        key: "restore",
+        text: copy.remove.restored.replace("{title}", entry.title),
+        tone: "success",
+      });
+      return;
+    }
+    showToast({
+      key: "restore",
+      text: failureMessage(result.failure),
+      tone: "error",
+      onUndo: () => undoDelete(entry),
+    });
   }
 
   async function save(entry: Entry, patch: LocalPatch) {
     const result = await update(entry, patch);
-    if (result.ok) setNotice({ text: copy.editor.saved.replace("{title}", entry.title) });
+    if (result.ok) {
+      showToast({
+        key: "save",
+        text: copy.editor.saved.replace("{title}", entry.title),
+        tone: "success",
+      });
+    }
     return result;
   }
 
@@ -69,10 +83,11 @@ export default function LibraryApp() {
     const result = await remove(entry);
     if (!result.ok) return result;
     setEditing(null);
-    setNotice({
+    showToast({
       text: copy.remove.done
         .replace("{title}", entry.title)
         .replace("{sec}", String(UNDO_WINDOW_SEC)),
+      tone: "success",
       onUndo: () => undoDelete(entry),
     });
     return result;
@@ -86,7 +101,7 @@ export default function LibraryApp() {
     setKind(kind);
     const template = partial ? copy.addDialog.partial : copy.addDialog.added;
     const text = template.replace("{title}", entry.title).replace("{kind}", KIND_NAMES[kind]);
-    setNotice({ text });
+    showToast({ key: "add", text, tone: "success" });
   }
 
   function clearFilters() {
@@ -142,8 +157,6 @@ export default function LibraryApp() {
         )}
       </div>
 
-      <NoticeBar notice={notice} onDismiss={dismiss} />
-
       <LibraryTable
         failure={library.failure}
         filtered={filters.status !== "" || filters.q !== ""}
@@ -170,6 +183,7 @@ export default function LibraryApp() {
         onCreate={create}
         open={adding}
       />
+      <ToastRegion />
     </main>
   );
 }
