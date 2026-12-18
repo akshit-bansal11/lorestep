@@ -7,7 +7,9 @@ pub mod launch;
 pub mod library;
 pub mod paths;
 pub mod platform;
+pub mod provider;
 pub mod registry;
+pub mod scan;
 pub mod vdf;
 
 /// The product name, shown in the window's title bar.
