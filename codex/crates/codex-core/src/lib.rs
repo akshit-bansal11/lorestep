@@ -4,6 +4,7 @@
 pub mod error;
 pub mod folder;
 pub mod game;
+pub mod hardware;
 pub mod launch;
 pub mod library;
 pub mod owned;
