@@ -53,10 +53,7 @@ mod tests {
 
     impl TestKey {
         fn new(name: &str) -> io::Result<Self> {
-            let path = format!(
-                r"Software\LorestepCodexTest-{}\{name}",
-                std::process::id()
-            );
+            let path = format!(r"Software\LorestepCodexTest-{}-{name}", std::process::id());
             let root = RegKey::predef(HKEY_CURRENT_USER);
             let (key, _) = root.create_subkey(&path)?;
             key.set_value("Alpha", &"one")?;
@@ -69,9 +66,8 @@ mod tests {
 
     impl Drop for TestKey {
         fn drop(&mut self) {
-            let parent = self.path.split('\\').take(2).collect::<Vec<_>>().join("\\");
             // Best effort: nothing useful to do if cleanup fails inside drop.
-            let _ = RegKey::predef(HKEY_CURRENT_USER).delete_subkey_all(parent);
+            let _ = RegKey::predef(HKEY_CURRENT_USER).delete_subkey_all(&self.path);
         }
     }
 
@@ -93,7 +89,7 @@ mod tests {
 
     #[test]
     fn read_string_missing_key_returns_none() -> io::Result<()> {
-        let path = format!(r"Software\LorestepCodexTest-{}\absent", std::process::id());
+        let path = format!(r"Software\LorestepCodexTest-{}-absent",std::process::id());
         let got = read_string(Hive::CurrentUser, &path, "Alpha")?;
         assert_eq!(got, None);
         Ok(())
@@ -110,7 +106,7 @@ mod tests {
 
     #[test]
     fn subkey_names_missing_key_is_empty() -> io::Result<()> {
-        let path = format!(r"Software\LorestepCodexTest-{}\absent2", std::process::id());
+        let path = format!(r"Software\LorestepCodexTest-{}-absent2",std::process::id());
         let got = subkey_names(Hive::CurrentUser, &path)?;
         assert!(got.is_empty());
         Ok(())
