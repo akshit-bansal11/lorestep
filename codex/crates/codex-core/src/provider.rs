@@ -30,7 +30,12 @@ pub trait Provider: Send + Sync {
     fn uninstall(&self, _game: &Game) -> Result<Handoff, ProviderError> {
         Err(ProviderError::Unsupported)
     }
+    /// Folders whose direct files hold the store's manifests; the watcher rescans when they change.
     fn watch_paths(&self) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    /// `HKEY_LOCAL_MACHINE` keys whose subkeys list installed games; the watcher rescans when that list changes.
+    fn watch_keys(&self) -> Vec<&'static str> {
         Vec::new()
     }
 }

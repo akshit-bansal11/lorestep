@@ -14,6 +14,7 @@ pub mod providers;
 pub mod registry;
 pub mod scan;
 pub mod vdf;
+pub mod watch;
 
 /// The product name, shown in the window's title bar.
 pub const APP_NAME: &str = "Lorestep Codex";

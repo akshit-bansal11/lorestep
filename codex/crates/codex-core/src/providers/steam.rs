@@ -29,26 +29,7 @@ impl Provider for SteamProvider {
     }
 
     fn scan(&self) -> Result<Vec<FoundGame>, ProviderError> {
-        let Some(root) = steam_root()? else {
-            return Ok(Vec::new());
-        };
-        let vdf_path = root.join("steamapps").join("libraryfolders.vdf");
-        let text = match fs::read_to_string(&vdf_path) {
-            Ok(text) => text,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(source) => {
-                return Err(ProviderError::Io {
-                    path: vdf_path,
-                    source,
-                });
-            }
-        };
-        let mut libraries = parse_library_folders(&text).map_err(|e| ProviderError::Parse {
-            what: vdf_path.display().to_string(),
-            detail: e.to_string(),
-        })?;
-        push_unique(&mut libraries, root);
-        scan_libraries(&libraries)
+        scan_libraries(&libraries()?)
     }
 
     fn launch(&self, game: &Game) -> Result<(), ProviderError> {
@@ -63,12 +44,39 @@ impl Provider for SteamProvider {
         open_app_uri("uninstall", game).map(|()| Handoff::Dialog)
     }
 
+    /// Every library's `steamapps`, where the `appmanifest_*.acf` files live.
     fn watch_paths(&self) -> Vec<PathBuf> {
-        let Ok(Some(root)) = steam_root() else {
-            return Vec::new();
-        };
-        vec![root.join("steamapps")]
+        libraries()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|library| library.join("steamapps"))
+            .collect()
     }
+}
+
+/// Every Steam library folder, the Steam folder itself last; empty when Steam or its
+/// `libraryfolders.vdf` is not there.
+fn libraries() -> Result<Vec<PathBuf>, ProviderError> {
+    let Some(root) = steam_root()? else {
+        return Ok(Vec::new());
+    };
+    let vdf_path = root.join("steamapps").join("libraryfolders.vdf");
+    let text = match fs::read_to_string(&vdf_path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(source) => {
+            return Err(ProviderError::Io {
+                path: vdf_path,
+                source,
+            });
+        }
+    };
+    let mut libraries = parse_library_folders(&text).map_err(|e| ProviderError::Parse {
+        what: vdf_path.display().to_string(),
+        detail: e.to_string(),
+    })?;
+    push_unique(&mut libraries, root);
+    Ok(libraries)
 }
 
 /// Appends `path` unless an equal path (ASCII case-insensitive, as on NTFS) is already there.

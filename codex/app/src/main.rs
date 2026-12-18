@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use codex_core::library::Library;
-use codex_core::{paths, providers};
+use codex_core::{paths, providers, watch};
 use tauri::window::{Effect, EffectsBuilder};
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 
@@ -24,11 +24,14 @@ fn open_library() -> Result<Arc<Library>, String> {
 }
 
 fn main() {
+    let providers = Arc::new(providers::all());
+    let watching = Arc::clone(&providers);
     let state = AppState {
         library: open_library(),
-        providers: Arc::new(providers::all()),
+        providers: Arc::clone(&providers),
         scanning: Arc::new(AtomicBool::new(false)),
     };
+    let watch_library = state.library.is_ok();
     tauri::Builder::default()
         .manage(state)
         .invoke_handler(tauri::generate_handler![
@@ -63,6 +66,15 @@ fn main() {
                 // Ctrl+wheel and Ctrl+/-/0 belong to the app (tile size), not WebView zoom.
                 .zoom_hotkeys_enabled(false)
                 .build()?;
+            // No database, nothing to rescan into: the watcher only runs with a library.
+            if watch_library {
+                let handle = app.handle().clone();
+                std::thread::Builder::new()
+                    .name("library-watcher".into())
+                    .spawn(move || {
+                        watch::run(&watching, || commands::library::rescan_on_change(&handle));
+                    })?;
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

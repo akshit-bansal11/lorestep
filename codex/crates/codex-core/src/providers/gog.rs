@@ -171,6 +171,10 @@ impl Provider for GogProvider {
             .collect())
     }
 
+    fn watch_keys(&self) -> Vec<&'static str> {
+        vec![GAMES_KEY]
+    }
+
     fn launch(&self, game: &Game) -> Result<(), ProviderError> {
         let exe = game
             .exe
