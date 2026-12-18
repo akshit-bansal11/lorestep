@@ -5,6 +5,8 @@ import RemoveGameDialog from "@/components/custom/RemoveGameDialog";
 import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
+import AboutSection from "@/components/library/AboutSection";
+import AccountValue from "@/components/library/AccountValue";
 import CommandBar from "@/components/library/CommandBar";
 import CoverActions from "@/components/library/CoverActions";
 import DetailPane from "@/components/library/DetailPane";
@@ -16,6 +18,7 @@ import HideButton from "@/components/library/HideButton";
 import InstallButton from "@/components/library/InstallButton";
 import LayoutToggle from "@/components/library/LayoutToggle";
 import NavRail from "@/components/library/NavRail";
+import PriceSection from "@/components/library/PriceSection";
 import RatingSelect from "@/components/library/RatingSelect";
 import RunCheckSection from "@/components/library/RunCheckSection";
 import SearchBox from "@/components/library/SearchBox";
@@ -276,7 +279,12 @@ export default function App({ account }: AppProps) {
           onAddGame={customGames.openAdd}
           onRetry={retryScan}
           onRetryFolders={folders.reload}
-          account={account}
+          account={
+            <>
+              {ready && <AccountValue games={ready.games} />}
+              {account}
+            </>
+          }
         />
         <div className="layer">
           <main id="games" tabIndex={-1} className="main">
@@ -388,6 +396,8 @@ export default function App({ account }: AppProps) {
                 onToggle={folders.setMembership}
                 onCreate={(name, gameId) => folders.create(null, name, gameId)}
               />
+              <AboutSection key={selectedGame.id} game={selectedGame} />
+              <PriceSection key={selectedGame.id} game={selectedGame} />
               <RunCheckSection key={selectedGame.id} game={selectedGame} />
             </DetailPane>
           )}

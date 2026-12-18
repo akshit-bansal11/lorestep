@@ -12,6 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::error::CommandError;
 use crate::state::AppState;
+use crate::sync::SyncHandle;
 
 /// Clears the scanning flag when dropped, even if the scan panics.
 struct ScanGuard(Arc<AtomicBool>);
@@ -51,6 +52,9 @@ fn scan_and_emit(
     providers: &[Box<dyn Provider>],
 ) -> Result<(), CommandError> {
     let outcome = scan_all(providers, library)?;
+    if let Some(sync) = app.try_state::<SyncHandle>() {
+        sync.request_now();
+    }
     if outcome.changed {
         app.emit("library://changed", library.games()?)?;
     }

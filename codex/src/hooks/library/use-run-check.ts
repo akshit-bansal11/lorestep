@@ -1,23 +1,12 @@
-import { useEffect, useState } from "react";
-import { messageOf } from "@/lib/ipc/command-error";
+import { useReloading } from "@/hooks/info/use-reloading";
+import { onInfoChanged } from "@/lib/ipc/info";
 import { runCheck } from "@/lib/ipc/run-check";
 import type { RunCheckState } from "@/types/run-check";
 
-/** Runs the check for one game; the caller keys the component by game id so state resets. */
+const check = ([id = 0]: number[]) => runCheck(id);
+
+/** Runs the check for one game, and again when its requirements arrive with its info. */
 export function useRunCheck(id: number): RunCheckState {
-  const [state, setState] = useState<RunCheckState>({ status: "loading" });
-  useEffect(() => {
-    let cancelled = false;
-    runCheck(id)
-      .then((result) => {
-        if (!cancelled) setState(result);
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setState({ status: "failed", message: messageOf(error) });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-  return state;
+  const state = useReloading([id], check, onInfoChanged);
+  return state.status === "ready" ? state.value : state;
 }

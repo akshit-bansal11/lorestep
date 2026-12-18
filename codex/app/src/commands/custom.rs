@@ -9,6 +9,7 @@ use tauri::{State, WebviewWindow};
 
 use crate::error::CommandError;
 use crate::state::AppState;
+use crate::sync::SyncHandle;
 
 /// What the page gets back from the game file dialog.
 #[derive(Serialize)]
@@ -39,13 +40,16 @@ pub async fn pick_game_file(window: WebviewWindow) -> Result<Option<PickedGame>,
 #[tauri::command]
 pub async fn add_custom_game(
     state: State<'_, AppState>,
+    sync: State<'_, SyncHandle>,
     fields: CustomFields,
 ) -> Result<Game, CommandError> {
     let library = state.library()?;
-    tauri::async_runtime::spawn_blocking(move || {
+    let out = tauri::async_runtime::spawn_blocking(move || {
         library.add_custom(&fields).map_err(CommandError::from)
     })
-    .await?
+    .await??;
+    sync.edited();
+    Ok(out)
 }
 
 #[tauri::command]
@@ -63,29 +67,39 @@ pub async fn get_custom_game(
 #[tauri::command]
 pub async fn update_custom_game(
     state: State<'_, AppState>,
+    sync: State<'_, SyncHandle>,
     id: i64,
     fields: CustomFields,
 ) -> Result<Game, CommandError> {
     let library = state.library()?;
-    tauri::async_runtime::spawn_blocking(move || {
+    let out = tauri::async_runtime::spawn_blocking(move || {
         library
             .update_custom(id, &fields)
             .map_err(CommandError::from)
     })
-    .await?
+    .await??;
+    sync.edited();
+    Ok(out)
 }
 
 /// Removes the library row and Codex's own copy of its cover; the game's file is never touched.
+/// Each add, edit and removal schedules a sync once edits stop.
 #[tauri::command]
-pub async fn remove_custom_game(state: State<'_, AppState>, id: i64) -> Result<(), CommandError> {
+pub async fn remove_custom_game(
+    state: State<'_, AppState>,
+    sync: State<'_, SyncHandle>,
+    id: i64,
+) -> Result<(), CommandError> {
     let library = state.library()?;
-    tauri::async_runtime::spawn_blocking(move || {
+    let out = tauri::async_runtime::spawn_blocking(move || {
         if let Some(cover_path) = library.remove_custom(id)? {
             cover::discard(&paths::covers_dir()?, &cover_path);
         }
-        Ok(())
+        Ok::<(), CommandError>(())
     })
-    .await?
+    .await??;
+    sync.edited();
+    Ok(out)
 }
 
 /// Asks for an image and makes it the game's cover; `None` when the user cancels.

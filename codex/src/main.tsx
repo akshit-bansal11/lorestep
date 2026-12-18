@@ -7,6 +7,7 @@ import "@/styles/nav-rail.css";
 import "@/styles/grid.css";
 import "@/styles/detail-pane.css";
 import "@/styles/run-check.css";
+import "@/styles/info.css";
 import "@/styles/folder-tree.css";
 import "@/styles/folder-toolbar.css";
 import "@/styles/table.css";

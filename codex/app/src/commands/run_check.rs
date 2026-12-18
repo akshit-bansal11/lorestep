@@ -2,7 +2,7 @@
 use std::path::PathBuf;
 
 use codex_core::hardware::{self, Hardware};
-use codex_core::requirements::{self, NoRequirements, RequirementsSource, RunCheck};
+use codex_core::requirements::{self, RequirementsSource, RunCheck};
 use tauri::State;
 
 use crate::error::CommandError;
@@ -15,8 +15,7 @@ pub async fn run_check(state: State<'_, AppState>, id: i64) -> Result<RunCheck, 
         let game = library.game(id)?.ok_or_else(|| {
             CommandError::new("not_found", "That game is no longer in the library.")
         })?;
-        // M5 replaces this with the game-info cache.
-        let Some(text) = NoRequirements.requirements(id) else {
+        let Some(text) = library.requirements(id) else {
             return Ok(RunCheck::NeedsInfo);
         };
         // An uninstalled game will go on the system drive unless the user picks another.

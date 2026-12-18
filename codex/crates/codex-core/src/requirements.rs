@@ -18,18 +18,9 @@ pub struct RequirementsText {
     pub recommended: Option<String>,
 }
 
-/// Where requirement text comes from; M5's game-info cache plugs in here.
+/// Where requirement text comes from: the library's game-info cache (`library/info.rs`).
 pub trait RequirementsSource {
     fn requirements(&self, game_id: i64) -> Option<RequirementsText>;
-}
-
-/// Used until a source exists: no game has known requirements.
-pub struct NoRequirements;
-
-impl RequirementsSource for NoRequirements {
-    fn requirements(&self, _game_id: i64) -> Option<RequirementsText> {
-        None
-    }
 }
 
 /// One tier's figures. Anything the text did not state is `None`.
