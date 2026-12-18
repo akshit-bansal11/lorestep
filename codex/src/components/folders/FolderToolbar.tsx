@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import {
   CREATE_FOLDER,
@@ -10,33 +10,32 @@ import {
   SAVE_NAME,
 } from "@/constants/folder-copy";
 import { deleteSummary } from "@/lib/folders/delete-summary";
-import type { FolderToolbarProps } from "@/types/library/folder-toolbar";
+import type { FolderMode, FolderToolbarProps } from "@/types/library/folder-toolbar";
 
 import DeleteFolderDialog from "./DeleteFolderDialog";
 import FolderNameForm from "./FolderNameForm";
 import MoveFolderForm from "./MoveFolderForm";
 
-type Mode = "idle" | "new" | "rename" | "move" | "delete";
-
 export default function FolderToolbar({
   folder,
   folders,
   memberships,
+  mode,
+  onModeChange,
   onCreate,
   onRename,
   onMove,
   onDelete,
 }: FolderToolbarProps) {
-  const [mode, setMode] = useState<Mode>("idle");
-  const buttons = useRef<Partial<Record<Mode, HTMLButtonElement | null>>>({});
+  const buttons = useRef<Partial<Record<FolderMode, HTMLButtonElement | null>>>({});
 
   function close() {
     const opener = buttons.current[mode];
-    setMode("idle");
+    onModeChange("idle");
     opener?.focus();
   }
 
-  const actions: { mode: Mode; label: string }[] = [
+  const actions: { mode: FolderMode; label: string }[] = [
     { mode: "new", label: NEW_SUBFOLDER },
     { mode: "rename", label: RENAME_FOLDER },
     { mode: "move", label: MOVE_FOLDER },
@@ -54,7 +53,7 @@ export default function FolderToolbar({
             ref={(node) => {
               buttons.current[action.mode] = node;
             }}
-            onClick={() => setMode(action.mode)}
+            onClick={() => onModeChange(action.mode)}
           >
             {action.label}
           </button>

@@ -22,6 +22,7 @@ import {
   VIEW_SETTING_KEY,
 } from "@/constants/library";
 import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
+import { FOLDER_TREE_SELECTOR, TEXT_FIELD_SELECTOR } from "@/constants/shell";
 import { useFolders } from "@/hooks/folders/use-folders";
 import { useBrowse } from "@/hooks/library/use-browse";
 import { useLibrary } from "@/hooks/library/use-library";
@@ -31,10 +32,11 @@ import { nextSort } from "@/lib/library/sort-by-column";
 import { tileId } from "@/lib/library/tile-id";
 import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
 import { decodeView, encodeView } from "@/lib/library/view";
+import type { View } from "@/types/library";
 import type { Layout, SortState } from "@/types/library/browse";
+import type { FolderAction, FolderMode } from "@/types/library/folder-toolbar";
 import type { HiddenGame } from "@/types/library/game-actions";
 
-const TEXT_FIELD = "input, textarea, select, [contenteditable]";
 const DEFAULT_SORT: SortState = { column: "title", direction: "asc" };
 
 function decodeLayout(raw: string): Layout | null {
@@ -63,6 +65,7 @@ export default function App() {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [notice, setNotice] = useState<HiddenGame | null>(null);
+  const [folderAction, setFolderAction] = useState<FolderAction | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const ready = state.phase === "ready" ? state : null;
   const browse = useBrowse({
@@ -82,14 +85,37 @@ export default function App() {
     "tile-larger": () => setTileLevel(clampLevel(tileLevel + 1)),
     "tile-smaller": () => setTileLevel(clampLevel(tileLevel - 1)),
     "new-folder": () => setCreatingFolder(true),
+    "focus-search": () => {
+      searchRef.current?.focus();
+      searchRef.current?.select();
+    },
+    "rename-folder": () => openFolderFromTree("rename"),
+    "delete-folder": () => openFolderFromTree("delete"),
   });
+
+  function selectView(next: View) {
+    setView(next);
+    setFolderAction(null);
+  }
+
+  function openFolderAction(id: number, mode: FolderMode) {
+    setView({ kind: "folder", id });
+    setFolderAction({ id, mode });
+  }
+
+  // F2 and Delete act on the selected folder only while the folder tree has focus.
+  function openFolderFromTree(mode: FolderMode) {
+    if (activeFolder && document.activeElement?.closest(FOLDER_TREE_SELECTOR)) {
+      openFolderAction(activeFolder.id, mode);
+    }
+  }
 
   useEffect(() => {
     searchRef.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
       const printable = event.key.length === 1 && event.key !== " ";
       if (!printable || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.target instanceof Element && event.target.closest(TEXT_FIELD)) return;
+      if (event.target instanceof Element && event.target.closest(TEXT_FIELD_SELECTOR)) return;
       searchRef.current?.focus();
     }
     window.addEventListener("keydown", onKeyDown);
@@ -175,7 +201,7 @@ export default function App() {
               />
             )
           }
-          onSelect={setView}
+          onSelect={selectView}
           onToggle={toggleFolder}
           onNewFolder={() => setCreatingFolder(true)}
           onRetry={retryScan}
@@ -195,6 +221,8 @@ export default function App() {
               folder={activeFolder}
               folders={browse.folders}
               memberships={browse.memberships}
+              mode={folderAction?.id === activeFolder.id ? folderAction.mode : "idle"}
+              onModeChange={(mode) => setFolderAction({ id: activeFolder.id, mode })}
               onCreate={createFolder}
               onRename={folders.rename}
               onMove={folders.move}

@@ -27,8 +27,18 @@ export interface FolderToolbarProps {
   folder: Folder;
   folders: Folder[];
   memberships: Membership[];
+  mode: FolderMode;
+  onModeChange: (mode: FolderMode) => void;
   onCreate: (parentId: number | null, name: string) => Promise<string | null>;
   onRename: (id: number, name: string) => Promise<string | null>;
   onMove: (id: number, parentId: number | null) => Promise<string | null>;
   onDelete: (id: number) => Promise<string | null>;
+}
+
+export type FolderMode = "idle" | "new" | "rename" | "move" | "delete";
+
+/** A folder action opened from the toolbar, the context menu or a key, for one folder. */
+export interface FolderAction {
+  id: number;
+  mode: FolderMode;
 }

@@ -26,6 +26,18 @@ describe("shortcutAction", () => {
       input: { key: "N" },
       expected: "new-folder",
     },
+    { name: "Ctrl+f focuses search", input: { key: "f" }, expected: "focus-search" },
+    { name: "Ctrl+F focuses search", input: { key: "F" }, expected: "focus-search" },
+    {
+      name: "F2 renames the folder",
+      input: { key: "F2", ctrlKey: false },
+      expected: "rename-folder",
+    },
+    {
+      name: "Delete deletes the folder",
+      input: { key: "Delete", ctrlKey: false },
+      expected: "delete-folder",
+    },
   ])("$name", ({ input, expected }) => {
     expect(shortcutAction(makeKey(input))).toBe(expected);
   });
@@ -37,6 +49,12 @@ describe("shortcutAction", () => {
     { name: "returns null for Ctrl+Shift+N", input: { key: "N", shiftKey: true } },
     { name: "returns null for Ctrl+Shift+n", input: { key: "n", shiftKey: true } },
     { name: "returns null for unbound Ctrl+3", input: { key: "3" } },
+    { name: "returns null for Ctrl+Shift+F", input: { key: "F", shiftKey: true } },
+    {
+      name: "returns null for Shift+Delete",
+      input: { key: "Delete", ctrlKey: false, shiftKey: true },
+    },
+    { name: "returns null for a plain letter", input: { key: "a", ctrlKey: false } },
   ])("$name", ({ input }) => {
     expect(shortcutAction(makeKey(input))).toBeNull();
   });
