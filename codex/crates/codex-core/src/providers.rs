@@ -5,6 +5,7 @@ pub mod battlenet;
 pub mod ea;
 pub mod epic;
 pub mod gog;
+pub mod itch;
 pub mod steam;
 pub mod ubisoft;
 pub mod xbox;
@@ -23,6 +24,7 @@ pub fn all() -> Vec<Box<dyn Provider>> {
         Box::new(battlenet::BattlenetProvider),
         Box::new(xbox::XboxProvider),
         Box::new(amazon::AmazonProvider::new()),
+        Box::new(itch::ItchProvider::new()),
     ]
 }
 
