@@ -183,10 +183,9 @@ impl Auth {
                     self.end(&mut inner, RAN_OUT.to_owned());
                     return Err(AuthError::SignedOut);
                 }
-                Err(e) => {
-                    self.end(&mut inner, e.to_string());
-                    return Err(e);
-                }
+                // A store that failed to answer keeps the token: only NOT_FOUND (above) or a refused
+                // refresh (invalid_grant, below) ends the session.
+                Err(e) => return Err(e),
             };
             (inner.generation, stored)
         };
