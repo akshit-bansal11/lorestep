@@ -33,6 +33,8 @@ const MUST_BE_PRERENDERED = [
   "/screen/dcu",
   "/screen/lord-of-the-rings",
   "/screen/marvel-chronology",
+  "/games/witcher",
+  "/games/zelda",
 ];
 
 let manifest;
