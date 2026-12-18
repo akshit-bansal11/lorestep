@@ -11,10 +11,10 @@ import "@/styles/folder-toolbar.css";
 import "@/styles/table.css";
 import "@/styles/browse-bar.css";
 import "@/styles/game-actions.css";
+import { installNativeShell } from "@/lib/shell/native-shell";
 import App from "./App";
 
-// The WebView default menu ("Save image as", "Inspect") is browser chrome, not part of the app.
-document.addEventListener("contextmenu", (event) => event.preventDefault());
+installNativeShell();
 
 const container = document.getElementById("root");
 if (container) {
