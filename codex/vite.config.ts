@@ -14,5 +14,7 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     retry: 0,
+    // Vitest swaps unprocessed CSS for an empty string, `?raw` included; tokens.test.ts reads the real file.
+    css: { include: [/tokens\.css/] },
   },
 });
