@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import type { LibraryState } from "@/hooks/library/library-reducer";
+import type { Game } from "@/types/library";
+import { emptyKind } from "./empty-kind";
+
+const GAME: Game = {
+  id: 1,
+  platform: "steam",
+  platformId: "1001",
+  title: "Alpha Drift",
+  installDir: null,
+  sizeBytes: null,
+};
+
+function ready(overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {}): LibraryState {
+  return {
+    phase: "ready",
+    games: [GAME],
+    stores: [],
+    scanning: false,
+    scanError: null,
+    launch: { status: "idle" },
+    ...overrides,
+  };
+}
+
+describe("emptyKind", () => {
+  it("maps loading", () => {
+    expect(emptyKind({ phase: "loading" }, 0, "")).toBe("loading");
+  });
+
+  it("maps failed", () => {
+    expect(emptyKind({ phase: "failed", message: "x" }, 0, "")).toBe("failed");
+  });
+
+  it("maps no games while scanning", () => {
+    expect(emptyKind(ready({ games: [], scanning: true }), 0, "")).toBe("scanning");
+  });
+
+  it("maps no games after the scan", () => {
+    expect(emptyKind(ready({ games: [] }), 0, "")).toBe("empty");
+  });
+
+  it("maps an empty view", () => {
+    expect(emptyKind(ready(), 0, "")).toBe("view-empty");
+  });
+
+  it("maps a search with no match", () => {
+    expect(emptyKind(ready(), 0, "zzz")).toBe("no-match");
+  });
+
+  it("returns null when games are visible", () => {
+    expect(emptyKind(ready(), 1, "")).toBeNull();
+  });
+});

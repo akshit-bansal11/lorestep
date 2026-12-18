@@ -5,3 +5,9 @@ export interface UseLibraryResult {
   retryScan: () => void;
   play: (id: number) => void;
 }
+
+export interface GridSize {
+  width: number;
+  height: number;
+  scrollTop: number;
+}

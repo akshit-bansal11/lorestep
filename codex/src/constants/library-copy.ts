@@ -1,0 +1,15 @@
+export const STARTING_LABEL = "Starting…";
+export const NOT_INSTALLED_LABEL = "Not installed";
+export const INSTALLED_LABEL = "Installed";
+export const SELECT_GAME_LABEL = "Select a game";
+export const CLEAR_SEARCH_LABEL = "Clear search";
+export const SKIP_LINK_LABEL = "Skip to games";
+export const APP_TITLE = "Lorestep Codex";
+
+export const EMPTY_COPY = {
+  loading: "Loading your library…",
+  scanning: "Looking for games in Steam, Epic and GOG…",
+  empty: "No games found. Codex reads Steam, Epic and GOG installs on this PC.",
+  viewEmpty: "No games in this view.",
+  restart: "Restart Lorestep Codex to try again.",
+} as const;
