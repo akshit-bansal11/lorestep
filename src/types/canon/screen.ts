@@ -50,9 +50,3 @@ export interface ScreenFranchise {
   groups: ScreenGroup[];
   entries: ScreenEntry[];
 }
-
-/** Landing-page counts, read from the database rather than hardcoded. */
-export interface SectionCounts {
-  franchises: number;
-  entries: number;
-}

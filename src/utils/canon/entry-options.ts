@@ -9,15 +9,6 @@ const BY_FIELD: Record<UserField, readonly Option[]> = {
   storefront: STOREFRONTS,
 };
 
-export function optionsFor(field: UserField): readonly Option[] {
-  return BY_FIELD[field];
-}
-
-export function labelFor(field: UserField, id: string | undefined): string {
-  if (id === undefined) return "";
-  return BY_FIELD[field].find((option) => option.id === id)?.label ?? id;
-}
-
 export function isValidOption(field: UserField, id: unknown): id is string {
   return typeof id === "string" && BY_FIELD[field].some((option) => option.id === id);
 }
