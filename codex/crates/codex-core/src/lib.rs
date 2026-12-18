@@ -8,6 +8,7 @@ pub mod library;
 pub mod paths;
 pub mod platform;
 pub mod provider;
+pub mod providers;
 pub mod registry;
 pub mod scan;
 pub mod vdf;
