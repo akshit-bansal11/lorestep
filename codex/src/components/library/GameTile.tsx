@@ -33,7 +33,7 @@ export default function GameTile({
         onKeyDown={(event) => onKeyDown(event, index)}
       >
         <span className="tile-cover">
-          <CoverImage game={game} />
+          <CoverImage key={game.customCoverRev} game={game} />
           {/* The caption says "Not installed"; the chip repeats it for the eye only. */}
           {!installed && (
             <span className="tile-chip" aria-hidden="true">

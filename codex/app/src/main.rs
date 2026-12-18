@@ -74,6 +74,13 @@ fn main() {
             commands::auth::sign_in,
             commands::auth::cancel_sign_in,
             commands::auth::sign_out,
+            commands::custom::pick_game_file,
+            commands::custom::add_custom_game,
+            commands::custom::get_custom_game,
+            commands::custom::update_custom_game,
+            commands::custom::remove_custom_game,
+            commands::custom::set_cover,
+            commands::custom::reset_cover,
         ])
         .setup(|app| {
             let handle = app.handle().clone();

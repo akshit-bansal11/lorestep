@@ -1,5 +1,6 @@
 import { HIDE_LABEL, UNHIDE_LABEL } from "@/constants/browse-copy";
-import { PLAY_LABEL } from "@/constants/labels";
+import { CHANGE_COVER_LABEL, RESET_COVER_LABEL } from "@/constants/cover-copy";
+import { EDIT_GAME_LABEL, REMOVE_GAME_LABEL } from "@/constants/custom-copy";
 import { INSTALL_LABEL, UNINSTALL_LABEL } from "@/constants/library-copy";
 import {
   ADD_TO_FOLDER,
@@ -12,6 +13,7 @@ import { checklistRows } from "@/lib/folders/checklist-rows";
 import type { Folder, Membership } from "@/types/folders";
 import type { Game } from "@/types/library";
 import type { GameMenuActions, MenuSpec } from "@/types/shell/menu";
+import { playLabel } from "./play-label";
 import { parseRating, ratingOptions } from "./rating";
 
 function folderItems(
@@ -45,6 +47,16 @@ function ratingItems(game: Game, actions: GameMenuActions): MenuSpec[] {
   );
 }
 
+/** Edit and Remove, for hand-added games only. */
+function customItems(game: Game, actions: GameMenuActions): MenuSpec[] {
+  if (game.platform !== "custom") return [];
+  return [
+    { kind: "separator" },
+    { kind: "item", text: EDIT_GAME_LABEL, run: () => actions.edit(game.id) },
+    { kind: "item", text: REMOVE_GAME_LABEL, run: () => actions.remove(game.id) },
+  ];
+}
+
 /** Right-click menu for a game tile or table row. */
 export function gameMenu(
   game: Game,
@@ -55,7 +67,7 @@ export function gameMenu(
   return [
     {
       kind: "item",
-      text: PLAY_LABEL,
+      text: playLabel(game),
       enabled: game.installDir !== null,
       accelerator: PLAY_ACCELERATOR,
       run: () => actions.play(game.id),
@@ -70,11 +82,19 @@ export function gameMenu(
       items: folderItems(game, folders, memberships, actions),
     },
     { kind: "submenu", text: RATING_MENU, items: ratingItems(game, actions) },
+    { kind: "item", text: CHANGE_COVER_LABEL, run: () => actions.changeCover(game.id) },
+    {
+      kind: "item",
+      text: RESET_COVER_LABEL,
+      enabled: game.customCoverPath !== null,
+      run: () => actions.resetCover(game.id),
+    },
     { kind: "separator" },
     {
       kind: "item",
       text: game.hidden ? UNHIDE_LABEL : HIDE_LABEL,
       run: () => actions.setHidden(game.id, !game.hidden),
     },
+    ...customItems(game, actions),
   ];
 }

@@ -59,7 +59,7 @@ fn warn_owned(stores: &mut Vec<StoreStatus>, platform: Platform, message: String
 
 /// `scan_all` with the Galaxy database at `galaxy_db` and Epic's catalog cache at `epic_cache`;
 /// `None` skips that source of owned games.
-fn scan_with_owned(
+pub(crate) fn scan_with_owned(
     providers: &[Box<dyn Provider>],
     library: &Library,
     galaxy_db: Option<&Path>,

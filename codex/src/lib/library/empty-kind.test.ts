@@ -16,6 +16,9 @@ const GAME: Game = {
   heroUrl: null,
   playMinutesTotal: 0,
   playMinutesToday: 0,
+  isInstaller: false,
+  customCoverPath: null,
+  customCoverRev: null,
 };
 
 function ready(overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {}): LibraryState {

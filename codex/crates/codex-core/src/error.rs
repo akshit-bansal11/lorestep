@@ -12,6 +12,8 @@ pub enum CoreError {
     Io { path: PathBuf, source: io::Error },
     #[error("the library was written by a newer Codex (schema {0})")]
     DbTooNew(i64),
+    #[error("could not open the file dialog: {0}")]
+    Dialog(windows::core::Error),
     #[error("LOCALAPPDATA is not set")]
     NoDataDir,
     #[error("{what} is not valid: {detail}")]
@@ -39,6 +41,22 @@ pub enum UserError {
     FolderNotFound,
     #[error("A folder cannot go inside itself or one of its own sub-folders.")]
     Cycle,
+    #[error("Give the game a title of up to 128 characters, without line breaks.")]
+    GameTitleInvalid,
+    #[error("Choose a file that exists, with its full path.")]
+    GamePathInvalid,
+    #[error("Codex can add .exe, .msi, .lnk, .bat and .url files.")]
+    GameTypeNotAllowed,
+    #[error("Launch arguments can have at most 2048 characters and no line breaks.")]
+    GameArgsInvalid,
+    #[error("The working folder must be an existing folder, with its full path.")]
+    GameWorkDirInvalid,
+    #[error("Only games you added yourself can be edited or removed.")]
+    NotCustomGame,
+    #[error("A cover can be up to 20 MB.")]
+    CoverTooLarge,
+    #[error("Choose a PNG, JPG or WebP image.")]
+    CoverNotImage,
 }
 
 impl UserError {
@@ -52,6 +70,14 @@ impl UserError {
             Self::NameTaken(_) => "name_taken",
             Self::FolderNotFound => "folder_not_found",
             Self::Cycle => "folder_cycle",
+            Self::GameTitleInvalid => "game_title_invalid",
+            Self::GamePathInvalid => "game_path_invalid",
+            Self::GameTypeNotAllowed => "game_type_not_allowed",
+            Self::GameArgsInvalid => "game_args_invalid",
+            Self::GameWorkDirInvalid => "game_work_dir_invalid",
+            Self::NotCustomGame => "not_custom_game",
+            Self::CoverTooLarge => "cover_too_large",
+            Self::CoverNotImage => "cover_not_image",
         }
     }
 }
@@ -71,6 +97,9 @@ pub enum ProviderError {
     Launch(#[from] LaunchError),
     #[error("Windows lists no uninstaller for {0} that Codex can run")]
     NoUninstaller(String),
+    /// A hand-added game whose file is gone or no longer allowed; the text tells the user what to do.
+    #[error("{0}")]
+    InvalidTarget(String),
     #[error("this store action is not available yet")]
     Unsupported,
 }

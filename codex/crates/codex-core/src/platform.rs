@@ -13,11 +13,13 @@ pub enum Platform {
     Xbox,
     Amazon,
     Itch,
+    /// Games the user added by hand; no store reader, never rescanned.
+    Custom,
 }
 
 impl Platform {
     /// Every store Codex reads, in sidebar order.
-    pub const ALL: [Platform; 9] = [
+    pub const ALL: [Platform; 10] = [
         Platform::Steam,
         Platform::Epic,
         Platform::Gog,
@@ -27,6 +29,7 @@ impl Platform {
         Platform::Xbox,
         Platform::Amazon,
         Platform::Itch,
+        Platform::Custom,
     ];
 
     /// The value stored in `games.platform` and sent to the UI.
@@ -41,6 +44,7 @@ impl Platform {
             Platform::Xbox => "xbox",
             Platform::Amazon => "amazon",
             Platform::Itch => "itch",
+            Platform::Custom => "custom",
         }
     }
 
@@ -56,6 +60,7 @@ impl Platform {
             "xbox" => Some(Platform::Xbox),
             "amazon" => Some(Platform::Amazon),
             "itch" => Some(Platform::Itch),
+            "custom" => Some(Platform::Custom),
             _ => None,
         }
     }
@@ -72,6 +77,7 @@ impl Platform {
             Platform::Xbox => "Xbox",
             Platform::Amazon => "Amazon Games",
             Platform::Itch => "itch.io",
+            Platform::Custom => "Your games",
         }
     }
 }

@@ -28,6 +28,13 @@
     "allow-auth-status",
     "allow-sign-in",
     "allow-cancel-sign-in",
-    "allow-sign-out"
+    "allow-sign-out",
+    "allow-pick-game-file",
+    "allow-add-custom-game",
+    "allow-get-custom-game",
+    "allow-update-custom-game",
+    "allow-remove-custom-game",
+    "allow-set-cover",
+    "allow-reset-cover"
   ]
 }

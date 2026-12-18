@@ -19,4 +19,5 @@ codex-core.workspace = true
 serde.workspace = true
 # custom-protocol: serve the page from the binary, never from a dev server, so
 # `cargo build --release` makes the real app without the Tauri CLI (as in Salted).
-tauri = { version = "2.13.0", features = ["custom-protocol"] }
+# protocol-asset: the page shows the user's own covers from %LOCALAPPDATA% through the asset protocol (scope in tauri.conf.json).
+tauri = { version = "2.13.0", features = ["custom-protocol", "protocol-asset"] }
