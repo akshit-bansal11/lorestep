@@ -1,5 +1,6 @@
 //! The store readers Codex knows, in the order the sidebar lists them.
 
+pub mod battlenet;
 pub mod ea;
 pub mod epic;
 pub mod gog;
@@ -17,6 +18,7 @@ pub fn all() -> Vec<Box<dyn Provider>> {
         Box::new(gog::GogProvider),
         Box::new(ubisoft::UbisoftProvider),
         Box::new(ea::EaProvider),
+        Box::new(battlenet::BattlenetProvider),
     ]
 }
 
