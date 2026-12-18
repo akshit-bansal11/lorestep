@@ -15,7 +15,7 @@ export default function ToastRegion() {
 
   useEffect(() => {
     const el = listRef.current;
-    if (el === null || typeof el.showPopover !== "function") return;
+    if (toasts.length === 0 || el === null || typeof el.showPopover !== "function") return;
     // Hide then show re-enters the top layer, so the region sits above a dialog opened since.
     // hidePopover() on a closed popover is a no-op; removal from the DOM closes it on unmount.
     el.hidePopover();
