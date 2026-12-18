@@ -57,6 +57,14 @@ function customItems(game: Game, actions: GameMenuActions): MenuSpec[] {
   ];
 }
 
+// A store hands install and uninstall to its own client; a game you added has no store to ask.
+function storeInstallItems(game: Game, actions: GameMenuActions): MenuSpec[] {
+  if (game.platform === "custom") return [];
+  return game.installDir === null
+    ? [{ kind: "item", text: INSTALL_LABEL, run: () => actions.install(game.id) }]
+    : [{ kind: "item", text: UNINSTALL_LABEL, run: () => actions.uninstall(game.id) }];
+}
+
 /** Right-click menu for a game tile or table row. */
 export function gameMenu(
   game: Game,
@@ -72,9 +80,7 @@ export function gameMenu(
       accelerator: PLAY_ACCELERATOR,
       run: () => actions.play(game.id),
     },
-    game.installDir === null
-      ? { kind: "item", text: INSTALL_LABEL, run: () => actions.install(game.id) }
-      : { kind: "item", text: UNINSTALL_LABEL, run: () => actions.uninstall(game.id) },
+    ...storeInstallItems(game, actions),
     { kind: "separator" },
     {
       kind: "submenu",

@@ -98,7 +98,19 @@ describe("gameMenu", () => {
     if (remove?.kind === "item") remove.run?.();
     expect(acts.edit).toHaveBeenCalledWith(7);
     expect(acts.remove).toHaveBeenCalledWith(7);
-    expect(gameMenu(GAME, [], [], acts)).toHaveLength(custom.length - 3);
+    // Custom games gain a separator, Edit and Remove but lose the store Install item.
+    expect(gameMenu(GAME, [], [], acts)).toHaveLength(custom.length - 2);
+  });
+
+  it("never offers Install or Uninstall for a hand-added game", () => {
+    const acts = actions();
+    for (const installDir of [null, "C:\\Games\\Mine"]) {
+      for (const spec of gameMenu({ ...GAME, platform: "custom", installDir }, [], [], acts)) {
+        if (spec.kind === "item") spec.run?.();
+      }
+    }
+    expect(acts.install).not.toHaveBeenCalled();
+    expect(acts.uninstall).not.toHaveBeenCalled();
   });
 
   it("names the primary item Run installer for an .msi", () => {

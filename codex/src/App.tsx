@@ -358,11 +358,13 @@ export default function App({ account }: AppProps) {
               <div className="pane-row">
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
-                <InstallButton
-                  game={selectedGame}
-                  onInstall={install}
-                  onUninstall={setUninstalling}
-                />
+                {selectedGame.platform !== "custom" && (
+                  <InstallButton
+                    game={selectedGame}
+                    onInstall={install}
+                    onUninstall={setUninstalling}
+                  />
+                )}
               </div>
               <CoverActions
                 key={selectedGame.id}
