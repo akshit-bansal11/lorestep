@@ -13,6 +13,9 @@ import "@/styles/browse-bar.css";
 import "@/styles/game-actions.css";
 import App from "./App";
 
+// The WebView default menu ("Save image as", "Inspect") is browser chrome, not part of the app.
+document.addEventListener("contextmenu", (event) => event.preventDefault());
+
 const container = document.getElementById("root");
 if (container) {
   createRoot(container).render(
