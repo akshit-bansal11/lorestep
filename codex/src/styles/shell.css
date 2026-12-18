@@ -95,7 +95,6 @@
   background: var(--color-surface);
   border: thin solid var(--color-border);
   border-radius: var(--radius-control);
-  cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
 
@@ -109,6 +108,5 @@
 
 .empty-state-action:disabled {
   color: var(--color-text-muted);
-  cursor: default;
   opacity: 0.5;
 }

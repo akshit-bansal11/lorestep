@@ -41,7 +41,6 @@
   background: var(--color-surface);
   border: thin solid var(--color-border);
   border-radius: var(--radius-control);
-  cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
 
@@ -55,7 +54,6 @@
 
 .folder-button:disabled {
   color: var(--color-text-muted);
-  cursor: default;
   opacity: 0.5;
 }
 

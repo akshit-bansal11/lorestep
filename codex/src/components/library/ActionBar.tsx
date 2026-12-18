@@ -19,7 +19,7 @@ export default function ActionBar({ game, launch, onPlay, children }: ActionBarP
       : `${game.title} · ${PLATFORM_LABELS[game.platform]} · ${label}`;
   return (
     <footer className="action-bar">
-      <p className="action-info">{status}</p>
+      <p className="action-info selectable">{status}</p>
       {game !== null && (
         <button
           type="button"

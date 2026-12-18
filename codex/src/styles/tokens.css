@@ -9,7 +9,9 @@
   --stone-500: #8a857d;
   --stone-400: #a8a39b;
   --stone-100: #ebe8e3;
-  --paper-50: #f6f4f0;
+  /* Approximate Mica base tints, so opaque layers over the backdrop match it. */
+  --mica-dark: #202020;
+  --mica-light: #f3f3f3;
   --paper-100: #fbfaf8;
   --paper-200: #ebe8e2;
   --paper-300: #d6d2ca;
@@ -27,8 +29,8 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-control: 4px;
+  --radius-panel: 8px;
   --radius-pill: 999px;
   --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-size-sm: 12px;
@@ -48,7 +50,8 @@
 /* Semantic roles (tier 2), dark. */
 :root {
   color-scheme: dark;
-  --color-bg: var(--stone-950);
+  --color-bg: var(--mica-dark);
+  --color-window: transparent;
   --color-surface: var(--stone-900);
   --color-surface-hover: var(--stone-800);
   --color-surface-selected: var(--stone-700);
@@ -65,7 +68,8 @@
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --color-bg: var(--paper-50);
+    --color-bg: var(--mica-light);
+    --color-window: transparent;
     --color-surface: var(--paper-100);
     --color-surface-hover: var(--paper-200);
     --color-surface-selected: var(--paper-300);

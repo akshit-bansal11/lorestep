@@ -23,7 +23,6 @@
   background: var(--color-accent);
   border: 0;
   border-radius: var(--radius-control);
-  cursor: pointer;
   transition: opacity var(--duration) var(--ease);
 }
 
@@ -39,7 +38,6 @@
 .play-button[aria-disabled="true"] {
   color: var(--color-text-muted);
   background: var(--color-surface-selected);
-  cursor: default;
   opacity: 0.7;
 }
 

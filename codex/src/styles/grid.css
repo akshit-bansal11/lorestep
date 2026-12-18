@@ -25,7 +25,6 @@
   background: transparent;
   border: 0;
   border-radius: var(--radius-control);
-  cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
 
@@ -38,7 +37,6 @@
 }
 
 .tile:disabled {
-  cursor: default;
   opacity: 0.5;
 }
 

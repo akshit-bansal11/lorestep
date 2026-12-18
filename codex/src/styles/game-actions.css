@@ -4,7 +4,6 @@
   background: transparent;
   border: thin solid var(--color-border);
   border-radius: var(--radius-control);
-  cursor: pointer;
 }
 
 .game-action-button:hover {
@@ -13,7 +12,6 @@
 
 .game-action-button:disabled {
   color: var(--color-text-muted);
-  cursor: default;
 }
 
 .game-action-field {

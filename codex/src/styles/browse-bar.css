@@ -22,7 +22,6 @@
   background: transparent;
   border: 0;
   border-radius: var(--radius-control);
-  cursor: pointer;
   transition: background-color var(--duration) var(--ease);
 }
 
@@ -40,7 +39,6 @@
 
 .layout-toggle-button:disabled {
   color: var(--color-text-muted);
-  cursor: default;
   opacity: 0.5;
 }
 
@@ -55,14 +53,12 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-muted);
-  cursor: pointer;
 }
 
 .tile-size-input {
   width: 8rem;
   margin: 0;
   accent-color: var(--color-accent);
-  cursor: pointer;
 }
 
 .tile-size-value {
