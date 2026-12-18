@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn read_string_missing_key_returns_none() -> io::Result<()> {
-        let path = format!(r"Software\LorestepCodexTest-{}-absent",std::process::id());
+        let path = format!(r"Software\LorestepCodexTest-{}-absent", std::process::id());
         let got = read_string(Hive::CurrentUser, &path, "Alpha")?;
         assert_eq!(got, None);
         Ok(())
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn subkey_names_missing_key_is_empty() -> io::Result<()> {
-        let path = format!(r"Software\LorestepCodexTest-{}-absent2",std::process::id());
+        let path = format!(r"Software\LorestepCodexTest-{}-absent2", std::process::id());
         let got = subkey_names(Hive::CurrentUser, &path)?;
         assert!(got.is_empty());
         Ok(())

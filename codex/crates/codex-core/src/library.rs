@@ -14,8 +14,7 @@ use crate::platform::Platform;
 const SCHEMA_VERSION: i64 = 1;
 const SCHEMA: &str = include_str!("schema.sql");
 
-const GAME_COLUMNS: &str =
-    "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
+const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -89,8 +88,7 @@ fn quarantine(path: &Path) -> Result<(), CoreError> {
         .map_or(0, |d| d.as_secs());
     let mut target = path.as_os_str().to_owned();
     target.push(format!(".corrupt-{secs}"));
-    fs::rename(path, PathBuf::from(target))
-        .map_err(|e| io_err(path, e))
+    fs::rename(path, PathBuf::from(target)).map_err(|e| io_err(path, e))
 }
 
 fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
@@ -144,7 +142,9 @@ impl Library {
     pub fn games(&self) -> Result<Vec<Game>, CoreError> {
         let conn = lock(&self.conn);
         let mut stmt = conn.prepare(GAME_COLUMNS)?;
-        let games = stmt.query_map([], row_to_game)?.collect::<Result<Vec<_>, _>>()?;
+        let games = stmt
+            .query_map([], row_to_game)?
+            .collect::<Result<Vec<_>, _>>()?;
         Ok(games)
     }
 
@@ -187,7 +187,9 @@ impl Library {
     pub fn setting(&self, key: &str) -> Result<Option<String>, CoreError> {
         let conn = lock(&self.conn);
         let value = conn
-            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0))
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
             .optional()?;
         Ok(value)
     }
@@ -238,7 +240,9 @@ mod tests {
     fn inserting_two_games_reports_change_and_lists_both() {
         let lib = Library::open_in_memory().unwrap();
 
-        let changed = lib.apply_scan(Platform::Steam, &[found("1"), found("2")]).unwrap();
+        let changed = lib
+            .apply_scan(Platform::Steam, &[found("1"), found("2")])
+            .unwrap();
 
         assert!(changed);
         assert_eq!(lib.games().unwrap().len(), 2);
@@ -286,7 +290,9 @@ mod tests {
 
         let game = lib.game(id).unwrap().unwrap();
         let favorite: i64 = lock(&lib.conn)
-            .query_row("SELECT favorite FROM games WHERE id = ?1", [id], |r| r.get(0))
+            .query_row("SELECT favorite FROM games WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
             .unwrap();
         assert!(changed);
         assert_eq!(game.install_dir, None);
@@ -326,7 +332,9 @@ mod tests {
         let lib = Library::open_in_memory().unwrap();
         lib.apply_scan(Platform::Steam, &[]).unwrap();
         let conn = lock(&lib.conn);
-        let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {BLANK_MISSING}")).unwrap();
+        let mut stmt = conn
+            .prepare(&format!("EXPLAIN QUERY PLAN {BLANK_MISSING}"))
+            .unwrap();
 
         let details: Vec<String> = stmt
             .query_map(["steam"], |r| r.get(3))
