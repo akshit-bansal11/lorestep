@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import LogRowButton from "@/components/log/LogRowButton";
 import TimelineMeta from "@/components/timeline/TimelineMeta";
 import { NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import type { TimelineRow as TimelineRowData } from "@/types/canon/timeline";
@@ -26,7 +27,10 @@ export default function TimelineRow({ row, position, detail }: TimelineRowProps)
 
   return (
     <li
-      className="group relative flex scroll-mt-24 gap-3 rounded-card py-2 pr-2 transition-colors duration-[160ms] target:bg-surface hover:bg-surface motion-reduce:transition-none"
+      className={cn(
+        "group relative flex scroll-mt-24 gap-3 rounded-card py-2 transition-colors duration-[160ms] target:bg-surface hover:bg-surface motion-reduce:transition-none",
+        row.log === null ? "pr-2" : "pr-12",
+      )}
       id={row.id}
     >
       <span
@@ -62,6 +66,9 @@ export default function TimelineRow({ row, position, detail }: TimelineRowProps)
           </span>
         ) : null}
       </span>
+      {row.log !== null ? (
+        <LogRowButton className="absolute top-2 right-2" target={row.log} />
+      ) : null}
     </li>
   );
 }
