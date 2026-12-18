@@ -633,3 +633,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: React 19 + TypeScript + Vite. Same stack as Flick's desktop UI and the site, so conventions and components carry over; plain JS rejected because the UI grows past what hand-written DOM stays readable at (tile grid, folder tree, table, info panel); Svelte rejected as a second UI framework to learn and maintain.
 - Consequence: a build step. Any cargo command that compiles the app needs `codex/dist/` first, because Tauri embeds it (`npm run check` orders this). Idle memory against the 150 MB budget (section 8) is measured at M1, not assumed.
 - Revisit when: the UI bundle or idle memory misses the section 8 budget.
+
+## 2026-12-18 Codex lockfiles and icons come from CI; the exe is built with cargo, not the Tauri CLI
+
+- Context: cargo, npm and node do not run on the owner's machine (`CLAUDE.md` 0.5). `tauri build` needs the CLI; the unsigned exe needs no installer.
+- Options: `@tauri-apps/cli` as a devDependency and `npx tauri build --no-bundle`; `cargo install tauri-cli` in CI (Salted); `custom-protocol` in `codex/app/Cargo.toml` and `cargo build --release` (Salted's `app/Cargo.toml:23-25`).
+- Choice: the last. `codex-lockfile.yml` writes `Cargo.lock` and `package-lock.json`, runs `cargo fmt --all` and renders the icons once with `npx @tauri-apps/cli icon`. The `codex` job builds with `cargo build --release --locked -p codex-app`. The CLI is not a dependency.
+- Consequence: `tauri dev` does not work while `custom-protocol` is on (the page is always the embedded one); a bot commit follows a manifest change and does not start CI, so the next commit is the human one. No installer or updater until M8.
+- Revisit when: M8 adds the installer (the CLI joins then), or someone needs HMR in `tauri dev`.
