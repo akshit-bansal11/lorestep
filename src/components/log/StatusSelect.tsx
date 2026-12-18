@@ -31,7 +31,6 @@ export default function StatusSelect({
       onChange={onChange}
       options={STATUS_ORDER.map((id) => ({ id, label: STATUS_LABELS[kind][id] ?? id }))}
       placeholder={placeholder}
-      selectClassName="h-11! sm:h-11! text-[13px]!"
       value={value}
     />
   );

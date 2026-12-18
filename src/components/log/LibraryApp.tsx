@@ -129,7 +129,6 @@ export default function LibraryApp() {
           onChange={(value) => library.setSort(pick(SORT_IDS, value) ?? "updated")}
           options={SORT_CHOICES}
           placeholder={SORT_DEFAULT_LABEL}
-          selectClassName="h-11! sm:h-11! text-[13px]!"
           value={library.sort === "updated" ? "" : library.sort}
         />
         <ViewSwitcher view={view} />
