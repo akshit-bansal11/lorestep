@@ -5,6 +5,7 @@ export function emptyKind(
   state: LibraryState,
   visibleCount: number,
   query: string,
+  folderView: boolean,
 ): EmptyKind | null {
   if (state.phase === "loading") return "loading";
   if (state.phase === "failed") return "failed";
@@ -13,5 +14,6 @@ export function emptyKind(
     return state.scanError === null ? "empty" : "failed";
   }
   if (visibleCount > 0) return null;
-  return query.trim() === "" ? "view-empty" : "no-match";
+  if (query.trim() !== "") return "no-match";
+  return folderView ? "folder-empty" : "view-empty";
 }

@@ -11,6 +11,12 @@ export const rescan = () => invoke<void>("rescan");
 
 export const launchGame = (id: number) => invoke<void>("launch_game", { id });
 
+export const setRating = (id: number, rating: number | null) =>
+  invoke<Game>("set_rating", { id, rating });
+
+export const setHidden = (id: number, hidden: boolean) =>
+  invoke<Game>("set_hidden", { id, hidden });
+
 export const getSetting = (key: string) => invoke<string | null>("get_setting", { key });
 
 export const setSetting = (key: string, value: string) =>

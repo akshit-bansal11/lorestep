@@ -11,5 +11,7 @@ export const EMPTY_COPY = {
   scanning: "Looking for games in Steam, Epic and GOG…",
   empty: "No games found. Codex reads Steam, Epic and GOG installs on this PC.",
   viewEmpty: "No games in this view.",
+  folderEmpty:
+    "No games in this folder yet. Select a game in another view and use Folders to add it.",
   restart: "Restart Lorestep Codex to try again.",
 } as const;

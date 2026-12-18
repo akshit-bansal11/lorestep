@@ -1,23 +1,31 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { CAPTION_HEIGHT, GRID_GAP, TILE_WIDTH } from "@/constants/grid";
+import { useRef } from "react";
+import { CAPTION_HEIGHT, GRID_GAP } from "@/constants/grid";
+import { useCtrlWheel } from "@/hooks/library/use-ctrl-wheel";
 import { useGridSize } from "@/hooks/library/use-grid-size";
+import { useRovingNav } from "@/hooks/library/use-roving-nav";
 import {
   computeLayout,
   scrollTopToReveal,
   tilePosition,
   visibleRange,
 } from "@/lib/library/grid-layout";
-import { nextIndex } from "@/lib/library/grid-nav";
-import { tileId } from "@/lib/library/tile-id";
+import { clampLevel, tileWidthFor } from "@/lib/library/tile-level";
 import type { GameGridProps, GridStyle } from "@/types/library/components";
 import GameTile from "./GameTile";
 
-export default function GameGrid({ games, selectedId, onSelect, onPlay }: GameGridProps) {
+export default function GameGrid({
+  games,
+  selectedId,
+  tileLevel,
+  onTileLevelChange,
+  onSelect,
+  onPlay,
+}: GameGridProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const size = useGridSize(scrollRef);
-  const [focusTarget, setFocusTarget] = useState<{ id: number } | null>(null);
+  const tileWidth = tileWidthFor(tileLevel);
 
-  const layout = computeLayout(size.width, games.length);
+  const layout = computeLayout(size.width, games.length, tileWidth);
   const range = visibleRange(size.scrollTop, size.height, layout);
   const selectedIndex = games.findIndex((game) => game.id === selectedId);
   const indices = Array.from({ length: range.end - range.start }, (_, i) => range.start + i);
@@ -26,33 +34,24 @@ export default function GameGrid({ games, selectedId, onSelect, onPlay }: GameGr
   const tabIndex = selectedIndex >= 0 ? selectedIndex : indices[0];
   const pageRows = Math.max(1, Math.floor(size.height / layout.rowHeight));
 
-  useEffect(() => {
-    if (!focusTarget) return;
-    document.getElementById(tileId(focusTarget.id))?.focus({ preventScroll: true });
-  }, [focusTarget]);
-
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const current = games[index];
-    if (!current) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      onPlay(current.id);
-      return;
-    }
-    const target = nextIndex(event.key, index, layout.columns, pageRows, games.length);
-    const next = target === null ? undefined : games[target];
-    if (target === null || !next) return;
-    event.preventDefault();
-    onSelect(next.id);
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollTopToReveal(target, size.scrollTop, size.height, layout);
-    }
-    setFocusTarget({ id: next.id });
-  }
+  useCtrlWheel(scrollRef, (direction) => onTileLevelChange(clampLevel(tileLevel + direction)));
+  const { onKeyDown } = useRovingNav({
+    count: games.length,
+    columns: layout.columns,
+    pageRows,
+    idAt: (index) => games[index]?.id ?? null,
+    reveal: (index) => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = scrollTopToReveal(index, size.scrollTop, size.height, layout);
+      }
+    },
+    onSelect,
+    onPlay,
+  });
 
   const style: GridStyle = {
     height: layout.totalHeight,
-    "--tile-w": `${TILE_WIDTH}px`,
+    "--tile-w": `${tileWidth}px`,
     "--grid-gap": `${GRID_GAP}px`,
     "--caption-h": `${CAPTION_HEIGHT}px`,
   };
@@ -76,7 +75,7 @@ export default function GameGrid({ games, selectedId, onSelect, onPlay }: GameGr
               tabbable={index === tabIndex}
               onSelect={onSelect}
               onPlay={onPlay}
-              onKeyDown={handleKeyDown}
+              onKeyDown={onKeyDown}
             />
           );
         })}

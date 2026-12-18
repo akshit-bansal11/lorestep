@@ -1,37 +1,88 @@
 import { useEffect, useRef, useState } from "react";
+import FolderChecklist from "@/components/folders/FolderChecklist";
+import FolderNameForm from "@/components/folders/FolderNameForm";
+import FolderToolbar from "@/components/folders/FolderToolbar";
 import ActionBar from "@/components/library/ActionBar";
+import BrowseBar from "@/components/library/BrowseBar";
 import EmptyState from "@/components/library/EmptyState";
 import GameGrid from "@/components/library/GameGrid";
+import GameTable from "@/components/library/GameTable";
+import HiddenNotice from "@/components/library/HiddenNotice";
+import HideButton from "@/components/library/HideButton";
+import RatingSelect from "@/components/library/RatingSelect";
 import SearchBox from "@/components/library/SearchBox";
 import Sidebar from "@/components/library/Sidebar";
 import ViewHeader from "@/components/library/ViewHeader";
+import { CREATE_FOLDER, FOLDER_NAME_LABEL } from "@/constants/folder-copy";
+import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
+import {
+  ALL_VIEW,
+  LAYOUT_SETTING_KEY,
+  TILE_LEVEL_SETTING_KEY,
+  VIEW_SETTING_KEY,
+} from "@/constants/library";
 import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
+import { useFolders } from "@/hooks/folders/use-folders";
+import { useBrowse } from "@/hooks/library/use-browse";
 import { useLibrary } from "@/hooks/library/use-library";
-import { useSavedView } from "@/hooks/library/use-saved-view";
-import { emptyKind } from "@/lib/library/empty-kind";
-import { searchGames } from "@/lib/library/search-games";
+import { useSavedSetting } from "@/hooks/library/use-saved-setting";
+import { useShortcuts } from "@/hooks/library/use-shortcuts";
+import { nextSort } from "@/lib/library/sort-by-column";
 import { tileId } from "@/lib/library/tile-id";
-import { viewCounts, viewGames } from "@/lib/library/view-games";
-import { viewLabel } from "@/lib/library/view-label";
-import type { Game } from "@/types/library";
+import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
+import { decodeView, encodeView } from "@/lib/library/view";
+import type { Layout, SortState } from "@/types/library/browse";
+import type { HiddenGame } from "@/types/library/game-actions";
 
-const NO_GAMES: Game[] = [];
 const TEXT_FIELD = "input, textarea, select, [contenteditable]";
+const DEFAULT_SORT: SortState = { column: "title", direction: "asc" };
+
+function decodeLayout(raw: string): Layout | null {
+  return raw === "tiles" || raw === "table" ? raw : null;
+}
 
 export default function App() {
-  const { state, retryScan, play } = useLibrary();
-  const [view, setView] = useSavedView();
+  const { state, retryScan, play, setRating, setHidden } = useLibrary();
+  const folders = useFolders();
+  const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
+  const [layout, setLayout] = useSavedSetting<Layout>(
+    LAYOUT_SETTING_KEY,
+    "tiles",
+    decodeLayout,
+    String,
+  );
+  const [tileLevel, setTileLevel] = useSavedSetting<number>(
+    TILE_LEVEL_SETTING_KEY,
+    DEFAULT_TILE_LEVEL,
+    parseTileLevel,
+    String,
+  );
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [notice, setNotice] = useState<HiddenGame | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-
   const ready = state.phase === "ready" ? state : null;
-  const games = ready ? ready.games : NO_GAMES;
-  const inView = viewGames(games, view);
-  const visible = searchGames(inView, query);
-  const counts = viewCounts(games);
-  const selectedGame = visible.find((game) => game.id === selectedId) ?? null;
-  const kind = emptyKind(state, visible.length, query);
+  const browse = useBrowse({
+    library: state,
+    foldersState: folders.state,
+    view,
+    query,
+    sort,
+    expanded,
+    selectedId,
+  });
+  const { visible, selectedGame, activeFolder } = browse;
+
+  useShortcuts({
+    "layout-tiles": () => setLayout("tiles"),
+    "layout-table": () => setLayout("table"),
+    "tile-larger": () => setTileLevel(clampLevel(tileLevel + 1)),
+    "tile-smaller": () => setTileLevel(clampLevel(tileLevel - 1)),
+    "new-folder": () => setCreatingFolder(true),
+  });
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -46,8 +97,47 @@ export default function App() {
   }, []);
 
   function focusGrid() {
-    const target = visible.find((game) => game.id === selectedId) ?? visible[0];
+    const target = selectedGame ?? visible[0];
     if (target) document.getElementById(tileId(target.id))?.focus();
+  }
+
+  function selectGame(id: number) {
+    setSelectedId(id);
+    setNotice(null);
+  }
+
+  function toggleFolder(id: number) {
+    setExpanded((open) => {
+      const next = new Set(open);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  async function createFolder(parentId: number | null, name: string) {
+    const message = await folders.create(parentId, name);
+    if (message === null && parentId !== null) setExpanded((open) => new Set(open).add(parentId));
+    return message;
+  }
+
+  async function deleteFolder(id: number) {
+    const message = await folders.remove(id);
+    if (message === null) searchRef.current?.focus();
+    return message;
+  }
+
+  async function toggleHidden(id: number, hidden: boolean) {
+    const title = selectedGame?.title ?? "";
+    const message = await setHidden(id, hidden);
+    if (message === null && hidden) {
+      setNotice({ id, title });
+      searchRef.current?.focus();
+    }
+    return message;
+  }
+
+  async function undoHide(id: number) {
+    if ((await setHidden(id, false)) === null) setNotice(null);
   }
 
   return (
@@ -60,33 +150,80 @@ export default function App() {
           <h1 className="app-title">{APP_TITLE}</h1>
           <SearchBox
             value={query}
-            count={games.length}
+            count={browse.games.length}
             inputRef={searchRef}
             onChange={setQuery}
             onArrowDown={focusGrid}
           />
         </header>
         <Sidebar
-          view={view}
-          counts={counts}
+          view={browse.activeView}
+          counts={browse.counts}
           stores={ready ? ready.stores : []}
+          folders={browse.folders}
+          folderCounts={browse.folderCounts}
+          foldersError={browse.foldersError}
+          openIds={browse.openIds}
+          newFolderSlot={
+            creatingFolder && (
+              <FolderNameForm
+                label={FOLDER_NAME_LABEL}
+                initial=""
+                submitLabel={CREATE_FOLDER}
+                onSubmit={(name) => createFolder(null, name)}
+                onDone={() => setCreatingFolder(false)}
+              />
+            )
+          }
           onSelect={setView}
+          onToggle={toggleFolder}
+          onNewFolder={() => setCreatingFolder(true)}
           onRetry={retryScan}
+          onRetryFolders={folders.reload}
         />
         <main id="games" tabIndex={-1} className="main">
-          <ViewHeader title={viewLabel(view)} count={visible.length} total={inView.length} />
-          {kind ? (
+          <ViewHeader title={browse.title} count={visible.length} total={browse.total} />
+          <BrowseBar
+            layout={layout}
+            tileLevel={tileLevel}
+            onLayoutChange={setLayout}
+            onTileLevelChange={setTileLevel}
+          />
+          {activeFolder && (
+            <FolderToolbar
+              key={activeFolder.id}
+              folder={activeFolder}
+              folders={browse.folders}
+              memberships={browse.memberships}
+              onCreate={createFolder}
+              onRename={folders.rename}
+              onMove={folders.move}
+              onDelete={deleteFolder}
+            />
+          )}
+          {browse.kind ? (
             <EmptyState
-              kind={kind}
+              kind={browse.kind}
               query={query}
               message={state.phase === "failed" ? state.message : (ready?.scanError ?? "")}
               onClearSearch={() => setQuery("")}
+            />
+          ) : layout === "table" ? (
+            <GameTable
+              games={visible}
+              selectedId={selectedId}
+              sort={sort}
+              onSort={(column) => setSort(nextSort(sort, column))}
+              onSelect={selectGame}
+              onPlay={play}
             />
           ) : (
             <GameGrid
               games={visible}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              tileLevel={tileLevel}
+              onTileLevelChange={setTileLevel}
+              onSelect={selectGame}
               onPlay={play}
             />
           )}
@@ -95,7 +232,22 @@ export default function App() {
           game={selectedGame}
           launch={ready ? ready.launch : { status: "idle" }}
           onPlay={play}
-        />
+        >
+          {selectedGame && (
+            <>
+              <FolderChecklist
+                game={selectedGame}
+                folders={browse.folders}
+                memberships={browse.memberships}
+                onToggle={folders.setMembership}
+                onCreate={(name, gameId) => folders.create(null, name, gameId)}
+              />
+              <HideButton game={selectedGame} onToggle={toggleHidden} />
+              <RatingSelect game={selectedGame} onChange={setRating} />
+            </>
+          )}
+          {notice && <HiddenNotice title={notice.title} onUndo={() => undoHide(notice.id)} />}
+        </ActionBar>
       </div>
     </>
   );

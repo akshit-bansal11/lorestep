@@ -1,5 +1,6 @@
 export type Platform = "steam" | "epic" | "gog";
-export type ViewId = "all" | "installed" | Platform;
+export type ViewId = "all" | "installed" | "hidden" | Platform;
+export type View = { kind: "smart"; id: ViewId } | { kind: "folder"; id: number };
 
 export interface Game {
   id: number;
@@ -8,6 +9,8 @@ export interface Game {
   title: string;
   installDir: string | null;
   sizeBytes: number | null;
+  rating: number | null;
+  hidden: boolean;
 }
 
 export interface StoreStatus {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Game, StoreStatus } from "@/types/library";
-import { initialState, type LibraryState, libraryReducer } from "./library-reducer";
+import {
+  initialState,
+  type LibraryAction,
+  type LibraryState,
+  libraryReducer,
+} from "./library-reducer";
 
 function makeGame(overrides: Partial<Game> = {}): Game {
   return {
@@ -10,6 +15,8 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     title: "Alpha Drift",
     installDir: "C:/Games/Alpha",
     sizeBytes: 1024,
+    rating: null,
+    hidden: false,
     ...overrides,
   };
 }
@@ -45,10 +52,17 @@ describe("libraryReducer", () => {
     expect(next).toEqual({ phase: "failed", message: "db locked" });
   });
 
-  it("ignores changed while loading", () => {
-    const next = libraryReducer(initialState, { type: "changed", games: [alpha] });
-
-    expect(next).toBe(initialState);
+  it.each<LibraryAction>([
+    { type: "changed", games: [alpha] },
+    { type: "gameUpdated", game: alpha },
+    { type: "stores", stores: [steamOk] },
+    { type: "scanStarted" },
+    { type: "scanFailed", message: "scan busy" },
+    { type: "launchStarted", id: 1 },
+    { type: "launchFinished" },
+    { type: "launchFailed", id: 1, message: "gone" },
+  ])("ignores %s while loading", (action) => {
+    expect(libraryReducer(initialState, action)).toBe(initialState);
   });
 
   it("ignores a second loaded", () => {
@@ -57,10 +71,27 @@ describe("libraryReducer", () => {
     expect(libraryReducer(ready, { type: "loaded", games: [zeta] })).toBe(ready);
   });
 
-  it("ignores every action once failed", () => {
+  it("ignores loadFailed while ready", () => {
+    const ready = makeReady({ games: [alpha] });
+
+    expect(libraryReducer(ready, { type: "loadFailed", message: "db locked" })).toBe(ready);
+  });
+
+  it.each<LibraryAction>([
+    { type: "loaded", games: [alpha] },
+    { type: "loadFailed", message: "err" },
+    { type: "changed", games: [alpha] },
+    { type: "gameUpdated", game: alpha },
+    { type: "stores", stores: [steamOk] },
+    { type: "scanStarted" },
+    { type: "scanFailed", message: "err" },
+    { type: "launchStarted", id: 1 },
+    { type: "launchFinished" },
+    { type: "launchFailed", id: 1, message: "err" },
+  ])("ignores %s while failed", (action) => {
     const failed: LibraryState = { phase: "failed", message: "db locked" };
 
-    expect(libraryReducer(failed, { type: "loaded", games: [alpha] })).toBe(failed);
+    expect(libraryReducer(failed, action)).toBe(failed);
   });
 
   it("replaces games sorted on changed", () => {
@@ -70,6 +101,22 @@ describe("libraryReducer", () => {
     });
 
     expect(next).toEqual(makeReady({ games: [alpha, zeta] }));
+  });
+
+  it("replaces a matching game in place without re-sorting on gameUpdated", () => {
+    const renamedZeta = makeGame({ id: 1, title: "Aardvark", rating: 8 });
+    const state = makeReady({ games: [alpha, zeta] });
+
+    const next = libraryReducer(state, { type: "gameUpdated", game: renamedZeta });
+
+    expect(next).toEqual(makeReady({ games: [alpha, renamedZeta] }));
+  });
+
+  it("ignores gameUpdated for an unknown id", () => {
+    const unknown = makeGame({ id: 99, title: "Unknown" });
+    const state = makeReady({ games: [alpha, zeta] });
+
+    expect(libraryReducer(state, { type: "gameUpdated", game: unknown })).toBe(state);
   });
 
   it("sets stores and clears scanning and scanError on stores", () => {
@@ -137,5 +184,13 @@ describe("libraryReducer", () => {
     const state = makeReady();
 
     expect(libraryReducer(state, { type: "launchFinished" })).toBe(state);
+  });
+
+  it("ignores launchFailed when not launching", () => {
+    const state = makeReady();
+
+    expect(libraryReducer(state, { type: "launchFailed", id: 3, message: "exe missing" })).toBe(
+      state,
+    );
   });
 });

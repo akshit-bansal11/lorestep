@@ -1,0 +1,30 @@
+import type { Folder, Membership } from "@/types/folders";
+import type { Game } from "@/types/library";
+
+export interface FolderChecklistProps {
+  game: Game;
+  folders: Folder[];
+  memberships: Membership[];
+  onToggle: (folderId: number, gameId: number, member: boolean) => Promise<string | null>;
+  onCreate: (name: string, gameId: number) => Promise<string | null>;
+}
+
+export interface RatingSelectProps {
+  game: Game;
+  onChange: (id: number, rating: number | null) => Promise<string | null>;
+}
+
+export interface HideButtonProps {
+  game: Game;
+  onToggle: (id: number, hidden: boolean) => Promise<string | null>;
+}
+
+export interface HiddenNoticeProps {
+  title: string;
+  onUndo: () => void;
+}
+
+export interface HiddenGame {
+  id: number;
+  title: string;
+}

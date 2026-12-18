@@ -7,7 +7,7 @@ import {
 } from "@/constants/library-copy";
 import type { ActionBarProps } from "@/types/library/components";
 
-export default function ActionBar({ game, launch, onPlay }: ActionBarProps) {
+export default function ActionBar({ game, launch, onPlay, children }: ActionBarProps) {
   const installed = game !== null && game.installDir !== null;
   const starting = game !== null && launch.status === "launching" && launch.id === game.id;
   const failure =
@@ -33,6 +33,7 @@ export default function ActionBar({ game, launch, onPlay }: ActionBarProps) {
           {starting ? STARTING_LABEL : PLAY_LABEL}
         </button>
       )}
+      {children}
       {game !== null && !installed && <span className="action-reason">{NOT_INSTALLED_LABEL}</span>}
       <p role="alert" className="action-error">
         {failure}

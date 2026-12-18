@@ -25,6 +25,7 @@ export default function EmptyState({ kind, query, message, onClearSearch }: Empt
     scanning: EMPTY_COPY.scanning,
     empty: EMPTY_COPY.empty,
     "view-empty": EMPTY_COPY.viewEmpty,
+    "folder-empty": EMPTY_COPY.folderEmpty,
   }[kind];
   return (
     <div role="status" className="empty-state">
