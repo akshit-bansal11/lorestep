@@ -13,9 +13,7 @@ export function browseGames(
   sort: SortState,
 ): Game[] {
   const inView =
-    view.kind === "smart"
-      ? viewGames(games, view.id)
-      : folderGames(games, memberships, view.id);
+    view.kind === "smart" ? viewGames(games, view.id) : folderGames(games, memberships, view.id);
   const matched = searchGames(inView, query);
   return sortByColumn(matched, sort);
 }

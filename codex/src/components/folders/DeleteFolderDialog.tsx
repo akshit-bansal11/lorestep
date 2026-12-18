@@ -31,12 +31,22 @@ export default function DeleteFolderDialog({
   }
 
   return (
-    <dialog ref={ref} className="folder-dialog" aria-labelledby="folder-dialog-title" onClose={onClose}>
+    <dialog
+      ref={ref}
+      className="folder-dialog"
+      aria-labelledby="folder-dialog-title"
+      onClose={onClose}
+    >
       <h2 id="folder-dialog-title">{deleteTitle(folder.name)}</h2>
       <p>{deleteBody(subfolders, games)}</p>
       {error !== null && <p role="alert">{error}</p>}
       <div className="folder-dialog-actions">
-        <button type="button" className="folder-button" autoFocus onClick={() => ref.current?.close()}>
+        <button
+          type="button"
+          className="folder-button"
+          autoFocus
+          onClick={() => ref.current?.close()}
+        >
           {CANCEL}
         </button>
         <button type="button" className="folder-button" disabled={busy} onClick={handleConfirm}>

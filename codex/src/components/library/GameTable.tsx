@@ -52,7 +52,12 @@ export default function GameTable({
 
   return (
     <div ref={scrollRef} className="table-scroll">
-      <table className="game-table" aria-label="Games" aria-rowcount={games.length + 1} style={style}>
+      <table
+        className="game-table"
+        aria-label="Games"
+        aria-rowcount={games.length + 1}
+        style={style}
+      >
         <thead>
           <tr aria-rowindex={1}>
             {COLUMNS.map((column) => (
@@ -65,7 +70,9 @@ export default function GameTable({
           <tr aria-hidden="true">
             <td colSpan={COLUMNS.length} style={{ height: topSpace }} />
           </tr>
-          {indices.slice(splitAt, indices.length - (after ? 1 : 0)).map((index) => renderRow(index))}
+          {indices
+            .slice(splitAt, indices.length - (after ? 1 : 0))
+            .map((index) => renderRow(index))}
           <tr aria-hidden="true">
             <td colSpan={COLUMNS.length} style={{ height: bottomSpace }} />
           </tr>

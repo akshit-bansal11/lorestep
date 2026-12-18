@@ -1,5 +1,5 @@
-import { useState } from "react";
 import type { FormEvent } from "react";
+import { useState } from "react";
 
 import { CANCEL, MOVE_FOLDER, MOVE_TO_LABEL } from "@/constants/folder-copy";
 import { moveTargets } from "@/lib/folders/folder-tree";

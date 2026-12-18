@@ -20,7 +20,9 @@ function comparePrimary(a: Game, b: Game, sort: SortState): number {
     case "title":
       return TITLE_COLLATOR.compare(a.title, b.title) * sign;
     case "platform":
-      return TITLE_COLLATOR.compare(PLATFORM_LABELS[a.platform], PLATFORM_LABELS[b.platform]) * sign;
+      return (
+        TITLE_COLLATOR.compare(PLATFORM_LABELS[a.platform], PLATFORM_LABELS[b.platform]) * sign
+      );
     case "rating":
       return compareNullableNumber(a.rating, b.rating, sign);
     case "size":

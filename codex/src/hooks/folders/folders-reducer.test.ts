@@ -69,12 +69,12 @@ describe("foldersReducer", () => {
     expect(next).toEqual({ phase: "failed", message: "db locked" });
   });
 
-  it.each<FoldersAction>([
-    { type: "retry" },
-    { type: "changed", snapshot: initialSnapshot },
-  ])("ignores %s while loading", (action) => {
-    expect(foldersReducer(initialFoldersState, action)).toBe(initialFoldersState);
-  });
+  it.each<FoldersAction>([{ type: "retry" }, { type: "changed", snapshot: initialSnapshot }])(
+    "ignores %s while loading",
+    (action) => {
+      expect(foldersReducer(initialFoldersState, action)).toBe(initialFoldersState);
+    },
+  );
 
   it("moves failed to loading on retry", () => {
     const failed: FoldersState = { phase: "failed", message: "db locked" };

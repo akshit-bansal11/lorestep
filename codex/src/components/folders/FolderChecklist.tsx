@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
+import FolderNameForm from "@/components/folders/FolderNameForm";
 import {
-  checklistLegend,
   CREATE_FOLDER,
+  checklistLegend,
   FOLDER_NAME_LABEL,
   FOLDERS_BUTTON,
   NEW_FOLDER,
@@ -9,7 +10,6 @@ import {
   noFolderMatch,
   SEARCH_FOLDERS,
 } from "@/constants/folder-copy";
-import FolderNameForm from "@/components/folders/FolderNameForm";
 import { checklistRows } from "@/lib/folders/checklist-rows";
 import type { GridStyle } from "@/types/library/components";
 import type { FolderChecklistProps } from "@/types/library/game-actions";
@@ -35,11 +35,7 @@ export default function FolderChecklist({
   const rows = checklistRows(folders, query);
   return (
     <>
-      <button
-        type="button"
-        className="game-action-button"
-        popoverTarget={POPOVER_ID}
-      >
+      <button type="button" className="game-action-button" popoverTarget={POPOVER_ID}>
         {FOLDERS_BUTTON}
       </button>
       <fieldset

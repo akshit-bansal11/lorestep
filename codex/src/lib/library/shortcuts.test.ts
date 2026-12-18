@@ -21,7 +21,11 @@ describe("shortcutAction", () => {
     { name: "Ctrl+- shrinks tiles", input: { key: "-" }, expected: "tile-smaller" },
     { name: "Ctrl+_ shrinks tiles", input: { key: "_", shiftKey: true }, expected: "tile-smaller" },
     { name: "Ctrl+n opens new folder", input: { key: "n" }, expected: "new-folder" },
-    { name: "Ctrl+N opens new folder when Shift is absent", input: { key: "N" }, expected: "new-folder" },
+    {
+      name: "Ctrl+N opens new folder when Shift is absent",
+      input: { key: "N" },
+      expected: "new-folder",
+    },
   ])("$name", ({ input, expected }) => {
     expect(shortcutAction(makeKey(input))).toBe(expected);
   });

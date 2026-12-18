@@ -38,57 +38,42 @@ describe("browseGames", () => {
 
   it("filters smart views, searches, and sorts while excluding hidden games", () => {
     expect(
-      browseGames(
-        games,
-        memberships,
-        { kind: "smart", id: "all" },
-        "",
-        { column: "title", direction: "asc" },
-      ),
+      browseGames(games, memberships, { kind: "smart", id: "all" }, "", {
+        column: "title",
+        direction: "asc",
+      }),
     ).toEqual([celeste, hades]);
 
     expect(
-      browseGames(
-        games,
-        memberships,
-        { kind: "smart", id: "all" },
-        "hades",
-        { column: "rating", direction: "desc" },
-      ),
+      browseGames(games, memberships, { kind: "smart", id: "all" }, "hades", {
+        column: "rating",
+        direction: "desc",
+      }),
     ).toEqual([hades]);
   });
 
   it("shows hidden games only in the hidden view", () => {
     expect(
-      browseGames(
-        games,
-        memberships,
-        { kind: "smart", id: "hidden" },
-        "",
-        { column: "title", direction: "asc" },
-      ),
+      browseGames(games, memberships, { kind: "smart", id: "hidden" }, "", {
+        column: "title",
+        direction: "asc",
+      }),
     ).toEqual([hiddenHades]);
   });
 
   it("filters folder views, excludes hidden members, searches, and sorts", () => {
     expect(
-      browseGames(
-        games,
-        memberships,
-        { kind: "folder", id: 10 },
-        "",
-        { column: "rating", direction: "asc" },
-      ),
+      browseGames(games, memberships, { kind: "folder", id: 10 }, "", {
+        column: "rating",
+        direction: "asc",
+      }),
     ).toEqual([celeste, hades]);
 
     expect(
-      browseGames(
-        games,
-        memberships,
-        { kind: "folder", id: 10 },
-        "epic",
-        { column: "title", direction: "asc" },
-      ),
+      browseGames(games, memberships, { kind: "folder", id: 10 }, "epic", {
+        column: "title",
+        direction: "asc",
+      }),
     ).toEqual([celeste]);
   });
 });

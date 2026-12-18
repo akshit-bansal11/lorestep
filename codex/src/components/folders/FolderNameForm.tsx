@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CANCEL } from "@/constants/folder-copy";
 import type { FolderNameFormProps } from "@/types/library/folder-toolbar";
