@@ -6,9 +6,10 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   gog: "GOG",
 };
 
-export const VIEW_LABELS: Record<"all" | "installed", string> = {
+export const VIEW_LABELS: Record<"all" | "installed" | "hidden", string> = {
   all: "All",
   installed: "Installed",
+  hidden: "Hidden",
 };
 
 export const PLAY_LABEL = "Play";

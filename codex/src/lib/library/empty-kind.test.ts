@@ -10,6 +10,8 @@ const GAME: Game = {
   title: "Alpha Drift",
   installDir: null,
   sizeBytes: null,
+  rating: null,
+  hidden: false,
 };
 
 function ready(overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {}): LibraryState {

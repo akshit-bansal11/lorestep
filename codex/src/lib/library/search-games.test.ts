@@ -10,6 +10,8 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     title: "Alpha Drift",
     installDir: "C:/Games/Alpha",
     sizeBytes: 1024,
+    rating: null,
+    hidden: false,
     ...overrides,
   };
 }
