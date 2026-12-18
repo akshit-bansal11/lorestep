@@ -15,6 +15,7 @@ export default function TileSizeSlider({ level, onChange }: TileSizeSliderProps)
           max={TILE_LEVEL_MAX}
           step={1}
           value={level}
+          aria-keyshortcuts="Control+= Control+-"
           aria-valuetext={`Level ${level} of ${TILE_LEVEL_MAX}`}
           onChange={(event) => onChange(Number(event.currentTarget.value))}
         />

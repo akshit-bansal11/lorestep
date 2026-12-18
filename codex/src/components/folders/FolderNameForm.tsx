@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 
 import { CANCEL } from "@/constants/folder-copy";
@@ -14,6 +14,11 @@ export default function FolderNameForm({
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -37,6 +42,7 @@ export default function FolderNameForm({
         {label}
         <input
           type="text"
+          ref={inputRef}
           className="folder-form-field"
           maxLength={64}
           value={name}
