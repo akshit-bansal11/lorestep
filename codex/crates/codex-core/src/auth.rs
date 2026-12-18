@@ -1,12 +1,15 @@
 //! Signing in to Lorestep: OAuth 2.1 authorization code + PKCE with Neon Auth as the provider,
 //! the same flow as Lorestep for Chrome (`extension/core/auth.js`, `docs/EXTENSION.md`), with the
 //! system browser and a loopback redirect (RFC 8252 7.3) in place of `launchWebAuthFlow`.
-//! Tokens never leave this module except as an `Authorization` header or a token-endpoint form
-//! body; they are never logged and never sent to the WebView.
+//! Tokens leave this module only as an `Authorization` header, a token-endpoint form body, or the
+//! access token [`session::Auth`] hands to Rust callers; they are never logged and never sent
+//! to the WebView. The refresh token is kept only in Windows Credential Manager.
 
 pub mod callback;
+pub mod credential;
 pub mod form;
 pub mod pkce;
+pub mod session;
 pub mod status;
 pub mod tokens;
 
@@ -66,6 +69,8 @@ pub enum AuthError {
     Browser,
     #[error("Windows couldn't make the random numbers sign-in needs.")]
     Crypto,
+    #[error("Windows Credential Manager couldn't keep your sign-in (error {0}).")]
+    Credential(u32),
     #[error("Not signed in.")]
     SignedOut,
 }

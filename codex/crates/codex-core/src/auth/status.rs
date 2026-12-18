@@ -52,12 +52,12 @@ pub enum Event {
 }
 
 impl Status {
-    /// The status at start-up: `stored` is the email next to a stored refresh token, if any.
-    pub fn initial(configured: bool, stored: Option<String>) -> Self {
+    /// The status at start-up: `stored` is whether a refresh token is stored.
+    pub fn initial(configured: bool, stored: bool) -> Self {
         match (configured, stored) {
             (false, _) => Self::Unconfigured,
-            (true, Some(_)) => Self::Checking,
-            (true, None) => Self::SignedOut { message: None },
+            (true, true) => Self::Checking,
+            (true, false) => Self::SignedOut { message: None },
         }
     }
 
@@ -67,7 +67,7 @@ impl Status {
     }
 
     /// True while a stored refresh token is in play (start-up check, signed in, offline).
-    fn has_session(&self) -> bool {
+    pub fn has_session(&self) -> bool {
         matches!(
             self,
             Self::Checking | Self::SignedIn { .. } | Self::Offline { .. }
@@ -112,10 +112,10 @@ mod tests {
 
     #[test]
     fn start_up_follows_the_build_and_the_stored_token() {
-        assert_eq!(Status::initial(false, Some(email())), Status::Unconfigured);
-        assert_eq!(Status::initial(true, Some(email())), Status::Checking);
+        assert_eq!(Status::initial(false, true), Status::Unconfigured);
+        assert_eq!(Status::initial(true, true), Status::Checking);
         assert_eq!(
-            Status::initial(true, None),
+            Status::initial(true, false),
             Status::SignedOut { message: None }
         );
     }
