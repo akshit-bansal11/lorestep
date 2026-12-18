@@ -54,18 +54,31 @@ function contrast(fg: string, bg: string, decls: Map<string, string>): number {
 }
 
 // Text needs 4.5 (WCAG 1.4.3); controls, focus and accent edges need 3 (WCAG 1.4.11).
+// A filled accent button's label is text, so it is held to 4.5 (DES-08).
 // --color-border is a decorative separator and is exempt.
+const GROUNDS = [
+  "--color-mica",
+  "--color-bg",
+  "--color-surface",
+  "--color-surface-hover",
+  "--color-surface-selected",
+] as const;
+
 const PAIRS = [
-  ["--color-text", "--color-bg", 4.5],
-  ["--color-text", "--color-surface", 4.5],
-  ["--color-text", "--color-surface-hover", 4.5],
-  ["--color-text-muted", "--color-bg", 4.5],
-  ["--color-text-muted", "--color-surface", 4.5],
-  ["--color-text-muted", "--color-surface-hover", 4.5],
+  ...GROUNDS.flatMap((bg) => [
+    ["--color-text", bg, 4.5] as const,
+    ["--color-text-muted", bg, 4.5] as const,
+  ]),
+  ["--color-border-strong", "--color-mica", 3],
   ["--color-border-strong", "--color-bg", 3],
+  ["--color-border-strong", "--color-surface", 3],
+  ["--color-focus", "--color-mica", 3],
   ["--color-focus", "--color-bg", 3],
+  ["--color-focus", "--color-surface", 3],
   ["--color-accent", "--color-bg", 3],
+  ["--color-accent", "--color-surface", 3],
   ["--color-on-accent", "--color-accent", 4.5],
+  ["--color-on-accent", "--color-accent-hover", 4.5],
   ["--color-danger", "--color-bg", 4.5],
   ["--color-danger", "--color-surface", 4.5],
 ] as const;

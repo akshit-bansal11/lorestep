@@ -1,91 +1,131 @@
+/*
+ * Codex Night: cool slate neutrals, one Ember accent, both themes authored together (DES-24).
+ * Contrast sweep 2026-12-18, both themes, enforced by tokens.test.ts (DES-09, DES-D13).
+ * Measured pairs (dark / light):
+ *   text on bg 14.75 / 15.20 · text on surface 13.39 / 15.75 · text on surface-selected 10.23 / 12.65
+ *   text on mica 13.51 / 14.55 · text-muted on surface-selected 5.08 / 5.39
+ *   text-muted on mica 6.70 / 6.19 · border-strong on surface 3.61 / 3.73
+ *   accent on bg 6.88 / 4.87 · on-accent on accent 6.88 / 5.05 · on-accent on accent-hover 8.20 / 7.13
+ *   danger on surface 7.36 / 6.41
+ */
 :root {
-  /* Raw palette (tier 1). Components never read these (DES-02). */
-  --amber-400: #e0a526;
-  --amber-700: #a86300;
-  --stone-950: #1b1a18;
-  --stone-900: #242321;
-  --stone-800: #2e2c29;
-  --stone-700: #3a3834;
-  --stone-500: #8a857d;
-  --stone-400: #a8a39b;
-  --stone-100: #ebe8e3;
-  /* Approximate Mica base tints, so opaque layers over the backdrop match it. */
+  /* Raw palette (tier 1). Components never read these (DES-02). One slate ramp (DES-D59). */
+  --slate-25: #fcfcfd;
+  --slate-50: #f7f8fa;
+  --slate-75: #eceef2;
+  --slate-100: #e7eaef;
+  --slate-150: #e0e4ea;
+  --slate-200: #d3d8df;
+  --slate-400: #9ea7b4;
+  --slate-500: #7a8392;
+  --slate-550: #6e7887;
+  --slate-650: #525b68;
+  --slate-750: #3a414c;
+  --slate-800: #2f353f;
+  --slate-850: #262b33;
+  --slate-900: #1d2128;
+  --slate-950: #15181d;
+  --ember-300: #ff9466;
+  --ember-400: #ff7a45;
+  --ember-700: #c2410c;
+  --ember-800: #9a3412;
+  --red-300: #ff8f8f;
+  --red-700: #b42318;
+  /* Approximate Mica base tints: the nav rail paints nothing, so its text is measured on these. */
   --mica-dark: #202020;
   --mica-light: #f3f3f3;
-  --paper-100: #fbfaf8;
-  --paper-200: #ebe8e2;
-  --paper-300: #d6d2ca;
-  --paper-500: #7a746b;
-  --ink-900: #23211e;
-  --ink-600: #5f5a52;
-  --white: #ffffff;
-  --red-300: #f19a8e;
-  --red-700: #a3281a;
 
-  /* Scales (DES-14, DES-15, DES-13, DES-16). */
+  /* Scales (DES-13, DES-14, DES-15, DES-16, DES-23). */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius-control: 4px;
-  --radius-panel: 8px;
-  --radius-pill: 999px;
+  --radius-control: 4px; /* buttons, inputs, rows */
+  --radius-card: 8px; /* covers, popovers, dialogs */
+  --radius-surface: 12px; /* the content layer */
+  --radius-pill: 999px; /* chips and counts */
   --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-size-sm: 12px;
   --line-height-sm: 16px;
   --font-size-base: 14px;
   --line-height-base: 20px;
-  --font-size-lg: 16px;
-  --line-height-lg: 24px;
   --font-size-title: 20px;
   --line-height-title: 28px;
+  --font-size-display: 28px;
+  --line-height-display: 36px;
   --font-weight-regular: 400;
   --font-weight-strong: 600;
-  --duration: 120ms;
-  --ease: ease-out;
+  --duration: 150ms;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --lift: -2px; /* cover hover travel; zero under reduced motion */
+  --blur-hero: 16px; /* fallback hero only, static, under the DES-D47 20px cap */
+
+  /* Layout. */
+  --rail-w: 232px;
+  --pane-w: 360px;
+  --hero-h: 180px;
+  --pane-cover-w: 96px;
+  --icon-size: 16px;
+  --control-h: 32px;
 }
 
 /* Semantic roles (tier 2), dark. */
 :root {
   color-scheme: dark;
-  --color-bg: var(--mica-dark);
-  --color-window: transparent;
-  --color-surface: var(--stone-900);
-  --color-surface-hover: var(--stone-800);
-  --color-surface-selected: var(--stone-700);
-  --color-border: var(--stone-700);
-  --color-border-strong: var(--stone-500);
-  --color-text: var(--stone-100);
-  --color-text-muted: var(--stone-400);
-  --color-accent: var(--amber-400);
-  --color-on-accent: var(--stone-950);
-  --color-focus: var(--amber-400);
+  --color-window: transparent; /* body over the window's Mica backdrop */
+  --color-mica: var(--mica-dark); /* nav rail ground, for measurement only */
+  --color-bg: var(--slate-950); /* content layer: grid, table, command bar */
+  --color-surface: var(--slate-900); /* detail pane, inputs, chips, popovers */
+  --color-surface-hover: var(--slate-850);
+  --color-surface-selected: var(--slate-800);
+  --color-border: var(--slate-750); /* decorative hairline, exempt from 3:1 */
+  --color-border-strong: var(--slate-550); /* control edges and hovered covers, 3:1 */
+  --color-cover-edge: rgb(255 255 255 / 0.1); /* image outline (DES-D38) */
+  --color-text: var(--slate-100);
+  --color-text-muted: var(--slate-400);
+  --color-accent: var(--ember-400); /* Play, selection ring, focus; under 5% of the screen */
+  --color-accent-hover: var(--ember-300);
+  --color-on-accent: var(--slate-950);
+  --color-focus: var(--ember-400);
   --color-danger: var(--red-300);
+  --color-scrim: rgb(0 0 0 / 0.5);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.32);
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-modal: 0 24px 48px rgb(0 0 0 / 0.48);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --color-bg: var(--mica-light);
     --color-window: transparent;
-    --color-surface: var(--paper-100);
-    --color-surface-hover: var(--paper-200);
-    --color-surface-selected: var(--paper-300);
-    --color-border: var(--paper-300);
-    --color-border-strong: var(--paper-500);
-    --color-text: var(--ink-900);
-    --color-text-muted: var(--ink-600);
-    --color-accent: var(--amber-700);
-    --color-on-accent: var(--white);
-    --color-focus: var(--amber-700);
+    --color-mica: var(--mica-light);
+    --color-bg: var(--slate-50);
+    --color-surface: var(--slate-25);
+    --color-surface-hover: var(--slate-75);
+    --color-surface-selected: var(--slate-150);
+    --color-border: var(--slate-200);
+    --color-border-strong: var(--slate-500);
+    --color-cover-edge: rgb(0 0 0 / 0.1);
+    --color-text: var(--slate-900);
+    --color-text-muted: var(--slate-650);
+    --color-accent: var(--ember-700);
+    --color-accent-hover: var(--ember-800);
+    --color-on-accent: var(--slate-25);
+    --color-focus: var(--ember-700);
     --color-danger: var(--red-700);
+    --color-scrim: rgb(0 0 0 / 0.32);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.12);
+    --shadow-modal: 0 24px 48px rgb(0 0 0 / 0.16);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration: 0ms;
+    --lift: 0px;
   }
 }

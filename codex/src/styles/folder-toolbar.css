@@ -63,11 +63,11 @@
   color: var(--color-text);
   background: var(--color-bg);
   border: thin solid var(--color-border-strong);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-card);
 }
 
 .folder-dialog::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: var(--color-scrim);
 }
 
 .folder-dialog-actions {
