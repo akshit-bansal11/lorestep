@@ -36,10 +36,4 @@ export type LocalPatch = Pick<
   "status" | "shelf" | "rating" | "notes" | "progress" | "device" | "storefront"
 >;
 
-/** The one status line under the toolbar: a result, an error, or a delete with its undo. */
-export interface Notice {
-  text: string;
-  onUndo?: () => void;
-}
-
 export type LibraryView = "cards" | "list" | "table";
