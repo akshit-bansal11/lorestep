@@ -8,6 +8,7 @@ import {
   notInstalledReason,
   STARTING_LABEL,
 } from "@/constants/library-copy";
+import { formatPlaytime } from "@/lib/library/format-playtime";
 import type { DetailPaneProps } from "@/types/library/components";
 import CoverImage from "./CoverImage";
 import PaneHero from "./PaneHero";
@@ -24,6 +25,7 @@ export default function DetailPane({
   const store = PLATFORM_LABELS[game.platform];
   const starting = launch.status === "launching" && launch.id === game.id;
   const launchFailure = launch.status === "failed" && launch.id === game.id ? launch.message : "";
+  const playtime = formatPlaytime(game.playMinutesTotal, game.playMinutesToday);
   return (
     <aside className="detail-pane" aria-label={detailsLabel(game.title)}>
       <PaneHero key={game.id} game={game} />
@@ -49,6 +51,7 @@ export default function DetailPane({
             <Icon name={installed ? "installed" : "cloud"} />
             {installed ? INSTALLED_LABEL : NOT_INSTALLED_LABEL}
           </span>
+          {playtime && <span>{playtime}</span>}
         </p>
         <div className="pane-play">
           <button
