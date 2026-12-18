@@ -39,6 +39,14 @@ fn read_only_uri(path: &Path) -> String {
     format!("file:{text}?mode=ro&immutable=1")
 }
 
+/// Opens `path` read-only and immutable; shared by every reader of another app's SQLite file.
+pub(crate) fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY
+        | OpenFlags::SQLITE_OPEN_URI
+        | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    Connection::open_with_flags(read_only_uri(path), flags)
+}
+
 /// `steam_<appid>` and `gog_<product id>` map onto the ids the installed-game providers use.
 /// Anything else is skipped: Galaxy's `epic_<...>` keys do not match the Epic provider's
 /// `namespace:item:app` id, so they could never merge with an installed Epic row.
@@ -78,10 +86,7 @@ pub fn read_owned(db_path: &Path) -> Result<Vec<OwnedGame>, CoreError> {
     if !db_path.is_file() {
         return Ok(Vec::new());
     }
-    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY
-        | OpenFlags::SQLITE_OPEN_URI
-        | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    let conn = Connection::open_with_flags(read_only_uri(db_path), flags)?;
+    let conn = open_read_only(db_path)?;
     let mut stmt = conn.prepare(OWNED)?;
     let mut rows = stmt.query([])?;
     let mut owned: BTreeMap<String, OwnedGame> = BTreeMap::new();
