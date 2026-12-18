@@ -7,6 +7,8 @@ export default defineConfig({
   // `@/x` is root-relative, so no Node path module (and no @types/node) is needed.
   resolve: { alias: [{ find: /^@\//, replacement: "/src/" }] },
   build: { target: "chrome120" },
+  // An inline config stops Vite walking up to the site's Tailwind postcss.config.mjs.
+  css: { postcss: {} },
   // Tests cover pure functions only; mocks and retries are reset by config (TEST-09, TEST-13).
   test: {
     environment: "node",
