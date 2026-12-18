@@ -31,7 +31,7 @@ pub fn format_mb(mb: u64) -> String {
         return format!("{mb} MB");
     }
     let tenths = (mb * 10 + MB_PER_GB / 2) / MB_PER_GB;
-    if tenths % 10 == 0 {
+    if tenths.is_multiple_of(10) {
         format!("{} GB", tenths / 10)
     } else {
         format!("{}.{} GB", tenths / 10, tenths % 10)
