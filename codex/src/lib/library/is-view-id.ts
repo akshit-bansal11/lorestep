@@ -1,3 +1,4 @@
+import { PLATFORMS } from "@/constants/platforms";
 import type { ViewId } from "@/types/library";
 
 export function isViewId(value: string): value is ViewId {
@@ -5,8 +6,6 @@ export function isViewId(value: string): value is ViewId {
     value === "all" ||
     value === "installed" ||
     value === "hidden" ||
-    value === "steam" ||
-    value === "epic" ||
-    value === "gog"
+    PLATFORMS.some((platform) => platform === value)
   );
 }
