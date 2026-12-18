@@ -4,6 +4,7 @@
 //! ponytail: one WinHTTP session per request; keep a shared session if request volume grows.
 
 use std::ffi::c_void;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::GetLastError;
 use windows::Win32::Networking::WinHttp::{
@@ -28,7 +29,13 @@ const USER_AGENT: &str = concat!("LorestepCodex/", env!("CARGO_PKG_VERSION"));
 const RESOLVE_TIMEOUT_MS: i32 = 10_000;
 const CONNECT_TIMEOUT_MS: i32 = 10_000;
 const SEND_TIMEOUT_MS: i32 = 15_000;
-const RECEIVE_TIMEOUT_MS: i32 = 30_000;
+const RECEIVE_TIMEOUT_MS: i32 = 20_000;
+/// The whole request, checked between steps: the per-step timeouts above add up to under it, and
+/// a body still trickling in past it is abandoned, so no caller (such as the single-flight token
+/// refresh) waits on one request for much longer than this.
+const REQUEST_DEADLINE: Duration = Duration::from_secs(60);
+/// `ERROR_WINHTTP_TIMEOUT`, reported when [`REQUEST_DEADLINE`] passes.
+const TIMED_OUT: u32 = 12_002;
 const READ_CHUNK: usize = 16 * 1024;
 const RETRY_AFTER_CHARS: usize = 128;
 
@@ -192,6 +199,7 @@ impl Drop for Handle {
 /// Sends `req` and reads the whole answer. A 3xx is [`HttpError::Redirect`]; every other status is
 /// returned for the caller to judge.
 pub fn send(req: &Request<'_>) -> Result<Response, HttpError> {
+    let deadline = Instant::now() + REQUEST_DEADLINE;
     let target = parse_url(req.url)?;
     let headers: Vec<u16> = header_block(req.headers)?.encode_utf16().collect();
     let body_len = u32::try_from(req.body.len()).map_err(|_| HttpError::TooLarge)?;
@@ -269,7 +277,7 @@ pub fn send(req: &Request<'_>) -> Result<Response, HttpError> {
 
     let status = reject_redirect(query_status(&request)?)?;
     let retry_after = query_retry_after(&request);
-    let body = read_body(&request)?;
+    let body = read_body(&request, deadline)?;
     Ok(Response {
         status,
         retry_after,
@@ -315,10 +323,13 @@ fn query_retry_after(request: &Handle) -> Option<String> {
     Some(String::from_utf16_lossy(chars).trim().to_owned())
 }
 
-fn read_body(request: &Handle) -> Result<Vec<u8>, HttpError> {
+fn read_body(request: &Handle, deadline: Instant) -> Result<Vec<u8>, HttpError> {
     let mut body = Vec::new();
     let mut chunk = vec![0_u8; READ_CHUNK];
     loop {
+        if Instant::now() >= deadline {
+            return Err(HttpError::Network(TIMED_OUT));
+        }
         let mut read = 0_u32;
         // SAFETY: `request` has a response; `chunk` is writable for its full length.
         unsafe {
