@@ -97,12 +97,20 @@ export function useLibrary(): UseLibraryResult {
 
   // Resolves once the store's own client has the game; the watcher picks up what it does.
   const install = useCallback(
-    (id: number) => installGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    (id: number) =>
+      installGame(id).then(
+        () => null,
+        (error: unknown) => messageOf(error),
+      ),
     [],
   );
 
   const uninstall = useCallback(
-    (id: number) => uninstallGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    (id: number) =>
+      uninstallGame(id).then(
+        () => null,
+        (error: unknown) => messageOf(error),
+      ),
     [],
   );
 
