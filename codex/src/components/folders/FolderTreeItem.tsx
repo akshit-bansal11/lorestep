@@ -1,8 +1,6 @@
-import type { MouseEvent } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { folderRowId } from "@/lib/folders/folder-row-id";
 import type { FolderTreeItemProps } from "@/types/library/folder-tree";
-
-import type { CSSProperties } from "react";
 
 const DISCLOSURE_SELECTOR = "[data-disclosure]";
 
