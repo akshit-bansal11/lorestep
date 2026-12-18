@@ -112,7 +112,10 @@ fn parse_app_manifest(text: &str, library: &Path) -> Option<FoundGame> {
         return None;
     }
     let installdir = field("installdir")?;
-    if installdir.is_empty() || installdir.contains(['\\', '/', ':']) || installdir.contains("..") {
+    if installdir.is_empty()
+        || installdir.contains(['\\', '/', ':'])
+        || matches!(installdir, "." | "..")
+    {
         return None;
     }
     Some(FoundGame {

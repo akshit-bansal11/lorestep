@@ -30,7 +30,7 @@ export default function App() {
   const inView = viewGames(games, view);
   const visible = searchGames(inView, query);
   const counts = viewCounts(games);
-  const selectedGame = games.find((game) => game.id === selectedId) ?? null;
+  const selectedGame = visible.find((game) => game.id === selectedId) ?? null;
   const kind = emptyKind(state, visible.length, query);
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export default function App() {
             <EmptyState
               kind={kind}
               query={query}
-              message={state.phase === "failed" ? state.message : ""}
+              message={state.phase === "failed" ? state.message : (ready?.scanError ?? "")}
               onClearSearch={() => setQuery("")}
             />
           ) : (

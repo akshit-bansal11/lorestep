@@ -41,6 +41,10 @@ describe("emptyKind", () => {
     expect(emptyKind(ready({ games: [] }), 0, "")).toBe("empty");
   });
 
+  it("maps no games after a failed scan to the error", () => {
+    expect(emptyKind(ready({ games: [], scanError: "database locked" }), 0, "")).toBe("failed");
+  });
+
   it("maps an empty view", () => {
     expect(emptyKind(ready(), 0, "")).toBe("view-empty");
   });

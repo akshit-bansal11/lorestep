@@ -88,7 +88,20 @@ fn quarantine(path: &Path) -> Result<(), CoreError> {
         .map_or(0, |d| d.as_secs());
     let mut target = path.as_os_str().to_owned();
     target.push(format!(".corrupt-{secs}"));
-    fs::rename(path, PathBuf::from(target)).map_err(|e| io_err(path, e))
+    fs::rename(path, PathBuf::from(&target)).map_err(|e| io_err(path, e))?;
+    // A stale -wal or -shm beside a fresh database would be replayed into it: move them too.
+    for suffix in ["-wal", "-shm"] {
+        let mut side = path.as_os_str().to_owned();
+        side.push(suffix);
+        let mut side_target = target.clone();
+        side_target.push(suffix);
+        if let Err(e) = fs::rename(&side, &side_target)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(io_err(Path::new(&side), e));
+        }
+    }
+    Ok(())
 }
 
 fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {

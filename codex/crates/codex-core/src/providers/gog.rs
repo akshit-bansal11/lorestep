@@ -87,7 +87,11 @@ fn primary_task(install: &Path, info_json: &str) -> Option<(PathBuf, Option<Stri
 
 /// `None` for DLC and unusable entries. Registry `exe` wins; the primary task of `info_json` is the fallback.
 fn build_game(reg: &RegistryGame, info_json: Option<&str>) -> Option<FoundGame> {
-    if !reg.depends_on.is_empty() || reg.game_id.is_empty() || reg.path.is_empty() {
+    if !reg.depends_on.is_empty()
+        || reg.game_id.is_empty()
+        || reg.path.is_empty()
+        || reg.name.is_empty()
+    {
         return None;
     }
     let install = PathBuf::from(&reg.path);
