@@ -41,12 +41,7 @@ export default function DeleteFolderDialog({
       <p>{deleteBody(subfolders, games)}</p>
       {error !== null && <p role="alert">{error}</p>}
       <div className="folder-dialog-actions">
-        <button
-          type="button"
-          className="folder-button"
-          autoFocus
-          onClick={() => ref.current?.close()}
-        >
+        <button type="button" className="folder-button" onClick={() => ref.current?.close()}>
           {CANCEL}
         </button>
         <button type="button" className="folder-button" disabled={busy} onClick={handleConfirm}>

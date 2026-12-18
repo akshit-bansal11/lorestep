@@ -67,13 +67,13 @@ export default function GameTable({
         </thead>
         <tbody>
           {indices.slice(0, splitAt).map((index) => renderRow(index))}
-          <tr aria-hidden="true">
+          <tr>
             <td colSpan={COLUMNS.length} style={{ height: topSpace }} />
           </tr>
           {indices
             .slice(splitAt, indices.length - (after ? 1 : 0))
             .map((index) => renderRow(index))}
-          <tr aria-hidden="true">
+          <tr>
             <td colSpan={COLUMNS.length} style={{ height: bottomSpace }} />
           </tr>
           {after ? renderRow(selectedIndex) : null}

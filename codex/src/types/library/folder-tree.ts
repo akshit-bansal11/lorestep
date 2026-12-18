@@ -34,5 +34,5 @@ export interface FolderTreeItemProps {
   tabbable: boolean;
   onSelect: (id: number) => void;
   onToggle: (id: number) => void;
-  onKeyDown: (event: KeyboardEvent<HTMLLIElement>, row: TreeRow) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLDivElement>, row: TreeRow) => void;
 }

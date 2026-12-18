@@ -26,7 +26,7 @@ export default function FolderTree({
   const rows = treeRows(folders, openIds);
   const tabStopId = rows.some((row) => row.id === activeId) ? activeId : (rows[0]?.id ?? null);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLLIElement>, row: TreeRow) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>, row: TreeRow) => {
     if (event.target !== event.currentTarget) return;
     const action = treeNav(
       event.key,
@@ -41,7 +41,7 @@ export default function FolderTree({
   };
 
   return (
-    <ul role="tree" aria-label="Folders" className="folder-tree">
+    <div role="tree" aria-label="Folders" className="folder-tree">
       {rows.map((row) => (
         <FolderTreeItem
           key={row.id}
@@ -54,6 +54,6 @@ export default function FolderTree({
           onKeyDown={handleKeyDown}
         />
       ))}
-    </ul>
+    </div>
   );
 }

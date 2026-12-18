@@ -15,7 +15,7 @@ export default function FolderTreeItem({
 }: FolderTreeItemProps) {
   const style: CSSProperties & { "--depth": number } = { "--depth": row.depth };
 
-  const handleClick = (event: MouseEvent<HTMLLIElement>) => {
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     const onGlyph = event.target instanceof Element && event.target.closest(DISCLOSURE_SELECTOR);
     if (row.hasChildren && onGlyph) {
       onToggle(row.id);
@@ -25,7 +25,7 @@ export default function FolderTreeItem({
   };
 
   return (
-    <li
+    <div
       role="treeitem"
       id={folderRowId(row.id)}
       className="folder-row"
@@ -56,6 +56,6 @@ export default function FolderTreeItem({
       </span>
       <span className="folder-name">{row.name}</span>
       <span className="sidebar-count">{count}</span>
-    </li>
+    </div>
   );
 }
