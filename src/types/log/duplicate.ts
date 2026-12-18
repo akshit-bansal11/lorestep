@@ -3,13 +3,7 @@ import type { MediaKind } from "@/types/metadata/metadata";
 
 export type ExtSource = (typeof EXT_SOURCES)[number];
 
-export type DuplicateReason =
-  | "game-id"
-  | "ext"
-  | "title"
-  | "alt-title"
-  | "similar"
-  | "adoptable";
+export type DuplicateReason = "game-id" | "ext" | "title" | "alt-title" | "similar" | "adoptable";
 
 export interface DuplicateCandidate {
   kind: MediaKind;

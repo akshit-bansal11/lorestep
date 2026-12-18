@@ -1,8 +1,4 @@
-import {
-  ALT_TITLE_COUNTRIES,
-  ALT_TITLE_LANGS,
-  ALT_TITLES_MAX,
-} from "@/constants/log/duplicates";
+import { ALT_TITLE_COUNTRIES, ALT_TITLE_LANGS, ALT_TITLES_MAX } from "@/constants/log/duplicates";
 
 export interface TmdbAltTitleEntry {
   iso_3166_1?: string;

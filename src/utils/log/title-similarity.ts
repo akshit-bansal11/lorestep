@@ -42,7 +42,10 @@ export function similarity(left: string, right: string): number {
   const normRight = normTitle(right);
   const compactLeft = normLeft.replace(/\s+/g, "");
   const compactRight = normRight.replace(/\s+/g, "");
-  return Math.max(levenshteinRatio(normLeft, normRight), levenshteinRatio(compactLeft, compactRight));
+  return Math.max(
+    levenshteinRatio(normLeft, normRight),
+    levenshteinRatio(compactLeft, compactRight),
+  );
 }
 
 /** True when both titles have the exact same sequence of Arabic or Roman numeral tokens. */

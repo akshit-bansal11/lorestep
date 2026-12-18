@@ -29,10 +29,7 @@ function isGameIdMatch(candidate: DuplicateCandidate, entry: ExistingEntry): boo
 
 function isAdoptableEntry(entry: ExistingEntry, norm: string, candidateNorm: string): boolean {
   return (
-    entry.kind === "game" &&
-    entry.gameId === null &&
-    candidateNorm !== "" &&
-    norm === candidateNorm
+    entry.kind === "game" && entry.gameId === null && candidateNorm !== "" && norm === candidateNorm
   );
 }
 
