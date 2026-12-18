@@ -115,7 +115,7 @@ export default function LibraryTable({
 
   return (
     <div aria-busy={refreshing} className="flex flex-col gap-3">
-      {view === "cards" && <LibraryCards items={items} onOpen={onOpen} />}
+      {view === "cards" && <LibraryCards items={items} onOpen={onOpen} onSave={onSave} />}
       {view === "list" && <LibraryList items={items} onOpen={onOpen} />}
       {view === "table" && (
         <div className="overflow-x-auto">
