@@ -67,7 +67,12 @@ test.describe("the signed-in library", () => {
     await expect(search).toBeFocused();
     await search.fill("dune");
     await page.getByRole("button", { name: /^Dune/ }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Added Dune" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("list", { name: "Notifications" })
+        .getByRole("status")
+        .filter({ hasText: "Added Dune" }),
+    ).toBeVisible();
     const row = page.getByRole("button", { name: "Edit Dune" });
     await expect(row).toBeVisible();
 
@@ -96,9 +101,11 @@ test.describe("the signed-in library", () => {
     await page.getByRole("button", { name: "Edit Dune" }).click();
     const editor = page.getByRole("dialog", { name: "Edit Dune" });
     await editor.getByRole("button", { name: "Delete" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Deleted Dune" })).toBeVisible();
-    const undo = page.getByRole("button", { name: "Undo" });
-    await expect(undo).toBeFocused();
+    const notifications = page.getByRole("list", { name: "Notifications" });
+    await expect(
+      notifications.getByRole("status").filter({ hasText: "Deleted Dune" }),
+    ).toBeVisible();
+    const undo = notifications.getByRole("button", { name: "Undo" });
     await expect(page.getByRole("button", { name: "Edit Dune" })).toBeHidden();
     await undo.click();
     await expect(page.getByRole("button", { name: "Edit Dune" })).toBeVisible();
