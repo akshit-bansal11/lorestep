@@ -3,6 +3,7 @@
 pub mod epic;
 pub mod gog;
 pub mod steam;
+pub mod ubisoft;
 
 use crate::provider::Provider;
 
@@ -12,5 +13,15 @@ pub fn all() -> Vec<Box<dyn Provider>> {
         Box::new(steam::SteamProvider),
         Box::new(epic::EpicProvider::new()),
         Box::new(gog::GogProvider),
+        Box::new(ubisoft::UbisoftProvider),
     ]
+}
+
+/// The last folder name of `dir`, with either slash style and any trailing slash.
+pub(crate) fn folder_name(dir: &str) -> Option<String> {
+    dir.trim_end_matches(['/', '\\'])
+        .rsplit(['/', '\\'])
+        .next()
+        .filter(|n| !n.is_empty())
+        .map(str::to_owned)
 }

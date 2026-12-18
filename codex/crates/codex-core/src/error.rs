@@ -72,3 +72,13 @@ pub enum ProviderError {
     #[error("this store action is not available yet")]
     Unsupported,
 }
+
+impl ProviderError {
+    /// A registry key that exists but could not be read.
+    pub(crate) fn registry(key: &str, source: io::Error) -> Self {
+        Self::Registry {
+            key: key.to_owned(),
+            source,
+        }
+    }
+}
