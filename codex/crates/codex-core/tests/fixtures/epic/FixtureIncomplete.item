@@ -1,0 +1,12 @@
+{
+  "FormatVersion": 0,
+  "bIsIncompleteInstall": true,
+  "LaunchExecutable": "Racer.exe",
+  "DisplayName": "Fixture Racer",
+  "AppName": "FixtureRacerApp",
+  "CatalogNamespace": "fixturens",
+  "CatalogItemId": "item00000000000000000000000000001",
+  "InstallLocation": "C:\\Fixture\\Epic\\Fixture Racer",
+  "MainGameAppName": "FixtureRacerApp",
+  "AppCategories": ["public","games","applications"]
+}
