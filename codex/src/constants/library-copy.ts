@@ -15,3 +15,7 @@ export const EMPTY_COPY = {
     "No games in this folder yet. Select a game in another view and use Folders to add it.",
   restart: "Restart Lorestep Codex to try again.",
 } as const;
+
+export function searchPlaceholder(count: number): string {
+  return `Search ${count} games (Ctrl+F)`;
+}

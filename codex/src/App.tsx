@@ -3,16 +3,18 @@ import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
 import ActionBar from "@/components/library/ActionBar";
-import BrowseBar from "@/components/library/BrowseBar";
+import CommandBar from "@/components/library/CommandBar";
 import EmptyState from "@/components/library/EmptyState";
 import GameGrid from "@/components/library/GameGrid";
 import GameTable from "@/components/library/GameTable";
 import HiddenNotice from "@/components/library/HiddenNotice";
 import HideButton from "@/components/library/HideButton";
+import LayoutToggle from "@/components/library/LayoutToggle";
 import NavRail from "@/components/library/NavRail";
 import RatingSelect from "@/components/library/RatingSelect";
 import SearchBox from "@/components/library/SearchBox";
-import ViewHeader from "@/components/library/ViewHeader";
+import SortSelect from "@/components/library/SortSelect";
+import TileSizeSlider from "@/components/library/TileSizeSlider";
 import { CREATE_FOLDER, FOLDER_NAME_LABEL } from "@/constants/folder-copy";
 import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
 import {
@@ -200,15 +202,6 @@ export default function App() {
         {SKIP_LINK_LABEL}
       </a>
       <div className="app">
-        <header className="topbar">
-          <SearchBox
-            value={query}
-            count={browse.games.length}
-            inputRef={searchRef}
-            onChange={setQuery}
-            onArrowDown={focusGrid}
-          />
-        </header>
         <NavRail
           view={browse.activeView}
           counts={browse.counts}
@@ -234,14 +227,26 @@ export default function App() {
           onRetry={retryScan}
           onRetryFolders={folders.reload}
         />
+        <div className="layer">
         <main id="games" tabIndex={-1} className="main">
-          <ViewHeader title={browse.title} count={visible.length} total={browse.total} />
-          <BrowseBar
-            layout={layout}
-            tileLevel={tileLevel}
-            onLayoutChange={setLayout}
-            onTileLevelChange={setTileLevel}
-          />
+          <CommandBar
+            title={browse.title}
+            count={visible.length}
+            total={browse.total}
+            search={
+              <SearchBox
+                value={query}
+                count={browse.games.length}
+                inputRef={searchRef}
+                onChange={setQuery}
+                onArrowDown={focusGrid}
+              />
+            }
+          >
+            <SortSelect sort={sort} onChange={setSort} />
+            <LayoutToggle layout={layout} onChange={setLayout} />
+            {layout === "tiles" && <TileSizeSlider level={tileLevel} onChange={setTileLevel} />}
+          </CommandBar>
           {activeFolder && (
             <FolderToolbar
               key={activeFolder.id}
@@ -304,6 +309,7 @@ export default function App() {
           )}
           {notice && <HiddenNotice title={notice.title} onUndo={() => undoHide(notice.id)} />}
         </ActionBar>
+        </div>
       </div>
     </>
   );

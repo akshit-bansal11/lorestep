@@ -1,4 +1,5 @@
-import type { Layout } from "@/types/library/browse";
+import type { ReactNode } from "react";
+import type { Layout, SortState } from "@/types/library/browse";
 
 export interface LayoutToggleProps {
   layout: Layout;
@@ -10,9 +11,15 @@ export interface TileSizeSliderProps {
   onChange: (level: number) => void;
 }
 
-export interface BrowseBarProps {
-  layout: Layout;
-  tileLevel: number;
-  onLayoutChange: (layout: Layout) => void;
-  onTileLevelChange: (level: number) => void;
+export interface CommandBarProps {
+  title: string;
+  count: number;
+  total: number;
+  search: ReactNode;
+  children: ReactNode;
+}
+
+export interface SortSelectProps {
+  sort: SortState;
+  onChange: (sort: SortState) => void;
 }

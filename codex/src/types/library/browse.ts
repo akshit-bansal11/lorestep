@@ -6,3 +6,8 @@ export interface SortState {
   column: SortColumn;
   direction: SortDirection;
 }
+
+export interface SortOption {
+  sort: SortState;
+  label: string;
+}

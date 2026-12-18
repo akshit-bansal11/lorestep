@@ -14,7 +14,7 @@ export default function EmptyState({ kind, query, message, onClearSearch }: Empt
     return (
       <div role="status" className="empty-state">
         <p>{`No games match "${query}".`}</p>
-        <button type="button" className="empty-state-action" onClick={onClearSearch}>
+        <button type="button" className="button" onClick={onClearSearch}>
           {CLEAR_SEARCH_LABEL}
         </button>
       </div>
