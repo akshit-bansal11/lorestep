@@ -8,6 +8,7 @@ export const SYNC_COPY: Record<SyncState, { label: string; icon: IconName }> = {
   offline: { label: "Offline; changes wait here", icon: "cloud-off" },
   error: { label: "Sync failed", icon: "alert" },
   needsSignIn: { label: "Sign in to sync", icon: "log-in" },
+  waitingForServer: { label: "Pulling only; changes wait for Lorestep", icon: "cloud" },
 };
 
 export const SYNC_NEVER = "Not synced yet";

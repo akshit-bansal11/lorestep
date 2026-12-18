@@ -10,19 +10,21 @@ use crate::sync::{LocalChange, SyncState};
 
 /// The local row and unsent changes a pulled entry lands on.
 const LOCAL_FOR_REMOTE: &str =
-    "SELECT g.id, g.user_rating, g.status, COALESCE(c.fields, 0), COALESCE(c.updated_at, 0)
+    "SELECT g.id, g.user_rating, g.rating_at, g.status, g.status_at, COALESCE(c.fields, 0)
 FROM games g LEFT JOIN sync_changes c ON c.game_id = g.id
 WHERE g.platform = ?1 AND g.platform_id = ?2";
 
-/// Changed games and removed hand-made games, oldest change first, with what a mark needs.
+/// Changed games and removed hand-made games, newest change first (so a recent edit is never
+/// stuck behind an old mark Lorestep refuses), with what a mark needs.
 /// Playtime is the same figure the library shows (`GAME_COLUMNS`).
 const PENDING: &str = "SELECT c.game_id, g.platform, g.platform_id, g.title, c.fields, c.updated_at,
 g.user_rating, g.install_dir IS NOT NULL,
-MAX(COALESCE(g.steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = g.id)) / 60
+MAX(COALESCE(g.steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = g.id)) / 60,
+g.rating_at, 0
 FROM sync_changes c JOIN games g ON g.id = c.game_id
 UNION ALL
-SELECT 0, 'custom', platform_id, title, 8, removed_at, NULL, 0, 0 FROM sync_removals
-ORDER BY 6, 1 LIMIT ?1";
+SELECT 0, 'custom', platform_id, title, 8, removed_at, NULL, 0, 0, NULL, 1 FROM sync_removals
+ORDER BY 6 DESC, 1 LIMIT ?1";
 
 /// `None` for a row whose platform this build does not know; it stays queued.
 fn row_to_change(r: &Row<'_>) -> rusqlite::Result<Option<LocalChange>> {
@@ -40,11 +42,13 @@ fn row_to_change(r: &Row<'_>) -> rusqlite::Result<Option<LocalChange>> {
         rating: r.get(6)?,
         installed: r.get(7)?,
         play_minutes: r.get(8)?,
+        rating_at: r.get(9)?,
+        removed: r.get(10)?,
     }))
 }
 
 impl Library {
-    /// Up to `limit` games with changes not yet accepted by Lorestep, oldest change first.
+    /// Up to `limit` games with changes not yet accepted by Lorestep, newest change first.
     pub fn pending_changes(&self, limit: usize) -> Result<Vec<LocalChange>, CoreError> {
         let conn = lock(&self.conn);
         let mut stmt = conn.prepare(PENDING)?;
@@ -133,8 +137,10 @@ impl Library {
         let mut changed = 0;
         {
             let mut find = tx.prepare(LOCAL_FOR_REMOTE)?;
-            let mut set_rating = tx.prepare("UPDATE games SET user_rating = ?2 WHERE id = ?1")?;
-            let mut set_status = tx.prepare("UPDATE games SET status = ?2 WHERE id = ?1")?;
+            let mut set_rating =
+                tx.prepare("UPDATE games SET user_rating = ?2, rating_at = ?3 WHERE id = ?1")?;
+            let mut set_status =
+                tx.prepare("UPDATE games SET status = ?2, status_at = ?3 WHERE id = ?1")?;
             let mut drop_change =
                 tx.prepare("DELETE FROM sync_changes WHERE game_id = ?1 AND fields & ~?2 = 0")?;
             let mut clear_fields =
@@ -146,9 +152,10 @@ impl Library {
                             row.get::<_, i64>(0)?,
                             LocalGame {
                                 rating: row.get(1)?,
-                                status: row.get(2)?,
-                                dirty_fields: row.get(3)?,
-                                dirty_at: row.get(4)?,
+                                rating_at: row.get(2)?,
+                                status: row.get(3)?,
+                                status_at: row.get(4)?,
+                                dirty_fields: row.get(5)?,
                             },
                         ))
                     })
@@ -157,11 +164,11 @@ impl Library {
                     continue;
                 };
                 let m = merge(&local, r);
-                if let Some(rating) = m.rating {
-                    set_rating.execute(params![id, rating])?;
+                if let Some(rating) = &m.rating {
+                    set_rating.execute(params![id, rating.value, rating.at])?;
                 }
                 if let Some(status) = &m.status {
-                    set_status.execute(params![id, status])?;
+                    set_status.execute(params![id, status.value, status.at])?;
                 }
                 if m.clear_fields != 0 {
                     drop_change.execute(params![id, m.clear_fields])?;
@@ -198,6 +205,7 @@ mod tests {
     use super::*;
     use crate::custom::CustomFields;
     use crate::game::{FoundGame, OwnedGame};
+    use crate::sync::merge::Stamped;
     use crate::sync::{FIELD_HIDDEN, FIELD_INSTALLED, FIELD_PLAY, FIELD_RATING, FIELD_TITLE};
 
     fn found(platform_id: &str) -> FoundGame {
@@ -292,9 +300,14 @@ mod tests {
         RemoteGame {
             platform: Platform::Steam,
             platform_id: "1".to_owned(),
-            status: Some(Some(status.to_owned())),
-            rating: Some(Some(rating)),
-            at,
+            status: Some(Stamped {
+                value: Some(status.to_owned()),
+                at,
+            }),
+            rating: Some(Stamped {
+                value: Some(rating),
+                at,
+            }),
         }
     }
 
@@ -327,7 +340,7 @@ mod tests {
         let (lib, id) = fresh_game();
         lib.start_session(id, 1_000).unwrap();
         lib.set_rating(id, Some(9)).unwrap();
-        let at = lib.pending_changes(10).unwrap()[0].updated_at;
+        let at = lib.pending_changes(10).unwrap()[0].rating_at.unwrap();
 
         lib.apply_remote(&[remote(3, "planned", at - 1)], None, 1)
             .unwrap();
@@ -340,6 +353,20 @@ mod tests {
         assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(3));
         assert_eq!(left[0].fields, FIELD_PLAY);
         assert_eq!(lib.sync_state().unwrap().cursor, None);
+    }
+
+    #[test]
+    fn play_never_moves_the_rating_clock() {
+        let (lib, id) = fresh_game();
+        lib.set_rating(id, Some(7)).unwrap();
+        let rated = lib.pending_changes(10).unwrap().remove(0);
+
+        lib.start_session(id, 1_000).unwrap();
+        let played = lib.pending_changes(10).unwrap().remove(0);
+
+        assert!(rated.rating_at.is_some());
+        assert_eq!(played.rating_at, rated.rating_at);
+        assert!(played.updated_at > rated.updated_at);
     }
 
     #[test]
@@ -378,8 +405,8 @@ mod tests {
         );
         assert_eq!(removed.len(), 1);
         assert_eq!(
-            (removed[0].game_id, removed[0].fields, removed[0].installed),
-            (0, FIELD_INSTALLED, false)
+            (removed[0].game_id, removed[0].fields, removed[0].removed),
+            (0, FIELD_INSTALLED, true)
         );
         assert!(lib.pending_changes(10).unwrap().is_empty());
     }

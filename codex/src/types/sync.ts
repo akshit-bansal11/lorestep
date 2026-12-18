@@ -1,5 +1,11 @@
 /** Mirrors the app's `SyncState`. */
-export type SyncState = "idle" | "syncing" | "offline" | "error" | "needsSignIn";
+export type SyncState =
+  | "idle"
+  | "syncing"
+  | "offline"
+  | "error"
+  | "needsSignIn"
+  | "waitingForServer";
 
 /** Mirrors the app's `SyncStatus`, the `sync://status` payload. Never holds a token. */
 export interface SyncStatus {

@@ -22,7 +22,7 @@ pub const FIELD_INSTALLED: i64 = 8;
 pub const FIELD_TITLE: i64 = 16;
 
 /// One game with changes Lorestep has not accepted yet, and its current values. A removed
-/// hand-made game has `game_id` 0 and goes up as not installed.
+/// hand-made game has `game_id` 0 and `removed` set.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LocalChange {
     pub game_id: i64,
@@ -34,8 +34,12 @@ pub struct LocalChange {
     /// Epoch ms of the latest change: the mark's `at`.
     pub updated_at: i64,
     pub rating: Option<i64>,
+    /// Epoch ms of the last rating change: the rating's own LWW clock, never moved by play.
+    pub rating_at: Option<i64>,
     pub installed: bool,
     pub play_minutes: i64,
+    /// A hand-made game the user removed.
+    pub removed: bool,
 }
 
 /// The `sync_state` row. Times are epoch ms.

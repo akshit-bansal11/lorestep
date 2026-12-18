@@ -4,7 +4,8 @@
 -- DROP TRIGGER sync_installed; DROP TRIGGER sync_steam_playtime; DROP TRIGGER sync_session_added;
 -- DROP TRIGGER sync_session_extended; DROP TRIGGER sync_custom_title; DROP TRIGGER sync_custom_removed;
 -- DROP TABLE sync_removals; DROP TABLE sync_changes; DROP TABLE sync_state;
--- ALTER TABLE games DROP COLUMN status; PRAGMA user_version = 5;
+-- ALTER TABLE games DROP COLUMN status; ALTER TABLE games DROP COLUMN rating_at;
+-- ALTER TABLE games DROP COLUMN status_at; PRAGMA user_version = 5;
 -- Column classification (DB-14): games.status and sync_changes are the user's own library data,
 -- sent only to their own Lorestep account. sync_state.cursor is an opaque position, not a
 -- credential; no token is ever stored here (the refresh token lives in Credential Manager).
@@ -12,6 +13,13 @@
 -- The Lorestep status (canonical ids, src/constants/log/statuses.ts); set only by a pull.
 ALTER TABLE games ADD COLUMN status TEXT
     CHECK (status IS NULL OR status IN ('planned', 'in_progress', 'completed', 'on_hold', 'dropped'));
+
+-- Per-field LWW clocks (epoch ms): when the rating or status last changed, here or on Lorestep.
+-- A play session or install never moves them. Ratings set before sync count as set now.
+ALTER TABLE games ADD COLUMN rating_at INTEGER;
+ALTER TABLE games ADD COLUMN status_at INTEGER;
+UPDATE games SET rating_at = CAST(unixepoch('subsec') * 1000 AS INTEGER)
+WHERE user_rating IS NOT NULL;
 
 -- One row per game with local changes not yet accepted by Lorestep. `fields` is a bit set:
 -- 1 rating, 2 hidden, 4 playtime, 8 installed, 16 title. `updated_at` is epoch ms of the latest change, the
@@ -50,6 +58,8 @@ END;
 CREATE TRIGGER sync_rating AFTER UPDATE OF user_rating ON games
 WHEN NEW.user_rating IS NOT OLD.user_rating AND (SELECT applying FROM sync_state) = 0
 BEGIN
+    UPDATE games SET rating_at = MAX(CAST(unixepoch('subsec') * 1000 AS INTEGER),
+        COALESCE(OLD.rating_at, 0) + 1) WHERE id = NEW.id;
     INSERT INTO sync_changes (game_id, fields, updated_at)
     VALUES (NEW.id, 1, CAST(unixepoch('subsec') * 1000 AS INTEGER))
     ON CONFLICT (game_id) DO UPDATE SET fields = fields | excluded.fields,

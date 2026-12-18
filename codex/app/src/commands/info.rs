@@ -25,6 +25,9 @@ pub const INFO_CHANGED_EVENT: &str = "info://changed";
 pub const PRICES_CHANGED_EVENT: &str = "prices://changed";
 /// The pause after a failed fetch when Lorestep named none.
 const FAILURE_PAUSE: Duration = Duration::from_secs(60);
+/// The pause after a 404: Lorestep does not serve info or prices yet, which is not a failure to
+/// retry every minute.
+const NOT_AVAILABLE_PAUSE: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// What is being fetched, so one key is never asked twice at once and a failure pauses all
 /// fetches for a while (no retry loop: the next command after the pause tries again).
@@ -95,7 +98,11 @@ fn refresh<T: Send + 'static>(
                         }
                     }
                     Err(e) => {
-                        let pause = e.retry_after().unwrap_or(FAILURE_PAUSE);
+                        let pause = if e.is_not_found() {
+                            NOT_AVAILABLE_PAUSE
+                        } else {
+                            e.retry_after().unwrap_or(FAILURE_PAUSE)
+                        };
                         let fetches = app.state::<InfoFetches>();
                         *fetches
                             .paused_until

@@ -1,39 +1,49 @@
-//! Last write wins, per field, between a pulled Lorestep entry and the local row. Pure.
+//! Last write wins, per field and per field clock, between a pulled Lorestep entry and the local
+//! row. Pure.
 use crate::platform::Platform;
 use crate::sync::FIELD_RATING;
 
 /// The canonical Lorestep statuses (`CANONICAL_STATUSES`, src/constants/log/statuses.ts).
 pub const STATUSES: [&str; 5] = ["planned", "in_progress", "completed", "on_hold", "dropped"];
 
-/// One pulled game entry, for one of its store links. For `status` and `rating` the outer `None`
-/// means "leave the local value alone" (absent or not a value Codex can store); `Some(None)` is
-/// a clear.
+/// How far ahead of this machine's clock a remote clock may claim to be (5 min); a later one is
+/// pulled back to it, so a skewed or hostile clock cannot pin a field forever.
+pub const MAX_CLOCK_SKEW_MS: i64 = 5 * 60 * 1000;
+
+/// One pulled field: the value (`None` is a clear) and the epoch ms it was set on Lorestep.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Stamped<T> {
+    pub value: Option<T>,
+    pub at: i64,
+}
+
+/// One pulled game entry, for one of its store links. A field is `None` when the pull says
+/// nothing Codex can use about it (no clock for a clear, or a value Codex cannot store): the
+/// local value is left alone.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RemoteGame {
     pub platform: Platform,
     pub platform_id: String,
-    pub status: Option<Option<String>>,
-    pub rating: Option<Option<i64>>,
-    /// Epoch ms of the entry's last change on Lorestep.
-    pub at: i64,
+    pub status: Option<Stamped<String>>,
+    pub rating: Option<Stamped<i64>>,
 }
 
-/// The local row a pulled entry lands on, and its unsent changes.
+/// The local row a pulled entry lands on, with its field clocks (epoch ms, `None` never set).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LocalGame {
     pub rating: Option<i64>,
+    pub rating_at: Option<i64>,
     pub status: Option<String>,
+    pub status_at: Option<i64>,
     /// `FIELD_*` bits not yet accepted by Lorestep; 0 for none.
     pub dirty_fields: i64,
-    /// Epoch ms of the latest unsent change; meaningless when `dirty_fields` is 0.
-    pub dirty_at: i64,
 }
 
-/// What to write locally. `None` leaves a field as it is.
+/// What to write locally, each with the clock to store. `None` leaves a field as it is.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Merge {
-    pub rating: Option<Option<i64>>,
-    pub status: Option<Option<String>>,
+    pub rating: Option<Stamped<i64>>,
+    pub status: Option<Stamped<String>>,
     /// `FIELD_*` bits whose unsent local change lost to Lorestep's newer value.
     pub clear_fields: i64,
 }
@@ -45,125 +55,184 @@ impl Merge {
     }
 }
 
-/// Lorestep's rating wins unless a local rating change is unsent and at least as new; Codex never
-/// edits the status, so Lorestep's always wins.
+/// Each field takes Lorestep's value only when Lorestep's clock is newer than the local one; a
+/// tie keeps the local value. A local rating change that loses is dropped from the queue.
 pub fn merge(local: &LocalGame, remote: &RemoteGame) -> Merge {
     let mut out = Merge::default();
     if let Some(status) = &remote.status
-        && *status != local.status
+        && status.at > local.status_at.unwrap_or(0)
     {
         out.status = Some(status.clone());
     }
-    if let Some(rating) = remote.rating {
-        let dirty = local.dirty_fields & FIELD_RATING != 0;
-        if dirty && local.dirty_at >= remote.at {
-            return out;
-        }
-        if rating != local.rating {
-            out.rating = Some(rating);
-        }
-        if dirty {
+    if let Some(rating) = &remote.rating
+        && rating.at > local.rating_at.unwrap_or(0)
+    {
+        out.rating = Some(rating.clone());
+        if local.dirty_fields & FIELD_RATING != 0 {
             out.clear_fields |= FIELD_RATING;
         }
     }
     out
 }
 
-/// A pulled status as Codex stores it: `Some(None)` clears, an unknown id is ignored.
-pub fn status_value(status: Option<&str>) -> Option<Option<String>> {
-    match status {
-        None => Some(None),
-        Some(s) if STATUSES.contains(&s) => Some(Some(s.to_owned())),
-        Some(_) => None,
-    }
+/// A pulled field as Codex merges it. `at` is the field's own clock; `fallback` (the entry's
+/// `updatedAt`) stands in only for a value, never for a clear, so an entry that merely lacks the
+/// field never wipes it. Both clocks are capped at `now` + [`MAX_CLOCK_SKEW_MS`]. `None` when
+/// `valid` refuses the value or nothing says when a clear happened.
+pub fn stamp<T>(
+    value: Option<T>,
+    at: Option<i64>,
+    fallback: i64,
+    now: i64,
+    valid: impl Fn(&T) -> bool,
+) -> Option<Stamped<T>> {
+    let at = match (&value, at) {
+        (Some(v), _) if !valid(v) => return None,
+        (_, Some(at)) => at,
+        (Some(_), None) => fallback,
+        (None, None) => return None,
+    };
+    Some(Stamped {
+        value,
+        at: at.min(now.saturating_add(MAX_CLOCK_SKEW_MS)),
+    })
 }
 
-/// A pulled rating as Codex stores it: `Some(None)` clears, a value outside 1 to 10 is ignored.
-pub fn rating_value(rating: Option<i64>) -> Option<Option<i64>> {
-    match rating {
-        None => Some(None),
-        Some(r) if (1..=10).contains(&r) => Some(Some(r)),
-        Some(_) => None,
-    }
+/// True for a canonical status id.
+pub fn known_status(status: &str) -> bool {
+    STATUSES.contains(&status)
+}
+
+/// True for a rating Codex can store (1 to 10).
+pub fn known_rating(rating: &i64) -> bool {
+    (1..=10).contains(rating)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sync::FIELD_PLAY;
 
-    fn local(rating: Option<i64>, dirty_fields: i64, dirty_at: i64) -> LocalGame {
+    const NOW: i64 = 1_000_000;
+
+    fn local(rating: Option<i64>, rating_at: Option<i64>, dirty_fields: i64) -> LocalGame {
         LocalGame {
             rating,
+            rating_at,
             status: None,
+            status_at: None,
             dirty_fields,
-            dirty_at,
         }
     }
 
-    fn remote(rating: Option<i64>, status: Option<&str>, at: i64) -> RemoteGame {
+    fn remote(rating: Option<i64>, rating_at: Option<i64>, updated_at: i64) -> RemoteGame {
         RemoteGame {
             platform: Platform::Steam,
             platform_id: "620".to_owned(),
-            status: status_value(status),
-            rating: rating_value(rating),
-            at,
+            status: None,
+            rating: stamp(rating, rating_at, updated_at, NOW, known_rating),
         }
     }
 
     #[test]
     fn a_newer_remote_rating_wins_over_an_unsent_local_one() {
         let m = merge(
-            &local(Some(4), FIELD_RATING, 100),
-            &remote(Some(8), None, 200),
+            &local(Some(4), Some(100), FIELD_RATING),
+            &remote(Some(8), Some(200), 200),
         );
 
-        assert_eq!(m.rating, Some(Some(8)));
+        assert_eq!(
+            m.rating,
+            Some(Stamped {
+                value: Some(8),
+                at: 200
+            })
+        );
         assert_eq!(m.clear_fields, FIELD_RATING);
     }
 
     #[test]
-    fn a_newer_or_equal_unsent_local_rating_is_kept() {
+    fn a_stale_or_equal_remote_clock_loses() {
         for at in [100, 99] {
             let m = merge(
-                &local(Some(4), FIELD_RATING, 100),
-                &remote(Some(8), None, at),
+                &local(Some(4), Some(100), FIELD_RATING),
+                &remote(Some(8), Some(at), 900),
             );
 
-            assert_eq!(m.rating, None);
-            assert_eq!(m.clear_fields, 0);
+            assert!(m.is_empty(), "{at}");
         }
     }
 
     #[test]
-    fn a_synced_local_rating_takes_the_remote_value_and_clear() {
-        let changed = merge(&local(Some(4), 0, 0), &remote(Some(6), None, 1));
-        let cleared = merge(&local(Some(4), FIELD_PLAY, 500), &remote(None, None, 1));
-        let same = merge(&local(Some(6), 0, 0), &remote(Some(6), None, 1));
+    fn a_null_rating_without_a_clock_keeps_the_local_one() {
+        let m = merge(&local(Some(7), Some(50), 0), &remote(None, None, 900));
 
-        assert_eq!(changed.rating, Some(Some(6)));
-        assert_eq!(cleared.rating, Some(None));
-        assert_eq!(cleared.clear_fields, 0);
-        assert!(same.is_empty());
+        assert!(m.is_empty());
     }
 
     #[test]
-    fn the_remote_status_always_wins_and_unknown_ids_are_ignored() {
-        let set = merge(
-            &local(None, FIELD_RATING, 900),
-            &remote(None, Some("completed"), 1),
-        );
-        let unknown = remote(None, Some("watching"), 1);
+    fn a_clear_applies_only_with_a_newer_clock() {
+        let newer = merge(&local(Some(7), Some(50), 0), &remote(None, Some(60), 900));
+        let older = merge(&local(Some(7), Some(50), 0), &remote(None, Some(40), 900));
 
-        assert_eq!(set.status, Some(Some("completed".to_owned())));
-        assert_eq!(unknown.status, None);
-        assert_eq!(merge(&local(None, 0, 0), &unknown).status, None);
+        assert_eq!(
+            newer.rating,
+            Some(Stamped {
+                value: None,
+                at: 60
+            })
+        );
+        assert!(older.is_empty());
+    }
+
+    #[test]
+    fn a_future_clock_is_capped_at_five_minutes_ahead() {
+        let far = remote(Some(3), Some(i64::MAX), 0);
+
+        assert_eq!(far.rating.unwrap().at, NOW + MAX_CLOCK_SKEW_MS);
+        let m = merge(
+            &local(Some(4), Some(NOW + MAX_CLOCK_SKEW_MS), FIELD_RATING),
+            &remote(Some(3), Some(i64::MAX), 0),
+        );
+        assert!(m.is_empty());
+    }
+
+    #[test]
+    fn a_value_without_its_own_clock_uses_updated_at() {
+        assert_eq!(
+            remote(Some(6), None, 70).rating,
+            Some(Stamped {
+                value: Some(6),
+                at: 70
+            })
+        );
+    }
+
+    #[test]
+    fn statuses_follow_their_own_clock_and_unknown_ids_are_ignored() {
+        let mut r = remote(None, None, 0);
+        r.status = stamp(Some("completed".to_owned()), Some(30), 0, NOW, |s| {
+            known_status(s)
+        });
+        let mut l = local(None, None, 0);
+
+        assert_eq!(
+            merge(&l, &r).status.unwrap().value.as_deref(),
+            Some("completed")
+        );
+        l.status_at = Some(30);
+        assert!(merge(&l, &r).is_empty());
+        assert_eq!(
+            stamp(Some("watching".to_owned()), Some(1), 0, NOW, |s| {
+                known_status(s)
+            }),
+            None
+        );
     }
 
     #[test]
     fn out_of_range_remote_ratings_are_ignored() {
-        assert_eq!(rating_value(Some(0)), None);
-        assert_eq!(rating_value(Some(11)), None);
-        assert_eq!(rating_value(Some(10)), Some(Some(10)));
+        assert_eq!(stamp(Some(0), Some(1), 0, NOW, known_rating), None);
+        assert_eq!(stamp(Some(11), Some(1), 0, NOW, known_rating), None);
+        assert!(stamp(Some(10), Some(1), 0, NOW, known_rating).is_some());
     }
 }

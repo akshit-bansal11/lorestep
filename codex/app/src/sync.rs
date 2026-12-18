@@ -31,6 +31,8 @@ pub enum SyncState {
     Offline,
     Error,
     NeedsSignIn,
+    /// Lorestep refused the marks as invalid; pushing waits (6 h or a restart), pulling goes on.
+    WaitingForServer,
 }
 
 /// The `sync://status` payload. `message` is safe to show; it never holds a token.
@@ -182,16 +184,18 @@ fn run(
                 let state = match e {
                     SyncError::NeedsSignIn => SyncState::NeedsSignIn,
                     SyncError::Offline => SyncState::Offline,
+                    SyncError::WaitingForServer => SyncState::WaitingForServer,
                     _ => SyncState::Error,
                 };
-                if state != SyncState::NeedsSignIn {
+                if !matches!(state, SyncState::NeedsSignIn | SyncState::WaitingForServer) {
                     // Offline changes stay queued in the library; retry with a growing pause.
                     failures = failures.saturating_add(1);
                     let wait = e.retry_after().unwrap_or_else(|| backoff(failures));
                     not_before = now + with_jitter(wait, seed()).max(MIN_GAP);
                     scheduled = not_before;
                 } else {
-                    // Signing in sends `Now`; until then only the periodic run checks.
+                    // Signing in sends `Now`; until then only the periodic run checks. A paused push
+                    // is no failure to back off from: the pull already ran, the period goes on.
                     failures = 0;
                 }
                 SyncStatus {

@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use crate::platform::Platform;
-use crate::sync::merge::{RemoteGame, rating_value, status_value};
+use crate::sync::merge::{RemoteGame, known_rating, known_status, stamp};
 use crate::sync::timing::parse_iso_ms;
 
 /// `{ data }` on success, `{ error: { code, message } }` otherwise.
@@ -52,6 +52,10 @@ struct Entry {
     status: Option<String>,
     #[serde(default)]
     rating: Option<i64>,
+    #[serde(default)]
+    rating_at: Option<String>,
+    #[serde(default)]
+    status_at: Option<String>,
     updated_at: String,
 }
 
@@ -83,18 +87,32 @@ impl PullPage {
         self.changes.is_empty()
     }
 
-    /// Every live game entry, once per store link Codex knows. A deleted entry changes nothing
-    /// locally: the stores, not Lorestep, say which games the user owns.
-    pub fn games(&self) -> Vec<RemoteGame> {
+    /// Every live game entry, once per store link Codex knows, with each field's clock capped
+    /// against `now`. A deleted entry changes nothing locally: the stores, not Lorestep, say which
+    /// games the user owns. An entry with no local game (a trashed one included) is ignored by
+    /// `Library::apply_remote`, which never creates games.
+    pub fn games(&self, now: i64) -> Vec<RemoteGame> {
         let mut out = Vec::new();
         for change in &self.changes {
             let entry = &change.entry;
             if change.deleted || entry.kind != "game" {
                 continue;
             }
-            let Some(at) = parse_iso_ms(&entry.updated_at) else {
+            let Some(updated_at) = parse_iso_ms(&entry.updated_at) else {
                 continue;
             };
+            // An unreadable clock skips the entry, like an unreadable `updatedAt`.
+            let clock = |raw: &Option<String>| raw.as_deref().map(parse_iso_ms);
+            let (Some(rating_at), Some(status_at)) = (
+                clock(&entry.rating_at).map_or(Some(None), |c| c.map(Some)),
+                clock(&entry.status_at).map_or(Some(None), |c| c.map(Some)),
+            ) else {
+                continue;
+            };
+            let rating = stamp(entry.rating, rating_at, updated_at, now, known_rating);
+            let status = stamp(entry.status.clone(), status_at, updated_at, now, |s| {
+                known_status(s)
+            });
             for link in &change.links {
                 let Some(platform) = Platform::parse(&link.platform) else {
                     continue;
@@ -102,9 +120,8 @@ impl PullPage {
                 out.push(RemoteGame {
                     platform,
                     platform_id: link.platform_id.clone(),
-                    status: status_value(entry.status.as_deref()),
-                    rating: rating_value(entry.rating),
-                    at,
+                    status: status.clone(),
+                    rating: rating.clone(),
                 });
             }
         }
@@ -142,6 +159,10 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::sync::merge::{MAX_CLOCK_SKEW_MS, Stamped};
+
+    /// A minute after the fixtures' `updatedAt`.
+    const NOW: i64 = 1_797_589_290_123;
 
     fn bytes(v: &serde_json::Value) -> Vec<u8> {
         serde_json::to_vec(v).unwrap()
@@ -172,7 +193,7 @@ mod tests {
         }]}}));
 
         let page: PullPage = data(&body).unwrap();
-        let games = page.games();
+        let games = page.games(NOW);
 
         assert_eq!(page.cursor.as_deref(), Some("c1"));
         assert_eq!(games.len(), 2);
@@ -181,9 +202,14 @@ mod tests {
             RemoteGame {
                 platform: Platform::Steam,
                 platform_id: "620".to_owned(),
-                status: Some(Some("completed".to_owned())),
-                rating: Some(Some(8)),
-                at: 1_797_589_230_123,
+                status: Some(Stamped {
+                    value: Some("completed".to_owned()),
+                    at: 1_797_589_230_123,
+                }),
+                rating: Some(Stamped {
+                    value: Some(8),
+                    at: 1_797_589_230_123,
+                }),
             }
         );
         assert_eq!(games[1].platform, Platform::Gog);
@@ -203,7 +229,53 @@ mod tests {
         let page: PullPage = data(&body).unwrap();
 
         assert_eq!(page.len(), 3);
-        assert!(page.games().is_empty());
+        assert!(page.games(NOW).is_empty());
+    }
+
+    #[test]
+    fn a_null_rating_without_rating_at_leaves_the_field_alone() {
+        let link = json!([{"platform": "steam", "platformId": "620", "url": null}]);
+        let mut cleared = entry("game", json!(null), json!(null));
+        cleared["ratingAt"] = json!("2026-12-18T10:20:31.000Z");
+        let body = bytes(&json!({"data": {"cursor": "c3", "changes": [
+            {"entry": entry("game", json!(null), json!(null)), "deleted": false, "links": link},
+            {"entry": cleared, "deleted": false, "links": link}
+        ]}}));
+
+        let games = data::<PullPage>(&body).unwrap().games(NOW);
+
+        assert_eq!(
+            (games[0].rating.clone(), games[0].status.clone()),
+            (None, None)
+        );
+        assert_eq!(
+            games[1].rating,
+            Some(Stamped {
+                value: None,
+                at: 1_797_589_231_000
+            })
+        );
+    }
+
+    #[test]
+    fn a_future_clock_is_capped_and_a_bad_one_skips_the_entry() {
+        let link = json!([{"platform": "steam", "platformId": "620", "url": null}]);
+        let mut future = entry("game", json!(null), json!(9));
+        future["ratingAt"] = json!("2099-01-01T00:00:00.000Z");
+        let mut bad = entry("game", json!(null), json!(9));
+        bad["statusAt"] = json!("soon");
+        let body = bytes(&json!({"data": {"cursor": "c4", "changes": [
+            {"entry": future, "deleted": false, "links": link},
+            {"entry": bad, "deleted": false, "links": link}
+        ]}}));
+
+        let games = data::<PullPage>(&body).unwrap().games(NOW);
+
+        assert_eq!(games.len(), 1);
+        assert_eq!(
+            games[0].rating.as_ref().unwrap().at,
+            NOW + MAX_CLOCK_SKEW_MS
+        );
     }
 
     #[test]
