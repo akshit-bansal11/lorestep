@@ -26,6 +26,10 @@ pub struct OwnedGame {
     /// Same id the installed-game provider uses (Steam appid, GOG product id), so rows merge.
     pub platform_id: String,
     pub title: String,
+    /// Portrait cover, an `https://` URL.
+    pub cover_url: Option<String>,
+    /// Wide background, an `https://` URL.
+    pub hero_url: Option<String>,
 }
 
 /// A `games` row as the UI and `Provider::launch` see it.

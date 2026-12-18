@@ -9,11 +9,11 @@ use crate::error::CoreError;
 use crate::game::OwnedGame;
 use crate::platform::Platform;
 
-/// One row per owned release and title piece; `title` rows sort before `originalTitle` rows.
+/// One row per owned release and title or image piece; `title` rows sort before `originalTitle` rows.
 const OWNED: &str = "SELECT lr.releaseKey, t.type, gp.value FROM LibraryReleases lr
 JOIN GamePieces gp ON gp.releaseKey = lr.releaseKey
 JOIN GamePieceTypes t ON t.id = gp.gamePieceTypeId
-WHERE t.type IN ('title', 'originalTitle')
+WHERE t.type IN ('title', 'originalTitle', 'originalImages')
 ORDER BY lr.releaseKey, t.type = 'originalTitle'";
 
 /// `%ProgramData%\GOG.com\Galaxy\storage\galaxy-2.0.db`; `None` when `ProgramData` is not set.
@@ -62,8 +62,25 @@ fn parse_title(kind: &str, value: &str) -> Option<String> {
     (!title.is_empty()).then(|| title.to_owned())
 }
 
-/// Every owned Steam and GOG release in Galaxy's database at `db_path`, one per release key.
-/// A missing file returns an empty list; malformed keys and titles are skipped.
+/// A string field of `json` that is an `https://` URL; anything else is dropped so the UI only loads secure images.
+pub(crate) fn https_url(json: &Value, field: &str) -> Option<String> {
+    let url = json.get(field)?.as_str()?.trim();
+    (url.len() > "https://".len() && url.starts_with("https://")).then(|| url.to_owned())
+}
+
+/// `(cover, hero)` from an `originalImages` piece: `verticalCover` and `background`.
+fn parse_images(value: &str) -> (Option<String>, Option<String>) {
+    match serde_json::from_str::<Value>(value) {
+        Ok(json) => (
+            https_url(&json, "verticalCover"),
+            https_url(&json, "background"),
+        ),
+        Err(_) => (None, None),
+    }
+}
+
+/// Every owned Steam and GOG release in Galaxy's database at `db_path`, one per release key, with its art.
+/// A missing file returns an empty list; malformed keys and titles are skipped, malformed images are left out.
 pub fn read_owned(db_path: &Path) -> Result<Vec<OwnedGame>, CoreError> {
     if !db_path.is_file() {
         return Ok(Vec::new());
@@ -74,28 +91,32 @@ pub fn read_owned(db_path: &Path) -> Result<Vec<OwnedGame>, CoreError> {
     let conn = Connection::open_with_flags(read_only_uri(db_path), flags)?;
     let mut stmt = conn.prepare(OWNED)?;
     let mut rows = stmt.query([])?;
-    let mut owned = BTreeMap::new();
+    let mut owned: BTreeMap<String, OwnedGame> = BTreeMap::new();
     while let Some(row) = rows.next()? {
         let key: String = row.get(0)?;
-        if owned.contains_key(&key) {
-            continue;
-        }
         let kind: String = row.get(1)?;
         let value: String = row.get(2)?;
         let Some((platform, id)) = parse_release_key(&key) else {
             continue;
         };
-        let Some(title) = parse_title(&kind, &value) else {
-            continue;
-        };
-        let game = OwnedGame {
+        let id = id.to_owned();
+        let game = owned.entry(key).or_insert_with(|| OwnedGame {
             platform,
-            platform_id: id.to_owned(),
-            title,
-        };
-        owned.insert(key, game);
+            platform_id: id,
+            title: String::new(),
+            cover_url: None,
+            hero_url: None,
+        });
+        if kind == "originalImages" {
+            (game.cover_url, game.hero_url) = parse_images(&value);
+        } else if game.title.is_empty() {
+            game.title = parse_title(&kind, &value).unwrap_or_default();
+        }
     }
-    Ok(owned.into_values().collect())
+    Ok(owned
+        .into_values()
+        .filter(|g| !g.title.is_empty())
+        .collect())
 }
 
 /// Writes a Galaxy-shaped database at `path` holding only what `OWNED` reads.
@@ -107,7 +128,7 @@ pub(crate) fn write_test_db(path: &Path, pieces: &[(&str, &str, &str)]) {
         "CREATE TABLE LibraryReleases (id INTEGER PRIMARY KEY, userId INTEGER, releaseKey TEXT);
          CREATE TABLE GamePieceTypes (id INTEGER PRIMARY KEY, type TEXT);
          CREATE TABLE GamePieces (releaseKey TEXT, gamePieceTypeId INTEGER, userId INTEGER, value TEXT, languageId INTEGER);
-         INSERT INTO GamePieceTypes (id, type) VALUES (1, 'title'), (2, 'originalTitle'), (3, 'summary');",
+         INSERT INTO GamePieceTypes (id, type) VALUES (1, 'title'), (2, 'originalTitle'), (3, 'summary'), (4, 'originalImages');",
     )
     .unwrap();
     for (key, kind, value) in pieces {
@@ -135,7 +156,48 @@ mod tests {
             platform,
             platform_id: id.to_owned(),
             title: title.to_owned(),
+            cover_url: None,
+            hero_url: None,
         }
+    }
+
+    #[test]
+    fn original_images_give_https_cover_and_hero_only() {
+        let games = read(&[
+            ("gog_1", "title", r#"{"title":"Test Art"}"#),
+            (
+                "gog_1",
+                "originalImages",
+                r#"{"background":"https://images.example.test/bg.jpg","squareIcon":"https://images.example.test/sq.png","verticalCover":"https://images.example.test/cover.jpg"}"#,
+            ),
+            ("steam_2", "title", r#"{"title":"Test Insecure"}"#),
+            (
+                "steam_2",
+                "originalImages",
+                r#"{"background":"http://images.example.test/bg.jpg","verticalCover":"javascript:alert(1)"}"#,
+            ),
+            ("gog_3", "originalImages", "not json"),
+            ("gog_3", "title", r#"{"title":"Test Bad Images"}"#),
+            (
+                "gog_4",
+                "originalImages",
+                r#"{"verticalCover":"https://images.example.test/no-title.jpg"}"#,
+            ),
+        ]);
+
+        let art = OwnedGame {
+            cover_url: Some("https://images.example.test/cover.jpg".to_owned()),
+            hero_url: Some("https://images.example.test/bg.jpg".to_owned()),
+            ..owned(Platform::Gog, "1", "Test Art")
+        };
+        assert_eq!(
+            games,
+            [
+                art,
+                owned(Platform::Gog, "3", "Test Bad Images"),
+                owned(Platform::Steam, "2", "Test Insecure"),
+            ]
+        );
     }
 
     fn read(pieces: &[(&str, &str, &str)]) -> Vec<OwnedGame> {

@@ -32,9 +32,17 @@ WHERE title IS NOT excluded.title OR install_dir IS NOT excluded.install_dir OR 
    OR launch_args IS NOT excluded.launch_args OR work_dir IS NOT excluded.work_dir
    OR size_bytes IS NOT excluded.size_bytes";
 
-/// Adds an owned game as not installed; an existing row only gains a title when it has none.
-const UPSERT_OWNED: &str = "INSERT INTO games (platform, platform_id, title) VALUES (?1, ?2, ?3)
-ON CONFLICT (platform, platform_id) DO UPDATE SET title = excluded.title WHERE games.title = ''";
+/// Adds an owned game as not installed. An existing row only gains a title when it has none,
+/// takes each art URL the store gave (a missing one never clears it), and keeps its install data.
+const UPSERT_OWNED: &str = "INSERT INTO games (platform, platform_id, title, cover_url, hero_url)
+VALUES (?1, ?2, ?3, ?4, ?5)
+ON CONFLICT (platform, platform_id) DO UPDATE SET
+    title = CASE WHEN games.title = '' THEN excluded.title ELSE games.title END,
+    cover_url = COALESCE(excluded.cover_url, games.cover_url),
+    hero_url = COALESCE(excluded.hero_url, games.hero_url)
+WHERE games.title = ''
+   OR games.cover_url IS NOT COALESCE(excluded.cover_url, games.cover_url)
+   OR games.hero_url IS NOT COALESCE(excluded.hero_url, games.hero_url)";
 
 /// Marks every game of one platform that the scan did not find as not installed.
 const BLANK_MISSING: &str = "UPDATE games SET install_dir = NULL
@@ -259,7 +267,8 @@ impl Library {
     }
 
     /// Stores owned games: a new one becomes a not-installed row; an existing row keeps its install data,
-    /// and its title unless that is empty. Never deletes. Returns the number of rows inserted or retitled.
+    /// and its title unless that is empty; art URLs refresh when the store gives one and are never cleared.
+    /// Never deletes. Returns the number of rows inserted, retitled or given new art.
     pub fn upsert_owned(&self, games: &[OwnedGame]) -> Result<usize, CoreError> {
         let mut conn = lock(&self.conn);
         let tx = conn.transaction()?;
@@ -267,7 +276,13 @@ impl Library {
         {
             let mut upsert = tx.prepare(UPSERT_OWNED)?;
             for g in games {
-                changed += upsert.execute(params![g.platform.as_str(), g.platform_id, g.title])?;
+                changed += upsert.execute(params![
+                    g.platform.as_str(),
+                    g.platform_id,
+                    g.title,
+                    g.cover_url,
+                    g.hero_url,
+                ])?;
             }
         }
         tx.commit()?;
@@ -422,7 +437,45 @@ mod tests {
             platform: Platform::Steam,
             platform_id: platform_id.to_owned(),
             title: title.to_owned(),
+            cover_url: None,
+            hero_url: None,
         }
+    }
+
+    #[test]
+    fn owned_art_is_set_refreshed_and_never_cleared_and_keeps_install_data() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let with_art = |cover: &str| OwnedGame {
+            cover_url: Some(cover.to_owned()),
+            hero_url: Some("https://example.test/hero.jpg".to_owned()),
+            ..owned("1", "Test Other Name")
+        };
+
+        let first = lib
+            .upsert_owned(&[with_art("https://example.test/a.jpg")])
+            .unwrap();
+        let same = lib
+            .upsert_owned(&[with_art("https://example.test/a.jpg")])
+            .unwrap();
+        let refreshed = lib
+            .upsert_owned(&[with_art("https://example.test/b.jpg")])
+            .unwrap();
+        let without = lib.upsert_owned(&[owned("1", "Test Other Name")]).unwrap();
+
+        let game = by_pid(&lib, "1");
+        assert_eq!((first, same, refreshed, without), (1, 0, 1, 0));
+        assert_eq!(
+            game.cover_url.as_deref(),
+            Some("https://example.test/b.jpg")
+        );
+        assert_eq!(
+            game.hero_url.as_deref(),
+            Some("https://example.test/hero.jpg")
+        );
+        assert_eq!(game.title, "Test Game 1");
+        assert_eq!(game.install_dir.as_deref(), Some(r"D:\Games\Test Game 1"));
+        assert_eq!(game.size_bytes, Some(1024));
     }
 
     #[test]
