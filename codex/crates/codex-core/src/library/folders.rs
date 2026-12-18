@@ -1,5 +1,5 @@
 //! Folders and the folder checklist: reads and writes of `folders` and `folder_games`.
-use rusqlite::{Connection, ffi, params};
+use rusqlite::{Connection, OptionalExtension, ffi, params};
 
 use super::{Library, lock};
 use crate::error::{CoreError, UserError};
@@ -8,6 +8,15 @@ use crate::folder::{Folder, FoldersSnapshot, Membership, clean_name};
 /// A new folder goes last among its siblings (a NULL parent means top level).
 const INSERT_FOLDER: &str = "INSERT INTO folders (parent_id, name, position)
 VALUES (?1, ?2, (SELECT COALESCE(MAX(position), 0) + 1 FROM folders WHERE IFNULL(parent_id, 0) = IFNULL(?1, 0)))";
+
+/// True when ?2 is ?1 or inside ?1's subtree. `UNION` (not `UNION ALL`) makes it end even on a cyclic tree.
+const IN_SUBTREE: &str = "WITH RECURSIVE sub(id) AS (SELECT ?1 UNION SELECT f.id FROM folders f JOIN sub ON f.parent_id = sub.id)
+SELECT EXISTS (SELECT 1 FROM sub WHERE id = ?2)";
+
+/// Re-parents ?1 under ?2 (top level when NULL), last among its new siblings.
+const MOVE_FOLDER: &str = "UPDATE folders SET parent_id = ?2,
+position = (SELECT COALESCE(MAX(position), 0) + 1 FROM folders WHERE IFNULL(parent_id, 0) = IFNULL(?2, 0))
+WHERE id = ?1";
 
 /// Maps the sibling-name unique index failing to a message the user can act on; anything else stays a database error.
 fn map_unique(e: rusqlite::Error, name: &str) -> CoreError {
@@ -113,6 +122,62 @@ impl Library {
         if changed == 0 {
             return Err(UserError::FolderNotFound.into());
         }
+        Ok(())
+    }
+
+    /// Moves `id` under `parent_id` (top level when `None`), in one transaction. Every check runs before the
+    /// only write, so a rejected move changes nothing. Moving to the current parent is a no-op.
+    pub fn move_folder(&self, id: i64, parent_id: Option<i64>) -> Result<(), CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        let (current, name): (Option<i64>, String) = tx
+            .query_row(
+                "SELECT parent_id, name FROM folders WHERE id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
+            .ok_or(UserError::FolderNotFound)?;
+        if let Some(p) = parent_id {
+            if !folder_exists(&tx, p)? {
+                return Err(UserError::FolderNotFound.into());
+            }
+            let cycle: bool = tx.query_row(IN_SUBTREE, [id, p], |r| r.get(0))?;
+            if cycle {
+                return Err(UserError::Cycle.into());
+            }
+        }
+        if current == parent_id {
+            return Ok(());
+        }
+        tx.execute(MOVE_FOLDER, params![id, parent_id])
+            .map_err(|e| map_unique(e, &name))?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Ticks (`member` true) or unticks `game_id` in `folder_id`; both are idempotent.
+    pub fn set_folder_membership(
+        &self,
+        folder_id: i64,
+        game_id: i64,
+        member: bool,
+    ) -> Result<(), CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        if !folder_exists(&tx, folder_id)? {
+            return Err(UserError::FolderNotFound.into());
+        }
+        if !game_exists(&tx, game_id)? {
+            return Err(UserError::GameNotFound.into());
+        }
+        let sql = if member {
+            "INSERT OR IGNORE INTO folder_games (folder_id, game_id) VALUES (?1, ?2)"
+        } else {
+            "DELETE FROM folder_games WHERE folder_id = ?1 AND game_id = ?2"
+        };
+        tx.execute(sql, [folder_id, game_id])?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -352,5 +417,202 @@ mod tests {
         let plan = super::super::query_plan(&conn, INSERT_FOLDER, params![None::<i64>, "x"]);
 
         assert!(plan.iter().any(|d| d.contains("folders_sibling_name")));
+    }
+
+    fn tree(lib: &Library) -> Vec<(i64, Option<i64>, f64)> {
+        let mut t: Vec<_> = lib
+            .folders()
+            .unwrap()
+            .folders
+            .into_iter()
+            .map(|f| (f.id, f.parent_id, f.position))
+            .collect();
+        t.sort_by_key(|f| f.0);
+        t
+    }
+
+    #[test]
+    fn move_to_top_level_clears_the_parent() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        let child = lib.create_folder(Some(a), "X", None).unwrap();
+
+        lib.move_folder(child, None).unwrap();
+
+        assert_eq!(folder(&lib, child).parent_id, None);
+    }
+
+    #[test]
+    fn move_under_a_sibling_sets_the_parent() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        let b = top(&lib, "B");
+
+        lib.move_folder(b, Some(a)).unwrap();
+
+        assert_eq!(folder(&lib, b).parent_id, Some(a));
+    }
+
+    #[test]
+    fn move_keeps_sub_folders_and_their_ticks() {
+        let (lib, ids) = lib_with_games(1);
+        let a = top(&lib, "A");
+        let b = top(&lib, "B");
+        let child = lib.create_folder(Some(b), "X", Some(ids[0])).unwrap();
+
+        lib.move_folder(b, Some(a)).unwrap();
+
+        assert_eq!(folder(&lib, child).parent_id, Some(b));
+        assert_eq!(
+            lib.folders().unwrap().memberships,
+            vec![Membership {
+                folder_id: child,
+                game_id: ids[0]
+            }]
+        );
+    }
+
+    #[test]
+    fn move_into_itself_or_a_descendant_is_cycle_and_changes_nothing() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        let child = lib.create_folder(Some(a), "B", None).unwrap();
+        let grandchild = lib.create_folder(Some(child), "C", None).unwrap();
+        let before = tree(&lib);
+
+        let results = [
+            lib.move_folder(a, Some(a)),
+            lib.move_folder(a, Some(child)),
+            lib.move_folder(a, Some(grandchild)),
+        ];
+
+        assert!(results.into_iter().all(|r| is_user(r, &UserError::Cycle)));
+        assert_eq!(tree(&lib), before);
+    }
+
+    #[test]
+    fn move_to_the_same_parent_keeps_the_position() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        top(&lib, "B");
+
+        lib.move_folder(a, None).unwrap();
+
+        assert_eq!(folder(&lib, a).position, 1.0);
+    }
+
+    #[test]
+    fn move_onto_a_sibling_name_is_name_taken() {
+        let (lib, _) = lib_with_games(0);
+        top(&lib, "X");
+        let a = top(&lib, "A");
+        let x = lib.create_folder(Some(a), "x", None).unwrap();
+
+        let result = lib.move_folder(x, None);
+
+        assert!(is_user(result, &UserError::NameTaken("x".to_owned())));
+    }
+
+    #[test]
+    fn move_into_a_missing_folder_is_folder_not_found() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+
+        let missing_parent = lib.move_folder(a, Some(99));
+        let missing_folder = lib.move_folder(99, None);
+
+        assert!(is_user(missing_parent, &UserError::FolderNotFound));
+        assert!(is_user(missing_folder, &UserError::FolderNotFound));
+    }
+
+    #[test]
+    fn moved_folder_goes_last_under_its_new_parent() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        lib.create_folder(Some(a), "X", None).unwrap();
+        lib.create_folder(Some(a), "Y", None).unwrap();
+        let b = top(&lib, "B");
+
+        lib.move_folder(b, Some(a)).unwrap();
+
+        assert_eq!(folder(&lib, b).position, 3.0);
+    }
+
+    #[test]
+    fn existing_cycle_does_not_hang_the_check() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+        let b = top(&lib, "B");
+        lock(&lib.conn)
+            .execute_batch(&format!(
+                "UPDATE folders SET parent_id = {b} WHERE id = {a}; UPDATE folders SET parent_id = {a} WHERE id = {b};"
+            ))
+            .unwrap();
+
+        let result = lib.move_folder(a, Some(b));
+
+        assert!(is_user(result, &UserError::Cycle));
+    }
+
+    #[test]
+    fn subtree_query_uses_the_parent_index() {
+        let (lib, _) = lib_with_games(0);
+        let conn = lock(&lib.conn);
+
+        let plan = super::super::query_plan(&conn, IN_SUBTREE, [1, 2]);
+
+        assert!(plan.iter().any(|d| d.contains("folders_parent")));
+    }
+
+    #[test]
+    fn untick_by_game_uses_the_game_index() {
+        let (lib, _) = lib_with_games(0);
+        let conn = lock(&lib.conn);
+
+        let plan =
+            super::super::query_plan(&conn, "DELETE FROM folder_games WHERE game_id = ?1", [1]);
+
+        assert!(plan.iter().any(|d| d.contains("folder_games_game")));
+    }
+
+    #[test]
+    fn tick_twice_keeps_one_membership() {
+        let (lib, ids) = lib_with_games(1);
+        let a = top(&lib, "A");
+
+        lib.set_folder_membership(a, ids[0], true).unwrap();
+        lib.set_folder_membership(a, ids[0], true).unwrap();
+
+        assert_eq!(lib.folders().unwrap().memberships.len(), 1);
+    }
+
+    #[test]
+    fn untick_twice_leaves_no_membership() {
+        let (lib, ids) = lib_with_games(1);
+        let a = lib.create_folder(None, "A", Some(ids[0])).unwrap();
+
+        lib.set_folder_membership(a, ids[0], false).unwrap();
+        lib.set_folder_membership(a, ids[0], false).unwrap();
+
+        assert!(lib.folders().unwrap().memberships.is_empty());
+    }
+
+    #[test]
+    fn tick_in_a_missing_folder_is_folder_not_found() {
+        let (lib, ids) = lib_with_games(1);
+
+        let result = lib.set_folder_membership(99, ids[0], true);
+
+        assert!(is_user(result, &UserError::FolderNotFound));
+    }
+
+    #[test]
+    fn tick_a_missing_game_is_game_not_found() {
+        let (lib, _) = lib_with_games(0);
+        let a = top(&lib, "A");
+
+        let result = lib.set_folder_membership(a, 99, true);
+
+        assert!(is_user(result, &UserError::GameNotFound));
     }
 }

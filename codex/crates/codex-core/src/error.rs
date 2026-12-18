@@ -35,6 +35,8 @@ pub enum UserError {
     NameTaken(String),
     #[error("That folder no longer exists.")]
     FolderNotFound,
+    #[error("A folder cannot go inside itself or one of its own sub-folders.")]
+    Cycle,
 }
 
 impl UserError {
@@ -47,6 +49,7 @@ impl UserError {
             Self::NameInvalid => "name_invalid",
             Self::NameTaken(_) => "name_taken",
             Self::FolderNotFound => "folder_not_found",
+            Self::Cycle => "folder_cycle",
         }
     }
 }
