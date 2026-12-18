@@ -1,3 +1,6 @@
+import type { View } from "@/types/library";
+
+export const ALL_VIEW: View = { kind: "smart", id: "all" };
 export const LIBRARY_CHANGED_EVENT = "library://changed";
 export const STORES_EVENT = "library://stores";
 export const VIEW_SETTING_KEY = "view";

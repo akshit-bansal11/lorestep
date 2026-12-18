@@ -1,10 +1,10 @@
+import { ALL_VIEW } from "@/constants/library";
 import type { Folder } from "@/types/folders";
 import type { View } from "@/types/library";
 import { isViewId } from "./is-view-id";
 
 const FOLDER_PREFIX = "folder:";
 const FOLDER_VIEW_RE = /^folder:[1-9]\d{0,14}$/;
-const ALL_VIEW: View = { kind: "smart", id: "all" };
 
 export function encodeView(view: View): string {
   return view.kind === "smart" ? view.id : `${FOLDER_PREFIX}${view.id}`;

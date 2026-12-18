@@ -6,12 +6,14 @@ import SearchBox from "@/components/library/SearchBox";
 import Sidebar from "@/components/library/Sidebar";
 import ViewHeader from "@/components/library/ViewHeader";
 import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
+import { ALL_VIEW, VIEW_SETTING_KEY } from "@/constants/library";
 import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
 import { useLibrary } from "@/hooks/library/use-library";
-import { useSavedView } from "@/hooks/library/use-saved-view";
+import { useSavedSetting } from "@/hooks/library/use-saved-setting";
 import { emptyKind } from "@/lib/library/empty-kind";
 import { searchGames } from "@/lib/library/search-games";
 import { tileId } from "@/lib/library/tile-id";
+import { decodeView, encodeView } from "@/lib/library/view";
 import { viewCounts, viewGames } from "@/lib/library/view-games";
 import { viewLabel } from "@/lib/library/view-label";
 import type { Game } from "@/types/library";
@@ -21,7 +23,9 @@ const TEXT_FIELD = "input, textarea, select, [contenteditable]";
 
 export default function App() {
   const { state, retryScan, play } = useLibrary();
-  const [view, setView] = useSavedView();
+  const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
+  // Folder views are wired in step 18; until then they show the whole library.
+  const viewId = view.kind === "smart" ? view.id : "all";
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [tileLevel, setTileLevel] = useState(DEFAULT_TILE_LEVEL);
@@ -29,7 +33,7 @@ export default function App() {
 
   const ready = state.phase === "ready" ? state : null;
   const games = ready ? ready.games : NO_GAMES;
-  const inView = viewGames(games, view);
+  const inView = viewGames(games, viewId);
   const visible = searchGames(inView, query);
   const counts = viewCounts(games);
   const selectedGame = visible.find((game) => game.id === selectedId) ?? null;
@@ -69,14 +73,14 @@ export default function App() {
           />
         </header>
         <Sidebar
-          view={view}
+          view={viewId}
           counts={counts}
           stores={ready ? ready.stores : []}
-          onSelect={setView}
+          onSelect={(id) => setView({ kind: "smart", id })}
           onRetry={retryScan}
         />
         <main id="games" tabIndex={-1} className="main">
-          <ViewHeader title={viewLabel(view)} count={visible.length} total={inView.length} />
+          <ViewHeader title={viewLabel(viewId)} count={visible.length} total={inView.length} />
           {kind ? (
             <EmptyState
               kind={kind}

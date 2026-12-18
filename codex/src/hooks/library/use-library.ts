@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
-import { getLibrary, launchGame, onLibraryChanged, onStores, rescan } from "@/lib/ipc/library";
+import {
+  getLibrary,
+  launchGame,
+  onLibraryChanged,
+  onStores,
+  rescan,
+  setHidden,
+  setRating,
+} from "@/lib/ipc/library";
 import type { UseLibraryResult } from "@/types/library/hooks";
 import { initialState, libraryReducer } from "./library-reducer";
 
@@ -61,5 +69,29 @@ export function useLibrary(): UseLibraryResult {
       });
   }, []);
 
-  return { state, retryScan, play };
+  const rate = useCallback(
+    (id: number, rating: number | null) =>
+      setRating(id, rating).then(
+        (game) => {
+          dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const hide = useCallback(
+    (id: number, hidden: boolean) =>
+      setHidden(id, hidden).then(
+        (game) => {
+          dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  return { state, retryScan, play, setRating: rate, setHidden: hide };
 }
