@@ -1,5 +1,6 @@
 import { AUTH_COPY } from "@/constants/auth-copy";
 import type { AccountItemProps } from "@/types/auth/components";
+import SyncStatusLine from "./SyncStatusLine";
 
 export default function AccountItem({ email, offline, onSignOut }: AccountItemProps) {
   return (
@@ -14,6 +15,7 @@ export default function AccountItem({ email, offline, onSignOut }: AccountItemPr
           </span>
         )}
       </div>
+      <SyncStatusLine />
       <button type="button" className="button" onClick={onSignOut}>
         {AUTH_COPY.signOut}
       </button>
