@@ -102,6 +102,15 @@ describe("gameMenu", () => {
     expect(gameMenu(GAME, [], [], acts)).toHaveLength(custom.length - 2);
   });
 
+  it("never offers Install or Uninstall for a store without a hand-off", () => {
+    const acts = actions();
+    for (const spec of gameMenu({ ...GAME, platform: "ubisoft" }, [], [], acts)) {
+      if (spec.kind === "item") spec.run?.();
+    }
+    expect(acts.install).not.toHaveBeenCalled();
+    expect(acts.uninstall).not.toHaveBeenCalled();
+  });
+
   it("never offers Install or Uninstall for a hand-added game", () => {
     const acts = actions();
     for (const installDir of [null, "C:\\Games\\Mine"]) {

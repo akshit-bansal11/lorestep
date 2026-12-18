@@ -10,6 +10,7 @@ import {
   RATING_MENU,
 } from "@/constants/menu-copy";
 import { checklistRows } from "@/lib/folders/checklist-rows";
+import { isHandoffPlatform } from "@/lib/library/is-handoff-platform";
 import type { Folder, Membership } from "@/types/folders";
 import type { Game } from "@/types/library";
 import type { GameMenuActions, MenuSpec } from "@/types/shell/menu";
@@ -57,9 +58,9 @@ function customItems(game: Game, actions: GameMenuActions): MenuSpec[] {
   ];
 }
 
-// A store hands install and uninstall to its own client; a game you added has no store to ask.
+// Only stores with a hand-off get Install or Uninstall; the rest, and games you added, get none.
 function storeInstallItems(game: Game, actions: GameMenuActions): MenuSpec[] {
-  if (game.platform === "custom") return [];
+  if (!isHandoffPlatform(game.platform)) return [];
   return game.installDir === null
     ? [{ kind: "item", text: INSTALL_LABEL, run: () => actions.install(game.id) }]
     : [{ kind: "item", text: UNINSTALL_LABEL, run: () => actions.uninstall(game.id) }];

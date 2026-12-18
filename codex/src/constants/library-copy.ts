@@ -1,4 +1,4 @@
-import type { Platform } from "@/types/library";
+import type { HandoffPlatform } from "@/types/library";
 
 export const STARTING_LABEL = "Starting…";
 export const NOT_INSTALLED_LABEL = "Not installed";
@@ -40,7 +40,7 @@ export function uninstallTitle(title: string, store: string): string {
 }
 
 /** What happens after the user confirms, per store; Epic has no uninstall link. */
-export const UNINSTALL_BODY: Record<Platform, string> = {
+export const UNINSTALL_BODY: Record<HandoffPlatform, string> = {
   steam: "Steam will ask you to confirm.",
   epic: "Epic has no uninstall link, so Codex opens your Epic library. Uninstall it there from the game's menu.",
   gog: "Codex runs the game's own uninstaller, which will ask you to confirm.",

@@ -41,6 +41,7 @@ import { useShortcuts } from "@/hooks/library/use-shortcuts";
 import { useContextMenu } from "@/hooks/shell/use-context-menu";
 import { folderMenu } from "@/lib/folders/folder-menu";
 import { gameMenu } from "@/lib/library/game-menu";
+import { isHandoffPlatform } from "@/lib/library/is-handoff-platform";
 import { nextSort } from "@/lib/library/sort-by-column";
 import { tileId } from "@/lib/library/tile-id";
 import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
@@ -358,7 +359,7 @@ export default function App({ account }: AppProps) {
               <div className="pane-row">
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
-                {selectedGame.platform !== "custom" && (
+                {isHandoffPlatform(selectedGame.platform) && (
                   <InstallButton
                     game={selectedGame}
                     onInstall={install}
