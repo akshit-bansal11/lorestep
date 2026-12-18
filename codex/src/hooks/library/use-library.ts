@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
+import { addCustomGame, removeCustomGame, updateCustomGame } from "@/lib/ipc/custom";
 import {
   getLibrary,
   launchGame,
@@ -9,6 +10,7 @@ import {
   setHidden,
   setRating,
 } from "@/lib/ipc/library";
+import type { CustomFields } from "@/types/custom";
 import type { UseLibraryResult } from "@/types/library/hooks";
 import { initialState, libraryReducer } from "./library-reducer";
 
@@ -93,5 +95,50 @@ export function useLibrary(): UseLibraryResult {
     [],
   );
 
-  return { state, retryScan, play, setRating: rate, setHidden: hide };
+  const addCustom = useCallback(
+    (fields: CustomFields) =>
+      addCustomGame(fields).then(
+        (game) => {
+          dispatch({ type: "gameSaved", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const editCustom = useCallback(
+    (id: number, fields: CustomFields) =>
+      updateCustomGame(id, fields).then(
+        (game) => {
+          dispatch({ type: "gameSaved", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const removeCustom = useCallback(
+    (id: number) =>
+      removeCustomGame(id).then(
+        () => {
+          dispatch({ type: "gameRemoved", id });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  return {
+    state,
+    retryScan,
+    play,
+    setRating: rate,
+    setHidden: hide,
+    addCustom,
+    editCustom,
+    removeCustom,
+  };
 }

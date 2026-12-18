@@ -7,10 +7,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::types::Type;
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, ffi, params};
 
+use crate::custom;
 use crate::error::{CoreError, UserError};
 use crate::game::{FoundGame, Game, OwnedGame};
 use crate::platform::Platform;
 
+mod custom_games;
 mod folders;
 
 /// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
@@ -137,13 +139,16 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         let msg = format!("unknown platform {raw}");
         rusqlite::Error::FromSqlConversionFailure(1, Type::Text, msg.into())
     })?;
+    let exe: Option<String> = r.get(5)?;
     Ok(Game {
         id: r.get(0)?,
         platform,
         platform_id: r.get(2)?,
         title: r.get(3)?,
         install_dir: r.get(4)?,
-        exe: r.get(5)?,
+        is_installer: platform == Platform::Custom
+            && exe.as_deref().is_some_and(custom::is_installer),
+        exe,
         launch_args: r.get(6)?,
         work_dir: r.get(7)?,
         size_bytes: r.get(8)?,
@@ -238,6 +243,10 @@ impl Library {
 
     /// Stores one provider's successful scan. Returns true when any row was inserted, changed or marked not installed.
     pub fn apply_scan(&self, platform: Platform, found: &[FoundGame]) -> Result<bool, CoreError> {
+        // Hand-added games have no store to read: an empty "scan" must never blank their install_dir.
+        if platform == Platform::Custom {
+            return Ok(false);
+        }
         let mut conn = lock(&self.conn);
         let tx = conn.transaction()?;
         tx.execute_batch(

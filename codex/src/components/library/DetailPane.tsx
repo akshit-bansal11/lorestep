@@ -1,5 +1,5 @@
 import Icon from "@/components/common/Icon";
-import { PLATFORM_LABELS, PLAY_LABEL } from "@/constants/labels";
+import { PLATFORM_LABELS } from "@/constants/labels";
 import {
   CLOSE_DETAILS_LABEL,
   detailsLabel,
@@ -8,6 +8,7 @@ import {
   notInstalledReason,
   STARTING_LABEL,
 } from "@/constants/library-copy";
+import { playLabel } from "@/lib/library/play-label";
 import type { DetailPaneProps } from "@/types/library/components";
 import CoverImage from "./CoverImage";
 import PaneHero from "./PaneHero";
@@ -61,7 +62,7 @@ export default function DetailPane({
             }}
           >
             <Icon name="play" />
-            {starting ? STARTING_LABEL : PLAY_LABEL}
+            {starting ? STARTING_LABEL : playLabel(game)}
           </button>
           {!installed && <p className="pane-reason">{notInstalledReason(store)}</p>}
         </div>

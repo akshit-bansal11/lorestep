@@ -7,7 +7,8 @@ export type Platform =
   | "battlenet"
   | "xbox"
   | "amazon"
-  | "itch";
+  | "itch"
+  | "custom";
 export type ViewId = "all" | "installed" | "hidden" | Platform;
 export type View = { kind: "smart"; id: ViewId } | { kind: "folder"; id: number };
 
@@ -24,6 +25,8 @@ export interface Game {
   coverUrl: string | null;
   /** Wide hero/background art the store reported, if any. */
   heroUrl: string | null;
+  /** A hand-added `.msi`: Play reads "Run installer". */
+  isInstaller: boolean;
 }
 
 export interface StoreStatus {

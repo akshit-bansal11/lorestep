@@ -1,6 +1,7 @@
 //! Lorestep Codex core: store readers, launching and the library database live
 //! here, away from the window.
 
+pub mod custom;
 pub mod error;
 pub mod folder;
 pub mod game;
@@ -8,6 +9,7 @@ pub mod launch;
 pub mod library;
 pub mod owned;
 pub mod paths;
+pub mod pick;
 pub mod platform;
 pub mod provider;
 pub mod providers;

@@ -21,6 +21,11 @@
     "allow-delete-folder",
     "allow-set-folder-membership",
     "allow-set-rating",
-    "allow-set-hidden"
+    "allow-set-hidden",
+    "allow-pick-game-file",
+    "allow-add-custom-game",
+    "allow-get-custom-game",
+    "allow-update-custom-game",
+    "allow-remove-custom-game"
   ]
 }

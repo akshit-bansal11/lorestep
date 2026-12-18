@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import CustomGameActions from "@/components/custom/CustomGameActions";
+import CustomGameDialog from "@/components/custom/CustomGameDialog";
+import RemoveGameDialog from "@/components/custom/RemoveGameDialog";
 import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
@@ -27,6 +30,7 @@ import { SKIP_LINK_LABEL } from "@/constants/library-copy";
 import { FOLDER_TREE_SELECTOR, TEXT_FIELD_SELECTOR } from "@/constants/shell";
 import { useFolders } from "@/hooks/folders/use-folders";
 import { useBrowse } from "@/hooks/library/use-browse";
+import { useCustomGames } from "@/hooks/library/use-custom-games";
 import { useLibrary } from "@/hooks/library/use-library";
 import { useSavedSetting } from "@/hooks/library/use-saved-setting";
 import { useShortcuts } from "@/hooks/library/use-shortcuts";
@@ -50,7 +54,8 @@ function decodeLayout(raw: string): Layout | null {
 }
 
 export default function App() {
-  const { state, retryScan, play, setRating, setHidden } = useLibrary();
+  const { state, retryScan, play, setRating, setHidden, addCustom, editCustom, removeCustom } =
+    useLibrary();
   const folders = useFolders();
   const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
   const [layout, setLayout] = useSavedSetting<Layout>(
@@ -85,6 +90,18 @@ export default function App() {
     selectedId,
   });
   const { visible, selectedGame, activeFolder } = browse;
+  const customGames = useCustomGames({
+    games: ready ? ready.games : [],
+    addCustom,
+    editCustom,
+    removeCustom,
+    onError: setMenuError,
+    onAdded: () => selectView({ kind: "smart", id: "custom" }),
+    onRemoved: (id) => {
+      if (selectedId === id) setSelectedId(null);
+      folders.reload();
+    },
+  });
 
   useShortcuts({
     "layout-tiles": () => setLayout("tiles"),
@@ -132,6 +149,8 @@ export default function App() {
         reportMenu(folders.setMembership(folderId, gameId, member)),
       setRating: (id, rating) => reportMenu(setRating(id, rating)),
       setHidden: (id, hidden) => reportMenu(toggleHidden(id, hidden)),
+      edit: customGames.openEdit,
+      remove: customGames.openRemove,
     });
   });
 
@@ -231,6 +250,7 @@ export default function App() {
           onSelect={selectView}
           onToggle={toggleFolder}
           onNewFolder={() => setCreatingFolder(true)}
+          onAddGame={customGames.openAdd}
           onRetry={retryScan}
           onRetryFolders={folders.reload}
         />
@@ -308,6 +328,13 @@ export default function App() {
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
               </div>
+              {selectedGame.platform === "custom" && (
+                <CustomGameActions
+                  game={selectedGame}
+                  onEdit={customGames.openEdit}
+                  onRemove={customGames.openRemove}
+                />
+              )}
               <FolderChecklist
                 key={selectedGame.id}
                 game={selectedGame}
@@ -317,6 +344,22 @@ export default function App() {
                 onCreate={(name, gameId) => folders.create(null, name, gameId)}
               />
             </DetailPane>
+          )}
+          {customGames.dialog && (
+            <CustomGameDialog
+              key={customGames.dialog.id ?? "new"}
+              initial={customGames.dialog.initial}
+              onBrowse={customGames.browse}
+              onSubmit={customGames.submit}
+              onClose={customGames.closeDialog}
+            />
+          )}
+          {customGames.removing && (
+            <RemoveGameDialog
+              game={customGames.removing}
+              onConfirm={customGames.confirmRemove}
+              onClose={customGames.closeRemove}
+            />
           )}
         </div>
       </div>

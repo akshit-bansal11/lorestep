@@ -1,5 +1,6 @@
 import Icon from "@/components/common/Icon";
 import FolderTree from "@/components/folders/FolderTree";
+import { ADD_GAME_LABEL } from "@/constants/custom-copy";
 import { FOLDERS_HEADING, NEW_FOLDER } from "@/constants/folder-copy";
 import { PLATFORM_LABELS, RETRY_LABEL } from "@/constants/labels";
 import { APP_TITLE } from "@/constants/library-copy";
@@ -25,6 +26,7 @@ export default function NavRail({
   onSelect,
   onToggle,
   onNewFolder,
+  onAddGame,
   onRetry,
   onRetryFolders,
 }: NavRailProps) {
@@ -51,9 +53,20 @@ export default function NavRail({
         </ul>
       </section>
       <section className="nav-group">
-        <h2 id="nav-stores" className="nav-heading">
-          {STORES_HEADING}
-        </h2>
+        <div className="nav-heading-row">
+          <h2 id="nav-stores" className="nav-heading">
+            {STORES_HEADING}
+          </h2>
+          <button
+            type="button"
+            className="button button-icon"
+            aria-label={ADD_GAME_LABEL}
+            title={ADD_GAME_LABEL}
+            onClick={onAddGame}
+          >
+            <Icon name="plus" />
+          </button>
+        </div>
         <ul className="nav-list" aria-labelledby="nav-stores">
           {PLATFORMS.map((platform) => {
             const error = stores.find((store) => store.platform === platform)?.error ?? null;

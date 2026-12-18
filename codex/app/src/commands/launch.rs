@@ -1,4 +1,7 @@
 //! Starting a game by its row id; the page never sends a path or URI.
+use codex_core::custom::CustomProvider;
+use codex_core::platform::Platform;
+use codex_core::provider::Provider;
 use tauri::State;
 
 use crate::error::CommandError;
@@ -17,6 +20,11 @@ pub async fn launch_game(state: State<'_, AppState>, id: i64) -> Result<(), Comm
                 "not_installed",
                 format!("{} is not installed.", game.title),
             ));
+        }
+        // Hand-added games have no store reader; `providers` lists only the stores that scan.
+        if game.platform == Platform::Custom {
+            CustomProvider.launch(&game)?;
+            return Ok(());
         }
         let provider = providers
             .iter()

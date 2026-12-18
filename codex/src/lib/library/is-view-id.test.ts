@@ -15,6 +15,7 @@ describe("isViewId", () => {
     "xbox",
     "amazon",
     "itch",
+    "custom",
   ];
   it.each(accepted)("accepts %s", (value) => {
     expect(isViewId(value)).toBe(true);

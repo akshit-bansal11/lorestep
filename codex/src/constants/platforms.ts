@@ -11,6 +11,7 @@ export const PLATFORMS: readonly Platform[] = [
   "xbox",
   "amazon",
   "itch",
+  "custom",
 ];
 
 /** Stores the sidebar always lists; the rest appear once they have games. */

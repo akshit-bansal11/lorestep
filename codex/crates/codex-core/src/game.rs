@@ -56,4 +56,6 @@ pub struct Game {
     pub cover_url: Option<String>,
     /// Wide store background, an `https://` URL; `None` when no store gave one.
     pub hero_url: Option<String>,
+    /// A hand-added `.msi`: its Play button reads "Run installer".
+    pub is_installer: bool,
 }

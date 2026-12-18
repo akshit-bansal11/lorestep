@@ -13,6 +13,7 @@ const GAME: Game = {
   hidden: false,
   coverUrl: "https://g/cover.jpg",
   heroUrl: null,
+  isInstaller: false,
 };
 
 describe("heroSources", () => {

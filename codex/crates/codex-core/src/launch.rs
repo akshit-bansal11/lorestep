@@ -26,13 +26,13 @@ pub enum LaunchError {
 }
 
 /// Initialises COM on the current thread and uninitialises on drop (only if this guard succeeded).
-struct ComGuard {
+pub(crate) struct ComGuard {
     inited: bool,
 }
 
 impl ComGuard {
     /// Initialise COM (STA). A thread already in another mode is accepted without uninit.
-    fn new() -> Result<Self, windows::core::Error> {
+    pub(crate) fn new() -> Result<Self, windows::core::Error> {
         // SAFETY: plain FFI call with no pointers; paired with CoUninitialize in Drop only on success.
         let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
         if hr.is_ok() {

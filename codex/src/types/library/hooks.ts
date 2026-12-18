@@ -1,5 +1,6 @@
 import type { FoldersState } from "@/hooks/folders/folders-reducer";
 import type { LibraryState } from "@/hooks/library/library-reducer";
+import type { CustomFields } from "@/types/custom";
 import type { Folder, Membership } from "@/types/folders";
 import type { Game, View, ViewId } from "@/types/library";
 import type { SortState } from "@/types/library/browse";
@@ -11,6 +12,9 @@ export interface UseLibraryResult {
   play: (id: number) => void;
   setRating: (id: number, rating: number | null) => Promise<string | null>;
   setHidden: (id: number, hidden: boolean) => Promise<string | null>;
+  addCustom: (fields: CustomFields) => Promise<string | null>;
+  editCustom: (id: number, fields: CustomFields) => Promise<string | null>;
+  removeCustom: (id: number) => Promise<string | null>;
 }
 
 export interface GridSize {
