@@ -36,6 +36,7 @@ const MATCH = {
 describe("POST /api/v1/entries/duplicates", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    assertSameOrigin.mockReset();
     requireUser.mockResolvedValue({ userId: "u1", via: "session" });
     rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30 });
     findDuplicatesFor.mockResolvedValue([MATCH]);
