@@ -263,6 +263,6 @@ exports) modelled on the real formats; no real user library goes in the repo.
 ## Releasing Lorestep Codex
 
 - Set the repository variable `CODEX_OAUTH_CLIENT_ID` first: GitHub → Settings → Secrets and variables → Actions → Variables.
-- Bump the version in `codex/app/Cargo.toml` and `codex/package.json`.
+- Bump the version in `codex/Cargo.toml` (`[workspace.package]`) and `codex/package.json`.
 - Push tag `codex-vX.Y.Z` from `main`.
 - The installer is unsigned, so Windows SmartScreen warns: More info → Run anyway.

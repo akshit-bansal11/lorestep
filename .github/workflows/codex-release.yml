@@ -45,11 +45,11 @@ jobs:
       - name: Check the tag matches the Codex versions
         shell: bash
         run: |
-          cargo_version=$(grep '^version' codex/app/Cargo.toml | head -n 1 | sed -E 's/^version *= *"([^"]+)".*/\1/')
+          cargo_version=$(sed -n '/^\[workspace.package\]/,/^\[/p' codex/Cargo.toml | grep '^version' | head -n 1 | sed -E 's/^version *= *"([^"]+)".*/\1/')
           node_version=$(node -p "require('./codex/package.json').version")
           expected="${GITHUB_REF_NAME#codex-v}"
           if [ "$cargo_version" != "$expected" ] || [ "$node_version" != "$expected" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match codex/app/Cargo.toml ($cargo_version) and codex/package.json ($node_version)"
+            echo "::error::Tag $GITHUB_REF_NAME does not match codex/Cargo.toml [workspace.package] ($cargo_version) and codex/package.json ($node_version)"
             exit 1
           fi
 
