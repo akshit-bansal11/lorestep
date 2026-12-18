@@ -21,6 +21,7 @@ pub mod registry;
 pub mod requirements;
 pub mod scan;
 pub mod sessions;
+pub mod sync;
 pub mod vdf;
 pub mod watch;
 

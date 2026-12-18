@@ -13,13 +13,17 @@ use crate::platform::Platform;
 
 mod folders;
 mod sessions;
+mod sync;
 
 /// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
-const MIGRATIONS: [&str; 4] = [
+const MIGRATIONS: [&str; 6] = [
     include_str!("migrations/001-library.sql"),
     include_str!("migrations/002-folders.sql"),
     include_str!("migrations/003-art.sql"),
     include_str!("migrations/004-sessions.sql"),
+    // Version 5 belongs to a parallel branch; its include_str! replaces this entry at merge.
+    "-- reserved for 005",
+    include_str!("migrations/006-sync.sql"),
 ];
 const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
