@@ -22,6 +22,9 @@ pub const TIMEOUT: Duration = Duration::from_secs(5 * 60);
 const POLL: Duration = Duration::from_millis(100);
 const IO_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_REQUEST_HEAD: usize = 16 * 1024;
+/// The most one connection may take to send its request head, however slowly it trickles in, so
+/// one client cannot hold the single-threaded listener.
+const CONNECTION_DEADLINE: Duration = Duration::from_secs(10);
 const MAX_ERROR_CODE: usize = 64;
 
 /// What one request to the listener means.
@@ -145,11 +148,16 @@ fn answer(mut stream: TcpStream, state: &str) -> Option<Result<String, AuthError
 fn read_request_line(stream: &mut TcpStream) -> io::Result<String> {
     // An accepted socket inherits the listener's non-blocking mode on Windows.
     stream.set_nonblocking(false)?;
-    stream.set_read_timeout(Some(IO_TIMEOUT))?;
     stream.set_write_timeout(Some(IO_TIMEOUT))?;
+    let deadline = Instant::now() + CONNECTION_DEADLINE;
     let mut buffer = Vec::new();
     let mut chunk = [0_u8; 1024];
     while !buffer.windows(4).any(|w| w == b"\r\n\r\n") {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        stream.set_read_timeout(Some(left.min(IO_TIMEOUT)))?;
         let n = stream.read(&mut chunk)?;
         if n == 0 || buffer.len() + n > MAX_REQUEST_HEAD {
             return Err(io::ErrorKind::InvalidData.into());
