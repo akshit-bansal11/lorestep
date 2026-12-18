@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::error::CoreError;
 use crate::library::Library;
-use crate::owned::galaxy;
+use crate::owned::{epic_catalog, galaxy};
 use crate::platform::Platform;
 use crate::provider::Provider;
 
@@ -23,36 +23,43 @@ pub struct ScanOutcome {
 }
 
 /// Runs every provider; a provider's error is recorded in its `StoreStatus`, leaves that store's cached rows untouched,
-/// and never stops the others. Then adds every game GOG Galaxy says the user owns as a not-installed row.
-/// A game no store reports any more keeps its row and becomes not installed; rows are never deleted.
-/// Only a library database error returns `Err`.
+/// and never stops the others. Then adds every game GOG Galaxy and Epic's catalog cache say the user owns
+/// as a not-installed row. A game no store reports any more keeps its row and becomes not installed;
+/// rows are never deleted. Only a library database error returns `Err`.
 pub fn scan_all(
     providers: &[Box<dyn Provider>],
     library: &Library,
 ) -> Result<ScanOutcome, CoreError> {
-    scan_with_owned(providers, library, galaxy::default_db_path().as_deref())
+    scan_with_owned(
+        providers,
+        library,
+        galaxy::default_db_path().as_deref(),
+        epic_catalog::default_path().as_deref(),
+    )
 }
 
-/// Puts a failure to read owned games on GOG's status, unless GOG already has an error of its own.
-fn warn_owned(stores: &mut Vec<StoreStatus>, message: String) {
-    match stores.iter_mut().find(|s| s.platform == Platform::Gog) {
+/// Puts a failure to read owned games on `platform`'s status, unless it already has an error of its own.
+fn warn_owned(stores: &mut Vec<StoreStatus>, platform: Platform, message: String) {
+    match stores.iter_mut().find(|s| s.platform == platform) {
         Some(status) => {
             if status.error.is_none() {
                 status.error = Some(message);
             }
         }
         None => stores.push(StoreStatus {
-            platform: Platform::Gog,
+            platform,
             error: Some(message),
         }),
     }
 }
 
-/// `scan_all` with the Galaxy database at `galaxy_db`; `None` skips owned games.
+/// `scan_all` with the Galaxy database at `galaxy_db` and Epic's catalog cache at `epic_cache`;
+/// `None` skips that source of owned games.
 fn scan_with_owned(
     providers: &[Box<dyn Provider>],
     library: &Library,
     galaxy_db: Option<&Path>,
+    epic_cache: Option<&Path>,
 ) -> Result<ScanOutcome, CoreError> {
     let mut changed = false;
     let mut stores = Vec::with_capacity(providers.len());
@@ -72,7 +79,18 @@ fn scan_with_owned(
             Ok(owned) => changed |= library.upsert_owned(&owned)? > 0,
             Err(e) => warn_owned(
                 &mut stores,
+                Platform::Gog,
                 format!("Couldn't read the games you own from GOG Galaxy: {e}"),
+            ),
+        }
+    }
+    if let Some(path) = epic_cache {
+        match epic_catalog::read_owned(path) {
+            Ok(owned) => changed |= library.upsert_owned(&owned)? > 0,
+            Err(e) => warn_owned(
+                &mut stores,
+                Platform::Epic,
+                format!("Couldn't read the games you own on Epic: {e}"),
             ),
         }
     }
@@ -134,7 +152,7 @@ mod tests {
 
     /// Scans without Galaxy, so tests never read this machine's real library.
     fn scan(providers: &[Box<dyn Provider>], library: &Library) -> Result<ScanOutcome, CoreError> {
-        scan_with_owned(providers, library, None)
+        scan_with_owned(providers, library, None, None)
     }
 
     fn install_dirs(library: &Library) -> Vec<(String, Option<String>)> {
@@ -161,9 +179,21 @@ mod tests {
         );
         let library = Library::open_in_memory().unwrap();
 
-        scan_with_owned(&[fake(Platform::Steam, false, &["1"])], &library, Some(&db)).unwrap();
+        scan_with_owned(
+            &[fake(Platform::Steam, false, &["1"])],
+            &library,
+            Some(&db),
+            None,
+        )
+        .unwrap();
         let first = install_dirs(&library);
-        scan_with_owned(&[fake(Platform::Steam, false, &[])], &library, Some(&db)).unwrap();
+        scan_with_owned(
+            &[fake(Platform::Steam, false, &[])],
+            &library,
+            Some(&db),
+            None,
+        )
+        .unwrap();
         let after_uninstall = install_dirs(&library);
         let outcome = scan(&[fake(Platform::Steam, false, &[])], &library).unwrap();
 
@@ -188,10 +218,27 @@ mod tests {
             fake(Platform::Gog, false, &[]),
         ];
 
-        let outcome = scan_with_owned(&providers, &library, Some(&db)).unwrap();
+        let outcome = scan_with_owned(&providers, &library, Some(&db), None).unwrap();
 
         let gog_error = outcome.stores[1].error.clone().unwrap_or_default();
         assert!(gog_error.contains("GOG Galaxy"));
+        assert_eq!(outcome.stores[0].error, None);
+        assert_eq!(library.games().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn unreadable_epic_catalog_warns_on_epic_and_keeps_the_scan() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("catcache.bin");
+        std::fs::write(&cache, "not base64!").unwrap();
+        let library = Library::open_in_memory().unwrap();
+        let providers = [fake(Platform::Steam, false, &["1"])];
+
+        let outcome = scan_with_owned(&providers, &library, None, Some(&cache)).unwrap();
+
+        let epic = outcome.stores.iter().find(|s| s.platform == Platform::Epic);
+        let epic_error = epic.and_then(|s| s.error.clone()).unwrap_or_default();
+        assert!(epic_error.contains("Epic"));
         assert_eq!(outcome.stores[0].error, None);
         assert_eq!(library.games().unwrap().len(), 1);
     }

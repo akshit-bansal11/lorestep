@@ -80,6 +80,15 @@ fn valid_part(part: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
+/// The Epic platform id, `namespace:item:app`; `None` when a part is not `[A-Za-z0-9._-]+`.
+/// Installed and owned Epic games both build their id here, so their rows merge.
+pub(crate) fn platform_id(namespace: &str, item: &str, app: &str) -> Option<String> {
+    [namespace, item, app]
+        .into_iter()
+        .all(valid_part)
+        .then(|| format!("{namespace}:{item}:{app}"))
+}
+
 /// `None` means DLC, incomplete, not a game, or malformed.
 fn parse_item(json: &str) -> Option<FoundGame> {
     let item: Item = serde_json::from_str(json).ok()?;
@@ -91,22 +100,16 @@ fn parse_item(json: &str) -> Option<FoundGame> {
         .app_categories
         .iter()
         .any(|c| c.eq_ignore_ascii_case("games"));
-    let parts_ok = [
-        &item.catalog_namespace,
-        &item.catalog_item_id,
-        &item.app_name,
-    ]
-    .into_iter()
-    .all(|p| valid_part(p));
-    if is_dlc || item.is_incomplete || !is_game || !parts_ok || item.display_name.is_empty() {
+    if is_dlc || item.is_incomplete || !is_game || item.display_name.is_empty() {
         return None;
     }
     Some(FoundGame {
         platform: Platform::Epic,
-        platform_id: format!(
-            "{}:{}:{}",
-            item.catalog_namespace, item.catalog_item_id, item.app_name
-        ),
+        platform_id: platform_id(
+            &item.catalog_namespace,
+            &item.catalog_item_id,
+            &item.app_name,
+        )?,
         title: item.display_name,
         install_dir: PathBuf::from(item.install_location),
         exe: None,

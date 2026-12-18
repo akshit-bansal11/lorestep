@@ -14,6 +14,8 @@ pub enum CoreError {
     DbTooNew(i64),
     #[error("LOCALAPPDATA is not set")]
     NoDataDir,
+    #[error("{what} is not valid: {detail}")]
+    Parse { what: String, detail: String },
     #[error(transparent)]
     User(#[from] UserError),
 }

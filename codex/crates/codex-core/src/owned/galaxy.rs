@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::error::CoreError;
 use crate::game::OwnedGame;
+use crate::owned::https_url;
 use crate::platform::Platform;
 
 /// One row per owned release and title or image piece; `title` rows sort before `originalTitle` rows.
@@ -62,21 +63,13 @@ fn parse_title(kind: &str, value: &str) -> Option<String> {
     (!title.is_empty()).then(|| title.to_owned())
 }
 
-/// A string field of `json` that is an `https://` URL; anything else is dropped so the UI only loads secure images.
-pub(crate) fn https_url(json: &Value, field: &str) -> Option<String> {
-    let url = json.get(field)?.as_str()?.trim();
-    (url.len() > "https://".len() && url.starts_with("https://")).then(|| url.to_owned())
-}
-
-/// `(cover, hero)` from an `originalImages` piece: `verticalCover` and `background`.
+/// `(cover, hero)` from an `originalImages` piece: `verticalCover` and `background`, `https://` only.
 fn parse_images(value: &str) -> (Option<String>, Option<String>) {
-    match serde_json::from_str::<Value>(value) {
-        Ok(json) => (
-            https_url(&json, "verticalCover"),
-            https_url(&json, "background"),
-        ),
-        Err(_) => (None, None),
-    }
+    let Ok(json) = serde_json::from_str::<Value>(value) else {
+        return (None, None);
+    };
+    let url = |field: &str| json.get(field).and_then(Value::as_str).and_then(https_url);
+    (url("verticalCover"), url("background"))
 }
 
 /// Every owned Steam and GOG release in Galaxy's database at `db_path`, one per release key, with its art.
