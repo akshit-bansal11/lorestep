@@ -179,6 +179,12 @@ fn part_score(vs_min: f32, vs_rec: f32) -> f32 {
 Confidence: High (all parts matched, requirements parsed) shows the score; Medium (one part
 estimated) shows it marked; Low shows no score, only the requirements beside this PC's parts.
 
+**Shipped now: a verdict, not a score.** Until the licence and test set exist, Codex shows
+"Below minimum", "Meets minimum" or "Meets recommended", decided only by memory, video memory,
+storage and Windows figures (DirectX is listed, not yet probed), with every part listed. CPU and GPU models are shown side
+by side and never judged. No score code exists in the tree; the score and `bench.db` arrive only
+when the gate above is met.
+
 ## 7. Data model
 
 One SQLite file, `%LOCALAPPDATA%\Lorestep Codex\library.db`; covers in `covers\` beside it;

@@ -45,6 +45,7 @@ fn main() {
             commands::folders::set_folder_membership,
             commands::games::set_rating,
             commands::games::set_hidden,
+            commands::run_check::run_check,
         ])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

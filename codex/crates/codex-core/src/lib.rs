@@ -4,6 +4,7 @@
 pub mod error;
 pub mod folder;
 pub mod game;
+pub mod hardware;
 pub mod launch;
 pub mod library;
 pub mod owned;
@@ -12,6 +13,7 @@ pub mod platform;
 pub mod provider;
 pub mod providers;
 pub mod registry;
+pub mod requirements;
 pub mod scan;
 pub mod vdf;
 
