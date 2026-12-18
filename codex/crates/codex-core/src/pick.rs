@@ -10,10 +10,13 @@ use windows::Win32::UI::Shell::{
     FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_NOCHANGEDIR, FOS_PATHMUSTEXIST, FileOpenDialog,
     IFileOpenDialog, SIGDN_FILESYSPATH,
 };
-use windows::core::{HRESULT, PCWSTR, w};
+use windows::core::{HRESULT, w};
 
 use crate::error::CoreError;
 use crate::launch::ComGuard;
+
+/// The HRESULT `Show` returns when the user closes the picker: ERROR_CANCELLED in the Win32 facility.
+const CANCELLED: HRESULT = HRESULT::from_components(1, 7, ERROR_CANCELLED.0);
 
 /// What the dialog offers in its type list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,7 +53,7 @@ fn show(owner: Option<isize>, kind: PickKind) -> windows::core::Result<Option<Pa
         )?;
         dialog.SetFileTypes(&types)?;
         if let Err(e) = dialog.Show(owner.map(|h| HWND(h as *mut c_void))) {
-            return if e.code() == HRESULT::from_win32(ERROR_CANCELLED.0) {
+            return if e.code() == CANCELLED {
                 Ok(None)
             } else {
                 Err(e)

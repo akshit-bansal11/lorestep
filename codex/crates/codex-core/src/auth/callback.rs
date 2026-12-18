@@ -50,6 +50,7 @@ impl Listener {
     pub fn bind() -> Result<Self, AuthError> {
         let mut last = io::ErrorKind::AddrInUse;
         let socket = PORTS
+            .clone()
             .find_map(|port| {
                 TcpListener::bind((Ipv4Addr::LOCALHOST, port))
                     .map_err(|e| last = e.kind())
