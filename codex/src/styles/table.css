@@ -102,12 +102,8 @@
 }
 
 .sort-glyph {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
+  display: inline-flex;
+  color: var(--color-text-muted);
   opacity: 0;
 }
 

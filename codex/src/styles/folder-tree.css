@@ -75,6 +75,7 @@
 }
 
 .folder-chevron {
+  display: inline-flex;
   transition: transform var(--duration) var(--ease);
 }
 

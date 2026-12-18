@@ -1,4 +1,5 @@
 import type { CSSProperties, MouseEvent } from "react";
+import Icon from "@/components/common/Icon";
 import { folderRowId } from "@/lib/folders/folder-row-id";
 import type { FolderTreeItemProps } from "@/types/library/folder-tree";
 
@@ -42,17 +43,9 @@ export default function FolderTreeItem({
     >
       <span className="folder-disclosure" data-disclosure="" aria-hidden="true">
         {row.hasChildren ? (
-          <svg
-            className="folder-chevron"
-            data-open={row.open}
-            viewBox="0 0 16 16"
-            width="16"
-            height="16"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <span className="folder-chevron" data-open={row.open}>
+            <Icon name="chevron-right" />
+          </span>
         ) : null}
       </span>
       <span className="folder-name">{row.name}</span>
