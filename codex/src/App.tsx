@@ -6,6 +6,7 @@ import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
 import CommandBar from "@/components/library/CommandBar";
+import CoverActions from "@/components/library/CoverActions";
 import DetailPane from "@/components/library/DetailPane";
 import EmptyState from "@/components/library/EmptyState";
 import GameGrid from "@/components/library/GameGrid";
@@ -54,8 +55,18 @@ function decodeLayout(raw: string): Layout | null {
 }
 
 export default function App() {
-  const { state, retryScan, play, setRating, setHidden, addCustom, editCustom, removeCustom } =
-    useLibrary();
+  const {
+    state,
+    retryScan,
+    play,
+    setRating,
+    setHidden,
+    addCustom,
+    editCustom,
+    removeCustom,
+    changeCover,
+    clearCover,
+  } = useLibrary();
   const folders = useFolders();
   const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
   const [layout, setLayout] = useSavedSetting<Layout>(
@@ -151,6 +162,8 @@ export default function App() {
       setHidden: (id, hidden) => reportMenu(toggleHidden(id, hidden)),
       edit: customGames.openEdit,
       remove: customGames.openRemove,
+      changeCover: (id) => reportMenu(changeCover(id)),
+      resetCover: (id) => reportMenu(clearCover(id)),
     });
   });
 
@@ -328,6 +341,12 @@ export default function App() {
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
               </div>
+              <CoverActions
+                key={selectedGame.id}
+                game={selectedGame}
+                onChange={changeCover}
+                onReset={clearCover}
+              />
               {selectedGame.platform === "custom" && (
                 <CustomGameActions
                   game={selectedGame}

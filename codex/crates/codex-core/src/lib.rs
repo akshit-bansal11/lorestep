@@ -1,6 +1,7 @@
 //! Lorestep Codex core: store readers, launching and the library database live
 //! here, away from the window.
 
+pub mod cover;
 pub mod custom;
 pub mod error;
 pub mod folder;

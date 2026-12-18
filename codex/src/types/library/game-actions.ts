@@ -28,3 +28,9 @@ export interface HiddenGame {
   id: number;
   title: string;
 }
+
+export interface CoverActionsProps {
+  game: Game;
+  onChange: (id: number) => Promise<string | null>;
+  onReset: (id: number) => Promise<string | null>;
+}

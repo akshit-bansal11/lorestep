@@ -50,6 +50,8 @@ fn main() {
             commands::custom::get_custom_game,
             commands::custom::update_custom_game,
             commands::custom::remove_custom_game,
+            commands::custom::set_cover,
+            commands::custom::reset_cover,
         ])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

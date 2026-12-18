@@ -47,6 +47,12 @@ pub(crate) fn is_installer(exe: &str) -> bool {
     extension(Path::new(exe)).as_deref() == Some("msi")
 }
 
+/// Last change of the cover file in milliseconds since 1970; `None` when it cannot be read.
+pub(crate) fn cover_rev(path: &str) -> Option<u64> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    u64::try_from(modified.duration_since(UNIX_EPOCH).ok()?.as_millis()).ok()
+}
+
 /// A full path, an allowed type, and a file that exists now. Checked on add, edit and again at launch.
 pub fn check_target(path: &Path) -> Result<(), UserError> {
     if !path.is_absolute() {

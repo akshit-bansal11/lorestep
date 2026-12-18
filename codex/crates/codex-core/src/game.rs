@@ -56,6 +56,10 @@ pub struct Game {
     pub cover_url: Option<String>,
     /// Wide store background, an `https://` URL; `None` when no store gave one.
     pub hero_url: Option<String>,
+    /// The user's own cover, a file Codex copied into its covers folder; wins over every store cover.
+    pub custom_cover_path: Option<String>,
+    /// Modification time of that file in milliseconds, so the page reloads a replaced cover.
+    pub custom_cover_rev: Option<u64>,
     /// A hand-added `.msi`: its Play button reads "Run installer".
     pub is_installer: bool,
 }

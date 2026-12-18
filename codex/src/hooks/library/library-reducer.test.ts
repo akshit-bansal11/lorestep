@@ -20,6 +20,8 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     coverUrl: null,
     heroUrl: null,
     isInstaller: false,
+    customCoverPath: null,
+    customCoverRev: null,
     ...overrides,
   };
 }

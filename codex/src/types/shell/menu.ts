@@ -12,6 +12,8 @@ export interface GameMenuActions {
   setHidden: (id: number, hidden: boolean) => void;
   edit: (id: number) => void;
   remove: (id: number) => void;
+  changeCover: (id: number) => void;
+  resetCover: (id: number) => void;
 }
 
 export type MenuTarget = { kind: "game"; id: number } | { kind: "folder"; id: number };

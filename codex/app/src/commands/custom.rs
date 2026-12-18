@@ -1,8 +1,9 @@
-//! Games the user adds by hand. The page never sends a path it did not get from the native dialog
-//! here, and every path is checked again in `codex-core` before it is stored or launched.
+//! Games the user adds by hand, and covers for any game. The page never sends a cover path:
+//! the native dialog runs here and the chosen file never leaves Rust.
 use codex_core::custom::{self, CustomFields};
 use codex_core::game::Game;
 use codex_core::pick::{PickKind, pick_file};
+use codex_core::{cover, paths};
 use serde::Serialize;
 use tauri::{State, WebviewWindow};
 
@@ -74,12 +75,43 @@ pub async fn update_custom_game(
     .await?
 }
 
-/// Removes the library row; the game's file is never touched.
+/// Removes the library row and Codex's own copy of its cover; the game's file is never touched.
 #[tauri::command]
 pub async fn remove_custom_game(state: State<'_, AppState>, id: i64) -> Result<(), CommandError> {
     let library = state.library()?;
     tauri::async_runtime::spawn_blocking(move || {
-        library.remove_custom(id).map_err(CommandError::from)
+        if let Some(cover_path) = library.remove_custom(id)? {
+            cover::discard(&paths::covers_dir()?, &cover_path);
+        }
+        Ok(())
+    })
+    .await?
+}
+
+/// Asks for an image and makes it the game's cover; `None` when the user cancels.
+#[tauri::command]
+pub async fn set_cover(
+    window: WebviewWindow,
+    state: State<'_, AppState>,
+    id: i64,
+) -> Result<Option<Game>, CommandError> {
+    let library = state.library()?;
+    let owner = owner(&window);
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(src) = pick_file(owner, PickKind::Image)? else {
+            return Ok(None);
+        };
+        let game = cover::set(&library, id, &src, &paths::covers_dir()?)?;
+        Ok(Some(game))
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn reset_cover(state: State<'_, AppState>, id: i64) -> Result<Game, CommandError> {
+    let library = state.library()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        cover::reset(&library, id, &paths::covers_dir()?).map_err(CommandError::from)
     })
     .await?
 }

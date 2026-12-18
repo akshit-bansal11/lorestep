@@ -26,6 +26,8 @@
     "allow-add-custom-game",
     "allow-get-custom-game",
     "allow-update-custom-game",
-    "allow-remove-custom-game"
+    "allow-remove-custom-game",
+    "allow-set-cover",
+    "allow-reset-cover"
   ]
 }

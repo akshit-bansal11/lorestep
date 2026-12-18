@@ -73,12 +73,21 @@ impl Library {
     }
 
     /// Deletes the row only (its folder ticks go with it, `ON DELETE CASCADE`); the game's own file is
-    /// never touched.
-    pub fn remove_custom(&self, id: i64) -> Result<(), CoreError> {
+    /// never touched. Returns the path of the cover copy, for the caller to delete.
+    pub fn remove_custom(&self, id: i64) -> Result<Option<String>, CoreError> {
         let conn = lock(&self.conn);
-        custom_row(&conn, id)?;
+        let game = custom_row(&conn, id)?;
         conn.execute("DELETE FROM games WHERE id = ?1", [id])?;
-        Ok(())
+        Ok(game.custom_cover_path)
+    }
+
+    /// Stores (or with `None` clears) the path of the user's cover; works for any game.
+    pub fn set_custom_cover(&self, id: i64, path: Option<&str>) -> Result<Game, CoreError> {
+        self.update_game(
+            "UPDATE games SET custom_cover_path = ?2 WHERE id = ?1",
+            id,
+            path,
+        )
     }
 }
 
@@ -161,7 +170,7 @@ mod tests {
     }
 
     #[test]
-    fn edit_keeps_rating() {
+    fn edit_keeps_rating_and_cover() {
         let dir = tempfile::tempdir().unwrap();
         let lib = Library::open_in_memory().unwrap();
         let id = lib
@@ -169,6 +178,7 @@ mod tests {
             .unwrap()
             .id;
         lib.set_rating(id, Some(8)).unwrap();
+        lib.set_custom_cover(id, Some(r"C:\covers\1.png")).unwrap();
 
         let game = lib
             .update_custom(id, &fields(&exe(dir.path(), "b.bat"), "Renamed"))
@@ -176,6 +186,7 @@ mod tests {
 
         assert_eq!(game.title, "Renamed");
         assert_eq!(game.rating, Some(8));
+        assert_eq!(game.custom_cover_path.as_deref(), Some(r"C:\covers\1.png"));
         assert_eq!(lib.custom_fields(id).unwrap().title, "Renamed");
     }
 

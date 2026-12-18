@@ -15,6 +15,8 @@ const GAME: Game = {
   coverUrl: null,
   heroUrl: null,
   isInstaller: false,
+  customCoverPath: null,
+  customCoverRev: null,
 };
 
 function actions(): GameMenuActions {
@@ -25,6 +27,8 @@ function actions(): GameMenuActions {
     setHidden: vi.fn(),
     edit: vi.fn(),
     remove: vi.fn(),
+    changeCover: vi.fn(),
+    resetCover: vi.fn(),
   };
 }
 
@@ -81,6 +85,20 @@ describe("gameMenu", () => {
   it("names the primary item Run installer for an .msi", () => {
     const items = gameMenu({ ...GAME, platform: "custom", isInstaller: true }, [], [], actions());
     expect(items[0]).toMatchObject({ kind: "item", text: "Run installer" });
+  });
+
+  it("offers Change cover always and Reset cover only with a custom cover", () => {
+    const acts = actions();
+    const find = (game: Game, text: string) =>
+      gameMenu(game, [], [], acts).find((item) => item.kind === "item" && item.text === text);
+
+    const change = find(GAME, "Change cover…");
+    if (change?.kind === "item") change.run?.();
+    expect(acts.changeCover).toHaveBeenCalledWith(7);
+    expect(find(GAME, "Reset cover")).toMatchObject({ enabled: false });
+    expect(find({ ...GAME, customCoverPath: "C:/c/7.png" }, "Reset cover")).toMatchObject({
+      enabled: true,
+    });
   });
 
   it("offers Unhide for a hidden game", () => {

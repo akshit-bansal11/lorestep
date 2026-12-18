@@ -27,3 +27,8 @@ export const onLibraryChanged = (cb: (games: Game[]) => void): Promise<UnlistenF
 
 export const onStores = (cb: (stores: StoreStatus[]) => void): Promise<UnlistenFn> =>
   listen<StoreStatus[]>(STORES_EVENT, (e) => cb(e.payload));
+
+/** Opens the native image dialog and sets the chosen file as the cover; `null` when cancelled. */
+export const setCover = (id: number) => invoke<Game | null>("set_cover", { id });
+
+export const resetCover = (id: number) => invoke<Game>("reset_cover", { id });

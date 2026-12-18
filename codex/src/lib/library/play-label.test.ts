@@ -14,6 +14,8 @@ const GAME: Game = {
   coverUrl: null,
   heroUrl: null,
   isInstaller: true,
+  customCoverPath: null,
+  customCoverRev: null,
 };
 
 describe("playLabel", () => {

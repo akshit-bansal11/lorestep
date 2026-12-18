@@ -1,4 +1,5 @@
 import { HIDE_LABEL, UNHIDE_LABEL } from "@/constants/browse-copy";
+import { CHANGE_COVER_LABEL, RESET_COVER_LABEL } from "@/constants/cover-copy";
 import { EDIT_GAME_LABEL, REMOVE_GAME_LABEL } from "@/constants/custom-copy";
 import {
   ADD_TO_FOLDER,
@@ -77,6 +78,13 @@ export function gameMenu(
       items: folderItems(game, folders, memberships, actions),
     },
     { kind: "submenu", text: RATING_MENU, items: ratingItems(game, actions) },
+    { kind: "item", text: CHANGE_COVER_LABEL, run: () => actions.changeCover(game.id) },
+    {
+      kind: "item",
+      text: RESET_COVER_LABEL,
+      enabled: game.customCoverPath !== null,
+      run: () => actions.resetCover(game.id),
+    },
     { kind: "separator" },
     {
       kind: "item",

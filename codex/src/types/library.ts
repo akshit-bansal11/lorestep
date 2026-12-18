@@ -27,6 +27,10 @@ export interface Game {
   heroUrl: string | null;
   /** A hand-added `.msi`: Play reads "Run installer". */
   isInstaller: boolean;
+  /** The user's own cover, a file in Codex's covers folder; shown before any store cover. */
+  customCoverPath: string | null;
+  /** Change time of that file in milliseconds, to reload a replaced cover. */
+  customCoverRev: number | null;
 }
 
 export interface StoreStatus {

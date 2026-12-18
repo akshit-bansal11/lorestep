@@ -27,7 +27,7 @@ export default function DetailPane({
   const launchFailure = launch.status === "failed" && launch.id === game.id ? launch.message : "";
   return (
     <aside className="detail-pane" aria-label={detailsLabel(game.title)}>
-      <PaneHero key={game.id} game={game} />
+      <PaneHero key={`${game.id}-${game.customCoverRev}`} game={game} />
       <button
         type="button"
         className="button button-icon pane-close"
@@ -40,7 +40,7 @@ export default function DetailPane({
       <div className="pane-body">
         <div className="pane-identity">
           <span className="pane-cover">
-            <CoverImage key={game.id} game={game} />
+            <CoverImage key={`${game.id}-${game.customCoverRev}`} game={game} />
           </span>
           <h2 className="pane-title selectable">{game.title}</h2>
         </div>

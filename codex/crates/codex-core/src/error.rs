@@ -53,6 +53,10 @@ pub enum UserError {
     GameWorkDirInvalid,
     #[error("Only games you added yourself can be edited or removed.")]
     NotCustomGame,
+    #[error("A cover can be up to 20 MB.")]
+    CoverTooLarge,
+    #[error("Choose a PNG, JPG or WebP image.")]
+    CoverNotImage,
 }
 
 impl UserError {
@@ -72,6 +76,8 @@ impl UserError {
             Self::GameArgsInvalid => "game_args_invalid",
             Self::GameWorkDirInvalid => "game_work_dir_invalid",
             Self::NotCustomGame => "not_custom_game",
+            Self::CoverTooLarge => "cover_too_large",
+            Self::CoverNotImage => "cover_not_image",
         }
     }
 }

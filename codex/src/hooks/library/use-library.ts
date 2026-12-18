@@ -7,6 +7,8 @@ import {
   onLibraryChanged,
   onStores,
   rescan,
+  resetCover,
+  setCover,
   setHidden,
   setRating,
 } from "@/lib/ipc/library";
@@ -131,6 +133,30 @@ export function useLibrary(): UseLibraryResult {
     [],
   );
 
+  const changeCover = useCallback(
+    (id: number) =>
+      setCover(id).then(
+        (game) => {
+          if (game) dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const clearCover = useCallback(
+    (id: number) =>
+      resetCover(id).then(
+        (game) => {
+          dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
   return {
     state,
     retryScan,
@@ -140,5 +166,7 @@ export function useLibrary(): UseLibraryResult {
     addCustom,
     editCustom,
     removeCustom,
+    changeCover,
+    clearCover,
   };
 }

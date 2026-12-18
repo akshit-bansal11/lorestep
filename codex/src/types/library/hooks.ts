@@ -15,6 +15,8 @@ export interface UseLibraryResult {
   addCustom: (fields: CustomFields) => Promise<string | null>;
   editCustom: (id: number, fields: CustomFields) => Promise<string | null>;
   removeCustom: (id: number) => Promise<string | null>;
+  changeCover: (id: number) => Promise<string | null>;
+  clearCover: (id: number) => Promise<string | null>;
 }
 
 export interface GridSize {
