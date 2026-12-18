@@ -18,8 +18,11 @@ pub const FIELD_HIDDEN: i64 = 2;
 pub const FIELD_PLAY: i64 = 4;
 /// `sync_changes.fields` bit: the game was added, installed or uninstalled.
 pub const FIELD_INSTALLED: i64 = 8;
+/// `sync_changes.fields` bit: a hand-made game was renamed. Every mark carries the title.
+pub const FIELD_TITLE: i64 = 16;
 
-/// One game with changes Lorestep has not accepted yet, and its current values.
+/// One game with changes Lorestep has not accepted yet, and its current values. A removed
+/// hand-made game has `game_id` 0 and goes up as not installed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LocalChange {
     pub game_id: i64,

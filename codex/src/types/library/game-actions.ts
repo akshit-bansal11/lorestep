@@ -41,3 +41,9 @@ export interface UninstallDialogProps {
   onConfirm: (id: number) => Promise<string | null>;
   onClose: () => void;
 }
+
+export interface CoverActionsProps {
+  game: Game;
+  onChange: (id: number) => Promise<string | null>;
+  onReset: (id: number) => Promise<string | null>;
+}

@@ -21,6 +21,9 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     heroUrl: null,
     playMinutesTotal: 0,
     playMinutesToday: 0,
+    isInstaller: false,
+    customCoverPath: null,
+    customCoverRev: null,
     ...overrides,
   };
 }
@@ -59,6 +62,8 @@ describe("libraryReducer", () => {
   it.each<LibraryAction>([
     { type: "changed", games: [alpha] },
     { type: "gameUpdated", game: alpha },
+    { type: "gameSaved", game: alpha },
+    { type: "gameRemoved", id: 1 },
     { type: "stores", stores: [steamOk] },
     { type: "scanStarted" },
     { type: "scanFailed", message: "scan busy" },
@@ -86,6 +91,8 @@ describe("libraryReducer", () => {
     { type: "loadFailed", message: "err" },
     { type: "changed", games: [alpha] },
     { type: "gameUpdated", game: alpha },
+    { type: "gameSaved", game: alpha },
+    { type: "gameRemoved", id: 1 },
     { type: "stores", stores: [steamOk] },
     { type: "scanStarted" },
     { type: "scanFailed", message: "err" },
@@ -121,6 +128,33 @@ describe("libraryReducer", () => {
     const state = makeReady({ games: [alpha, zeta] });
 
     expect(libraryReducer(state, { type: "gameUpdated", game: unknown })).toBe(state);
+  });
+
+  it("adds a saved game and sorts it in on gameSaved", () => {
+    const state = makeReady({ games: [alpha, zeta] });
+    const middle = makeGame({ id: 3, title: "Mid Quest" });
+
+    const next = libraryReducer(state, { type: "gameSaved", game: middle });
+
+    expect(next).toEqual(makeReady({ games: [alpha, middle, zeta] }));
+  });
+
+  it("replaces and re-sorts an edited game on gameSaved", () => {
+    const state = makeReady({ games: [alpha, zeta] });
+    const renamed = makeGame({ id: 2, title: "Zzz Last" });
+
+    const next = libraryReducer(state, { type: "gameSaved", game: renamed });
+
+    expect(next).toEqual(makeReady({ games: [zeta, renamed] }));
+  });
+
+  it("drops the game on gameRemoved and ignores an unknown id", () => {
+    const state = makeReady({ games: [alpha, zeta] });
+
+    expect(libraryReducer(state, { type: "gameRemoved", id: 2 })).toEqual(
+      makeReady({ games: [zeta] }),
+    );
+    expect(libraryReducer(state, { type: "gameRemoved", id: 99 })).toEqual(state);
   });
 
   it("sets stores and clears scanning and scanError on stores", () => {

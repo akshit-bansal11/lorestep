@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CANCEL } from "@/constants/folder-copy";
 import { PLATFORM_LABELS } from "@/constants/labels";
 import { CONFIRM_UNINSTALL, UNINSTALL_BODY, uninstallTitle } from "@/constants/library-copy";
+import { isHandoffPlatform } from "@/lib/library/is-handoff-platform";
 import type { UninstallDialogProps } from "@/types/library/game-actions";
 
 export default function UninstallDialog({ game, onConfirm, onClose }: UninstallDialogProps) {
@@ -35,7 +36,7 @@ export default function UninstallDialog({ game, onConfirm, onClose }: UninstallD
       <h2 id="uninstall-dialog-title">
         {uninstallTitle(game.title, PLATFORM_LABELS[game.platform])}
       </h2>
-      <p>{UNINSTALL_BODY[game.platform]}</p>
+      {isHandoffPlatform(game.platform) && <p>{UNINSTALL_BODY[game.platform]}</p>}
       {error !== null && <p role="alert">{error}</p>}
       <div className="folder-dialog-actions">
         <button type="button" className="button" onClick={() => ref.current?.close()}>

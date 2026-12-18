@@ -17,3 +17,6 @@ export interface CoverPlaceholderProps {
 export interface PaneHeroProps {
   game: Game;
 }
+
+/** Turns the path of a cover file into a URL the page can load. */
+export type AssetUrl = (path: string, rev: number | null) => string;

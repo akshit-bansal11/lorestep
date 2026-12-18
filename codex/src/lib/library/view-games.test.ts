@@ -17,6 +17,9 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     heroUrl: null,
     playMinutesTotal: 0,
     playMinutesToday: 0,
+    isInstaller: false,
+    customCoverPath: null,
+    customCoverRev: null,
     ...overrides,
   };
 }
@@ -42,6 +45,7 @@ const ALL_VIEWS: readonly ViewId[] = [
   "xbox",
   "amazon",
   "itch",
+  "custom",
 ];
 
 describe("viewGames and viewCounts", () => {
@@ -102,6 +106,7 @@ describe("viewGames and viewCounts", () => {
       xbox: 0,
       amazon: 0,
       itch: 0,
+      custom: 0,
     });
   });
 
@@ -124,6 +129,7 @@ describe("viewGames and viewCounts", () => {
       xbox: 0,
       amazon: 0,
       itch: 0,
+      custom: 0,
     });
   });
 });

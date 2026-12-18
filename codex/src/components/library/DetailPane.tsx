@@ -1,5 +1,5 @@
 import Icon from "@/components/common/Icon";
-import { PLATFORM_LABELS, PLAY_LABEL } from "@/constants/labels";
+import { PLATFORM_LABELS } from "@/constants/labels";
 import {
   CLOSE_DETAILS_LABEL,
   detailsLabel,
@@ -9,6 +9,7 @@ import {
   STARTING_LABEL,
 } from "@/constants/library-copy";
 import { formatPlaytime } from "@/lib/library/format-playtime";
+import { playLabel } from "@/lib/library/play-label";
 import type { DetailPaneProps } from "@/types/library/components";
 import CoverImage from "./CoverImage";
 import PaneHero from "./PaneHero";
@@ -28,7 +29,7 @@ export default function DetailPane({
   const playtime = formatPlaytime(game.playMinutesTotal, game.playMinutesToday);
   return (
     <aside className="detail-pane" aria-label={detailsLabel(game.title)}>
-      <PaneHero key={game.id} game={game} />
+      <PaneHero key={`${game.id}-${game.customCoverRev}`} game={game} />
       <button
         type="button"
         className="button button-icon pane-close"
@@ -41,7 +42,7 @@ export default function DetailPane({
       <div className="pane-body">
         <div className="pane-identity">
           <span className="pane-cover">
-            <CoverImage key={game.id} game={game} />
+            <CoverImage key={`${game.id}-${game.customCoverRev}`} game={game} />
           </span>
           <h2 className="pane-title selectable">{game.title}</h2>
         </div>
@@ -64,7 +65,7 @@ export default function DetailPane({
             }}
           >
             <Icon name="play" />
-            {starting ? STARTING_LABEL : PLAY_LABEL}
+            {starting ? STARTING_LABEL : playLabel(game)}
           </button>
           {!installed && <p className="pane-reason">{notInstalledReason(store)}</p>}
         </div>

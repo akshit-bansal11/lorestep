@@ -107,13 +107,20 @@ fn push(library: &Library, auth: &Auth) -> Result<usize, SyncError> {
         let body = marks::push_body(&batch).map_err(|_| SyncError::BadAnswer)?;
         let outcome: PushOutcome = call(auth, Method::Post, &format!("{API_BASE}/push"), &body)?;
         let accepted = outcome.accepted();
-        let clears: Vec<(i64, i64)> = batch
+        let done: Vec<&marks::Outgoing> = batch
             .iter()
             .filter(|o| accepted.contains(&(o.mark.platform, o.mark.platform_id.as_str())))
-            .map(|o| o.clears)
             .collect();
-        library.clear_changes(&clears)?;
-        pushed += clears.len();
+        // Game id 0 is a removed hand-made game (`Library::pending_changes`).
+        let (removals, changes): (Vec<_>, Vec<_>) = done.iter().partition(|o| o.clears.0 == 0);
+        library.clear_changes(&changes.iter().map(|o| o.clears).collect::<Vec<_>>())?;
+        library.clear_removals(
+            &removals
+                .iter()
+                .map(|o| (o.mark.platform_id.as_str(), o.clears.1))
+                .collect::<Vec<_>>(),
+        )?;
+        pushed += done.len();
     }
     Ok(pushed)
 }

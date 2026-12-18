@@ -14,6 +14,7 @@ export interface NavRailProps {
   onSelect: (view: View) => void;
   onToggle: (id: number) => void;
   onNewFolder: () => void;
+  onAddGame: () => void;
   onRetry: () => void;
   onRetryFolders: () => void;
   /** The account row, pinned to the rail's foot. */

@@ -89,6 +89,13 @@ fn main() {
             commands::info::get_game_info,
             commands::info::get_game_prices,
             commands::info::open_price_page,
+            commands::custom::pick_game_file,
+            commands::custom::add_custom_game,
+            commands::custom::get_custom_game,
+            commands::custom::update_custom_game,
+            commands::custom::remove_custom_game,
+            commands::custom::set_cover,
+            commands::custom::reset_cover,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

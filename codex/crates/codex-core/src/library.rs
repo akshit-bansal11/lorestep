@@ -7,10 +7,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::types::Type;
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, ffi, params};
 
+use crate::custom;
 use crate::error::{CoreError, UserError};
 use crate::game::{FoundGame, Game, OwnedGame};
 use crate::platform::Platform;
 
+mod custom_games;
 mod folders;
 mod info;
 mod sessions;
@@ -22,20 +24,20 @@ const MIGRATIONS: [&str; 7] = [
     include_str!("migrations/002-folders.sql"),
     include_str!("migrations/003-art.sql"),
     include_str!("migrations/004-sessions.sql"),
-    // Version 5 belongs to a parallel branch; its include_str! replaces this entry at merge.
-    "-- reserved for 005",
+    include_str!("migrations/005-custom.sql"),
     include_str!("migrations/006-sync.sql"),
     include_str!("migrations/007-info.sql"),
 ];
 const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
-/// The last two columns are seconds played: in all (Codex's sessions, or Steam's own figure when
+/// The two columns before the last are seconds played: in all (Codex's sessions, or Steam's own figure when
 /// larger, since Steam also counts games Codex started), and since local midnight (a session across
 /// midnight counts only its part after).
 const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden, cover_url, hero_url,
 MAX(COALESCE(steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = games.id)),
 (SELECT COALESCE(SUM(MAX(0, ended_at - MAX(started_at, (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER))))), 0)
- FROM sessions WHERE game_id = games.id)
+ FROM sessions WHERE game_id = games.id),
+custom_cover_path
 FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
@@ -152,13 +154,17 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         let msg = format!("unknown platform {raw}");
         rusqlite::Error::FromSqlConversionFailure(1, Type::Text, msg.into())
     })?;
+    let exe: Option<String> = r.get(5)?;
+    let custom_cover_path: Option<String> = r.get(15)?;
     Ok(Game {
         id: r.get(0)?,
         platform,
         platform_id: r.get(2)?,
         title: r.get(3)?,
         install_dir: r.get(4)?,
-        exe: r.get(5)?,
+        is_installer: platform == Platform::Custom
+            && exe.as_deref().is_some_and(custom::is_installer),
+        exe,
         launch_args: r.get(6)?,
         work_dir: r.get(7)?,
         size_bytes: r.get(8)?,
@@ -168,6 +174,8 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         hero_url: r.get(12)?,
         play_minutes_total: r.get::<_, i64>(13)? / 60,
         play_minutes_today: r.get::<_, i64>(14)? / 60,
+        custom_cover_rev: custom_cover_path.as_deref().and_then(custom::cover_rev),
+        custom_cover_path,
     })
 }
 
@@ -255,6 +263,10 @@ impl Library {
 
     /// Stores one provider's successful scan. Returns true when any row was inserted, changed or marked not installed.
     pub fn apply_scan(&self, platform: Platform, found: &[FoundGame]) -> Result<bool, CoreError> {
+        // Hand-added games have no store to read: an empty "scan" must never blank their install_dir.
+        if platform == Platform::Custom {
+            return Ok(false);
+        }
         let mut conn = lock(&self.conn);
         let tx = conn.transaction()?;
         tx.execute_batch(

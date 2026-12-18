@@ -13,6 +13,7 @@ import "@/styles/folder-toolbar.css";
 import "@/styles/table.css";
 import "@/styles/command-bar.css";
 import "@/styles/game-actions.css";
+import "@/styles/custom-dialog.css";
 import "@/styles/sign-in.css";
 import AuthGate from "@/components/auth/AuthGate";
 import { installNativeShell } from "@/lib/shell/native-shell";

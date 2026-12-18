@@ -10,6 +10,7 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   xbox: "Xbox",
   amazon: "Amazon Games",
   itch: "itch.io",
+  custom: "Your games",
 };
 
 export const VIEW_LABELS: Record<"all" | "installed" | "hidden", string> = {

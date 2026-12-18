@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
+import { addCustomGame, removeCustomGame, updateCustomGame } from "@/lib/ipc/custom";
 import {
   getLibrary,
   installGame,
@@ -7,10 +8,13 @@ import {
   onLibraryChanged,
   onStores,
   rescan,
+  resetCover,
+  setCover,
   setHidden,
   setRating,
   uninstallGame,
 } from "@/lib/ipc/library";
+import type { CustomFields } from "@/types/custom";
 import type { UseLibraryResult } from "@/types/library/hooks";
 import { initialState, libraryReducer } from "./library-reducer";
 
@@ -97,14 +101,95 @@ export function useLibrary(): UseLibraryResult {
 
   // Resolves once the store's own client has the game; the watcher picks up what it does.
   const install = useCallback(
-    (id: number) => installGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    (id: number) =>
+      installGame(id).then(
+        () => null,
+        (error: unknown) => messageOf(error),
+      ),
     [],
   );
 
   const uninstall = useCallback(
-    (id: number) => uninstallGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    (id: number) =>
+      uninstallGame(id).then(
+        () => null,
+        (error: unknown) => messageOf(error),
+      ),
     [],
   );
 
-  return { state, retryScan, play, setRating: rate, setHidden: hide, install, uninstall };
+  const addCustom = useCallback(
+    (fields: CustomFields) =>
+      addCustomGame(fields).then(
+        (game) => {
+          dispatch({ type: "gameSaved", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const editCustom = useCallback(
+    (id: number, fields: CustomFields) =>
+      updateCustomGame(id, fields).then(
+        (game) => {
+          dispatch({ type: "gameSaved", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const removeCustom = useCallback(
+    (id: number) =>
+      removeCustomGame(id).then(
+        () => {
+          dispatch({ type: "gameRemoved", id });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const changeCover = useCallback(
+    (id: number) =>
+      setCover(id).then(
+        (game) => {
+          if (game) dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  const clearCover = useCallback(
+    (id: number) =>
+      resetCover(id).then(
+        (game) => {
+          dispatch({ type: "gameUpdated", game });
+          return null;
+        },
+        (error: unknown) => messageOf(error),
+      ),
+    [],
+  );
+
+  return {
+    state,
+    retryScan,
+    play,
+    setRating: rate,
+    setHidden: hide,
+    install,
+    uninstall,
+    addCustom,
+    editCustom,
+    removeCustom,
+    changeCover,
+    clearCover,
+  };
 }

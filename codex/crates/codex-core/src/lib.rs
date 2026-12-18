@@ -3,6 +3,8 @@
 
 pub mod auth;
 mod base64;
+pub mod cover;
+pub mod custom;
 pub mod error;
 pub mod folder;
 pub mod game;
@@ -13,6 +15,7 @@ pub mod library;
 pub mod net;
 pub mod owned;
 pub mod paths;
+pub mod pick;
 pub mod platform;
 pub mod playtime;
 pub mod process;

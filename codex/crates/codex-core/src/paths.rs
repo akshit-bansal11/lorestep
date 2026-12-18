@@ -14,3 +14,8 @@ pub fn data_dir() -> Result<PathBuf, CoreError> {
 pub fn library_db_path() -> Result<PathBuf, CoreError> {
     data_dir().map(|dir| dir.join("library.db"))
 }
+
+/// `%LOCALAPPDATA%\Lorestep Codex\covers`: the user's own cover images, one file per game.
+pub fn covers_dir() -> Result<PathBuf, CoreError> {
+    data_dir().map(|dir| dir.join("covers"))
+}

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import CustomGameActions from "@/components/custom/CustomGameActions";
+import CustomGameDialog from "@/components/custom/CustomGameDialog";
+import RemoveGameDialog from "@/components/custom/RemoveGameDialog";
 import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
 import AboutSection from "@/components/library/AboutSection";
 import AccountValue from "@/components/library/AccountValue";
 import CommandBar from "@/components/library/CommandBar";
+import CoverActions from "@/components/library/CoverActions";
 import DetailPane from "@/components/library/DetailPane";
 import EmptyState from "@/components/library/EmptyState";
 import GameGrid from "@/components/library/GameGrid";
@@ -33,12 +37,14 @@ import { SKIP_LINK_LABEL } from "@/constants/library-copy";
 import { FOLDER_TREE_SELECTOR, TEXT_FIELD_SELECTOR } from "@/constants/shell";
 import { useFolders } from "@/hooks/folders/use-folders";
 import { useBrowse } from "@/hooks/library/use-browse";
+import { useCustomGames } from "@/hooks/library/use-custom-games";
 import { useLibrary } from "@/hooks/library/use-library";
 import { useSavedSetting } from "@/hooks/library/use-saved-setting";
 import { useShortcuts } from "@/hooks/library/use-shortcuts";
 import { useContextMenu } from "@/hooks/shell/use-context-menu";
 import { folderMenu } from "@/lib/folders/folder-menu";
 import { gameMenu } from "@/lib/library/game-menu";
+import { isHandoffPlatform } from "@/lib/library/is-handoff-platform";
 import { nextSort } from "@/lib/library/sort-by-column";
 import { tileId } from "@/lib/library/tile-id";
 import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
@@ -57,7 +63,20 @@ function decodeLayout(raw: string): Layout | null {
 }
 
 export default function App({ account }: AppProps) {
-  const { state, retryScan, play, setRating, setHidden, install, uninstall } = useLibrary();
+  const {
+    state,
+    retryScan,
+    play,
+    setRating,
+    setHidden,
+    install,
+    uninstall,
+    addCustom,
+    editCustom,
+    removeCustom,
+    changeCover,
+    clearCover,
+  } = useLibrary();
   const folders = useFolders();
   const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
   const [layout, setLayout] = useSavedSetting<Layout>(
@@ -93,6 +112,18 @@ export default function App({ account }: AppProps) {
     selectedId,
   });
   const { visible, selectedGame, activeFolder } = browse;
+  const customGames = useCustomGames({
+    games: ready ? ready.games : [],
+    addCustom,
+    editCustom,
+    removeCustom,
+    onError: setMenuError,
+    onAdded: () => selectView({ kind: "smart", id: "custom" }),
+    onRemoved: (id) => {
+      if (selectedId === id) setSelectedId(null);
+      folders.reload();
+    },
+  });
 
   useShortcuts({
     "layout-tiles": () => setLayout("tiles"),
@@ -142,6 +173,10 @@ export default function App({ account }: AppProps) {
         reportMenu(folders.setMembership(folderId, gameId, member)),
       setRating: (id, rating) => reportMenu(setRating(id, rating)),
       setHidden: (id, hidden) => reportMenu(toggleHidden(id, hidden)),
+      edit: customGames.openEdit,
+      remove: customGames.openRemove,
+      changeCover: (id) => reportMenu(changeCover(id)),
+      resetCover: (id) => reportMenu(clearCover(id)),
     });
   });
 
@@ -241,6 +276,7 @@ export default function App({ account }: AppProps) {
           onSelect={selectView}
           onToggle={toggleFolder}
           onNewFolder={() => setCreatingFolder(true)}
+          onAddGame={customGames.openAdd}
           onRetry={retryScan}
           onRetryFolders={folders.reload}
           account={
@@ -331,12 +367,27 @@ export default function App({ account }: AppProps) {
               <div className="pane-row">
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
-                <InstallButton
-                  game={selectedGame}
-                  onInstall={install}
-                  onUninstall={setUninstalling}
-                />
+                {isHandoffPlatform(selectedGame.platform) && (
+                  <InstallButton
+                    game={selectedGame}
+                    onInstall={install}
+                    onUninstall={setUninstalling}
+                  />
+                )}
               </div>
+              <CoverActions
+                key={selectedGame.id}
+                game={selectedGame}
+                onChange={changeCover}
+                onReset={clearCover}
+              />
+              {selectedGame.platform === "custom" && (
+                <CustomGameActions
+                  game={selectedGame}
+                  onEdit={customGames.openEdit}
+                  onRemove={customGames.openRemove}
+                />
+              )}
               <FolderChecklist
                 key={selectedGame.id}
                 game={selectedGame}
@@ -349,6 +400,22 @@ export default function App({ account }: AppProps) {
               <PriceSection key={selectedGame.id} game={selectedGame} />
               <RunCheckSection key={selectedGame.id} game={selectedGame} />
             </DetailPane>
+          )}
+          {customGames.dialog && (
+            <CustomGameDialog
+              key={customGames.dialog.id ?? "new"}
+              initial={customGames.dialog.initial}
+              onBrowse={customGames.browse}
+              onSubmit={customGames.submit}
+              onClose={customGames.closeDialog}
+            />
+          )}
+          {customGames.removing && (
+            <RemoveGameDialog
+              game={customGames.removing}
+              onConfirm={customGames.confirmRemove}
+              onClose={customGames.closeRemove}
+            />
           )}
         </div>
       </div>

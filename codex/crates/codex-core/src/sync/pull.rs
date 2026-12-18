@@ -166,7 +166,7 @@ mod tests {
             "deleted": false,
             "links": [
                 {"platform": "steam", "platformId": "620", "url": null},
-                {"platform": "custom", "platformId": "x", "url": null},
+                {"platform": "netflix", "platformId": "x", "url": null},
                 {"platform": "gog", "platformId": "123", "url": null}
             ]
         }]}}));

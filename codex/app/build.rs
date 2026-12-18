@@ -24,6 +24,13 @@ fn main() {
         "get_game_info",
         "get_game_prices",
         "open_price_page",
+        "pick_game_file",
+        "add_custom_game",
+        "get_custom_game",
+        "update_custom_game",
+        "remove_custom_game",
+        "set_cover",
+        "reset_cover",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));

@@ -32,6 +32,13 @@
     "allow-sync-status",
     "allow-get-game-info",
     "allow-get-game-prices",
-    "allow-open-price-page"
+    "allow-open-price-page",
+    "allow-pick-game-file",
+    "allow-add-custom-game",
+    "allow-get-custom-game",
+    "allow-update-custom-game",
+    "allow-remove-custom-game",
+    "allow-set-cover",
+    "allow-reset-cover"
   ]
 }

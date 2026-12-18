@@ -60,4 +60,10 @@ pub struct Game {
     pub play_minutes_total: i64,
     /// Minutes played since local midnight.
     pub play_minutes_today: i64,
+    /// The user's own cover, a file Codex copied into its covers folder; wins over every store cover.
+    pub custom_cover_path: Option<String>,
+    /// Modification time of that file in milliseconds, so the page reloads a replaced cover.
+    pub custom_cover_rev: Option<u64>,
+    /// A hand-added `.msi`: its Play button reads "Run installer".
+    pub is_installer: bool,
 }

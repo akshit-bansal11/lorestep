@@ -44,6 +44,7 @@ export function viewCounts(games: readonly Game[]): Record<ViewId, number> {
     xbox: 0,
     amazon: 0,
     itch: 0,
+    custom: 0,
   };
   for (const game of games) {
     if (game.hidden) {

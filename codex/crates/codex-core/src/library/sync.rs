@@ -14,13 +14,15 @@ const LOCAL_FOR_REMOTE: &str =
 FROM games g LEFT JOIN sync_changes c ON c.game_id = g.id
 WHERE g.platform = ?1 AND g.platform_id = ?2";
 
-/// Changed games, oldest change first, with what a mark needs. Playtime is the same figure the
-/// library shows (`GAME_COLUMNS`).
+/// Changed games and removed hand-made games, oldest change first, with what a mark needs.
+/// Playtime is the same figure the library shows (`GAME_COLUMNS`).
 const PENDING: &str = "SELECT c.game_id, g.platform, g.platform_id, g.title, c.fields, c.updated_at,
 g.user_rating, g.install_dir IS NOT NULL,
 MAX(COALESCE(g.steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = g.id)) / 60
 FROM sync_changes c JOIN games g ON g.id = c.game_id
-ORDER BY c.updated_at, c.game_id LIMIT ?1";
+UNION ALL
+SELECT 0, 'custom', platform_id, title, 8, removed_at, NULL, 0, 0 FROM sync_removals
+ORDER BY 6, 1 LIMIT ?1";
 
 /// `None` for a row whose platform this build does not know; it stays queued.
 fn row_to_change(r: &Row<'_>) -> rusqlite::Result<Option<LocalChange>> {
@@ -65,6 +67,22 @@ impl Library {
                 tx.prepare("DELETE FROM sync_changes WHERE game_id = ?1 AND updated_at = ?2")?;
             for (game_id, at) in accepted {
                 delete.execute(params![game_id, at])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Forgets the removals Lorestep accepted, as `(platform_id, removed_at)` pairs from the
+    /// marks sent. A game removed again since stays queued.
+    pub fn clear_removals(&self, accepted: &[(&str, i64)]) -> Result<(), CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        {
+            let mut delete =
+                tx.prepare("DELETE FROM sync_removals WHERE platform_id = ?1 AND removed_at = ?2")?;
+            for (platform_id, at) in accepted {
+                delete.execute(params![platform_id, at])?;
             }
         }
         tx.commit()?;
@@ -178,8 +196,9 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
+    use crate::custom::CustomFields;
     use crate::game::{FoundGame, OwnedGame};
-    use crate::sync::{FIELD_HIDDEN, FIELD_INSTALLED, FIELD_PLAY, FIELD_RATING};
+    use crate::sync::{FIELD_HIDDEN, FIELD_INSTALLED, FIELD_PLAY, FIELD_RATING, FIELD_TITLE};
 
     fn found(platform_id: &str) -> FoundGame {
         FoundGame {
@@ -321,6 +340,48 @@ mod tests {
         assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(3));
         assert_eq!(left[0].fields, FIELD_PLAY);
         assert_eq!(lib.sync_state().unwrap().cursor, None);
+    }
+
+    #[test]
+    fn custom_games_sync_add_rename_and_removal_but_not_covers() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("fixture.exe");
+        std::fs::write(&exe, b"x").unwrap();
+        let fields = |title: &str| CustomFields {
+            title: title.to_owned(),
+            path: exe.to_string_lossy().into_owned(),
+            args: String::new(),
+            work_dir: String::new(),
+        };
+        let lib = Library::open_in_memory().unwrap();
+        let game = lib.add_custom(&fields("Fixture Custom")).unwrap();
+        let added = lib.pending_changes(10).unwrap().remove(0);
+        lib.clear_changes(&[(game.id, added.updated_at)]).unwrap();
+
+        lib.set_custom_cover(game.id, Some(r"C:\Fixture\cover.png"))
+            .unwrap();
+        let after_cover = lib.pending_changes(10).unwrap();
+        lib.update_custom(game.id, &fields("Fixture Renamed"))
+            .unwrap();
+        let renamed = lib.pending_changes(10).unwrap().remove(0);
+        lib.remove_custom(game.id).unwrap();
+        let removed = lib.pending_changes(10).unwrap();
+        lib.clear_removals(&[(game.platform_id.as_str(), removed[0].updated_at)])
+            .unwrap();
+
+        assert_eq!(added.platform, Platform::Custom);
+        assert_eq!(added.platform_id, game.platform_id);
+        assert!(after_cover.is_empty());
+        assert_eq!(
+            (renamed.fields, renamed.title.as_str()),
+            (FIELD_TITLE, "Fixture Renamed")
+        );
+        assert_eq!(removed.len(), 1);
+        assert_eq!(
+            (removed[0].game_id, removed[0].fields, removed[0].installed),
+            (0, FIELD_INSTALLED, false)
+        );
+        assert!(lib.pending_changes(10).unwrap().is_empty());
     }
 
     #[test]

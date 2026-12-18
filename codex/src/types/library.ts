@@ -7,7 +7,11 @@ export type Platform =
   | "battlenet"
   | "xbox"
   | "amazon"
-  | "itch";
+  | "itch"
+  | "custom";
+
+/** Stores whose own client Codex can ask to install or uninstall a game. */
+export type HandoffPlatform = "steam" | "epic" | "gog";
 export type ViewId = "all" | "installed" | "hidden" | Platform;
 export type View = { kind: "smart"; id: ViewId } | { kind: "folder"; id: number };
 
@@ -28,6 +32,12 @@ export interface Game {
   playMinutesTotal: number;
   /** Minutes played since local midnight. */
   playMinutesToday: number;
+  /** A hand-added `.msi`: Play reads "Run installer". */
+  isInstaller: boolean;
+  /** The user's own cover, a file in Codex's covers folder; shown before any store cover. */
+  customCoverPath: string | null;
+  /** Change time of that file in milliseconds, to reload a replaced cover. */
+  customCoverRev: number | null;
 }
 
 export interface StoreStatus {
