@@ -11,8 +11,12 @@ use crate::error::CoreError;
 use crate::game::{FoundGame, Game};
 use crate::platform::Platform;
 
-const SCHEMA_VERSION: i64 = 1;
-const SCHEMA: &str = include_str!("schema.sql");
+/// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
+const MIGRATIONS: [&str; 2] = [
+    include_str!("migrations/001-library.sql"),
+    include_str!("migrations/002-folders.sql"),
+];
+const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
 const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
 
@@ -58,8 +62,8 @@ fn io_err(path: &Path, source: std::io::Error) -> CoreError {
     }
 }
 
-/// Sets pragmas, checks integrity and version, applies the schema.
-fn init(conn: Connection) -> Result<Connection, CoreError> {
+/// Sets pragmas, checks integrity and version, runs every pending migration.
+fn init(mut conn: Connection) -> Result<Connection, CoreError> {
     conn.busy_timeout(Duration::from_millis(5000))?;
     conn.query_row("PRAGMA journal_mode=WAL", [], |_| Ok(()))?;
     conn.execute_batch("PRAGMA foreign_keys=ON;")?;
@@ -72,8 +76,16 @@ fn init(conn: Connection) -> Result<Connection, CoreError> {
     if version > SCHEMA_VERSION {
         return Err(CoreError::DbTooNew(version));
     }
-    conn.execute_batch(SCHEMA)?;
-    conn.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))?;
+    // Each migration and its version bump commit together: a failure rolls back both.
+    for (n, sql) in (1_i64..).zip(MIGRATIONS) {
+        if n <= version {
+            continue;
+        }
+        let tx = conn.transaction()?;
+        tx.execute_batch(sql)?;
+        tx.pragma_update(None, "user_version", n)?;
+        tx.commit()?;
+    }
     Ok(conn)
 }
 
@@ -125,7 +137,7 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
 
 impl Library {
     /// Creates the folder, opens (or creates) the file, sets WAL, `busy_timeout` 5000 ms, `foreign_keys=ON`,
-    /// runs `PRAGMA quick_check`, applies the schema, sets `user_version`.
+    /// runs `PRAGMA quick_check`, runs the migrations above `user_version`.
     /// A file that is not a database or fails the check is renamed to `library.db.corrupt-<unix seconds>` and a fresh one is created.
     /// `user_version` above SCHEMA_VERSION returns `CoreError::DbTooNew`.
     pub fn open(path: &Path) -> Result<Library, CoreError> {
@@ -412,5 +424,89 @@ mod tests {
         let result = Library::open(&path);
 
         assert!(matches!(result, Err(CoreError::DbTooNew(99))));
+    }
+
+    #[test]
+    fn fresh_database_is_at_the_latest_version_and_has_folder_tables() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        let tables: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE type = 'table' AND name IN ('folders', 'folder_games')",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+
+        assert_eq!(version, SCHEMA_VERSION);
+        assert_eq!(tables, 2);
+    }
+
+    #[test]
+    fn version_1_database_gains_folders_and_keeps_its_games() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(MIGRATIONS[0]).unwrap();
+            conn.pragma_update(None, "user_version", 1).unwrap();
+            conn.execute(
+                "INSERT INTO games (platform, platform_id, title, user_rating, hidden)
+                 VALUES ('steam', '1', 'Test Game 1', 7, 1)",
+                [],
+            )
+            .unwrap();
+        }
+
+        let lib = Library::open(&path).unwrap();
+
+        let conn = lock(&lib.conn);
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        let (rating, hidden): (i64, i64) = conn
+            .query_row(
+                "SELECT user_rating, hidden FROM games WHERE platform_id = '1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let folders: i64 = conn
+            .query_row("SELECT COUNT(*) FROM folders", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, SCHEMA_VERSION);
+        assert_eq!((rating, hidden), (7, 1));
+        assert_eq!(folders, 0);
+    }
+
+    #[test]
+    fn foreign_keys_are_on_after_open() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let on: i64 = lock(&lib.conn)
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+
+        assert_eq!(on, 1);
+    }
+
+    #[test]
+    fn sibling_names_collide_case_insensitively_at_top_level() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+        let insert = "INSERT INTO folders (parent_id, name, position) VALUES (NULL, ?1, 1)";
+        conn.execute(insert, ["Co-op"]).unwrap();
+
+        let result = conn.execute(insert, ["co-op"]);
+
+        assert!(matches!(
+            result,
+            Err(rusqlite::Error::SqliteFailure(f, _)) if f.code == ErrorCode::ConstraintViolation
+        ));
     }
 }
