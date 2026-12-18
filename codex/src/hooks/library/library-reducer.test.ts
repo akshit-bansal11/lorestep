@@ -14,7 +14,9 @@ function makeGame(overrides: Partial<Game> = {}): Game {
   };
 }
 
-function makeReady(overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {}): LibraryState {
+function makeReady(
+  overrides: Partial<Extract<LibraryState, { phase: "ready" }>> = {},
+): LibraryState {
   return {
     phase: "ready",
     games: [],
