@@ -55,7 +55,7 @@ describe("LogForm", () => {
     await user.click(screen.getByRole("button", { name: LOG_FORM_COPY.actions.submit }));
 
     expect(screen.getByText(LOG_FORM_COPY.errors.titleRequired)).toBeTruthy();
-    expect(screen.getByText(LOG_FORM_COPY.errors.kindRequired)).toBeTruthy();
+    expect(screen.getByText(LOG_FORM_COPY.errors.kindRequired, { selector: "p" })).toBeTruthy();
     expect(titleInput.getAttribute("aria-invalid")).toBe("true");
     expect(createEntry).not.toHaveBeenCalled();
   });
