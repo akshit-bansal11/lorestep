@@ -34,12 +34,14 @@ function folderItems(
 
 function ratingItems(game: Game, actions: GameMenuActions): MenuSpec[] {
   const current = game.rating === null ? "" : String(game.rating);
-  return ratingOptions().map((option): MenuSpec => ({
-    kind: "check",
-    text: option.label,
-    checked: option.value === current,
-    run: () => actions.setRating(game.id, parseRating(option.value)),
-  }));
+  return ratingOptions().map(
+    (option): MenuSpec => ({
+      kind: "check",
+      text: option.label,
+      checked: option.value === current,
+      run: () => actions.setRating(game.id, parseRating(option.value)),
+    }),
+  );
 }
 
 /** Right-click menu for a game tile or table row. */
