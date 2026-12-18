@@ -1,0 +1,18 @@
+{
+  "buildId": "1",
+  "clientId": "9000002",
+  "gameId": "9000002",
+  "language": "English",
+  "languages": ["en-US"],
+  "name": "Fixture Reader",
+  "playTasks": [
+    {
+      "type": "URLTask",
+      "link": "https://example.invalid/reader",
+      "name": "Fixture Reader",
+      "category": "game"
+    }
+  ],
+  "rootGameId": "9000002",
+  "version": 1
+}
