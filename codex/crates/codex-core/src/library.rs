@@ -8,7 +8,7 @@ use rusqlite::types::Type;
 use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, ffi, params};
 
 use crate::error::{CoreError, UserError};
-use crate::game::{FoundGame, Game};
+use crate::game::{FoundGame, Game, OwnedGame};
 use crate::platform::Platform;
 
 mod folders;
@@ -30,6 +30,10 @@ ON CONFLICT (platform, platform_id) DO UPDATE SET
 WHERE title IS NOT excluded.title OR install_dir IS NOT excluded.install_dir OR exe IS NOT excluded.exe
    OR launch_args IS NOT excluded.launch_args OR work_dir IS NOT excluded.work_dir
    OR size_bytes IS NOT excluded.size_bytes";
+
+/// Adds an owned game as not installed; an existing row only gains a title when it has none.
+const UPSERT_OWNED: &str = "INSERT INTO games (platform, platform_id, title) VALUES (?1, ?2, ?3)
+ON CONFLICT (platform, platform_id) DO UPDATE SET title = excluded.title WHERE games.title = ''";
 
 /// Marks every game of one platform that the scan did not find as not installed.
 const BLANK_MISSING: &str = "UPDATE games SET install_dir = NULL
@@ -251,6 +255,22 @@ impl Library {
         Ok(changed > 0)
     }
 
+    /// Stores owned games: a new one becomes a not-installed row; an existing row keeps its install data,
+    /// and its title unless that is empty. Never deletes. Returns the number of rows inserted or retitled.
+    pub fn upsert_owned(&self, games: &[OwnedGame]) -> Result<usize, CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        let mut changed = 0;
+        {
+            let mut upsert = tx.prepare(UPSERT_OWNED)?;
+            for g in games {
+                changed += upsert.execute(params![g.platform.as_str(), g.platform_id, g.title])?;
+            }
+        }
+        tx.commit()?;
+        Ok(changed)
+    }
+
     pub fn setting(&self, key: &str) -> Result<Option<String>, CoreError> {
         let conn = lock(&self.conn);
         let value = conn
@@ -392,6 +412,57 @@ mod tests {
         lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
 
         assert!(by_pid(&lib, "ns:item:app").install_dir.is_some());
+    }
+
+    fn owned(platform_id: &str, title: &str) -> OwnedGame {
+        OwnedGame {
+            platform: Platform::Steam,
+            platform_id: platform_id.to_owned(),
+            title: title.to_owned(),
+        }
+    }
+
+    #[test]
+    fn owned_game_is_added_not_installed() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let changed = lib.upsert_owned(&[owned("2", "Test Owned 2")]).unwrap();
+
+        let game = by_pid(&lib, "2");
+        assert_eq!(changed, 1);
+        assert_eq!(
+            (game.title.as_str(), game.install_dir),
+            ("Test Owned 2", None)
+        );
+    }
+
+    #[test]
+    fn owned_game_merges_with_installed_row_and_keeps_its_data() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let before = by_pid(&lib, "1");
+
+        let changed = lib.upsert_owned(&[owned("1", "Test Other Name")]).unwrap();
+
+        assert_eq!(changed, 0);
+        assert_eq!(lib.games().unwrap(), [before]);
+    }
+
+    #[test]
+    fn owned_game_fills_an_empty_title_only() {
+        let lib = Library::open_in_memory().unwrap();
+        let untitled = FoundGame {
+            title: String::new(),
+            ..found("1")
+        };
+        lib.apply_scan(Platform::Steam, &[untitled]).unwrap();
+
+        let changed = lib.upsert_owned(&[owned("1", "Test Owned 1")]).unwrap();
+
+        let game = by_pid(&lib, "1");
+        assert_eq!(changed, 1);
+        assert_eq!(game.title, "Test Owned 1");
+        assert!(game.install_dir.is_some());
     }
 
     #[test]
