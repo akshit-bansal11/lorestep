@@ -1,0 +1,81 @@
+name: Codex release
+
+# Push a tag such as codex-v0.2.0 to publish the Lorestep Codex installer. The installer is unsigned,
+# so Windows SmartScreen warns on first run.
+on:
+  push:
+    tags: ['codex-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build the installer and publish the release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26.15.1
+          cache: npm
+          cache-dependency-path: codex/package-lock.json
+
+      # A tag on a side branch would publish unmerged work as a release.
+      - name: Check the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
+
+      # Both versions must equal the tag, or the release would name one version and ship another.
+      - name: Check the tag matches the Codex versions
+        shell: bash
+        run: |
+          cargo_version=$(grep '^version' codex/app/Cargo.toml | head -n 1 | sed -E 's/^version *= *"([^"]+)".*/\1/')
+          node_version=$(node -p "require('./codex/package.json').version")
+          expected="${GITHUB_REF_NAME#codex-v}"
+          if [ "$cargo_version" != "$expected" ] || [ "$node_version" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match codex/app/Cargo.toml ($cargo_version) and codex/package.json ($node_version)"
+            exit 1
+          fi
+
+      - run: npm ci
+        working-directory: codex
+
+      # The Tauri bundler reads the client ID at compile time; the repository variable must be set first.
+      - name: Build the NSIS installer
+        working-directory: codex
+        env:
+          CODEX_OAUTH_CLIENT_ID: ${{ vars.CODEX_OAUTH_CLIENT_ID }}
+        run: npm run tauri -- build --bundles nsis
+
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem -Path codex/target/release/bundle/nsis/*.exe | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          if (-not $lines) { throw "No NSIS installer found" }
+          $lines | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Lorestep Codex ${GITHUB_REF_NAME#codex-v}" --generate-notes codex/target/release/bundle/nsis/*.exe SHA256SUMS.txt
