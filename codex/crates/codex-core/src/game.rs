@@ -19,6 +19,15 @@ pub struct FoundGame {
     pub size_bytes: Option<u64>,
 }
 
+/// A game the user owns in a store, installed or not; read from a store's library, never from disk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnedGame {
+    pub platform: Platform,
+    /// Same id the installed-game provider uses (Steam appid, GOG product id), so rows merge.
+    pub platform_id: String,
+    pub title: String,
+}
+
 /// A `games` row as the UI and `Provider::launch` see it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]

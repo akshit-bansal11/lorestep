@@ -6,6 +6,7 @@ pub mod folder;
 pub mod game;
 pub mod launch;
 pub mod library;
+pub mod owned;
 pub mod paths;
 pub mod platform;
 pub mod provider;
