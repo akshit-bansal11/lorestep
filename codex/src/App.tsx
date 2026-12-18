@@ -12,6 +12,7 @@ import HideButton from "@/components/library/HideButton";
 import LayoutToggle from "@/components/library/LayoutToggle";
 import NavRail from "@/components/library/NavRail";
 import RatingSelect from "@/components/library/RatingSelect";
+import RunCheckSection from "@/components/library/RunCheckSection";
 import SearchBox from "@/components/library/SearchBox";
 import SortSelect from "@/components/library/SortSelect";
 import TileSizeSlider from "@/components/library/TileSizeSlider";
@@ -316,6 +317,7 @@ export default function App() {
                 onToggle={folders.setMembership}
                 onCreate={(name, gameId) => folders.create(null, name, gameId)}
               />
+              <RunCheckSection key={selectedGame.id} game={selectedGame} />
             </DetailPane>
           )}
         </div>

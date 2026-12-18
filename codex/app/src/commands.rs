@@ -3,4 +3,5 @@ pub mod folders;
 pub mod games;
 pub mod launch;
 pub mod library;
+pub mod run_check;
 pub mod settings;

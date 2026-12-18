@@ -1,0 +1,109 @@
+.run-check {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.run-check-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-self: stretch;
+}
+
+.run-check-details[hidden] {
+  display: none;
+}
+
+/* Verdict is icon plus words; the border carries the tone, never the fill alone. */
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.verdict-chip[data-verdict="belowMinimum"] {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.verdict-chip[data-verdict="meetsRecommended"] {
+  border-color: var(--color-accent);
+}
+
+.check-tier-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+}
+
+.check-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.check-part {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+}
+
+.check-part-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
+}
+
+.check-part[data-status="fail"] .check-part-status {
+  color: var(--color-danger);
+}
+
+.check-part-name {
+  font-weight: var(--font-weight-strong);
+}
+
+.check-part-detail {
+  grid-column: 2;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.your-pc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.your-pc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.your-pc-row dt {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.your-pc-row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

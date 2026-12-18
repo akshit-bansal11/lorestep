@@ -13,6 +13,7 @@ fn main() {
         "set_folder_membership",
         "set_rating",
         "set_hidden",
+        "run_check",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));

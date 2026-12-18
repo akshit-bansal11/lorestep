@@ -21,6 +21,7 @@
     "allow-delete-folder",
     "allow-set-folder-membership",
     "allow-set-rating",
-    "allow-set-hidden"
+    "allow-set-hidden",
+    "allow-run-check"
   ]
 }
