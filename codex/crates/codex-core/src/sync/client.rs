@@ -112,7 +112,8 @@ fn push(library: &Library, auth: &Auth) -> Result<usize, SyncError> {
             .filter(|o| accepted.contains(&(o.mark.platform, o.mark.platform_id.as_str())))
             .collect();
         // Game id 0 is a removed hand-made game (`Library::pending_changes`).
-        let (removals, changes): (Vec<_>, Vec<_>) = done.iter().partition(|o| o.clears.0 == 0);
+        let (removals, changes): (Vec<&&marks::Outgoing>, Vec<&&marks::Outgoing>) =
+            done.iter().partition(|o| o.clears.0 == 0);
         library.clear_changes(&changes.iter().map(|o| o.clears).collect::<Vec<_>>())?;
         library.clear_removals(
             &removals
