@@ -28,3 +28,16 @@ export interface HiddenGame {
   id: number;
   title: string;
 }
+
+export interface InstallButtonProps {
+  game: Game;
+  onInstall: (id: number) => Promise<string | null>;
+  /** Opens the confirm dialog; nothing is handed off until the user confirms there. */
+  onUninstall: (game: Game) => void;
+}
+
+export interface UninstallDialogProps {
+  game: Game;
+  onConfirm: (id: number) => Promise<string | null>;
+  onClose: () => void;
+}

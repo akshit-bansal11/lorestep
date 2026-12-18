@@ -24,9 +24,16 @@ export interface Game {
   coverUrl: string | null;
   /** Wide hero/background art the store reported, if any. */
   heroUrl: string | null;
+  /** Minutes played in all; Steam games use Steam's own figure when that is larger. */
+  playMinutesTotal: number;
+  /** Minutes played since local midnight. */
+  playMinutesToday: number;
 }
 
 export interface StoreStatus {
   platform: Platform;
   error: string | null;
 }
+
+/** What an install or uninstall hand-off opened: the store's own dialog, or only its library. */
+export type Handoff = "dialog" | "library";

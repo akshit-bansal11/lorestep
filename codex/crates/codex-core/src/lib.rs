@@ -10,12 +10,16 @@ pub mod library;
 pub mod owned;
 pub mod paths;
 pub mod platform;
+pub mod playtime;
+pub mod process;
 pub mod provider;
 pub mod providers;
 pub mod registry;
 pub mod requirements;
 pub mod scan;
+pub mod sessions;
 pub mod vdf;
+pub mod watch;
 
 /// The product name, shown in the window's title bar.
 pub const APP_NAME: &str = "Lorestep Codex";

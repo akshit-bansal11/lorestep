@@ -11,6 +11,8 @@ export interface UseLibraryResult {
   play: (id: number) => void;
   setRating: (id: number, rating: number | null) => Promise<string | null>;
   setHidden: (id: number, hidden: boolean) => Promise<string | null>;
+  install: (id: number) => Promise<string | null>;
+  uninstall: (id: number) => Promise<string | null>;
 }
 
 export interface GridSize {

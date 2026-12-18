@@ -1,5 +1,6 @@
 import { HIDE_LABEL, UNHIDE_LABEL } from "@/constants/browse-copy";
 import { PLAY_LABEL } from "@/constants/labels";
+import { INSTALL_LABEL, UNINSTALL_LABEL } from "@/constants/library-copy";
 import {
   ADD_TO_FOLDER,
   MENU_INDENT,
@@ -59,6 +60,9 @@ export function gameMenu(
       accelerator: PLAY_ACCELERATOR,
       run: () => actions.play(game.id),
     },
+    game.installDir === null
+      ? { kind: "item", text: INSTALL_LABEL, run: () => actions.install(game.id) }
+      : { kind: "item", text: UNINSTALL_LABEL, run: () => actions.uninstall(game.id) },
     { kind: "separator" },
     {
       kind: "submenu",

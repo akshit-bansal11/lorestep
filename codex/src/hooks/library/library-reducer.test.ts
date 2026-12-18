@@ -19,6 +19,8 @@ function makeGame(overrides: Partial<Game> = {}): Game {
     hidden: false,
     coverUrl: null,
     heroUrl: null,
+    playMinutesTotal: 0,
+    playMinutesToday: 0,
     ...overrides,
   };
 }

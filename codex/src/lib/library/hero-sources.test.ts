@@ -13,6 +13,8 @@ const GAME: Game = {
   hidden: false,
   coverUrl: "https://g/cover.jpg",
   heroUrl: null,
+  playMinutesTotal: 0,
+  playMinutesToday: 0,
 };
 
 describe("heroSources", () => {

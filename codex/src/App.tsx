@@ -9,6 +9,7 @@ import GameGrid from "@/components/library/GameGrid";
 import GameTable from "@/components/library/GameTable";
 import HiddenNotice from "@/components/library/HiddenNotice";
 import HideButton from "@/components/library/HideButton";
+import InstallButton from "@/components/library/InstallButton";
 import LayoutToggle from "@/components/library/LayoutToggle";
 import NavRail from "@/components/library/NavRail";
 import RatingSelect from "@/components/library/RatingSelect";
@@ -16,6 +17,7 @@ import RunCheckSection from "@/components/library/RunCheckSection";
 import SearchBox from "@/components/library/SearchBox";
 import SortSelect from "@/components/library/SortSelect";
 import TileSizeSlider from "@/components/library/TileSizeSlider";
+import UninstallDialog from "@/components/library/UninstallDialog";
 import { CREATE_FOLDER, FOLDER_NAME_LABEL } from "@/constants/folder-copy";
 import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
 import {
@@ -39,7 +41,7 @@ import { tileId } from "@/lib/library/tile-id";
 import { clampLevel, parseTileLevel } from "@/lib/library/tile-level";
 import { decodeView, encodeView } from "@/lib/library/view";
 import { menuTarget } from "@/lib/shell/menu-target";
-import type { View } from "@/types/library";
+import type { Game, View } from "@/types/library";
 import type { Layout, SortState } from "@/types/library/browse";
 import type { FolderAction, FolderMode } from "@/types/library/folder-toolbar";
 import type { HiddenGame } from "@/types/library/game-actions";
@@ -51,7 +53,7 @@ function decodeLayout(raw: string): Layout | null {
 }
 
 export default function App() {
-  const { state, retryScan, play, setRating, setHidden } = useLibrary();
+  const { state, retryScan, play, setRating, setHidden, install, uninstall } = useLibrary();
   const folders = useFolders();
   const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
   const [layout, setLayout] = useSavedSetting<Layout>(
@@ -73,6 +75,7 @@ export default function App() {
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [notice, setNotice] = useState<HiddenGame | null>(null);
   const [menuError, setMenuError] = useState("");
+  const [uninstalling, setUninstalling] = useState<Game | null>(null);
   const [folderAction, setFolderAction] = useState<FolderAction | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const ready = state.phase === "ready" ? state : null;
@@ -129,6 +132,8 @@ export default function App() {
     selectGame(game.id);
     return gameMenu(game, browse.folders, browse.memberships, {
       play,
+      install: (id) => reportMenu(install(id)),
+      uninstall: () => setUninstalling(game),
       setMembership: (folderId, gameId, member) =>
         reportMenu(folders.setMembership(folderId, gameId, member)),
       setRating: (id, rating) => reportMenu(setRating(id, rating)),
@@ -296,6 +301,14 @@ export default function App() {
               />
             )}
             {notice && <HiddenNotice title={notice.title} onUndo={() => undoHide(notice.id)} />}
+            {uninstalling && (
+              <UninstallDialog
+                key={uninstalling.id}
+                game={uninstalling}
+                onConfirm={uninstall}
+                onClose={() => setUninstalling(null)}
+              />
+            )}
           </main>
           {selectedGame && (
             <DetailPane
@@ -308,6 +321,11 @@ export default function App() {
               <div className="pane-row">
                 <RatingSelect game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
+                <InstallButton
+                  game={selectedGame}
+                  onInstall={install}
+                  onUninstall={setUninstalling}
+                />
               </div>
               <FolderChecklist
                 key={selectedGame.id}

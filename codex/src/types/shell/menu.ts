@@ -7,6 +7,9 @@ export type MenuSpec =
 
 export interface GameMenuActions {
   play: (id: number) => void;
+  install: (id: number) => void;
+  /** Opens the confirm dialog, never the uninstaller directly. */
+  uninstall: (id: number) => void;
   setMembership: (folderId: number, gameId: number, member: boolean) => void;
   setRating: (id: number, rating: number | null) => void;
   setHidden: (id: number, hidden: boolean) => void;
