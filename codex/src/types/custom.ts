@@ -1,4 +1,4 @@
-/** The editable fields of a hand-added game; empty `args` and `workDir` mean none. */
+/** A hand-added game as the Edit dialog shows it; `path` is for display only. */
 export interface CustomFields {
   title: string;
   path: string;
@@ -6,8 +6,19 @@ export interface CustomFields {
   workDir: string;
 }
 
-/** A file the user chose in the native dialog, with the title the dialog starts from. */
+/** A file the user chose in the native dialog: a single-use nonce standing for it, its path only to
+ * show, and the title the dialog starts from. */
 export interface PickedGame {
-  path: string;
+  nonce: string;
+  displayPath: string;
   title: string;
+}
+
+/** What the Add and Edit dialogs submit. `pick` is a nonce from the file dialog; empty on an edit
+ * keeps the game's file. The page never sends a path to launch. */
+export interface CustomInput {
+  title: string;
+  pick: string;
+  args: string;
+  workDir: string;
 }

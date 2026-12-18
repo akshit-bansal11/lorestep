@@ -14,7 +14,7 @@ import {
   setRating,
   uninstallGame,
 } from "@/lib/ipc/library";
-import type { CustomFields } from "@/types/custom";
+import type { CustomInput } from "@/types/custom";
 import type { UseLibraryResult } from "@/types/library/hooks";
 import { initialState, libraryReducer } from "./library-reducer";
 
@@ -119,8 +119,8 @@ export function useLibrary(): UseLibraryResult {
   );
 
   const addCustom = useCallback(
-    (fields: CustomFields) =>
-      addCustomGame(fields).then(
+    (input: CustomInput) =>
+      addCustomGame(input).then(
         (game) => {
           dispatch({ type: "gameSaved", game });
           return null;
@@ -131,8 +131,8 @@ export function useLibrary(): UseLibraryResult {
   );
 
   const editCustom = useCallback(
-    (id: number, fields: CustomFields) =>
-      updateCustomGame(id, fields).then(
+    (id: number, input: CustomInput) =>
+      updateCustomGame(id, input).then(
         (game) => {
           dispatch({ type: "gameSaved", game });
           return null;

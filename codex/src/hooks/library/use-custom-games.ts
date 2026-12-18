@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
 import { getCustomGame, pickGameFile } from "@/lib/ipc/custom";
-import type { CustomFields } from "@/types/custom";
+import type { CustomInput } from "@/types/custom";
 import type { Game } from "@/types/library";
 import type {
   CustomDialogState,
@@ -36,13 +36,13 @@ export function useCustomGames({
 
   const openRemove = (id: number) => setRemoving(games.find((game) => game.id === id) ?? null);
 
-  async function submit(fields: CustomFields) {
+  async function submit(input: CustomInput) {
     if (dialog?.id == null) {
-      const message = await addCustom(fields);
+      const message = await addCustom(input);
       if (message === null) onAdded();
       return message;
     }
-    return editCustom(dialog.id, fields);
+    return editCustom(dialog.id, input);
   }
 
   async function confirmRemove() {

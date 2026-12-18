@@ -1,4 +1,4 @@
-import type { CustomFields, PickedGame } from "@/types/custom";
+import type { CustomFields, CustomInput, PickedGame } from "@/types/custom";
 import type { Game } from "@/types/library";
 
 export interface CustomGameDialogProps {
@@ -6,7 +6,7 @@ export interface CustomGameDialogProps {
   initial: CustomFields | null;
   /** Opens the native file dialog; `null` when the user cancels. */
   onBrowse: () => Promise<PickedGame | null>;
-  onSubmit: (fields: CustomFields) => Promise<string | null>;
+  onSubmit: (input: CustomInput) => Promise<string | null>;
   onClose: () => void;
 }
 

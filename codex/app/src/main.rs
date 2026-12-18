@@ -13,6 +13,7 @@ use std::thread;
 
 use codex_core::auth::status::Status;
 use codex_core::auth::{self, session::Auth};
+use codex_core::custom::PickStore;
 use codex_core::library::Library;
 use codex_core::{paths, providers, sessions, watch};
 use tauri::window::{Effect, EffectsBuilder};
@@ -64,6 +65,7 @@ fn main() {
     tauri::Builder::default()
         .manage(state)
         .manage(InfoFetches::default())
+        .manage(PickStore::default())
         .invoke_handler(tauri::generate_handler![
             commands::library::get_library,
             commands::library::rescan,

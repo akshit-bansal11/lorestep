@@ -1,8 +1,10 @@
 //! Games the user adds by hand: checking what the page sends, and starting them.
+use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
@@ -156,6 +158,41 @@ impl Provider for CustomProvider {
     }
 }
 
+/// How long a picked file may wait for its add or edit.
+pub const PICK_TTL: Duration = Duration::from_secs(10 * 60);
+
+/// Files the user picked in the native dialog, each under a random single-use nonce. The page
+/// sends the nonce, never a path, so a compromised page cannot make Codex launch a file the user
+/// did not choose.
+#[derive(Default)]
+pub struct PickStore {
+    picks: Mutex<HashMap<String, (PathBuf, Instant)>>,
+}
+
+impl PickStore {
+    /// Keeps `path` under `nonce`; picks past `PICK_TTL` are dropped on the way.
+    pub fn put(&self, nonce: String, path: PathBuf) {
+        self.put_at(nonce, path, Instant::now());
+    }
+
+    /// The path picked under `nonce`, once: a second call, an unknown or an expired nonce gives `None`.
+    pub fn take(&self, nonce: &str) -> Option<PathBuf> {
+        self.take_at(nonce, Instant::now())
+    }
+
+    fn put_at(&self, nonce: String, path: PathBuf, now: Instant) {
+        let mut picks = self.picks.lock().unwrap_or_else(|p| p.into_inner());
+        picks.retain(|_, (_, at)| now.saturating_duration_since(*at) < PICK_TTL);
+        picks.insert(nonce, (path, now));
+    }
+
+    fn take_at(&self, nonce: &str, now: Instant) -> Option<PathBuf> {
+        let mut picks = self.picks.lock().unwrap_or_else(|p| p.into_inner());
+        let (path, at) = picks.remove(nonce)?;
+        (now.saturating_duration_since(at) < PICK_TTL).then_some(path)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -278,5 +315,30 @@ mod tests {
     #[test]
     fn platform_ids_do_not_repeat() {
         assert_ne!(new_platform_id(), new_platform_id());
+    }
+
+    #[test]
+    fn a_pick_is_taken_once() {
+        let store = PickStore::default();
+        store.put("n1".to_owned(), PathBuf::from(r"C:\g\a.exe"));
+
+        assert_eq!(store.take("n1"), Some(PathBuf::from(r"C:\g\a.exe")));
+        assert_eq!(store.take("n1"), None);
+        assert_eq!(store.take("never-issued"), None);
+    }
+
+    #[test]
+    fn a_pick_expires_after_ten_minutes() {
+        let store = PickStore::default();
+        let start = Instant::now();
+        store.put_at("old".to_owned(), PathBuf::from(r"C:\g\a.exe"), start);
+        store.put_at("fresh".to_owned(), PathBuf::from(r"C:\g\b.exe"), start);
+
+        let almost = start + PICK_TTL - Duration::from_secs(1);
+        assert_eq!(
+            store.take_at("fresh", almost),
+            Some(PathBuf::from(r"C:\g\b.exe"))
+        );
+        assert_eq!(store.take_at("old", start + PICK_TTL), None);
     }
 }

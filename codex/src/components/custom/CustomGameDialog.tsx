@@ -28,6 +28,8 @@ export default function CustomGameDialog({
 }: CustomGameDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [fields, setFields] = useState<CustomFields>(initial ?? EMPTY_CUSTOM_FIELDS);
+  // A nonce for the file picked here; empty keeps the edited game's own file.
+  const [pick, setPick] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -45,9 +47,10 @@ export default function CustomGameDialog({
     try {
       const picked = await onBrowse();
       if (picked === null) return;
+      setPick(picked.nonce);
       setFields((current) => ({
         ...current,
-        path: picked.path,
+        path: picked.displayPath,
         title: current.title.trim() === "" ? picked.title : current.title,
       }));
     } catch (failure: unknown) {
@@ -58,7 +61,12 @@ export default function CustomGameDialog({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    const message = await onSubmit(fields);
+    const message = await onSubmit({
+      title: fields.title,
+      pick,
+      args: fields.args,
+      workDir: fields.workDir,
+    });
     setBusy(false);
     if (message === null) onClose();
     else setError(message);

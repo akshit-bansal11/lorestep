@@ -1,7 +1,7 @@
 //! The user's own cover images: checked, then copied into Codex's covers folder.
 use std::fs::{self, File};
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use crate::error::{CoreError, UserError};
 use crate::game::Game;
@@ -55,10 +55,14 @@ pub fn import(src: &Path, covers_dir: &Path, game_id: i64) -> Result<PathBuf, Co
     Ok(target)
 }
 
-/// Deletes a cover Codex copied. A path outside `covers_dir` is never touched.
+/// Deletes a cover Codex copied. A path outside `covers_dir`, or one with a `..` or `.` step that
+/// could climb out of it, is never touched.
 pub fn discard(covers_dir: &Path, path: &str) {
     let path = Path::new(path);
-    if path.starts_with(covers_dir) {
+    let plain = path
+        .components()
+        .all(|c| !matches!(c, Component::ParentDir | Component::CurDir));
+    if plain && path.starts_with(covers_dir) {
         let _ = fs::remove_file(path);
     }
 }
@@ -214,6 +218,22 @@ mod tests {
         assert_eq!(game.custom_cover_path, None);
         assert_eq!(fs::read_dir(covers.path()).unwrap().count(), 0);
         assert!(png.exists());
+    }
+
+    #[test]
+    fn discard_refuses_a_dotdot_path_that_climbs_out() {
+        let outside = tempfile::tempdir().unwrap();
+        let covers = tempfile::tempdir().unwrap();
+        let keep = image(outside.path(), "keep.png", &PNG);
+        let sneaky = covers
+            .path()
+            .join("..")
+            .join(outside.path().file_name().unwrap());
+        let sneaky = sneaky.join("keep.png");
+
+        discard(covers.path(), &sneaky.to_string_lossy());
+
+        assert!(keep.exists());
     }
 
     #[test]

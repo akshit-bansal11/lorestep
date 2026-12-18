@@ -1,4 +1,4 @@
-import type { CustomFields, PickedGame } from "@/types/custom";
+import type { CustomFields, CustomInput, PickedGame } from "@/types/custom";
 import type { Game } from "@/types/library";
 
 /** The open Add or Edit dialog: `id` is `null` when adding. */
@@ -9,8 +9,8 @@ export interface CustomDialogState {
 
 export interface UseCustomGamesArgs {
   games: readonly Game[];
-  addCustom: (fields: CustomFields) => Promise<string | null>;
-  editCustom: (id: number, fields: CustomFields) => Promise<string | null>;
+  addCustom: (input: CustomInput) => Promise<string | null>;
+  editCustom: (id: number, input: CustomInput) => Promise<string | null>;
   removeCustom: (id: number) => Promise<string | null>;
   /** A failure with no control of its own to show it next to, such as a context menu choice. */
   onError: (message: string) => void;
@@ -27,6 +27,6 @@ export interface UseCustomGamesResult {
   closeDialog: () => void;
   closeRemove: () => void;
   browse: () => Promise<PickedGame | null>;
-  submit: (fields: CustomFields) => Promise<string | null>;
+  submit: (input: CustomInput) => Promise<string | null>;
   confirmRemove: () => Promise<string | null>;
 }
