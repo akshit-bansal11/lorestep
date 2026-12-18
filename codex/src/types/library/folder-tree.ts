@@ -2,7 +2,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import type { Folder, TreeRow } from "@/types/folders";
 import type { StoreStatus, View, ViewId } from "@/types/library";
 
-export interface SidebarProps {
+export interface NavRailProps {
   view: View;
   counts: Record<ViewId, number>;
   stores: StoreStatus[];

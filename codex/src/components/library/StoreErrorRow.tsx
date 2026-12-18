@@ -10,7 +10,7 @@ export default function StoreErrorRow({ platform, error, onRetry }: StoreErrorRo
         <span>{`Couldn't read ${PLATFORM_LABELS[platform]}`}</span>
         <span className="store-error-detail">{error}</span>
       </div>
-      <button type="button" className="store-error-retry" onClick={onRetry}>
+      <button type="button" className="button" onClick={onRetry}>
         {RETRY_LABEL}
       </button>
     </li>

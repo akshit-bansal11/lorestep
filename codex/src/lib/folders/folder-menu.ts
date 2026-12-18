@@ -8,7 +8,7 @@ import {
 import type { FolderMode } from "@/types/library/folder-toolbar";
 import type { MenuSpec } from "@/types/shell/menu";
 
-/** Right-click menu for a folder in the sidebar tree; each item opens a toolbar action. */
+/** Right-click menu for a folder in the nav rail tree; each item opens a toolbar action. */
 export function folderMenu(open: (mode: FolderMode) => void): MenuSpec[] {
   return [
     { kind: "item", text: NEW_SUBFOLDER, run: () => open("new") },

@@ -1,16 +1,19 @@
+import Icon from "@/components/common/Icon";
 import FolderTree from "@/components/folders/FolderTree";
 import { FOLDERS_HEADING, NEW_FOLDER } from "@/constants/folder-copy";
 import { PLATFORM_LABELS, RETRY_LABEL } from "@/constants/labels";
+import { APP_TITLE } from "@/constants/library-copy";
+import { LIBRARY_HEADING, NAV_LABEL, STORES_HEADING, VIEW_ICONS } from "@/constants/nav";
 import { viewLabel } from "@/lib/library/view-label";
 import type { Platform, ViewId } from "@/types/library";
-import type { SidebarProps } from "@/types/library/folder-tree";
-import SidebarItem from "./SidebarItem";
+import type { NavRailProps } from "@/types/library/folder-tree";
+import NavItem from "./NavItem";
 import StoreErrorRow from "./StoreErrorRow";
 
-const VIEWS: readonly ViewId[] = ["all", "installed", "hidden"];
+const VIEWS = ["all", "installed", "hidden"] as const;
 const PLATFORMS: readonly Platform[] = ["steam", "epic", "gog"];
 
-export default function Sidebar({
+export default function NavRail({
   view,
   counts,
   stores,
@@ -24,36 +27,38 @@ export default function Sidebar({
   onNewFolder,
   onRetry,
   onRetryFolders,
-}: SidebarProps) {
+}: NavRailProps) {
   const isSmart = (id: ViewId) => view.kind === "smart" && view.id === id;
 
   return (
-    <nav className="sidebar" aria-label="Library views">
-      <section className="sidebar-group">
-        <h2 id="sidebar-views" className="sidebar-heading">
-          Views
+    <nav className="nav-rail" aria-label={NAV_LABEL}>
+      <h1 className="wordmark">{APP_TITLE}</h1>
+      <section className="nav-group">
+        <h2 id="nav-library" className="nav-heading">
+          {LIBRARY_HEADING}
         </h2>
-        <ul className="sidebar-list" aria-labelledby="sidebar-views">
+        <ul className="nav-list" aria-labelledby="nav-library">
           {VIEWS.map((id) => (
-            <SidebarItem
+            <NavItem
               key={id}
               label={viewLabel(id)}
               count={counts[id]}
+              icon={VIEW_ICONS[id]}
               selected={isSmart(id)}
               onSelect={() => onSelect({ kind: "smart", id })}
             />
           ))}
         </ul>
       </section>
-      <section className="sidebar-group">
-        <h2 id="sidebar-platforms" className="sidebar-heading">
-          Platforms
+      <section className="nav-group">
+        <h2 id="nav-stores" className="nav-heading">
+          {STORES_HEADING}
         </h2>
-        <ul className="sidebar-list" aria-labelledby="sidebar-platforms">
+        <ul className="nav-list" aria-labelledby="nav-stores">
           {PLATFORMS.map((platform) => {
             const error = stores.find((store) => store.platform === platform)?.error ?? null;
             return error === null ? (
-              <SidebarItem
+              <NavItem
                 key={platform}
                 label={PLATFORM_LABELS[platform]}
                 count={counts[platform]}
@@ -66,18 +71,20 @@ export default function Sidebar({
           })}
         </ul>
       </section>
-      <section className="sidebar-group">
-        <div className="sidebar-heading-row">
-          <h2 id="sidebar-folders" className="sidebar-heading">
+      <section className="nav-group nav-group-folders">
+        <div className="nav-heading-row">
+          <h2 id="nav-folders" className="nav-heading">
             {FOLDERS_HEADING}
           </h2>
           <button
             type="button"
-            className="sidebar-action"
+            className="button button-icon"
+            aria-label={NEW_FOLDER}
+            title={`${NEW_FOLDER} (Ctrl+N)`}
             aria-keyshortcuts="Control+N"
             onClick={onNewFolder}
           >
-            {NEW_FOLDER}
+            <Icon name="plus" />
           </button>
         </div>
         {newFolderSlot}
@@ -93,7 +100,7 @@ export default function Sidebar({
         ) : (
           <div role="alert" className="folder-error">
             <span>{foldersError}</span>
-            <button type="button" className="store-error-retry" onClick={onRetryFolders}>
+            <button type="button" className="button" onClick={onRetryFolders}>
               {RETRY_LABEL}
             </button>
           </div>

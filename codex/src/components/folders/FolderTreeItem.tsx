@@ -48,8 +48,9 @@ export default function FolderTreeItem({
           </span>
         ) : null}
       </span>
+      <Icon name="folder" />
       <span className="folder-name">{row.name}</span>
-      <span className="sidebar-count">{count}</span>
+      <span className="nav-count">{count}</span>
     </div>
   );
 }

@@ -9,9 +9,9 @@ import GameGrid from "@/components/library/GameGrid";
 import GameTable from "@/components/library/GameTable";
 import HiddenNotice from "@/components/library/HiddenNotice";
 import HideButton from "@/components/library/HideButton";
+import NavRail from "@/components/library/NavRail";
 import RatingSelect from "@/components/library/RatingSelect";
 import SearchBox from "@/components/library/SearchBox";
-import Sidebar from "@/components/library/Sidebar";
 import ViewHeader from "@/components/library/ViewHeader";
 import { CREATE_FOLDER, FOLDER_NAME_LABEL } from "@/constants/folder-copy";
 import { DEFAULT_TILE_LEVEL } from "@/constants/grid";
@@ -21,7 +21,7 @@ import {
   TILE_LEVEL_SETTING_KEY,
   VIEW_SETTING_KEY,
 } from "@/constants/library";
-import { APP_TITLE, SKIP_LINK_LABEL } from "@/constants/library-copy";
+import { SKIP_LINK_LABEL } from "@/constants/library-copy";
 import { FOLDER_TREE_SELECTOR, TEXT_FIELD_SELECTOR } from "@/constants/shell";
 import { useFolders } from "@/hooks/folders/use-folders";
 import { useBrowse } from "@/hooks/library/use-browse";
@@ -201,7 +201,6 @@ export default function App() {
       </a>
       <div className="app">
         <header className="topbar">
-          <h1 className="app-title">{APP_TITLE}</h1>
           <SearchBox
             value={query}
             count={browse.games.length}
@@ -210,7 +209,7 @@ export default function App() {
             onArrowDown={focusGrid}
           />
         </header>
-        <Sidebar
+        <NavRail
           view={browse.activeView}
           counts={browse.counts}
           stores={ready ? ready.stores : []}

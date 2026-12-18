@@ -1,5 +1,6 @@
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { LaunchState } from "@/hooks/library/library-reducer";
+import type { IconName } from "@/types/common/icon";
 import type { Game, Platform } from "@/types/library";
 
 export type EmptyKind =
@@ -13,9 +14,10 @@ export type EmptyKind =
 
 export type GridStyle = CSSProperties & { [property: `--${string}`]: string };
 
-export interface SidebarItemProps {
+export interface NavItemProps {
   label: string;
   count: number;
+  icon?: IconName;
   selected: boolean;
   onSelect: () => void;
 }

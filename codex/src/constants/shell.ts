@@ -1,7 +1,7 @@
 /** Elements that keep browser text behaviour: caret, selection, drag of selected text. */
 export const TEXT_FIELD_SELECTOR = "input, textarea, select, [contenteditable]";
 
-/** The sidebar folder tree; F2 and Delete act on its selected folder while it has focus. */
+/** The nav rail folder tree; F2 and Delete act on its selected folder while it has focus. */
 export const FOLDER_TREE_SELECTOR = '[role="tree"]';
 
 /** Keys the WebView treats as browser commands (find, reload, devtools, caret browsing). */
