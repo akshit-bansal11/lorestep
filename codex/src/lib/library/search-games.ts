@@ -1,7 +1,7 @@
 import { PLATFORM_LABELS } from "@/constants/labels";
 import type { Game } from "@/types/library";
 
-function fold(value: string): string {
+export function fold(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
