@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { LaunchState } from "@/hooks/library/library-reducer";
 import type { Game, Platform, StoreStatus, ViewId } from "@/types/library";
 
@@ -59,6 +59,7 @@ export interface ActionBarProps {
   game: Game | null;
   launch: LaunchState;
   onPlay: (id: number) => void;
+  children?: ReactNode;
 }
 
 export interface GameGridProps {
