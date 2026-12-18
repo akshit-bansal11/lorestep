@@ -42,6 +42,6 @@ test.describe("importing this browser's marks", () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await openFranchise(page, /^Half-Life/);
-    await expect(statusSelect(page)).toHaveValue("completed");
+    await expect(statusSelect(page)).toHaveText("Completed");
   });
 });
