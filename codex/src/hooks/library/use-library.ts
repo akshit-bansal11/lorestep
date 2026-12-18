@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
 import { getLibrary, launchGame, onLibraryChanged, onStores, rescan } from "@/lib/ipc/library";
-import { initialState, type LibraryState, libraryReducer } from "./library-reducer";
-
-export interface UseLibraryResult {
-  state: LibraryState;
-  retryScan: () => void;
-  play: (id: number) => void;
-}
+import type { UseLibraryResult } from "@/types/library/hooks";
+import { initialState, libraryReducer } from "./library-reducer";
 
 export function useLibrary(): UseLibraryResult {
   const [state, dispatch] = useReducer(libraryReducer, initialState);
