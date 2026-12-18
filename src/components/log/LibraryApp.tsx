@@ -78,6 +78,19 @@ export default function LibraryApp() {
     return result;
   }
 
+  const saveCell = useCallback(
+    async (entry: Entry, patch: LocalPatch) => {
+      const result = await update(entry, patch);
+      const ok = result.ok;
+      showToast({
+        key: "cell-save",
+        text: (ok ? copy.editor.saved : copy.cells.saveFailed).replace("{title}", entry.title),
+        tone: ok ? "success" : "error",
+      });
+    },
+    [update],
+  );
+
   // The editor closes only once the server agreed; on a failure it stays open and shows why.
   async function deleteEntry(entry: Entry) {
     const result = await remove(entry);
@@ -172,6 +185,7 @@ export default function LibraryApp() {
         onLoadMore={library.loadMore}
         onOpen={setEditing}
         onRetry={library.reload}
+        onSave={saveCell}
         view={view}
       />
 

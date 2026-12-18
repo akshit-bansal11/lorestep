@@ -32,6 +32,7 @@ export const LIBRARY_COPY = {
     progress: "Progress of {title}",
     startedAt: "Started of {title}",
     completedAt: "Completed of {title}",
+    saveFailed: "Could not save {title}. The change was not applied.",
   },
   loading: "Loading your library…",
   loadMore: "Load more",
