@@ -9,24 +9,30 @@ interface TimelineProps {
 }
 
 export default function Timeline({ blocks, renderDetail }: TimelineProps) {
+  // Stop numbers, computed before render: a dropdown or standalone storyline is not part of the
+  // previous run, so its stops count from one; placement markers take no number.
+  const positions = new Map<string, number>();
   let position = 0;
+  for (const block of blocks) {
+    if (block.restart) position = 0;
+    for (const row of block.rows) {
+      if (row.kind === "title") position += 1;
+      positions.set(`${block.id}/${row.id}`, position);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-7">
       {blocks.map((block) => {
-        // A dropdown or standalone storyline is not part of the previous run, so its stops count from one.
-        if (block.restart) position = 0;
-
         const list = (
           // The rail runs through the centre of the numbered stops.
           <ol className="relative m-0 flex list-none flex-col p-0 before:absolute before:top-3 before:bottom-3 before:left-[13.5px] before:w-px before:bg-line">
             {block.rows.map((row) => {
-              if (row.kind === "title") position += 1;
               return (
                 <TimelineRow
                   detail={row.kind === "title" ? renderDetail?.(row) : undefined}
                   key={row.id}
-                  position={position}
+                  position={positions.get(`${block.id}/${row.id}`) ?? 0}
                   row={row}
                 />
               );
