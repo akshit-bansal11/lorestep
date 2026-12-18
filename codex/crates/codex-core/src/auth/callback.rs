@@ -1,5 +1,5 @@
-//! The loopback redirect (RFC 8252 7.3): an HTTP listener on 127.0.0.1 only, on a port the system
-//! picks, that waits for the browser to bring back the authorization code. It ends on exactly one
+//! The loopback redirect (RFC 8252 7.3): an HTTP listener on 127.0.0.1 only, on the first free
+//! port of [`PORTS`], that waits for the browser to bring back the authorization code. It ends on exactly one
 //! request carrying this sign-in's `state`; anything else is answered and ignored, so a stray or
 //! hostile request cannot end or hijack the sign-in.
 
@@ -10,6 +10,10 @@ use std::time::{Duration, Instant};
 use crate::auth::tokens::is_token;
 use crate::auth::{AUTH_BASE, AuthError, form};
 
+/// The loopback ports tried, in order; the first free one is the redirect URI's port. Fixed (not
+/// ephemeral) until Neon is confirmed to accept any loopback port (RFC 8252 7.3); each must be
+/// registered with the Codex OAuth client.
+pub const PORTS: std::ops::RangeInclusive<u16> = 47821..=47830;
 /// The path the provider redirects to.
 pub const CALLBACK_PATH: &str = "/callback";
 /// How long a sign-in waits for the browser.
@@ -42,10 +46,16 @@ pub struct Listener {
 }
 
 impl Listener {
-    /// Binds 127.0.0.1 on a port the system picks. Never any other interface.
+    /// Binds 127.0.0.1 on the first free port of [`PORTS`]. Never any other interface.
     pub fn bind() -> Result<Self, AuthError> {
-        let socket = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
-            .map_err(|e| AuthError::Listener(e.kind()))?;
+        let mut last = io::ErrorKind::AddrInUse;
+        let socket = PORTS
+            .find_map(|port| {
+                TcpListener::bind((Ipv4Addr::LOCALHOST, port))
+                    .map_err(|e| last = e.kind())
+                    .ok()
+            })
+            .ok_or(AuthError::Listener(last))?;
         socket
             .set_nonblocking(true)
             .map_err(|e| AuthError::Listener(e.kind()))?;
