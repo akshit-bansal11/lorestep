@@ -1,9 +1,11 @@
 //! The store readers Codex knows, in the order the sidebar lists them.
 
+pub mod ea;
 pub mod epic;
 pub mod gog;
 pub mod steam;
 pub mod ubisoft;
+mod xml;
 
 use crate::provider::Provider;
 
@@ -14,6 +16,7 @@ pub fn all() -> Vec<Box<dyn Provider>> {
         Box::new(epic::EpicProvider::new()),
         Box::new(gog::GogProvider),
         Box::new(ubisoft::UbisoftProvider),
+        Box::new(ea::EaProvider),
     ]
 }
 
