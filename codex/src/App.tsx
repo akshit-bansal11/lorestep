@@ -33,7 +33,7 @@ export default function App() {
   const visible = searchGames(inView, query);
   const counts = viewCounts(games);
   const selectedGame = visible.find((game) => game.id === selectedId) ?? null;
-  const kind = emptyKind(state, visible.length, query);
+  const kind = emptyKind(state, visible.length, query, false);
 
   useEffect(() => {
     searchRef.current?.focus();

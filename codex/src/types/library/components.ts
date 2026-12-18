@@ -2,7 +2,14 @@ import type { CSSProperties, KeyboardEvent, RefObject } from "react";
 import type { LaunchState } from "@/hooks/library/library-reducer";
 import type { Game, Platform, StoreStatus, ViewId } from "@/types/library";
 
-export type EmptyKind = "loading" | "scanning" | "empty" | "view-empty" | "no-match" | "failed";
+export type EmptyKind =
+  | "loading"
+  | "scanning"
+  | "empty"
+  | "view-empty"
+  | "folder-empty"
+  | "no-match"
+  | "failed";
 
 export type GridStyle = CSSProperties & { [property: `--${string}`]: string };
 

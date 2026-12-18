@@ -22,6 +22,7 @@ export type LibraryAction =
   | { type: "loaded"; games: Game[] }
   | { type: "loadFailed"; message: string }
   | { type: "changed"; games: Game[] }
+  | { type: "gameUpdated"; game: Game }
   | { type: "stores"; stores: StoreStatus[] }
   | { type: "scanStarted" }
   | { type: "scanFailed"; message: string }
@@ -55,6 +56,13 @@ export function libraryReducer(state: LibraryState, action: LibraryAction): Libr
   switch (action.type) {
     case "changed":
       return { ...state, games: sortGames(action.games) };
+    case "gameUpdated": {
+      const index = state.games.findIndex((game) => game.id === action.game.id);
+      if (index === -1) return state;
+      const games = state.games.slice();
+      games[index] = action.game;
+      return { ...state, games };
+    }
     case "stores":
       return { ...state, stores: action.stores, scanning: false, scanError: null };
     case "scanStarted":
