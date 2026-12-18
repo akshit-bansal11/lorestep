@@ -78,7 +78,8 @@ describe.each(SCHEMES)("tokens.css %s scheme", (_scheme, decls) => {
 
 describe("tokens.css structure", () => {
   it("defines the same --color-* names in both schemes", () => {
-    const names = (text: string) => [...declarations(text).keys()].filter((n) => n.startsWith("--color-")).sort();
+    const names = (text: string) =>
+      [...declarations(text).keys()].filter((n) => n.startsWith("--color-")).sort();
     expect(names(lightText)).toEqual(names(darkText));
   });
 

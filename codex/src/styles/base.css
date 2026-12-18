@@ -14,7 +14,8 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font: var(--font-weight-regular) var(--font-size-base) / var(--line-height-base) var(--font-family);
+  font:
+    var(--font-weight-regular) var(--font-size-base) / var(--line-height-base) var(--font-family);
 }
 
 button {
