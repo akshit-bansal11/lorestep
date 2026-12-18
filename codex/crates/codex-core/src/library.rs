@@ -11,6 +11,8 @@ use crate::error::{CoreError, UserError};
 use crate::game::{FoundGame, Game};
 use crate::platform::Platform;
 
+mod folders;
+
 /// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
 const MIGRATIONS: [&str; 2] = [
     include_str!("migrations/001-library.sql"),

@@ -25,6 +25,16 @@ pub enum UserError {
     GameNotFound,
     #[error("A rating is from 1 (half a star) to 10 (five stars).")]
     RatingOutOfRange,
+    #[error("Give the folder a name.")]
+    EmptyName,
+    #[error("A folder name can have at most 64 characters.")]
+    NameTooLong,
+    #[error("A folder name cannot contain control characters such as tabs or line breaks.")]
+    NameInvalid,
+    #[error("A folder named \"{0}\" already exists here.")]
+    NameTaken(String),
+    #[error("That folder no longer exists.")]
+    FolderNotFound,
 }
 
 impl UserError {
@@ -32,6 +42,11 @@ impl UserError {
         match self {
             Self::GameNotFound => "game_not_found",
             Self::RatingOutOfRange => "rating_out_of_range",
+            Self::EmptyName => "name_empty",
+            Self::NameTooLong => "name_too_long",
+            Self::NameInvalid => "name_invalid",
+            Self::NameTaken(_) => "name_taken",
+            Self::FolderNotFound => "folder_not_found",
         }
     }
 }

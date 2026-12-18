@@ -2,6 +2,7 @@
 //! here, away from the window.
 
 pub mod error;
+pub mod folder;
 pub mod game;
 pub mod launch;
 pub mod library;
