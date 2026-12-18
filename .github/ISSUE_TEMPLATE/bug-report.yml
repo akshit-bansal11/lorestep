@@ -20,7 +20,7 @@ body:
       label: Steps
       description: From opening the page to seeing the problem.
       placeholder: |
-        1. Open /games#/witcher
+        1. Open /games/witcher
         2. ...
     validations:
       required: true
@@ -29,7 +29,7 @@ body:
     attributes:
       label: Page
       description: The address you were on, including anything after `#`.
-      placeholder: https://lorestep.akshitbansal.dev/games#/witcher
+      placeholder: https://lorestep.akshitbansal.dev/games/witcher
   - type: input
     id: browser
     attributes:
