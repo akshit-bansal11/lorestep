@@ -14,13 +14,14 @@ use crate::platform::Platform;
 mod folders;
 
 /// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
-const MIGRATIONS: [&str; 2] = [
+const MIGRATIONS: [&str; 3] = [
     include_str!("migrations/001-library.sql"),
     include_str!("migrations/002-folders.sql"),
+    include_str!("migrations/003-art.sql"),
 ];
 const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
 
-const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden FROM games";
+const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden, cover_url, hero_url FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -140,6 +141,8 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         size_bytes: r.get(8)?,
         rating: r.get(9)?,
         hidden: r.get(10)?,
+        cover_url: r.get(11)?,
+        hero_url: r.get(12)?,
     })
 }
 

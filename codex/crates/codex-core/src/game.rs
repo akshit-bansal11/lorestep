@@ -48,4 +48,8 @@ pub struct Game {
     /// Half stars, 1 to 10; `None` is not rated.
     pub rating: Option<i64>,
     pub hidden: bool,
+    /// Portrait store cover, an `https://` URL; `None` when no store gave one.
+    pub cover_url: Option<String>,
+    /// Wide store background, an `https://` URL; `None` when no store gave one.
+    pub hero_url: Option<String>,
 }
