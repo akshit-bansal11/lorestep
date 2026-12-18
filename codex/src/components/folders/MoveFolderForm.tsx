@@ -39,10 +39,10 @@ export default function MoveFolderForm({ folder, folders, onSubmit, onDone }: Mo
           ))}
         </select>
       </label>
-      <button type="submit" className="folder-button" disabled={busy || targets.length === 0}>
+      <button type="submit" className="button" disabled={busy || targets.length === 0}>
         {MOVE_FOLDER}
       </button>
-      <button type="button" className="folder-button" onClick={onDone}>
+      <button type="button" className="button" onClick={onDone}>
         {CANCEL}
       </button>
       {error !== null && <p role="alert">{error}</p>}

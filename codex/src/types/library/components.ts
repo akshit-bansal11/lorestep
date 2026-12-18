@@ -49,13 +49,14 @@ export interface EmptyStateProps {
   onClearSearch: () => void;
 }
 
-export interface ActionBarProps {
-  game: Game | null;
+export interface DetailPaneProps {
+  game: Game;
   launch: LaunchState;
   onPlay: (id: number) => void;
+  onClose: () => void;
   /** A failed action from somewhere without its own error slot, such as a context menu. */
-  error?: string;
-  children?: ReactNode;
+  error: string;
+  children: ReactNode;
 }
 
 export interface GameGridProps {

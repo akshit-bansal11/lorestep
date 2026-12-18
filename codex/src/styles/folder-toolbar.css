@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .folder-toolbar-actions,
@@ -21,10 +22,11 @@
 }
 
 .folder-form-field {
-  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
   color: var(--color-text);
   background: var(--color-surface);
-  border: thin solid var(--color-border);
+  border: thin solid var(--color-border-strong);
   border-radius: var(--radius-control);
 }
 
@@ -35,35 +37,20 @@
   color: var(--color-danger);
 }
 
-.folder-button {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: thin solid var(--color-border);
-  border-radius: var(--radius-control);
-  transition: background-color var(--duration) var(--ease);
-}
-
-.folder-button:hover {
-  background: var(--color-surface-hover);
-}
-
-.folder-button:active {
-  background: var(--color-surface-selected);
-}
-
-.folder-button:disabled {
-  color: var(--color-text-muted);
-  opacity: 0.5;
-}
-
 .folder-dialog {
   max-width: 28rem;
   padding: var(--space-5);
   color: var(--color-text);
-  background: var(--color-bg);
-  border: thin solid var(--color-border-strong);
+  background: var(--color-surface);
+  border: thin solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+}
+
+.folder-dialog h2 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
 }
 
 .folder-dialog::backdrop {

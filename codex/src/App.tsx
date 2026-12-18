@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import FolderChecklist from "@/components/folders/FolderChecklist";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
-import ActionBar from "@/components/library/ActionBar";
 import CommandBar from "@/components/library/CommandBar";
+import DetailPane from "@/components/library/DetailPane";
 import EmptyState from "@/components/library/EmptyState";
 import GameGrid from "@/components/library/GameGrid";
 import GameTable from "@/components/library/GameTable";
@@ -157,6 +157,13 @@ export default function App() {
     setNotice(null);
   }
 
+  // Closing the pane returns focus to the games, where the selection was.
+  function closeDetails() {
+    const id = selectedId;
+    setSelectedId(null);
+    if (id !== null) document.getElementById(tileId(id))?.focus();
+  }
+
   function toggleFolder(id: number) {
     setExpanded((open) => {
       const next = new Set(open);
@@ -177,7 +184,7 @@ export default function App() {
     return message;
   }
 
-  // A menu has no control of its own to show an error next to, so it goes to the action bar.
+  // A menu has no control of its own to show an error next to, so it goes to the detail pane.
   function reportMenu(result: Promise<string | null>) {
     result.then((message) => setMenuError(message ?? ""));
   }
@@ -228,87 +235,89 @@ export default function App() {
           onRetryFolders={folders.reload}
         />
         <div className="layer">
-        <main id="games" tabIndex={-1} className="main">
-          <CommandBar
-            title={browse.title}
-            count={visible.length}
-            total={browse.total}
-            search={
-              <SearchBox
-                value={query}
-                count={browse.games.length}
-                inputRef={searchRef}
-                onChange={setQuery}
-                onArrowDown={focusGrid}
+          <main id="games" tabIndex={-1} className="main">
+            <CommandBar
+              title={browse.title}
+              count={visible.length}
+              total={browse.total}
+              search={
+                <SearchBox
+                  value={query}
+                  count={browse.games.length}
+                  inputRef={searchRef}
+                  onChange={setQuery}
+                  onArrowDown={focusGrid}
+                />
+              }
+            >
+              <SortSelect sort={sort} onChange={setSort} />
+              <LayoutToggle layout={layout} onChange={setLayout} />
+              {layout === "tiles" && <TileSizeSlider level={tileLevel} onChange={setTileLevel} />}
+            </CommandBar>
+            {activeFolder && (
+              <FolderToolbar
+                key={activeFolder.id}
+                folder={activeFolder}
+                folders={browse.folders}
+                memberships={browse.memberships}
+                mode={folderAction?.id === activeFolder.id ? folderAction.mode : "idle"}
+                onModeChange={(mode) => setFolderAction({ id: activeFolder.id, mode })}
+                onCreate={createFolder}
+                onRename={folders.rename}
+                onMove={folders.move}
+                onDelete={deleteFolder}
               />
-            }
-          >
-            <SortSelect sort={sort} onChange={setSort} />
-            <LayoutToggle layout={layout} onChange={setLayout} />
-            {layout === "tiles" && <TileSizeSlider level={tileLevel} onChange={setTileLevel} />}
-          </CommandBar>
-          {activeFolder && (
-            <FolderToolbar
-              key={activeFolder.id}
-              folder={activeFolder}
-              folders={browse.folders}
-              memberships={browse.memberships}
-              mode={folderAction?.id === activeFolder.id ? folderAction.mode : "idle"}
-              onModeChange={(mode) => setFolderAction({ id: activeFolder.id, mode })}
-              onCreate={createFolder}
-              onRename={folders.rename}
-              onMove={folders.move}
-              onDelete={deleteFolder}
-            />
-          )}
-          {browse.kind ? (
-            <EmptyState
-              kind={browse.kind}
-              query={query}
-              message={state.phase === "failed" ? state.message : (ready?.scanError ?? "")}
-              onClearSearch={() => setQuery("")}
-            />
-          ) : layout === "table" ? (
-            <GameTable
-              games={visible}
-              selectedId={selectedId}
-              sort={sort}
-              onSort={(column) => setSort(nextSort(sort, column))}
-              onSelect={selectGame}
-              onPlay={play}
-            />
-          ) : (
-            <GameGrid
-              games={visible}
-              selectedId={selectedId}
-              tileLevel={tileLevel}
-              onTileLevelChange={setTileLevel}
-              onSelect={selectGame}
-              onPlay={play}
-            />
-          )}
-        </main>
-        <ActionBar
-          game={selectedGame}
-          launch={ready ? ready.launch : { status: "idle" }}
-          error={menuError}
-          onPlay={play}
-        >
+            )}
+            {browse.kind ? (
+              <EmptyState
+                kind={browse.kind}
+                query={query}
+                message={state.phase === "failed" ? state.message : (ready?.scanError ?? "")}
+                onClearSearch={() => setQuery("")}
+              />
+            ) : layout === "table" ? (
+              <GameTable
+                games={visible}
+                selectedId={selectedId}
+                sort={sort}
+                onSort={(column) => setSort(nextSort(sort, column))}
+                onSelect={selectGame}
+                onPlay={play}
+              />
+            ) : (
+              <GameGrid
+                games={visible}
+                selectedId={selectedId}
+                tileLevel={tileLevel}
+                onTileLevelChange={setTileLevel}
+                onSelect={selectGame}
+                onPlay={play}
+              />
+            )}
+            {notice && <HiddenNotice title={notice.title} onUndo={() => undoHide(notice.id)} />}
+          </main>
           {selectedGame && (
-            <>
+            <DetailPane
+              game={selectedGame}
+              launch={ready ? ready.launch : { status: "idle" }}
+              error={menuError}
+              onPlay={play}
+              onClose={closeDetails}
+            >
+              <div className="pane-row">
+                <RatingSelect game={selectedGame} onChange={setRating} />
+                <HideButton game={selectedGame} onToggle={toggleHidden} />
+              </div>
               <FolderChecklist
+                key={selectedGame.id}
                 game={selectedGame}
                 folders={browse.folders}
                 memberships={browse.memberships}
                 onToggle={folders.setMembership}
                 onCreate={(name, gameId) => folders.create(null, name, gameId)}
               />
-              <HideButton game={selectedGame} onToggle={toggleHidden} />
-              <RatingSelect game={selectedGame} onChange={setRating} />
-            </>
+            </DetailPane>
           )}
-          {notice && <HiddenNotice title={notice.title} onUndo={() => undoHide(notice.id)} />}
-        </ActionBar>
         </div>
       </div>
     </>

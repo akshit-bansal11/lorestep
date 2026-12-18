@@ -50,10 +50,10 @@ export default function FolderNameForm({
           onKeyDown={handleKeyDown}
         />
       </label>
-      <button type="submit" className="folder-button" disabled={busy}>
+      <button type="submit" className="button" disabled={busy}>
         {submitLabel}
       </button>
-      <button type="button" className="folder-button" onClick={onDone}>
+      <button type="button" className="button" onClick={onDone}>
         {CANCEL}
       </button>
       {error !== null && <p role="alert">{error}</p>}

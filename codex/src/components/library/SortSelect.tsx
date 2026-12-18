@@ -8,7 +8,7 @@ export default function SortSelect({ sort, onChange }: SortSelectProps): ReactEl
     <label className="command-field">
       <span className="command-field-label">{SORT_LABEL}</span>
       <select
-        className="command-select"
+        className="select"
         value={sortKey(sort)}
         onChange={(event) => {
           const next = sortFromKey(event.target.value);

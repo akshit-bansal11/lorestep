@@ -11,15 +11,10 @@ export const FOLDER_NAME_LABEL = "Folder name";
 export const MOVE_TO_LABEL = "Move to";
 export const TOP_LEVEL = "Top level";
 export const SEARCH_FOLDERS = "Search folders";
-export const FOLDERS_BUTTON = "Folders";
 export const NO_FOLDERS = "No folders yet. Use New folder to make one.";
 
 export function noFolderMatch(query: string): string {
   return `No folders match "${query}".`;
-}
-
-export function checklistLegend(title: string): string {
-  return `Folders for ${title}`;
 }
 
 export function deleteTitle(name: string): string {

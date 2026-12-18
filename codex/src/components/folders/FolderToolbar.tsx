@@ -49,7 +49,7 @@ export default function FolderToolbar({
           <button
             key={action.mode}
             type="button"
-            className="folder-button"
+            className="button"
             ref={(node) => {
               buttons.current[action.mode] = node;
             }}

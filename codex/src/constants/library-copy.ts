@@ -1,7 +1,6 @@
 export const STARTING_LABEL = "Starting…";
 export const NOT_INSTALLED_LABEL = "Not installed";
 export const INSTALLED_LABEL = "Installed";
-export const SELECT_GAME_LABEL = "Select a game";
 export const CLEAR_SEARCH_LABEL = "Clear search";
 export const SKIP_LINK_LABEL = "Skip to games";
 export const APP_TITLE = "Lorestep Codex";
@@ -18,4 +17,14 @@ export const EMPTY_COPY = {
 
 export function searchPlaceholder(count: number): string {
   return `Search ${count} games (Ctrl+F)`;
+}
+
+export const CLOSE_DETAILS_LABEL = "Close details";
+
+export function detailsLabel(title: string): string {
+  return `Details for ${title}`;
+}
+
+export function notInstalledReason(store: string): string {
+  return `Install it from ${store} to play.`;
 }

@@ -7,10 +7,11 @@ export default function RatingSelect({ game, onChange }: RatingSelectProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
-    <>
-      <label className="game-action-field">
+    <div className="pane-field">
+      <label className="pane-field-label">
         {RATING_LABEL}
         <select
+          className="select"
           value={game.rating === null ? "" : String(game.rating)}
           disabled={pending}
           onChange={async (event) => {
@@ -26,9 +27,9 @@ export default function RatingSelect({ game, onChange }: RatingSelectProps) {
           ))}
         </select>
       </label>
-      <p role="alert" className="game-action-error">
+      <p role="alert" className="alert-text">
         {error}
       </p>
-    </>
+    </div>
   );
 }

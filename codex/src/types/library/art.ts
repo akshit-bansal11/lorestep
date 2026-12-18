@@ -13,3 +13,7 @@ export interface CoverImageProps {
 export interface CoverPlaceholderProps {
   title: string;
 }
+
+export interface PaneHeroProps {
+  game: Game;
+}

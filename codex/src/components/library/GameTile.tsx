@@ -18,6 +18,7 @@ export default function GameTile({
   onKeyDown,
 }: GameTileProps) {
   const installed = game.installDir !== null;
+  const status = installed ? INSTALLED_LABEL : NOT_INSTALLED_LABEL;
   return (
     <li className="grid-item" style={{ top, left }} aria-setsize={count} aria-posinset={index + 1}>
       <button
@@ -42,9 +43,7 @@ export default function GameTile({
         </span>
         <span className="tile-caption">
           <span className="tile-title">{game.title}</span>
-          <span className="tile-meta">
-            {`${PLATFORM_LABELS[game.platform]} · ${installed ? INSTALLED_LABEL : NOT_INSTALLED_LABEL}`}
-          </span>
+          <span className="tile-meta">{`${PLATFORM_LABELS[game.platform]} · ${status}`}</span>
         </span>
       </button>
     </li>

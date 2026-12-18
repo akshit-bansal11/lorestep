@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Icon from "@/components/common/Icon";
 import { HIDE_LABEL, UNHIDE_LABEL } from "@/constants/browse-copy";
 import type { HideButtonProps } from "@/types/library/game-actions";
 
@@ -6,10 +7,10 @@ export default function HideButton({ game, onToggle }: HideButtonProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
-    <>
+    <div className="pane-field">
       <button
         type="button"
-        className="game-action-button"
+        className="button"
         disabled={pending}
         onClick={async () => {
           setPending(true);
@@ -17,11 +18,12 @@ export default function HideButton({ game, onToggle }: HideButtonProps) {
           setPending(false);
         }}
       >
+        <Icon name={game.hidden ? "visible" : "hidden"} />
         {game.hidden ? UNHIDE_LABEL : HIDE_LABEL}
       </button>
-      <p role="alert" className="game-action-error">
+      <p role="alert" className="alert-text">
         {error}
       </p>
-    </>
+    </div>
   );
 }
