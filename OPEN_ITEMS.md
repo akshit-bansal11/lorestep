@@ -102,6 +102,13 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   version and the workflows read it.
 - Codex: "the window opens" is checked by the owner by hand on the CI artifact; CI builds the exe
   but never launches it. Closes when a CI step launches the app and asserts it started.
+- Codex: Steam, GOG registry reads and launching (`ShellExecuteExW`) are not exercised in CI; only the registry wrapper is. Closes when a CI step or a recorded owner check covers them (TEST-19).
+- Codex: one malformed manifest is skipped without a message. Closes when M3's status line shows a skipped count.
+- Codex: `library://changed` sends the whole list. Closes when 2,000 games make it slow (spec section 8 budget measured) or M3's watcher adds deltas.
+- Codex: Steam covers load from `steamcdn-a.akamaihd.net` at run time, against "local files first" (spec principle 2). Closes with M4's cover cache.
+- Codex: the window has the native title bar, not the Mica backdrop of spec section 4. Closes when the design pass for chrome lands.
+- Codex: idle memory (spec section 8, under 150 MB) and "window open to covers, 2,000 games, under 400 ms" are not measured yet (DECISIONS "Codex UI is React 19" says M1 measures). Closes when a CI benchmark or an owner measurement records both.
+- Codex: `winreg` 0.56 and `windows` 0.101 are two registry/OS layers; revisit if binary size matters at M8.
 
 ## Accepted
 

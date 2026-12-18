@@ -641,3 +641,83 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: the last. `codex-lockfile.yml` writes `Cargo.lock` and `package-lock.json`, runs `cargo fmt --all` and renders the icons once with `npx @tauri-apps/cli icon`. The `codex` job builds with `cargo build --release --locked -p codex-app`. The CLI is not a dependency.
 - Consequence: `tauri dev` does not work while `custom-protocol` is on (the page is always the embedded one); a bot commit follows a manifest change and does not start CI, so the next commit is the human one. No installer or updater until M8.
 - Revisit when: M8 adds the installer (the CLI joins then), or someone needs HMR in `tauri dev`.
+
+## 2026-12-18 VDF parser is ours, in codex-core
+
+- Context: Steam's library and manifest files are Valve KeyValues (VDF); M1 reads three of them.
+- Options: a `keyvalues` or `vdf` crate; a hand-written parser of about 120 lines.
+- Choice: hand-written parser in `codex-core`, with fixtures.
+- Consequence: no new dependency (neither lockfile has one for this). Only the VDF shapes the readers need are supported.
+- Revisit when: a Steam file uses a VDF shape the parser rejects, or a second reader needs more of the format.
+
+## 2026-12-18 Registry access through winreg 0.56
+
+- Context: Steam, Epic and GOG locations are read from the Windows registry.
+- Options: `windows` crate registry calls with `unsafe` helpers, as Flick `crates/index-apps/src/extra.rs:98-216` (about 120 lines of unsafe).
+- Choice: `winreg = "0.56"`, a safe API already resolved in `codex/Cargo.lock`.
+- Consequence: two OS layers (`winreg` and `windows` 0.101) stay in the build. See OPEN_ITEMS.md (binary size at M8).
+- Revisit when: binary size matters at M8, or `winreg` stops being maintained.
+
+## 2026-12-18 Epic platform_id carries the launch identifiers
+
+- Context: an Epic launch URI needs CatalogNamespace, CatalogItemId and AppName. The `games` table has no column for them.
+- Options: an extra `launch_uri` column (schema drift from spec section 7); re-reading the `.item` file at launch (a second disk read, stale if the manifest moved).
+- Choice: `platform_id = "<CatalogNamespace>:<CatalogItemId>:<AppName>"`.
+- Consequence: the schema matches spec section 7. Launch needs no extra read.
+- Revisit when: a store needs a launch field that does not fit one string.
+
+## 2026-12-18 games table has every spec section 7 column in M1
+
+- Context: M2 to M5 each need columns the spec already defines.
+- Options: a minimal table plus an `ALTER TABLE` per milestone (DB-10 expand/contract churn).
+- Choice: create the full table now; M1 reads and writes only the columns it needs.
+- Consequence: M2 to M5 add no `ALTER`.
+- Revisit when: spec section 7 changes a column's shape.
+
+## 2026-12-18 The UI starts the first rescan, not the backend
+
+- Context: a scan in `setup` can emit events before the page is listening.
+- Options: scan in `setup`.
+- Choice: the UI calls `get_library` to draw the cached library, then `rescan`. The backend never scans on its own at start-up.
+- Consequence: the race is gone. An empty cache shows the empty state until the first rescan finishes.
+- Revisit when: M3's file watcher needs a background scan.
+
+## 2026-12-18 Tile grid windowing is hand-written
+
+- Context: the library grid can grow to 2,000 games (spec section 8).
+- Options: `@tanstack/react-virtual` or `react-window`.
+- Choice: about 60 lines of pure, tested windowing functions.
+- Consequence: no new dependency. Adding one needs explicit instruction.
+- Revisit when: the grid misses the spec section 8 budget at 2,000 games.
+
+## 2026-12-18 Steam covers load from the Steam CDN
+
+- Context: Steam's on-disk `librarycache` needs the asset protocol and a wider CSP.
+- Options: read `librarycache` through the asset protocol.
+- Choice: `https://steamcdn-a.akamaihd.net/steam/apps/<appid>/library_600x900.jpg`; the CSP `img-src` gains only that host.
+- Consequence: covers need the network at run time, against spec principle 2 (local files first). Tracked in OPEN_ITEMS.md until M4's cover cache.
+- Revisit when: M4 adds the cover cache.
+
+## 2026-12-18 Full Provider trait, default methods until M3
+
+- Context: spec section 9 defines a full `Provider` trait.
+- Options: a three-method trait; the code would then disagree with spec section 9 (a DRIFT.md entry).
+- Choice: full trait. `install`, `uninstall` and `watch_paths` are default methods returning `ProviderError::Unsupported` or an empty list until M3.
+- Consequence: code matches spec section 9, so no DRIFT.md entry.
+- Revisit when: M3 implements install, uninstall and watching.
+
+## 2026-12-18 GOG launch order: registry first, then the primary FileTask
+
+- Context: some GOG entries carry a registry `exe`, `workingDir` and `launchParam`; some have a primary FileTask; DLC entries carry `dependsOn`. STORE-FORMATS.md "GOG update" records this.
+- Options: primary FileTask first (implied by the chosen fallback order).
+- Choice: launch from the registry `exe`, `workingDir` and `launchParam` first, fall back to the primary FileTask. Entries with `dependsOn` (DLC) are skipped.
+- Consequence: fixtures must cover a base game with a registry exe, a base game without a `.info` file, and a DLC entry that is skipped.
+- Revisit when: a GOG game launches the wrong file, or a DLC needs its own library entry.
+
+## 2026-12-18 Uninstalled games are dimmed, not hidden
+
+- Context: the library lists games the stores report, including ones not on disk.
+- Options: UNKNOWN — needs confirmation (the plan records the choice only).
+- Choice: dimmed under All and in their store view; Play is disabled.
+- Consequence: the full list is always visible.
+- Revisit when: the owner asks to hide them, or the dimmed counts mislead.
