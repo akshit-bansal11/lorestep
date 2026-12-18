@@ -1,0 +1,39 @@
+//! Game value types shared by providers, the library and the UI.
+use std::path::PathBuf;
+
+use serde::Serialize;
+
+use crate::platform::Platform;
+
+/// What a provider's scan returns: one installed game.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FoundGame {
+    pub platform: Platform,
+    pub platform_id: String,
+    pub title: String,
+    pub install_dir: PathBuf,
+    /// GOG only; DRM stores launch by URI.
+    pub exe: Option<PathBuf>,
+    pub launch_args: Option<String>,
+    pub work_dir: Option<PathBuf>,
+    pub size_bytes: Option<u64>,
+}
+
+/// A `games` row as the UI and `Provider::launch` see it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Game {
+    pub id: i64,
+    pub platform: Platform,
+    pub platform_id: String,
+    pub title: String,
+    /// `None` means not installed.
+    pub install_dir: Option<String>,
+    #[serde(skip)]
+    pub exe: Option<String>,
+    #[serde(skip)]
+    pub launch_args: Option<String>,
+    #[serde(skip)]
+    pub work_dir: Option<String>,
+    pub size_bytes: Option<i64>,
+}
