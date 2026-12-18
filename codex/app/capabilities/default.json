@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window may listen to library events, open native context menus and call the library and sign-in commands (which never return a token). No plugins, no network, no filesystem access from the page.",
+  "description": "The main window may listen to library events, open native context menus and call the library, sign-in, sync and game-info commands (none returns a token). No plugins, no network, no filesystem access from the page.",
   "windows": ["main"],
   "permissions": [
     "core:event:allow-listen",
@@ -29,6 +29,9 @@
     "allow-sign-in",
     "allow-cancel-sign-in",
     "allow-sign-out",
-    "allow-sync-status"
+    "allow-sync-status",
+    "allow-get-game-info",
+    "allow-get-game-prices",
+    "allow-open-price-page"
   ]
 }

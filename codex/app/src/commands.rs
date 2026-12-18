@@ -2,6 +2,7 @@
 pub mod auth;
 pub mod folders;
 pub mod games;
+pub mod info;
 pub mod install;
 pub mod launch;
 pub mod library;

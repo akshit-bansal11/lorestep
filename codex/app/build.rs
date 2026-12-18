@@ -21,6 +21,9 @@ fn main() {
         "cancel_sign_in",
         "sign_out",
         "sync_status",
+        "get_game_info",
+        "get_game_prices",
+        "open_price_page",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));

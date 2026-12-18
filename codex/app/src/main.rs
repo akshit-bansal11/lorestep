@@ -19,6 +19,7 @@ use tauri::window::{Effect, EffectsBuilder};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::commands::auth::AUTH_CHANGED_EVENT;
+use crate::commands::info::InfoFetches;
 use crate::state::AppState;
 
 fn open_library() -> Result<Arc<Library>, String> {
@@ -62,6 +63,7 @@ fn main() {
     let (sync_handle, sync_rx) = sync::channel(last_synced_at);
     tauri::Builder::default()
         .manage(state)
+        .manage(InfoFetches::default())
         .invoke_handler(tauri::generate_handler![
             commands::library::get_library,
             commands::library::rescan,
@@ -84,6 +86,9 @@ fn main() {
             commands::auth::cancel_sign_in,
             commands::auth::sign_out,
             commands::sync::sync_status,
+            commands::info::get_game_info,
+            commands::info::get_game_prices,
+            commands::info::open_price_page,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();

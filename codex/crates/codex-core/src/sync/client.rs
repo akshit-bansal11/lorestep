@@ -138,8 +138,8 @@ fn pull_all(library: &Library, auth: &Auth) -> Result<usize, SyncError> {
     Ok(changed)
 }
 
-/// One authenticated request; a 2xx answer's `data`, or why there is none.
-fn call<T: DeserializeOwned>(
+/// One authenticated request to Lorestep; a 2xx answer's `data`, or why there is none.
+pub(crate) fn call<T: DeserializeOwned>(
     auth: &Auth,
     method: Method,
     url: &str,
