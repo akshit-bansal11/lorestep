@@ -95,8 +95,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Codex: the app icon is the site's favicon rendered by `codex-lockfile.yml` (light ink on
   transparent, weak on a light taskbar). A placeholder; closes when `codex/app/icons/` is rendered
   from a dedicated Codex icon.
-- Codex: no stylelint or ESLint for `codex/` (Biome and `tsc` only), no dev server, no capability
-  file. Each closes with the first milestone that needs it (M1 for the capability file).
+- Codex: no stylelint or ESLint for `codex/` (Biome and `tsc` only), no dev server. Each closes with
+  the first milestone that needs it.
 - Codex: the Rust toolchain is unpinned (`stable` in the `codex` job and `codex-lockfile.yml`), so a
   new stable release can break the gate unannounced. Closes when `codex/rust-toolchain.toml` pins a
   version and the workflows read it.
