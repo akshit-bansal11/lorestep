@@ -15,7 +15,11 @@ if (typeof Element !== "undefined") {
 
 if (!("ResizeObserver" in globalThis)) {
   const noop = () => {};
-  const value = class { observe = noop; unobserve = noop; disconnect = noop; };
+  const value = class {
+    observe = noop;
+    unobserve = noop;
+    disconnect = noop;
+  };
   Object.defineProperty(globalThis, "ResizeObserver", { value, configurable: true });
 }
 
