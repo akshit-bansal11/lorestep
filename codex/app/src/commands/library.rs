@@ -52,10 +52,10 @@ fn scan_and_emit(
     providers: &[Box<dyn Provider>],
 ) -> Result<(), CommandError> {
     let outcome = scan_all(providers, library)?;
-    if let Some(sync) = app.try_state::<SyncHandle>() {
-        sync.request_now();
-    }
     if outcome.changed {
+        if let Some(sync) = app.try_state::<SyncHandle>() {
+            sync.request_now();
+        }
         app.emit("library://changed", library.games()?)?;
     }
     app.emit("library://stores", &outcome.stores)?;
