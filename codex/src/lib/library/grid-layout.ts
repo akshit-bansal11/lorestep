@@ -1,10 +1,4 @@
-import {
-  CAPTION_HEIGHT,
-  COVER_RATIO,
-  GRID_GAP,
-  OVERSCAN_ROWS,
-  TILE_WIDTH,
-} from "@/constants/grid";
+import { CAPTION_HEIGHT, COVER_RATIO, GRID_GAP, OVERSCAN_ROWS, TILE_WIDTH } from "@/constants/grid";
 
 export interface GridLayout {
   columns: number;
