@@ -8,17 +8,17 @@ import ListAddDialog from "@/components/log/ListAddDialog";
 import ListFormDialog from "@/components/log/ListFormDialog";
 import ListHeader from "@/components/log/ListHeader";
 import ListItemRow, { moveButtonId } from "@/components/log/ListItemRow";
-import NoticeBar from "@/components/log/NoticeBar";
 import OfflineNote from "@/components/log/OfflineNote";
+import ToastRegion from "@/components/log/ToastRegion";
 import { CARD_CLASS, PAGE_CLASS } from "@/constants/canon/ui";
 import { LOG_PRIMARY_CLASS, LOG_SECONDARY_CLASS } from "@/constants/log/classes";
 import { LISTS_COPY } from "@/constants/log/lists-copy";
 import { useListDetail } from "@/hooks/log/use-list-detail";
 import { useOnline } from "@/hooks/log/use-online";
-import type { Notice } from "@/types/log/library";
 import type { ListItem } from "@/types/log/list";
 import { cn } from "@/utils/cn";
 import { failureMessage } from "@/utils/log/failure-message";
+import { showToast } from "@/utils/log/toast-store";
 
 const copy = LISTS_COPY;
 const SKELETON_ROWS = ["a", "b", "c", "d"] as const;
@@ -33,10 +33,8 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
   const detail = useListDetail(id);
   const online = useOnline();
   const [dialog, setDialog] = useState<"rename" | "add" | "delete" | null>(null);
-  const [notice, setNotice] = useState<Notice | null>(null);
   const { list, busy } = detail;
 
-  const dismiss = useCallback(() => setNotice(null), []);
   const closeDialog = useCallback(() => setDialog(null), []);
 
   async function move(index: number, delta: -1 | 1) {
@@ -46,16 +44,18 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
     const result = await detail.move(index, delta);
     if (result === null) return;
     if (!result.ok) {
-      setNotice({ text: failureMessage(result.failure) });
+      showToast({ key: "move", text: failureMessage(result.failure), tone: "error" });
       document.getElementById(moveButtonId(item.id, delta))?.focus();
       return;
     }
     const position = index + delta;
-    setNotice({
+    showToast({
+      key: "move",
       text: copy.item.moved
         .replace("{title}", item.title)
         .replace("{pos}", String(position + 1))
         .replace("{total}", String(total)),
+      tone: "success",
     });
     // The row changed place in the DOM, which can drop focus; put it back on the same direction,
     // or on the other one when this move reached an end and that button is now disabled.
@@ -67,10 +67,18 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
 
   async function undoRemove(item: ListItem, index: number) {
     const result = await detail.restore(item, index);
-    setNotice({
-      text: result.ok
-        ? copy.item.restored.replace("{title}", item.title)
-        : failureMessage(result.failure),
+    if (result.ok) {
+      showToast({
+        key: "restore",
+        text: copy.item.restored.replace("{title}", item.title),
+        tone: "success",
+      });
+      return;
+    }
+    showToast({
+      key: "restore",
+      text: failureMessage(result.failure),
+      tone: "error",
     });
   }
 
@@ -78,19 +86,28 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
     if (busy) return;
     const index = list?.items.findIndex((x) => x.id === item.id) ?? -1;
     const result = await detail.remove(item);
-    setNotice(
-      result.ok
-        ? {
-            text: copy.item.removed.replace("{title}", item.title),
-            onUndo: () => void undoRemove(item, Math.max(index, 0)),
-          }
-        : { text: failureMessage(result.failure) },
-    );
+    if (result.ok) {
+      showToast({
+        text: copy.item.removed.replace("{title}", item.title),
+        tone: "success",
+        onUndo: () => void undoRemove(item, Math.max(index, 0)),
+      });
+      return;
+    }
+    showToast({
+      key: "remove",
+      text: failureMessage(result.failure),
+      tone: "error",
+    });
   }
 
   function renamed(name: string) {
     setDialog(null);
-    setNotice({ text: copy.form.saved.replace("{name}", name) });
+    showToast({
+      key: "rename",
+      text: copy.form.saved.replace("{name}", name),
+      tone: "success",
+    });
   }
 
   if (detail.loading) {
@@ -148,7 +165,6 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
       />
 
       <OfflineNote online={online} />
-      <NoticeBar notice={notice} onDismiss={dismiss} />
 
       {total === 0 ? (
         <div className={cn(CARD_CLASS, "flex flex-col items-start gap-3 p-5")}>
@@ -196,6 +212,7 @@ export default function ListDetailApp({ id }: ListDetailAppProps) {
         onDeleted={() => router.push("/lists")}
         open={dialog === "delete"}
       />
+      <ToastRegion />
     </main>
   );
 }
