@@ -54,7 +54,8 @@ impl Drop for ComGuard {
     }
 }
 
-fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
+/// `s` as a NUL-terminated UTF-16 string for a Win32 call.
+pub(crate) fn wide(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain(Some(0)).collect()
 }
 
