@@ -83,6 +83,15 @@ export async function openDetail(page: Page, title: string): Promise<Locator> {
   return drawer;
 }
 
+/** Picks an option from a Radix Select combobox by its visible label. */
+export async function chooseOption(trigger: Locator, name: string | RegExp): Promise<void> {
+  await trigger.click();
+  await trigger
+    .page()
+    .getByRole("option", { name, exact: typeof name === "string" })
+    .click();
+}
+
 export async function readEntries(page: Page): Promise<unknown> {
   const raw = await page.evaluate((key) => localStorage.getItem(key), ENTRIES_KEY);
   if (raw === null) return null;

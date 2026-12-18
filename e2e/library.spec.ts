@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { chooseOption } from "./helpers";
 
 test.describe("the signed-in library", () => {
   test.skip(
@@ -87,7 +88,7 @@ test.describe("the signed-in library", () => {
     await row.click();
     const drawer = page.getByRole("dialog", { name: "Edit Dune" });
     await expect(drawer).toBeVisible();
-    await drawer.getByLabel("Status", { exact: true }).selectOption("completed");
+    await chooseOption(drawer.getByLabel("Status", { exact: true }), "Completed");
     await drawer.getByLabel("Rating (1 to 10)").fill("9");
     await drawer.getByRole("button", { name: "Save changes" }).click();
     await expect(drawer).toBeHidden();

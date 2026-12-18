@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { gameRows, gotoClean, openFranchise, rowSummary } from "./helpers";
+import { chooseOption, gameRows, gotoClean, openFranchise, rowSummary } from "./helpers";
 
 const HALF_LIFE_GAMES = 7;
 
@@ -19,13 +19,13 @@ test("the search box narrows the rows to a title match", async ({ page }) => {
 
 test("the status filter separates tracked from untracked games", async ({ page }) => {
   const alyx = page.getByLabel("Status — Half-Life: Alyx", { exact: true });
-  await alyx.selectOption("playing");
+  await chooseOption(alyx, "Playing");
 
-  await page.getByLabel("Filter by status").selectOption("none");
+  await chooseOption(page.getByLabel("Filter by status"), "Untracked");
   await expect(rowSummary(page)).toContainText(`${HALF_LIFE_GAMES - 1}/${HALF_LIFE_GAMES} rows`);
   await expect(alyx).toHaveCount(0);
 
-  await page.getByLabel("Filter by status").selectOption("playing");
+  await chooseOption(page.getByLabel("Filter by status"), "Playing");
   await expect(gameRows(page)).toHaveCount(1);
   await expect(alyx).toBeVisible();
 });
@@ -49,7 +49,7 @@ test("two active filters are ANDed together", async ({ page }) => {
   await page.getByLabel("Search games").fill("Half-Life");
   await expect(gameRows(page)).toHaveCount(HALF_LIFE_GAMES);
 
-  await page.getByLabel("Filter by skip tier").selectOption("opt");
+  await chooseOption(page.getByLabel("Filter by skip tier"), "Optional");
 
   await expect(gameRows(page)).toHaveCount(1);
   await expect(
