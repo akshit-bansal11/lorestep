@@ -1,3 +1,5 @@
+import type { Platform } from "@/types/library";
+
 export const STARTING_LABEL = "Starting…";
 export const NOT_INSTALLED_LABEL = "Not installed";
 export const INSTALLED_LABEL = "Installed";
@@ -28,3 +30,18 @@ export function detailsLabel(title: string): string {
 export function notInstalledReason(store: string): string {
   return `Install it from ${store} to play.`;
 }
+
+export const INSTALL_LABEL = "Install";
+export const UNINSTALL_LABEL = "Uninstall…";
+export const CONFIRM_UNINSTALL = "Uninstall";
+
+export function uninstallTitle(title: string, store: string): string {
+  return `Uninstall ${title} from ${store}?`;
+}
+
+/** What happens after the user confirms, per store; Epic has no uninstall link. */
+export const UNINSTALL_BODY: Record<Platform, string> = {
+  steam: "Steam will ask you to confirm.",
+  epic: "Epic has no uninstall link, so Codex opens your Epic library. Uninstall it there from the game's menu.",
+  gog: "Codex runs the game's own uninstaller, which will ask you to confirm.",
+};

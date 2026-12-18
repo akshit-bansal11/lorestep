@@ -2,7 +2,7 @@
 use tauri::State;
 
 use crate::error::CommandError;
-use crate::state::AppState;
+use crate::state::{AppState, provider_for};
 
 #[tauri::command]
 pub async fn launch_game(state: State<'_, AppState>, id: i64) -> Result<(), CommandError> {
@@ -18,11 +18,7 @@ pub async fn launch_game(state: State<'_, AppState>, id: i64) -> Result<(), Comm
                 format!("{} is not installed.", game.title),
             ));
         }
-        let provider = providers
-            .iter()
-            .find(|p| p.platform() == game.platform)
-            .ok_or_else(|| CommandError::new("launch_failed", "No reader for that store."))?;
-        provider.launch(&game)?;
+        provider_for(&providers, &game)?.launch(&game)?;
         Ok(())
     })
     .await?

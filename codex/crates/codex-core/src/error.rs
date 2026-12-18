@@ -69,6 +69,8 @@ pub enum ProviderError {
     NotLaunchable(String),
     #[error(transparent)]
     Launch(#[from] LaunchError),
+    #[error("Windows lists no uninstaller for {0} that Codex can run")]
+    NoUninstaller(String),
     #[error("this store action is not available yet")]
     Unsupported,
 }

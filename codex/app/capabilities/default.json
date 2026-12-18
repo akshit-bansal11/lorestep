@@ -12,6 +12,8 @@
     "allow-get-library",
     "allow-rescan",
     "allow-launch-game",
+    "allow-install-game",
+    "allow-uninstall-game",
     "allow-get-setting",
     "allow-set-setting",
     "allow-get-folders",

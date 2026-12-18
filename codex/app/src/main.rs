@@ -35,6 +35,8 @@ fn main() {
             commands::library::get_library,
             commands::library::rescan,
             commands::launch::launch_game,
+            commands::install::install_game,
+            commands::install::uninstall_game,
             commands::settings::get_setting,
             commands::settings::set_setting,
             commands::folders::get_folders,

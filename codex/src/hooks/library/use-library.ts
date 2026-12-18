@@ -2,12 +2,14 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { messageOf } from "@/lib/ipc/command-error";
 import {
   getLibrary,
+  installGame,
   launchGame,
   onLibraryChanged,
   onStores,
   rescan,
   setHidden,
   setRating,
+  uninstallGame,
 } from "@/lib/ipc/library";
 import type { UseLibraryResult } from "@/types/library/hooks";
 import { initialState, libraryReducer } from "./library-reducer";
@@ -93,5 +95,16 @@ export function useLibrary(): UseLibraryResult {
     [],
   );
 
-  return { state, retryScan, play, setRating: rate, setHidden: hide };
+  // Resolves once the store's own client has the game; the watcher picks up what it does.
+  const install = useCallback(
+    (id: number) => installGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    [],
+  );
+
+  const uninstall = useCallback(
+    (id: number) => uninstallGame(id).then(() => null, (error: unknown) => messageOf(error)),
+    [],
+  );
+
+  return { state, retryScan, play, setRating: rate, setHidden: hide, install, uninstall };
 }

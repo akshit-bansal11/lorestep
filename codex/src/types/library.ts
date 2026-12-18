@@ -21,3 +21,6 @@ export interface StoreStatus {
   platform: Platform;
   error: string | null;
 }
+
+/** What an install or uninstall hand-off opened: the store's own dialog, or only its library. */
+export type Handoff = "dialog" | "library";

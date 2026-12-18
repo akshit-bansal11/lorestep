@@ -3,6 +3,8 @@ fn main() {
         "get_library",
         "rescan",
         "launch_game",
+        "install_game",
+        "uninstall_game",
         "get_setting",
         "set_setting",
         "get_folders",
