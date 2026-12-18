@@ -274,12 +274,12 @@ Sign-in reuses Lorestep for Chrome's OAuth 2.1 authorization code + PKCE flow ag
 | M0 | Bootstrap: `codex/` skeleton, CI job, this file | CI green; an empty window opens; unsigned exe artifact |
 | M1 | Library: Steam, Epic, GOG readers, SQLite, tiles, search | Installed games from 3 stores show and launch |
 | M2 | Folders: tree, checklist, smart views, favorites, hide, rating, table, 10 tile sizes | Every folder action works by mouse and keyboard |
-| M3 | Actions: install/uninstall hand-offs, watcher, sessions, playtime | A Steam install appears live; playtime counts |
-| M4 | Own games, custom covers, launch arguments | A hand-added game launches and tracks playtime |
+| M3 | Actions: install/uninstall hand-offs (Steam, Epic, GOG only), watcher, sessions from process tracking, playtime | A Steam install appears live; playtime counts |
+| M4 | Own games (`.exe`, `.msi`; platform custom), custom covers in `covers\`, launch arguments | A hand-added game launches and tracks playtime |
 | M5 | Game info, ratings, requirements, prices, account value, cache | Info panel filled and cached; account value shown with its unpriced count |
-| M6 | Run score (hidden until licence + test set) | Code complete behind the gate in section 6 |
-| M7 | Ubisoft, EA, Battle.net, Xbox, Amazon, itch.io | Each store on its own switch |
-| M8 | Release: installer, tags, `/codex` page | Tagged release with an installer |
+| M6 | Run check: a verdict from this PC against requirements; the 0 to 10 score stays deferred (hidden until licence + test set) | The verdict shows; no score code exists |
+| M7 | Ubisoft, EA, Battle.net, Xbox, Amazon, itch.io providers (unverified on a real device) | Each store on its own switch |
+| M8 | Release: `codex-release.yml` (tag `codex-v*`) builds an unsigned NSIS installer; the `/codex` page is not built | Tagged release with an installer |
 
 Store readers are tested against synthetic sample files (`.acf`, `.vdf`, `.item`, registry
 exports) modelled on the real formats; no real user library goes in the repo.

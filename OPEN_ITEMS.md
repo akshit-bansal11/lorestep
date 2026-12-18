@@ -39,6 +39,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
   GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
   gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
+- `CODEX_OAUTH_CLIENT_ID` for Codex. Create a Neon public client "Lorestep Codex" with redirect URIs `http://127.0.0.1:47821/callback` through `http://127.0.0.1:47830/callback`, then set the GitHub repository variable `CODEX_OAUTH_CLIENT_ID`. Until then a build shows "Sign-in isn't configured in this build." Closes when a tagged build signs in.
+- Site PR C (`feat/codex-sync-api`) is not built. Until it ships, Codex sync pushes pause in `waitingForServer` and the info and prices endpoints answer 404. Closes when the PR merges and a Codex sync round trip succeeds.
 
 ## Deferred
 
@@ -211,3 +213,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Codex: M3 to M8
+
+- The M7 providers (Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games, itch.io) are unverified on a real device. Closes per store when an owner check on a real PC lists its games.
+- Epic `catcache.bin` may list items the user does not own (unverified). Closes when checked against a real account.
+- The NSIS bundle has not been built. Closes when the first `codex-v*` tag builds and attaches the installer.
+- The 0 to 10 run score is deferred (DECISIONS.md, "Run check ships a verdict"). Closes when a licensed benchmark dataset and the test set exist.
