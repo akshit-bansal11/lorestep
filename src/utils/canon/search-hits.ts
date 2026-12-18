@@ -1,5 +1,5 @@
 import type { Franchise } from "@/types/canon/canon";
-import type { SearchHit } from "@/types/canon/search";
+import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 
 /** 0 = no match. Higher is a better match; a prefix beats a word start beats a substring. */
 function score(haystack: string, needle: string): number {
@@ -23,7 +23,7 @@ export function matchesFranchise(franchise: Franchise, needle: string): boolean 
  */
 export function searchHits(
   query: string,
-  franchises: readonly Franchise[],
+  franchises: readonly PaletteFranchise[],
   limit: number,
 ): SearchHit[] {
   const needle = query.trim().toLowerCase();
