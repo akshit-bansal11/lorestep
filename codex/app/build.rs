@@ -20,6 +20,7 @@ fn main() {
         "sign_in",
         "cancel_sign_in",
         "sign_out",
+        "sync_status",
     ];
     let attrs = tauri_build::Attributes::new()
         .app_manifest(tauri_build::AppManifest::new().commands(commands));

@@ -5,11 +5,13 @@
 mod commands;
 mod error;
 mod state;
+mod sync;
 
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, OnceLock};
 use std::thread;
 
+use codex_core::auth::status::Status;
 use codex_core::auth::{self, session::Auth};
 use codex_core::library::Library;
 use codex_core::{paths, providers, sessions, watch};
@@ -51,6 +53,13 @@ fn main() {
         scanning: Arc::new(AtomicBool::new(false)),
         sessions: OnceLock::new(),
     };
+    let last_synced_at = state
+        .library
+        .as_ref()
+        .ok()
+        .and_then(|l| l.sync_state().ok())
+        .and_then(|s| s.last_push_at);
+    let (sync_handle, sync_rx) = sync::channel(last_synced_at);
     tauri::Builder::default()
         .manage(state)
         .invoke_handler(tauri::generate_handler![
@@ -74,14 +83,29 @@ fn main() {
             commands::auth::sign_in,
             commands::auth::cancel_sign_in,
             commands::auth::sign_out,
+            commands::sync::sync_status,
         ])
-        .setup(|app| {
+        .setup(move |app| {
             let handle = app.handle().clone();
+            let on_sign_in = sync_handle.clone();
             let auth = Arc::new(Auth::new(auth::client_id(), move |status| {
                 // A missed event only delays the page until its next auth_status call.
                 let _ = handle.emit(AUTH_CHANGED_EVENT, status);
+                if matches!(status, Status::SignedIn { .. }) {
+                    on_sign_in.request_now();
+                }
             }));
             app.manage(Arc::clone(&auth));
+            if let Ok(library) = app.state::<AppState>().library() {
+                sync::start(
+                    app.handle().clone(),
+                    &sync_handle,
+                    sync_rx,
+                    library,
+                    Arc::clone(&auth),
+                )?;
+            }
+            app.manage(sync_handle);
             // The start-up refresh and the offline retries; idle while signed in or out.
             std::thread::spawn(move || auth.run());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())

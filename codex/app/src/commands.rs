@@ -7,3 +7,4 @@ pub mod launch;
 pub mod library;
 pub mod run_check;
 pub mod settings;
+pub mod sync;

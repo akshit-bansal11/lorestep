@@ -28,6 +28,7 @@
     "allow-auth-status",
     "allow-sign-in",
     "allow-cancel-sign-in",
-    "allow-sign-out"
+    "allow-sign-out",
+    "allow-sync-status"
   ]
 }
