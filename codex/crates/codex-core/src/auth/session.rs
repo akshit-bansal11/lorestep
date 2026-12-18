@@ -293,15 +293,20 @@ impl Auth {
 
     /// Forgets the access token and deletes the stored refresh token. No request: Neon Auth
     /// documents no revocation endpoint (`docs/EXTENSION.md`, "Sign out"), so the grant ends when
-    /// its refresh token expires.
-    pub fn sign_out(&self) -> Result<(), AuthError> {
+    /// its refresh token expires. If the store refuses the delete, the status says so: the next
+    /// start would otherwise sign back in without a word.
+    pub fn sign_out(&self) {
         let mut inner = self.lock();
         inner.cancel.store(true, Ordering::SeqCst);
         inner.generation += 1;
         inner.access = None;
-        let deleted = credential::delete();
-        self.apply(&mut inner, Event::SignedOut);
-        deleted
+        let event = match credential::delete() {
+            Err(e) if inner.status.has_session() => Event::Ended {
+                message: format!("Signed out, but the saved sign-in couldn't be deleted. {e}"),
+            },
+            _ => Event::SignedOut,
+        };
+        self.apply(&mut inner, event);
     }
 }
 

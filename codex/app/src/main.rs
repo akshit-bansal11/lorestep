@@ -9,11 +9,13 @@ mod state;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
+use codex_core::auth::{self, session::Auth};
 use codex_core::library::Library;
 use codex_core::{paths, providers};
 use tauri::window::{Effect, EffectsBuilder};
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
+use crate::commands::auth::AUTH_CHANGED_EVENT;
 use crate::state::AppState;
 
 fn open_library() -> Result<Arc<Library>, String> {
@@ -45,8 +47,20 @@ fn main() {
             commands::folders::set_folder_membership,
             commands::games::set_rating,
             commands::games::set_hidden,
+            commands::auth::auth_status,
+            commands::auth::sign_in,
+            commands::auth::cancel_sign_in,
+            commands::auth::sign_out,
         ])
         .setup(|app| {
+            let handle = app.handle().clone();
+            let auth = Arc::new(Auth::new(auth::client_id(), move |status| {
+                // A missed event only delays the page until its next auth_status call.
+                let _ = handle.emit(AUTH_CHANGED_EVENT, status);
+            }));
+            app.manage(Arc::clone(&auth));
+            // The start-up refresh and the offline retries; idle while signed in or out.
+            std::thread::spawn(move || auth.run());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(codex_core::APP_NAME)
                 .inner_size(1100.0, 720.0)

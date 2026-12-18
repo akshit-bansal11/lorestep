@@ -16,6 +16,8 @@ export interface NavRailProps {
   onNewFolder: () => void;
   onRetry: () => void;
   onRetryFolders: () => void;
+  /** The account row, pinned to the rail's foot. */
+  account: ReactNode;
 }
 
 export interface FolderTreeProps {

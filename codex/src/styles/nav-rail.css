@@ -131,3 +131,43 @@
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
+
+/* The account row sits at the rail's foot, under everything that scrolls. */
+.nav-footer {
+  margin-top: auto;
+}
+
+.nav-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.nav-account-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.nav-account-email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text-muted);
+}
+
+.offline-badge {
+  flex: none;
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--color-text);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}

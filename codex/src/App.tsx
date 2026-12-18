@@ -42,6 +42,7 @@ import type { View } from "@/types/library";
 import type { Layout, SortState } from "@/types/library/browse";
 import type { FolderAction, FolderMode } from "@/types/library/folder-toolbar";
 import type { HiddenGame } from "@/types/library/game-actions";
+import type { AppProps } from "@/types/shell/app";
 
 const DEFAULT_SORT: SortState = { column: "title", direction: "asc" };
 
@@ -49,7 +50,7 @@ function decodeLayout(raw: string): Layout | null {
   return raw === "tiles" || raw === "table" ? raw : null;
 }
 
-export default function App() {
+export default function App({ account }: AppProps) {
   const { state, retryScan, play, setRating, setHidden } = useLibrary();
   const folders = useFolders();
   const [view, setView] = useSavedSetting(VIEW_SETTING_KEY, ALL_VIEW, decodeView, encodeView);
@@ -233,6 +234,7 @@ export default function App() {
           onNewFolder={() => setCreatingFolder(true)}
           onRetry={retryScan}
           onRetryFolders={folders.reload}
+          account={account}
         />
         <div className="layer">
           <main id="games" tabIndex={-1} className="main">

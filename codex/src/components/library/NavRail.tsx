@@ -27,6 +27,7 @@ export default function NavRail({
   onNewFolder,
   onRetry,
   onRetryFolders,
+  account,
 }: NavRailProps) {
   const isSmart = (id: ViewId) => view.kind === "smart" && view.id === id;
 
@@ -106,6 +107,7 @@ export default function NavRail({
           </div>
         )}
       </section>
+      <div className="nav-footer">{account}</div>
     </nav>
   );
 }
