@@ -11,6 +11,7 @@ use std::sync::atomic::AtomicBool;
 
 use codex_core::library::Library;
 use codex_core::{paths, providers};
+use tauri::window::{Effect, EffectsBuilder};
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 
 use crate::state::AppState;
@@ -51,6 +52,14 @@ fn main() {
                 .inner_size(1100.0, 720.0)
                 .min_inner_size(800.0, 520.0)
                 .center()
+                // Mica paints the window from the system theme; the page body is transparent
+                // over it, so there is no white flash before the first paint.
+                .transparent(true)
+                .effects(EffectsBuilder::new().effect(Effect::Mica).build())
+                // `None` follows the system light/dark setting.
+                .theme(None)
+                // Ctrl+wheel and Ctrl+/-/0 belong to the app (tile size), not WebView zoom.
+                .zoom_hotkeys_enabled(false)
                 .build()?;
             Ok(())
         })
