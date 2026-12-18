@@ -6,6 +6,7 @@ pub mod epic;
 pub mod gog;
 pub mod steam;
 pub mod ubisoft;
+pub mod xbox;
 mod xml;
 
 use crate::provider::Provider;
@@ -19,6 +20,7 @@ pub fn all() -> Vec<Box<dyn Provider>> {
         Box::new(ubisoft::UbisoftProvider),
         Box::new(ea::EaProvider),
         Box::new(battlenet::BattlenetProvider),
+        Box::new(xbox::XboxProvider),
     ]
 }
 
