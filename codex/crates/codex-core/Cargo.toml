@@ -1,0 +1,8 @@
+[package]
+name = "codex-core"
+description = "Lorestep Codex core: everything that is not the window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false

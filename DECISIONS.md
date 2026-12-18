@@ -617,3 +617,27 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-18 Lorestep Codex lives in `codex/`, not its own repo
+
+- Context: docs/CODEX.md specifies a Windows desktop game library; it needs a home.
+- Options: a separate repo; a self-contained folder here, as `extension/` was done.
+- Choice: `codex/`. Own `package.json`, Cargo workspace and `biome.json` (extends the root); the root ESLint, `tsc` and stylelint configs ignore it; its own `codex` job in ci.yml is in `ci-ok`'s needs.
+- Consequence: the root `check` job's `biome ci .` also formats `codex/`; the site's Vercel project sees the folder; one PR can carry a Codex milestone. Codex releases (M8) need a tag scheme that does not collide with the site's. No Dependabot entry for `codex/` yet.
+- Revisit when: Codex CI time slows the site's checks, or Codex needs its own release cadence and permissions.
+
+## 2026-12-18 Codex UI is React 19 and TypeScript on Vite
+
+- Context: Codex's Rust core does the work; the webview only draws (docs/CODEX.md section 9).
+- Options: Svelte 5; plain JavaScript with no build step (as `extension/`); React 19 with TypeScript.
+- Choice: React 19 + TypeScript + Vite. Same stack as Flick's desktop UI and the site, so conventions and components carry over; plain JS rejected because the UI grows past what hand-written DOM stays readable at (tile grid, folder tree, table, info panel); Svelte rejected as a second UI framework to learn and maintain.
+- Consequence: a build step. Any cargo command that compiles the app needs `codex/dist/` first, because Tauri embeds it (`npm run check` orders this). Idle memory against the 150 MB budget (section 8) is measured at M1, not assumed.
+- Revisit when: the UI bundle or idle memory misses the section 8 budget.
+
+## 2026-12-18 Codex lockfiles and icons come from CI; the exe is built with cargo, not the Tauri CLI
+
+- Context: cargo, npm and node do not run on the owner's machine (`CLAUDE.md` 0.5). `tauri build` needs the CLI; the unsigned exe needs no installer.
+- Options: `@tauri-apps/cli` as a devDependency and `npx tauri build --no-bundle`; `cargo install tauri-cli` in CI (Salted); `custom-protocol` in `codex/app/Cargo.toml` and `cargo build --release` (Salted's `app/Cargo.toml:23-25`).
+- Choice: the last. `codex-lockfile.yml` writes `Cargo.lock` and `package-lock.json`, runs `cargo fmt --all` and renders the icons once with `npx @tauri-apps/cli icon`. The `codex` job builds with `cargo build --release --locked -p codex-app`. The CLI is not a dependency.
+- Consequence: `tauri dev` does not work while `custom-protocol` is on (the page is always the embedded one); a bot commit follows a manifest change and does not start CI, so the next commit is the human one. No installer or updater until M8.
+- Revisit when: M8 adds the installer (the CLI joins then), or someone needs HMR in `tauri dev`.

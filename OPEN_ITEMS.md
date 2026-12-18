@@ -90,6 +90,21 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Home order demo (`OrderDemo.tsx`) keeps its DOM in story order and moves rows by transform, so
   the reading order for release order differs from the visual one. Closes when the DOM reorders
   with a FLIP animation. (The toggles no longer shift layout on mount.)
+- Codex: `cargo deny` and `cargo audit` are not in the `codex` job (CI-13); only `npm audit`. Closes
+  when step 9 of PLAN-M0 lands (a `codex/deny.toml` and a CI step) and is green.
+- Codex: the app icon is the site's favicon rendered by `codex-lockfile.yml` (light ink on
+  transparent, weak on a light taskbar). A placeholder; closes when `codex/app/icons/` is rendered
+  from a dedicated Codex icon.
+- Codex: no stylelint or ESLint for `codex/` (Biome and `tsc` only), no `@/` alias, no Vitest, no dev
+  server, no capability file. Each closes with the first milestone that needs it (M1 for the tokens
+  CSS, the alias and Vitest).
+- Codex: no Dependabot entry for `codex/` (npm and cargo). Deferred to M1; closes when
+  `.github/dependabot.yml` covers `codex/`.
+- Codex: the Rust toolchain is unpinned (`stable` in the `codex` job and `codex-lockfile.yml`), so a
+  new stable release can break the gate unannounced. Closes when `codex/rust-toolchain.toml` pins a
+  version and the workflows read it.
+- Codex: "the window opens" is checked by the owner by hand on the CI artifact; CI builds the exe
+  but never launches it. Closes when a CI step launches the app and asserts it started.
 
 ## Accepted
 

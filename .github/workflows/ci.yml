@@ -74,6 +74,57 @@ jobs:
           path: lorestep-for-chrome.zip
           retention-days: 14
 
+  codex:
+    name: Lorestep Codex (codex/)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: codex
+    env:
+      # No debug info: tests do not need it, and it is most of the compile time and cache size on Windows.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: codex
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: codex/package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      # High-severity known vulnerabilities fail the gate (CI-13), as in the check job.
+      - run: npm audit --audit-level=high
+
+      # Biome, tsc and vite build, then rustfmt, clippy and the tests: the one command.
+      - run: npm run check
+
+      # What `tauri build --no-bundle` does, without the Tauri CLI: the `custom-protocol` feature
+      # embeds codex/dist. No installer and no signing in M0 (M8).
+      - name: Build the unsigned app
+        run: cargo build --release --locked -p codex-app
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lorestep-codex-${{ github.sha }}
+          path: codex/target/release/lorestep-codex.exe
+          if-no-files-found: error
+          retention-days: 14
+
   build:
     name: Production build
     timeout-minutes: 15
@@ -229,7 +280,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     if: always()
-    needs: [check, extension, build, dependency-review, e2e]
+    needs: [check, extension, codex, build, dependency-review, e2e]
     steps:
       - name: Fail if any job failed or was cancelled
         env:
