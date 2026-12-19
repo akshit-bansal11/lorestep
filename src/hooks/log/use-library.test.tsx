@@ -267,5 +267,38 @@ describe("useLibrary", () => {
       });
       expect(itemA(view)).toMatchObject({ rating: 7, updatedAt: "2026-11-06" });
     });
+
+    it("rolls back to the last confirmed value when two saves of a field both fail", async () => {
+      const view = await loaded();
+      const first = deferred();
+      const second = deferred();
+      vi.mocked(patchEntry).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      let p1: Promise<unknown> = Promise.resolve();
+      let p2: Promise<unknown> = Promise.resolve();
+      act(() => {
+        p1 = view.result.current.update(dune, { rating: 3 });
+        p2 = view.result.current.update(dune, { rating: 7 });
+      });
+      await act(async () => {
+        first.finish({ ok: false, failure: offline });
+        await p1;
+        second.finish({ ok: false, failure: offline });
+        await p2;
+      });
+      expect(itemA(view)?.rating).toBe(dune.rating);
+    });
+
+    it("shows the dates the server sets when a status changes", async () => {
+      const view = await loaded();
+      const completedAt = "2026-11-06T00:00:00.000Z";
+      vi.mocked(patchEntry).mockResolvedValueOnce({
+        ok: true,
+        data: { ...dune, status: "completed", completedAt },
+      });
+      await act(async () => {
+        await view.result.current.update(dune, { status: "completed" });
+      });
+      expect(itemA(view)).toMatchObject({ status: "completed", completedAt });
+    });
   });
 });

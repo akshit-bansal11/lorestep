@@ -54,6 +54,9 @@ export interface SaveTracker {
   fieldSeq: Map<string, number>;
   /** Entry id to the sequence number of its newest save. */
   latest: Map<string, number>;
-  /** Entry id to the saves still in flight and the entry as they currently leave it. */
-  inFlight: Map<string, { count: number; entry: Entry }>;
+  /**
+   * Entry id to the saves still in flight: the entry as they currently leave it, and the copy the
+   * server last confirmed, which a failed save rolls back to.
+   */
+  inFlight: Map<string, { count: number; entry: Entry; confirmed: Entry }>;
 }

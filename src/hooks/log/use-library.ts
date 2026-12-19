@@ -147,7 +147,11 @@ export function useLibrary() {
     for (const field of fields) saves.fieldSeq.set(`${entry.id}:${field}`, seq);
     saves.latest.set(entry.id, seq);
     const optimistic = applyLocalPatch(base, patch);
-    saves.inFlight.set(entry.id, { count: (inFlight?.count ?? 0) + 1, entry: optimistic });
+    saves.inFlight.set(entry.id, {
+      count: (inFlight?.count ?? 0) + 1,
+      entry: optimistic,
+      confirmed: inFlight?.confirmed ?? entry,
+    });
     setLoaded((prev) => mapItems(prev, (list) => replaceEntry(list, optimistic)));
 
     const result = await patchEntry(entry.id, patch);
@@ -155,18 +159,22 @@ export function useLibrary() {
     const owned = fields.filter((field) => saves.fieldSeq.get(`${entry.id}:${field}`) === seq);
     const pending = saves.inFlight.get(entry.id);
     const current = pending?.entry ?? entry;
+    const confirmed = pending?.confirmed ?? entry;
     const latest = saves.latest.get(entry.id) === seq;
     const settled = result.ok
       ? settleEntry(current, result.data, owned, latest)
-      : settleEntry(current, base, owned, false);
+      : settleEntry(current, confirmed, owned, false);
     if (pending !== undefined && pending.count > 1) {
-      saves.inFlight.set(entry.id, { count: pending.count - 1, entry: settled });
+      saves.inFlight.set(entry.id, {
+        count: pending.count - 1,
+        entry: settled,
+        confirmed: result.ok ? settleEntry(confirmed, result.data, fields, latest) : confirmed,
+      });
     } else {
       saves.inFlight.delete(entry.id);
     }
     setLoaded((prev) => mapItems(prev, (list) => replaceEntry(list, settled)));
     return result.ok ? { ok: true, data: settled } : result;
-  }, []);
   }, []);
 
   const remove = useCallback(async (entry: Entry): Promise<ApiResult<null>> => {
