@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
@@ -26,6 +25,7 @@ import type { DuplicateMatch } from "@/types/log/duplicate";
 import type { DraftErrors, DraftField, EntryDraft } from "@/types/log/library";
 import { cn } from "@/utils/cn";
 import { isMediaKind } from "@/utils/log/media-kind";
+import { showToast } from "@/utils/log/toast-store";
 
 const copy = LOG_FORM_COPY;
 const SELECT_HEIGHT = "h-11! sm:h-11! text-[13px]!";
@@ -60,26 +60,10 @@ export default function LogForm({ target, onClose }: LogFormProps) {
     pendingDuplicates,
     submit,
     linkDuplicate,
-  } = useLogForm(target);
-
-  if (status === "saved") {
-    const savedTitle = draft.title.trim();
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="text-[14px] text-ink" role="status">
-          {copy.dialog.saved.replace("{title}", savedTitle)}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Link className={LOG_PRIMARY_CLASS} href="/library">
-            {copy.actions.openLibrary}
-          </Link>
-          <button className={LOG_SECONDARY_CLASS} onClick={onClose} type="button">
-            {copy.actions.close}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  } = useLogForm(target, (title) => {
+    showToast({ text: copy.dialog.saved.replace("{title}", title), tone: "success" });
+    onClose();
+  });
 
   const saving = status === "saving";
   const checkingDuplicates = duplicateStatus === "checking";

@@ -33,6 +33,8 @@ const gameTarget: TimelineLogTarget = {
   gameId: "witcher-3",
 };
 
+const onSaved = vi.fn();
+
 describe("useLogForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,7 +44,7 @@ describe("useLogForm", () => {
   afterEach(cleanup);
 
   it("never calls createEntry when the draft is invalid", async () => {
-    const view = renderHook(() => useLogForm(movieTarget));
+    const view = renderHook(() => useLogForm(movieTarget, onSaved));
 
     act(() => {
       view.result.current.setField("title", "   ");
@@ -57,7 +59,7 @@ describe("useLogForm", () => {
     expect(view.result.current.status).toBe("idle");
   });
 
-  it("calls createEntry once with the expected input and sets saved", async () => {
+  it("calls createEntry once with the expected input and calls onSaved", async () => {
     vi.mocked(createEntry).mockResolvedValueOnce({
       ok: true,
       data: testEntry({
@@ -67,7 +69,7 @@ describe("useLogForm", () => {
       }),
     });
 
-    const view = renderHook(() => useLogForm(gameTarget));
+    const view = renderHook(() => useLogForm(gameTarget, onSaved));
 
     act(() => {
       view.result.current.setField("status", "completed");
@@ -88,7 +90,7 @@ describe("useLogForm", () => {
       progress: { playMinutes: 120 },
       gameId: "witcher-3",
     });
-    expect(view.result.current.status).toBe("saved");
+    expect(onSaved).toHaveBeenCalledWith("The Witcher 3: Wild Hunt");
   });
 
   it("keeps the draft and sets error when createEntry fails", async () => {
@@ -97,7 +99,7 @@ describe("useLogForm", () => {
       failure: { status: 401, code: "unauthorized", message: "", retryAfterSec: null },
     });
 
-    const view = renderHook(() => useLogForm(movieTarget));
+    const view = renderHook(() => useLogForm(movieTarget, onSaved));
 
     act(() => {
       view.result.current.setField("status", "completed");

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import ToastRegion from "@/components/log/ToastRegion";
 import TimelineGroupHeader from "@/components/timeline/TimelineGroupHeader";
 import TimelineRow from "@/components/timeline/TimelineRow";
 import type { TimelineBlock, TimelineRow as TimelineRowData } from "@/types/canon/timeline";
@@ -23,6 +24,7 @@ export default function Timeline({ blocks, renderDetail }: TimelineProps) {
 
   return (
     <div className="flex flex-col gap-7">
+      <ToastRegion />
       {blocks.map((block) => {
         const list = (
           // The rail runs through the centre of the numbered stops.

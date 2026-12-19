@@ -44,8 +44,6 @@ export const LOG_FORM_COPY = {
     submit: "Add to library",
     submitting: "Adding…",
     cancel: "Cancel",
-    openLibrary: "Open library",
-    close: "Close",
   },
   dialog: {
     heading: "Add to your library",

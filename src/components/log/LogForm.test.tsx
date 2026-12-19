@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LogForm from "@/components/log/LogForm";
 import { DUPLICATE_COPY } from "@/constants/log/duplicate-copy";
 import { LOG_FORM_COPY } from "@/constants/log/log-form-copy";
@@ -8,6 +8,7 @@ import { checkDuplicates } from "@/lib/api/duplicates-client";
 import { createEntry, searchMedia } from "@/lib/api/log-client";
 import type { TimelineLogTarget } from "@/types/canon/timeline";
 import { testEntry } from "@/utils/log/test-entry";
+import { dismissToast, getToastsSnapshot } from "@/utils/log/toast-store";
 
 const mockRouter = vi.hoisted(() => ({ push: vi.fn() }));
 
@@ -48,6 +49,10 @@ describe("LogForm", () => {
     vi.mocked(checkDuplicates).mockResolvedValue({ ok: true, data: [] });
   });
 
+  afterEach(() => {
+    for (const toast of getToastsSnapshot()) dismissToast(toast.id);
+  });
+
   it("renders a kind select only when multiple kind choices exist", () => {
     const { rerender } = render(<LogForm onClose={vi.fn()} target={singleKindTarget} />);
 
@@ -74,7 +79,7 @@ describe("LogForm", () => {
     expect(createEntry).not.toHaveBeenCalled();
   });
 
-  it("replaces the form with the saved confirmation after submit", async () => {
+  it("closes the dialog and shows a success toast after submit", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     vi.mocked(createEntry).mockResolvedValueOnce({
@@ -86,17 +91,33 @@ describe("LogForm", () => {
     await user.click(screen.getByRole("button", { name: LOG_FORM_COPY.actions.submit }));
 
     await waitFor(() => {
-      expect(screen.getByText('Added "Dune" to your library.')).toBeTruthy();
+      expect(onClose).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByRole("button", { name: LOG_FORM_COPY.actions.submit })).toBeNull();
-
-    const libraryLink = screen.getByRole("link", { name: LOG_FORM_COPY.actions.openLibrary });
-    expect(libraryLink.getAttribute("href")).toBe("/library");
-
-    await user.click(screen.getByRole("button", { name: LOG_FORM_COPY.actions.close }));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(getToastsSnapshot()).toMatchObject([
+      { text: 'Added "Dune" to your library.', tone: "success" },
+    ]);
   });
 
+  it("keeps the form open with the draft and no toast when saving fails", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    vi.mocked(createEntry).mockResolvedValueOnce({
+      ok: false,
+      failure: { status: 500, code: "server_error", message: "", retryAfterSec: null },
+    });
+
+    render(<LogForm onClose={onClose} target={singleKindTarget} />);
+    await user.click(screen.getByRole("button", { name: LOG_FORM_COPY.actions.submit }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).not.toBe("");
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(getToastsSnapshot()).toHaveLength(0);
+    expect((screen.getByLabelText(LOG_FORM_COPY.fields.title) as HTMLInputElement).value).toBe(
+      "Dune",
+    );
+  });
   it("shows the duplicate notice with Open it and Add anyway when a match is found", async () => {
     const user = userEvent.setup();
     vi.mocked(checkDuplicates).mockResolvedValueOnce({

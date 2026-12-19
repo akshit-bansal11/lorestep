@@ -14,7 +14,7 @@ import { failureMessage } from "@/utils/log/failure-message";
 import { createInputFromLogDraft, emptyLogDraft, validateLogDraft } from "@/utils/log/log-draft";
 import { isMediaKind } from "@/utils/log/media-kind";
 
-export type LogFormStatus = "idle" | "saving" | "saved" | "error";
+export type LogFormStatus = "idle" | "saving" | "error";
 
 export interface UseLogForm {
   draft: LogDraft;
@@ -92,8 +92,11 @@ function buildDuplicateCandidate(
   };
 }
 
-/** Form state, blur/submit validation, optional pin, and POST `/api/v1/entries` for a timeline row. */
-export function useLogForm(target: TimelineLogTarget): UseLogForm {
+/** Form state, blur/submit validation, optional pin, and POST `/api/v1/entries` for a timeline row; `onSaved` runs after a successful save. */
+export function useLogForm(
+  target: TimelineLogTarget,
+  onSaved: (title: string) => void,
+): UseLogForm {
   const [{ draft, errors }, dispatch] = useReducer(formReducer, target, createInitialState);
   const [pinned, setPinned] = useState<SearchResult | null>(null);
   const [status, setStatus] = useState<LogFormStatus>("idle");
@@ -150,13 +153,23 @@ export function useLogForm(target: TimelineLogTarget): UseLogForm {
       setStatus("saving");
       const result = await createEntry(createInputFromLogDraft(draft, pinned, target.gameId));
       if (result.ok) {
-        setStatus("saved");
+        setStatus("idle");
+        onSaved(draft.title.trim());
         return;
       }
       setStatus("error");
       setMessage(failureMessage(result.failure));
     },
-    [checkForDuplicates, draft, duplicateStatus, pinned, resetDuplicates, status, target.gameId],
+    [
+      checkForDuplicates,
+      draft,
+      duplicateStatus,
+      onSaved,
+      pinned,
+      resetDuplicates,
+      status,
+      target.gameId,
+    ],
   );
 
   const linkDuplicate = useCallback(
