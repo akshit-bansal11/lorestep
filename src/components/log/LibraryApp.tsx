@@ -29,6 +29,7 @@ import {
 } from "@/utils/log/library-view-store";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
+import { patchedFields } from "@/utils/log/settle-entry";
 import { showToast } from "@/utils/log/toast-store";
 
 const copy = LIBRARY_COPY;
@@ -117,7 +118,7 @@ export default function LibraryApp() {
         setOpenEntry((prev) => (prev?.id === result.data.id ? result.data : prev));
       }
       showToast({
-        key: "cell-save",
+        key: ok ? "cell-save" : `cell-save-failed-${entry.id}-${patchedFields(patch).join(",")}`,
         text: (ok ? copy.editor.saved : copy.cells.saveFailed).replace("{title}", entry.title),
         tone: ok ? "success" : "error",
       });

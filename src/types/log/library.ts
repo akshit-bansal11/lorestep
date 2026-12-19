@@ -1,3 +1,4 @@
+import type { Entry } from "@/types/log/entry";
 import type { EntryPatchInput } from "@/types/log/entry-input";
 import type { CanonicalStatus } from "@/types/log/status";
 import type { MediaKind } from "@/types/metadata/metadata";
@@ -45,3 +46,14 @@ export type LocalPatch = Pick<
 >;
 
 export type LibraryView = "cards" | "table";
+
+/** Bookkeeping that lets overlapping saves of one entry settle without overwriting each other. */
+export interface SaveTracker {
+  counter: number;
+  /** `<entryId>:<field>` to the sequence number of the newest save that set it. */
+  fieldSeq: Map<string, number>;
+  /** Entry id to the sequence number of its newest save. */
+  latest: Map<string, number>;
+  /** Entry id to the saves still in flight and the entry as they currently leave it. */
+  inFlight: Map<string, { count: number; entry: Entry }>;
+}
