@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+
 import LibraryApp from "@/components/log/LibraryApp";
 import { pageSession } from "@/lib/auth/page-session";
 
@@ -14,5 +16,9 @@ export const metadata: Metadata = {
 export default async function Page() {
   await pageSession("/library");
 
-  return <LibraryApp />;
+  return (
+    <Suspense fallback={<main className="flex-1" id="main" />}>
+      <LibraryApp />
+    </Suspense>
+  );
 }
