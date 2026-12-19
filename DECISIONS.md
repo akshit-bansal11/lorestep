@@ -617,3 +617,24 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-19 Codex game sync: optimistic batch, not an interactive transaction
+
+- Context: PR C. A Codex push can carry the same new game from two devices at once. The site's
+  Neon HTTP driver has no interactive transaction, only `db.batch` (one transaction of fixed
+  statements), so a read followed by a conditional write cannot be made atomic in code.
+- Options: move game push to a pooled driver with real transactions; guard each write in SQL
+  (`INSERT ... WHERE NOT EXISTS`); plan from a read, send one batch, and re-plan when it hits a
+  unique violation.
+- Choice: the third. A new game's link is a plain insert (primary key) and its `game_id` is under
+  the partial unique index, so the loser's whole batch rolls back; `pushGameMarks` reads again and
+  plans again, up to 3 attempts, then 409 `conflict`. Per-field last write wins runs in the plan
+  and again in each statement (`rating_at`, `play_minutes_at`, `status_at`; NULL is oldest). A
+  merge keeps the older entry and soft-deletes the other first, so `game_id` never collides.
+- Also chosen: `installed: true` sets device "pc" only when the device is empty (never overwrites
+  a device the user picked); storefront maps xbox to `microsoft` and custom to `other` (the
+  site's ids); an extension pull with no `kinds` gets movie, series and anime only; a `removed`
+  mark is compared with the link's `updated_at` (server time), since a deleted link keeps no clock.
+- Consequence: no new dependency or driver. Two devices linking the same game with no catalog
+  `game_id` are safe (link key); two merges racing on the same pair are not guarded.
+- Revisit when: pushes show 409 `conflict` in practice, or a pooled driver is adopted.

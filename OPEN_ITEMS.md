@@ -196,3 +196,16 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Deferred (Codex sync follow-ups)
+
+- Codex game sync SQL is UNVERIFIED against Postgres (`jsonb_set` on `progress`, the `NOT EXISTS`
+  trash guard, the `sources->>'igdbId'` catalog lookup, the retry on 23505). Unit tests mock the
+  database. Closes when a DB-backed test runs on the CI branch.
+- Contract v1 item 3, last sentence: the site's "+" adopting a Codex entry (live entry with the
+  `game_id`, else the one with `game_id` NULL and the same `title_norm`) is not built.
+- Game dedup step (b) finds a `game_id` only through IGDB (steam, gog, epic) and a catalog game
+  whose `sources.igdbId` matches; other stores fall to the title match. The catalog holds no store
+  ids.
+- Two merges racing on the same pair of entries are not guarded; a second push settles it.
+- A relinked entry stays on the trash shelf if a `removed` mark moved it there.

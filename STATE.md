@@ -10,3 +10,4 @@ Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
 - Neon Auth: production live; extension sign-in not yet tested live (OPEN_ITEMS.md). Extension
   client contract: `docs/EXTENSION.md`; routes and auth allowlist: `docs/ROUTE-REGISTER.md`.
 - Watch orders (`claude/project-thread-6lp0uh`): 17 chronologies in `src/data/screen.json`, main line first, side groups (`side: true`) in end dropdowns. Run `npm run data:seed` to publish.
+- Codex sync API (`feat/codex-sync-api`, PR C): game push and pull, `games/info`, `games/prices`, migration 0006, `CODEX_OAUTH_CLIENT_ID` gate. CI is the first run; contract in `docs/CODEX-SYNC.md`.
