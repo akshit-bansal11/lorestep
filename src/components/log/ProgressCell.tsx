@@ -21,5 +21,5 @@ export default function ProgressCell({ entry }: { entry: Entry }) {
     );
   }
   const text = isMediaKind(entry.kind) ? formatProgress(entry.kind, entry.progress) : "";
-  return text === "" ? <Blank /> : <>{text}</>;
+  return text === "" ? <Blank /> : text;
 }
