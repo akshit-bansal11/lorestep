@@ -1,5 +1,6 @@
 import { CODEX_INFO_CACHE_TTL_MS } from "@/constants/sync/codex";
 import { safeFetchJson } from "@/lib/http/safe-fetch";
+import { providerUnavailable } from "@/lib/http/provider-unavailable";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { namesOf, round1 } from "@/lib/providers/format";
 import { getIgdbAccess, igdbHeaders } from "@/lib/providers/igdb-auth";
@@ -115,19 +116,26 @@ export function mapIgdbGameInfo(row: unknown): MappedIgdbGameInfo | null {
   };
 }
 
-async function fetchSteamRequirements(appId: string): Promise<CodexGameRequirements | undefined> {
-  if (!/^\d+$/.test(appId)) return undefined;
+/** `failed`: Steam did not answer, so the missing requirements are not worth caching. */
+interface SteamRequirements {
+  requirements?: CodexGameRequirements;
+  failed: boolean;
+}
+
+async function fetchSteamRequirements(appId: string): Promise<SteamRequirements> {
+  if (!/^\d+$/.test(appId)) return { failed: false };
   try {
     const params = `appids=${encodeURIComponent(appId)}&filters=pc_requirements`;
     const res = await safeFetchJson<unknown>(`${STEAM_APPDETAILS_URL}?${params}`, undefined, 0);
-    if (!res.ok) return undefined;
-    return mapSteamRequirements(res.data, appId);
+    if (!res.ok) return { failed: true };
+    const requirements = mapSteamRequirements(res.data, appId);
+    return requirements === undefined ? { failed: false } : { requirements, failed: false };
   } catch (error) {
     console.warn(
       "codexGameInfo: Steam requirements failed",
       error instanceof Error ? error.name : typeof error,
     );
-    return undefined;
+    return { failed: true };
   }
 }
 
@@ -161,11 +169,12 @@ async function fetchIgdbGames(ids: readonly number[]): Promise<Map<number, Mappe
 
 /**
  * Fetch Codex game metadata for store keys, cached >= 24h per key in memory.
- * Steam keys additionally pull plain-text Windows `pc_requirements` (omitted on failure).
- * Unknown keys and failed lookups are omitted; never throws.
+ * Steam keys additionally pull plain-text Windows `pc_requirements`; when Steam fails the item is
+ * returned without them and not cached. Unknown games are omitted. IGDB missing or failing is a
+ * 503 (even when some keys were cached), so Codex never stores "no info" for an outage.
  */
 export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGameInfo[]> {
-  const ordered: { key: StoreKey; keyStr: string }[] = [];
+  const ordered: string[] = [];
   const seen = new Set<string>();
   const results = new Map<string, CodexGameInfo>();
   const uncached: StoreKey[] = [];
@@ -174,7 +183,7 @@ export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGam
     const keyStr = storeKey(key);
     if (seen.has(keyStr)) continue;
     seen.add(keyStr);
-    ordered.push({ key, keyStr });
+    ordered.push(keyStr);
 
     const cached = infoCache.get(keyStr);
     if (cached !== undefined) results.set(keyStr, cached);
@@ -182,55 +191,49 @@ export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGam
   }
 
   if (uncached.length > 0) {
-    try {
-      const resolved = await resolveStoreGames(uncached);
-      const uniqueIds = [...new Set([...resolved.values()].map((game) => game.igdbId))];
-      const byId = await fetchIgdbGames(uniqueIds);
+    const { games: resolved, failed } = await resolveStoreGames(uncached);
+    if (failed) throw providerUnavailable("IGDB");
+    const uniqueIds = [...new Set([...resolved.values()].map((game) => game.igdbId))];
+    const byId = await fetchIgdbGames(uniqueIds);
 
-      const toHydrate = uncached
-        .map((key) => {
-          const keyStr = storeKey(key);
-          const game = resolved.get(keyStr);
-          const info = game === undefined ? undefined : byId.get(game.igdbId);
-          return info === undefined ? null : { key, keyStr, info };
-        })
-        .filter((item): item is { key: StoreKey; keyStr: string; info: MappedIgdbGameInfo } => {
-          return item !== null;
-        });
+    const toHydrate = uncached
+      .map((key) => {
+        const keyStr = storeKey(key);
+        const game = resolved.get(keyStr);
+        const info = game === undefined ? undefined : byId.get(game.igdbId);
+        return info === undefined ? null : { key, keyStr, info };
+      })
+      .filter((item): item is { key: StoreKey; keyStr: string; info: MappedIgdbGameInfo } => {
+        return item !== null;
+      });
 
-      const requirementsList = await mapLimited(toHydrate, ({ key }) =>
-        key.platform === "steam"
-          ? fetchSteamRequirements(key.platformId)
-          : Promise.resolve(undefined),
-      );
+    const steamList = await mapLimited(toHydrate, ({ key }) =>
+      key.platform === "steam"
+        ? fetchSteamRequirements(key.platformId)
+        : Promise.resolve<SteamRequirements>({ failed: false }),
+    );
 
-      const updatedAt = new Date().toISOString();
-      for (let i = 0; i < toHydrate.length; i += 1) {
-        const entry = toHydrate[i];
-        if (entry === undefined) continue;
-        const requirements = requirementsList[i];
-        const item: CodexGameInfo = {
-          key: entry.keyStr,
-          igdbId: entry.info.igdbId,
-          summary: entry.info.summary,
-          genres: entry.info.genres,
-          themes: entry.info.themes,
-          ratings: entry.info.ratings,
-          updatedAt,
-          ...(requirements === undefined ? {} : { requirements }),
-        };
-        infoCache.set(entry.keyStr, item);
-        results.set(entry.keyStr, item);
-      }
-    } catch (error) {
-      console.warn(
-        "codexGameInfo: unexpected error",
-        error instanceof Error ? error.name : typeof error,
-      );
+    const updatedAt = new Date().toISOString();
+    for (let i = 0; i < toHydrate.length; i += 1) {
+      const entry = toHydrate[i];
+      const steam = steamList[i];
+      if (entry === undefined || steam === undefined) continue;
+      const item: CodexGameInfo = {
+        key: entry.keyStr,
+        igdbId: entry.info.igdbId,
+        summary: entry.info.summary,
+        genres: entry.info.genres,
+        themes: entry.info.themes,
+        ratings: entry.info.ratings,
+        updatedAt,
+        ...(steam.requirements === undefined ? {} : { requirements: steam.requirements }),
+      };
+      if (!steam.failed) infoCache.set(entry.keyStr, item);
+      results.set(entry.keyStr, item);
     }
   }
 
   return ordered
-    .map(({ keyStr }) => results.get(keyStr))
+    .map((keyStr) => results.get(keyStr))
     .filter((item): item is CodexGameInfo => item !== undefined);
 }

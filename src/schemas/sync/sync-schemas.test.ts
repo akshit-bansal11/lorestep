@@ -54,7 +54,7 @@ const GAME = {
 describe("syncPushSchema game marks", () => {
   it("accepts a bare mark, a clear and every optional field, and keeps absent as absent", () => {
     const bare = syncPushSchema.parse({ marks: [GAME] });
-    expect(bare.marks[0]).toMatchObject({ status: undefined, rating: undefined });
+    expect(bare.marks[0]).toEqual(GAME);
     const full = {
       ...GAME,
       status: null,

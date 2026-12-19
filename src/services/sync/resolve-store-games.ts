@@ -46,7 +46,7 @@ export function buildExternalGamesQuery(keys: readonly StoreKey[]): string | nul
   }
 
   const fields = "external_game_source,uid,game.id,game.name";
-  const limit = Math.min(IGDB_MAX_LIMIT, total);
+  const limit = IGDB_MAX_LIMIT;
   return `where ${clauses.join(" | ")}; fields ${fields}; limit ${limit};`;
 }
 
@@ -86,22 +86,27 @@ export function mapExternalGames(
   return resolved;
 }
 
+/** `failed`: IGDB could not be asked (no credentials, outage, bad payload), so absent is not "unknown". */
+export interface ResolvedStoreGames {
+  games: ReadonlyMap<string, StoreGame>;
+  failed: boolean;
+}
+
 /**
  * Resolve storefront keys to IGDB `{ igdbId, title }` in one batched `external_games` query.
- * Missing config or provider failure logs a warning and returns an empty map; never throws.
- * `"custom"` and platforms without a confirmed IGDB source ID are never looked up.
+ * Never throws: a failure logs a warning and answers `failed: true` with no games, so callers can
+ * tell "provider down" from "game unknown". `"custom"` and platforms without a confirmed IGDB
+ * source ID are never looked up (and never make a call fail).
  */
-export async function resolveStoreGames(
-  keys: readonly StoreKey[],
-): Promise<ReadonlyMap<string, StoreGame>> {
+export async function resolveStoreGames(keys: readonly StoreKey[]): Promise<ResolvedStoreGames> {
   const body = buildExternalGamesQuery(keys);
-  if (body === null) return new Map();
+  if (body === null) return { games: new Map(), failed: false };
 
   try {
     const access = await getIgdbAccess();
     if (access === null) {
       console.warn("resolveStoreGames: IGDB credentials unavailable");
-      return new Map();
+      return { games: new Map(), failed: true };
     }
 
     const res = await safeFetchJson<unknown[]>(IGDB_EXTERNAL_GAMES_URL, {
@@ -114,15 +119,15 @@ export async function resolveStoreGames(
         "resolveStoreGames: IGDB external_games lookup failed",
         res.ok ? "invalid payload" : res.error,
       );
-      return new Map();
+      return { games: new Map(), failed: true };
     }
 
-    return mapExternalGames(res.data, keys);
+    return { games: mapExternalGames(res.data, keys), failed: false };
   } catch (error) {
     console.warn(
       "resolveStoreGames: unexpected error",
       error instanceof Error ? error.name : typeof error,
     );
-    return new Map();
+    return { games: new Map(), failed: true };
   }
 }

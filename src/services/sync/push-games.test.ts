@@ -74,7 +74,7 @@ beforeEach(() => {
   state.batches = [];
   state.batchErrors = [];
   resolveStoreGames.mockReset();
-  resolveStoreGames.mockResolvedValue(new Map());
+  resolveStoreGames.mockResolvedValue({ games: new Map(), failed: false });
 });
 
 describe("pushGameMarks", () => {
@@ -120,6 +120,18 @@ describe("pushGameMarks", () => {
     state.batches = [];
     state.batchErrors = [new Error("boom")];
     await expect(pushGameMarks(USER, [mark()])).rejects.toThrow("boom");
+    expect(state.batches).toHaveLength(1);
+  });
+});
+
+describe("pushGameMarks when IGDB fails", () => {
+  it("still pushes, treating every game as unresolved", async () => {
+    resolveStoreGames.mockResolvedValue({ games: new Map(), failed: true });
+    state.results = [[], [], [{ live: 0 }]];
+
+    const outcome = await pushGameMarks(USER, [mark()]);
+
+    expect(outcome.applied).toBe(1);
     expect(state.batches).toHaveLength(1);
   });
 });

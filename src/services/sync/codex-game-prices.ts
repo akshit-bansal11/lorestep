@@ -1,4 +1,5 @@
 import { CODEX_PRICES_CACHE_TTL_MS } from "@/constants/sync/codex";
+import { providerUnavailable } from "@/lib/http/provider-unavailable";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchItadPrices, httpsOnly, lookupId, mapLimited } from "@/lib/providers/itad";
 import { resolveStoreGames } from "@/services/sync/resolve-store-games";
@@ -83,7 +84,8 @@ export function mapItadPriceEntry(
 
 /**
  * Fetch Codex game prices from IsThereAnyDeal, cached >= 6h per game and country.
- * Missing config, unknown keys, and provider failures are omitted with a warning; never throws.
+ * Unknown games are omitted. A missing ITAD key or a provider failure (IGDB, ITAD) is a 503, even
+ * when some keys were cached, so Codex never stores "no price" for an outage.
  */
 export async function codexGamePrices(
   keys: readonly StoreKey[],
@@ -108,53 +110,44 @@ export async function codexGamePrices(
 
   if (uncached.length > 0) {
     const itadKey = process.env.ITAD_API_KEY;
-    if (itadKey === undefined || itadKey === "") {
-      console.warn("codexGamePrices: ITAD_API_KEY is not configured");
-    } else {
-      try {
-        const resolved = await resolveStoreGames(uncached);
-        const lookupTargets: { keyStr: string; title: string }[] = [];
-        for (const key of uncached) {
-          const keyStr = storeKey(key);
-          const game = resolved.get(keyStr);
-          if (game !== undefined) lookupTargets.push({ keyStr, title: game.title });
-        }
+    if (itadKey === undefined || itadKey === "") throw providerUnavailable("IsThereAnyDeal", false);
 
-        const looked = await mapLimited(lookupTargets, async ({ keyStr, title }) => ({
-          keyStr,
-          itadId: await lookupId(title, itadKey),
-        }));
+    const { games: resolved, failed } = await resolveStoreGames(uncached);
+    if (failed) throw providerUnavailable("IGDB");
+    const lookupTargets: { keyStr: string; title: string }[] = [];
+    for (const key of uncached) {
+      const keyStr = storeKey(key);
+      const game = resolved.get(keyStr);
+      if (game !== undefined) lookupTargets.push({ keyStr, title: game.title });
+    }
 
-        const keysByItadId = new Map<string, string[]>();
-        for (const { keyStr, itadId } of looked) {
-          if (itadId === null) continue;
-          const group = keysByItadId.get(itadId);
-          if (group === undefined) keysByItadId.set(itadId, [keyStr]);
-          else group.push(keyStr);
-        }
+    // ITAD's own failures (429, 5xx) are HttpErrors and propagate; only "no such game" is absent.
+    const looked = await mapLimited(lookupTargets, async ({ keyStr, title }) => ({
+      keyStr,
+      itadId: await lookupId(title, itadKey),
+    }));
 
-        if (keysByItadId.size > 0) {
-          const payload = await fetchItadPrices([...keysByItadId.keys()], itadKey, region);
-          const updatedAt = new Date().toISOString();
-          if (Array.isArray(payload)) {
-            for (const entry of payload) {
-              if (!isRecord(entry) || typeof entry.id !== "string") continue;
-              const matchedKeys = keysByItadId.get(entry.id);
-              if (matchedKeys === undefined) continue;
-              for (const keyStr of matchedKeys) {
-                const mapped = mapItadPriceEntry(keyStr, entry, updatedAt);
-                if (mapped === null) continue;
-                priceCache.set(cacheKey(region, keyStr), mapped);
-                results.set(keyStr, mapped);
-              }
-            }
+    const keysByItadId = new Map<string, string[]>();
+    for (const { keyStr, itadId } of looked) {
+      if (itadId === null) continue;
+      const group = keysByItadId.get(itadId);
+      if (group === undefined) keysByItadId.set(itadId, [keyStr]);
+      else group.push(keyStr);
+    }
+
+    if (keysByItadId.size > 0) {
+      const payload = await fetchItadPrices([...keysByItadId.keys()], itadKey, region);
+      const updatedAt = new Date().toISOString();
+      if (Array.isArray(payload)) {
+        for (const entry of payload) {
+          if (!isRecord(entry) || typeof entry.id !== "string") continue;
+          for (const keyStr of keysByItadId.get(entry.id) ?? []) {
+            const mapped = mapItadPriceEntry(keyStr, entry, updatedAt);
+            if (mapped === null) continue;
+            priceCache.set(cacheKey(region, keyStr), mapped);
+            results.set(keyStr, mapped);
           }
         }
-      } catch (error) {
-        console.warn(
-          "codexGamePrices: ITAD lookup failed",
-          error instanceof Error ? error.name : typeof error,
-        );
       }
     }
   }

@@ -118,12 +118,13 @@ describe("mapItadPriceEntry", () => {
 
 describe("codexGamePrices", () => {
   it("fetches prices per normalized country and caches per game+country", async () => {
-    mockResolveStoreGames.mockResolvedValue(
-      new Map([
+    mockResolveStoreGames.mockResolvedValue({
+      games: new Map([
         ["steam:620", { igdbId: 72, title: "Portal 2" }],
         ["gog:1207658924", { igdbId: 1942, title: "The Witcher 3" }],
       ]),
-    );
+      failed: false,
+    });
     mockLookupId.mockImplementation((title) =>
       Promise.resolve(title === "Portal 2" ? "itad-portal-2" : "itad-witcher-3"),
     );
@@ -177,9 +178,10 @@ describe("codexGamePrices", () => {
     expect(mockFetchItadPrices).not.toHaveBeenCalled();
 
     // Different country misses the DE cache and falls back invalid country codes to US.
-    mockResolveStoreGames.mockResolvedValue(
-      new Map([["steam:620", { igdbId: 72, title: "Portal 2" }]]),
-    );
+    mockResolveStoreGames.mockResolvedValue({
+      games: new Map([["steam:620", { igdbId: 72, title: "Portal 2" }]]),
+      failed: false,
+    });
     mockLookupId.mockResolvedValue("itad-portal-2");
     mockFetchItadPrices.mockResolvedValue([
       {
@@ -193,27 +195,42 @@ describe("codexGamePrices", () => {
     expect(usItems[0]?.currency).toBe("USD");
   });
 
-  it("warns and returns empty array when ITAD_API_KEY is missing", async () => {
+  it("answers 503 not_configured when ITAD_API_KEY is missing, and calls nothing", async () => {
     vi.stubEnv("ITAD_API_KEY", "");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    const items = await codexGamePrices([{ platform: "steam", platformId: "400" }], "US");
-
-    expect(items).toEqual([]);
+    await expect(
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
+    ).rejects.toMatchObject({ status: 503, code: "not_configured" });
     expect(mockResolveStoreGames).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it("warns and omits uncached items when ITAD throws", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    mockResolveStoreGames.mockResolvedValue(
-      new Map([["steam:400", { igdbId: 71, title: "Portal" }]]),
-    );
+  it("answers 503 when IGDB fails, rather than omitting the games", async () => {
+    mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: true });
+
+    await expect(
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
+    ).rejects.toMatchObject({ status: 503, code: "provider_unavailable" });
+  });
+
+  it("lets an ITAD failure through as its own error, never an empty 200", async () => {
+    mockResolveStoreGames.mockResolvedValue({
+      games: new Map([["steam:400", { igdbId: 71, title: "Portal" }]]),
+      failed: false,
+    });
     mockLookupId.mockRejectedValue(new Error("boom"));
 
-    const items = await codexGamePrices([{ platform: "steam", platformId: "400" }], "US");
+    await expect(
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
+    ).rejects.toThrow("boom");
+  });
 
-    expect(items).toEqual([]);
-    expect(warn).toHaveBeenCalledTimes(1);
+  it("omits a game ITAD does not know without failing", async () => {
+    mockResolveStoreGames.mockResolvedValue({
+      games: new Map([["steam:401", { igdbId: 72, title: "Nothing" }]]),
+      failed: false,
+    });
+    mockLookupId.mockResolvedValue(null);
+
+    expect(await codexGamePrices([{ platform: "steam", platformId: "401" }], "US")).toEqual([]);
   });
 });

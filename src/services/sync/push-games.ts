@@ -61,7 +61,8 @@ async function resolveGameIds(
 ): Promise<Map<string, string>> {
   const linked = new Set(links.map((link) => `${link.platform}:${link.platformId}`));
   const unlinked = marks.filter((mark) => mark.removed !== true && !linked.has(storeKey(mark)));
-  const resolved = await resolveStoreGames(unlinked);
+  // A failed lookup reads as "unresolved": the push still works, by link and title.
+  const { games: resolved } = await resolveStoreGames(unlinked);
   const igdbIds = [...new Set([...resolved.values()].map((game) => game.igdbId))];
   const gameIds = new Map<string, string>();
   if (igdbIds.length === 0) return gameIds;

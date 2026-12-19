@@ -45,14 +45,14 @@ describe("buildExternalGamesQuery", () => {
     ];
 
     expect(buildExternalGamesQuery(keys)).toBe(
-      'where (external_game_source = 1 & uid = ("620","400")) | (external_game_source = 5 & uid = ("1207658924")) | (external_game_source = 26 & uid = ("ns:item:app")); fields external_game_source,uid,game.id,game.name; limit 4;',
+      'where (external_game_source = 1 & uid = ("620","400")) | (external_game_source = 5 & uid = ("1207658924")) | (external_game_source = 26 & uid = ("ns:item:app")); fields external_game_source,uid,game.id,game.name; limit 500;',
     );
   });
 
   it("escapes quotes and backslashes out of platform ids", () => {
     const query = buildExternalGamesQuery([{ platform: "steam", platformId: '620"\\test' }]);
     expect(query).toBe(
-      'where (external_game_source = 1 & uid = ("620test")); fields external_game_source,uid,game.id,game.name; limit 1;',
+      'where (external_game_source = 1 & uid = ("620test")); fields external_game_source,uid,game.id,game.name; limit 500;',
     );
   });
 
@@ -112,7 +112,8 @@ describe("resolveStoreGames", () => {
 
     const result = await resolveStoreGames([{ platform: "custom", platformId: "a" }]);
 
-    expect(result.size).toBe(0);
+    expect(result.games.size).toBe(0);
+    expect(result.failed).toBe(false);
     expect(mockGetIgdbAccess).not.toHaveBeenCalled();
     expect(mockSafeFetchJson).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
@@ -124,7 +125,8 @@ describe("resolveStoreGames", () => {
 
     const result = await resolveStoreGames([{ platform: "steam", platformId: "620" }]);
 
-    expect(result.size).toBe(0);
+    expect(result.games.size).toBe(0);
+    expect(result.failed).toBe(true);
     expect(mockSafeFetchJson).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -136,7 +138,8 @@ describe("resolveStoreGames", () => {
 
     const result = await resolveStoreGames([{ platform: "steam", platformId: "620" }]);
 
-    expect(result.size).toBe(0);
+    expect(result.games.size).toBe(0);
+    expect(result.failed).toBe(true);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
@@ -162,9 +165,9 @@ describe("resolveStoreGames", () => {
           Authorization: "Bearer tok",
           "Content-Type": "text/plain",
         },
-        body: 'where (external_game_source = 1 & uid = ("620")); fields external_game_source,uid,game.id,game.name; limit 1;',
+        body: 'where (external_game_source = 1 & uid = ("620")); fields external_game_source,uid,game.id,game.name; limit 500;',
       }),
     );
-    expect(result.get("steam:620")).toEqual({ igdbId: 72, title: "Portal 2" });
+    expect(result.games.get("steam:620")).toEqual({ igdbId: 72, title: "Portal 2" });
   });
 });
