@@ -108,6 +108,15 @@ export const LIBRARY_COPY = {
     close: "Close",
     results: "Search results",
   },
+  modal: {
+    details: "Details",
+    loadingDetails: "Loading details…",
+    tryAgain: "Try again",
+    noDetails: "No extra details found for this title.",
+    genres: "Genres",
+    themes: "Themes",
+    castAndTeam: "Cast & team",
+  },
 } as const;
 
 export const KIND_NAMES: Record<MediaKind, string> = {
