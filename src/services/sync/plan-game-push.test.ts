@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ENTRY_LIMITS } from "@/constants/log/entries";
 import { SYNC_LIMITS } from "@/constants/sync/sync";
 import { planGamePush } from "@/services/sync/plan-game-push";
 import type { GameCandidate, GameLink, GameMark } from "@/types/sync/game-sync";
@@ -32,6 +33,12 @@ const candidate = (over: Partial<GameCandidate> = {}): GameCandidate => ({
   playMinutesAt: null,
   notes: "",
   shelf: "own",
+  extSource: null,
+  extId: null,
+  imageUrl: null,
+  startedAt: null,
+  completedAt: null,
+  repeatCount: 0,
   device: null,
   storefront: "steam",
   ...over,
@@ -286,5 +293,74 @@ describe("planGamePush links and the trash shelf", () => {
     const result = plan([mark()], [link({ platform: "gog", platformId: "1" })], [trashed]);
 
     expect(result.ops.map((op) => op.type)).not.toContain("untrash");
+  });
+});
+
+describe("planGamePush merge keeps the dropped entry's data", () => {
+  const holder = (over: Partial<GameCandidate>) =>
+    candidate({ id: B, createdAt: 1000, gameId: "g1", ...over });
+  const newer = (over: Partial<GameCandidate>) => candidate({ id: A, createdAt: 2000, ...over });
+  const merged = (kept: GameCandidate, dropped: GameCandidate) =>
+    plan([mark()], [link()], [dropped, kept], [["steam:620", "g1"]]);
+  const fields = (result: ReturnType<typeof plan>) =>
+    result.ops.find((op) => op.type === "mergeFields");
+
+  it("fills empty fields from the other entry and joins both notes with a blank line", () => {
+    const result = merged(
+      holder({ notes: "kept note" }),
+      newer({
+        notes: "other note",
+        imageUrl: "https://img.test/a.jpg",
+        extSource: "igdb",
+        extId: "72",
+        device: "pc",
+        storefront: "steam",
+        shelf: "wishlist",
+      }),
+    );
+
+    expect(fields(result)).toMatchObject({
+      id: B,
+      notes: "kept note\n\nother note",
+      imageUrl: "https://img.test/a.jpg",
+      extSource: "igdb",
+      extId: "72",
+      device: "pc",
+    });
+    expect(result.ops.map((op) => op.type)).not.toContain("repointList");
+  });
+
+  it("cuts joined notes at the cap and never repeats identical ones", () => {
+    const long = "x".repeat(ENTRY_LIMITS.notes - 3);
+    const cut = fields(merged(holder({ notes: long }), newer({ notes: "second note" })));
+    expect(cut).toMatchObject({ notes: `${long}\n\ns`.slice(0, ENTRY_LIMITS.notes) });
+
+    const same = fields(merged(holder({ notes: "same" }), newer({ notes: "same" })));
+    expect(same).toMatchObject({ notes: "same" });
+  });
+
+  it("takes the earliest start, the latest completion and the larger repeat count", () => {
+    const result = merged(
+      holder({ startedAt: 500, completedAt: 800, repeatCount: 1 }),
+      newer({ startedAt: 300, completedAt: 900, repeatCount: 3 }),
+    );
+
+    expect(fields(result)).toMatchObject({ startedAt: 300, completedAt: 900, repeatCount: 3 });
+  });
+
+  it("re-points the dropped entry's list items when both have different external ids", () => {
+    const result = merged(
+      holder({ extSource: "igdb", extId: "72" }),
+      newer({ extSource: "tmdb", extId: "9" }),
+    );
+
+    expect(result.ops).toContainEqual({
+      type: "repointList",
+      fromSource: "tmdb",
+      fromId: "9",
+      toSource: "igdb",
+      toId: "72",
+    });
+    expect(fields(result)).toMatchObject({ extSource: "igdb", extId: "72" });
   });
 });

@@ -29,6 +29,66 @@ const resultOf = (mark: GameMark, entry: GameCandidate | undefined): SyncResult 
   statusAt: iso(entry?.statusAt ?? null),
 });
 
+const earliest = (a: number | null, b: number | null) =>
+  a === null || b === null ? (a ?? b) : Math.min(a, b);
+const latest = (a: number | null, b: number | null) =>
+  a === null || b === null ? (a ?? b) : Math.max(a, b);
+
+/**
+ * What the dropped entry still gives the kept one: its empty fields (external id, image, shelf,
+ * device, storefront), both notes (blank line between, cut at the cap), the earliest start, the
+ * latest completion and the larger repeat count. A list item is keyed by external id, not entry
+ * id, so when both entries have different external ids the dropped one's list items are re-pointed
+ * to the kept id (where that list does not already hold it).
+ */
+function fillFrom(keep: GameCandidate, drop: GameCandidate, ops: GameOp[]): void {
+  if (keep.extSource === null && drop.extSource !== null) {
+    keep.extSource = drop.extSource;
+    keep.extId = drop.extId;
+  } else if (
+    keep.extSource !== null &&
+    keep.extId !== null &&
+    drop.extSource !== null &&
+    drop.extId !== null &&
+    (keep.extSource !== drop.extSource || keep.extId !== drop.extId)
+  ) {
+    ops.push({
+      type: "repointList",
+      fromSource: drop.extSource,
+      fromId: drop.extId,
+      toSource: keep.extSource,
+      toId: keep.extId,
+    });
+  }
+  keep.imageUrl ??= drop.imageUrl;
+  keep.shelf ??= drop.shelf;
+  keep.device ??= drop.device;
+  keep.storefront ??= drop.storefront;
+  if (drop.notes !== "" && drop.notes !== keep.notes) {
+    keep.notes = truncate(
+      keep.notes === "" ? drop.notes : `${keep.notes}\n\n${drop.notes}`,
+      ENTRY_LIMITS.notes,
+    );
+  }
+  keep.repeatCount = Math.max(keep.repeatCount, drop.repeatCount);
+  keep.startedAt = earliest(keep.startedAt, drop.startedAt);
+  keep.completedAt = latest(keep.completedAt, drop.completedAt);
+  ops.push({
+    type: "mergeFields",
+    id: keep.id,
+    extSource: keep.extSource,
+    extId: keep.extId,
+    imageUrl: keep.imageUrl,
+    shelf: keep.shelf,
+    device: keep.device,
+    storefront: keep.storefront,
+    notes: keep.notes,
+    repeatCount: keep.repeatCount,
+    startedAt: keep.startedAt,
+    completedAt: keep.completedAt,
+  });
+}
+
 /**
  * Folds `drop` into `keep` (the older entry): soft-deletes `drop` first, so a catalog `game_id`
  * moving between them never meets the unique index, moves its links, and lets each of its fields
@@ -65,10 +125,7 @@ function merge(
     keep.playMinutes = drop.playMinutes;
     keep.playMinutesAt = minutesAt;
   }
-  if (keep.notes === "" && drop.notes !== "") {
-    ops.push({ type: "notes", id: keep.id, notes: drop.notes });
-    keep.notes = drop.notes;
-  }
+  fillFrom(keep, drop, ops);
   for (const link of links.values()) {
     if (link.entryId === drop.id) link.entryId = keep.id;
   }
@@ -173,6 +230,12 @@ export function planGamePush(
         playMinutesAt: playMinutes === null ? null : at,
         notes: "",
         shelf: "own",
+        extSource: null,
+        extId: null,
+        imageUrl: null,
+        startedAt: null,
+        completedAt: null,
+        repeatCount: 0,
         device: mark.installed === true ? GAME_INSTALLED_DEVICE : null,
         storefront: GAME_STOREFRONT[mark.platform],
       };

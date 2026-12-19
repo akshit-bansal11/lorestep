@@ -21,6 +21,12 @@ export interface GameCandidate {
   playMinutes: number | null;
   playMinutesAt: number | null;
   notes: string;
+  extSource: string | null;
+  extId: string | null;
+  imageUrl: string | null;
+  startedAt: number | null;
+  completedAt: number | null;
+  repeatCount: number;
   shelf: string | null;
   device: string | null;
   storefront: string | null;
@@ -58,7 +64,21 @@ export type GameOp =
   | { type: "gameId"; id: string; gameId: string }
   | { type: "drop"; id: string }
   | { type: "relink"; from: string; to: string }
-  | { type: "notes"; id: string; notes: string }
+  | {
+      type: "mergeFields";
+      id: string;
+      extSource: string | null;
+      extId: string | null;
+      imageUrl: string | null;
+      shelf: string | null;
+      device: string | null;
+      storefront: string | null;
+      notes: string;
+      repeatCount: number;
+      startedAt: number | null;
+      completedAt: number | null;
+    }
+  | { type: "repointList"; fromSource: string; fromId: string; toSource: string; toId: string }
   | { type: "unlink"; platform: string; platformId: string; entryId: string }
   | { type: "trash"; id: string }
   | { type: "untrash"; id: string };

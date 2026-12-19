@@ -5,7 +5,7 @@ import { PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
 import { GAME_INSTALLED_DEVICE, GAME_PUSH_ATTEMPTS } from "@/constants/sync/game-sync";
 import { db } from "@/lib/db/client";
 import { pgErrorCode } from "@/lib/db/pg-error-code";
-import { entries, entryLinks, games } from "@/lib/db/schema";
+import { entries, entryLinks, games, listItems } from "@/lib/db/schema";
 import { statusDatesInsert } from "@/lib/db/status-dates";
 import { HttpError } from "@/lib/http/http-error";
 import { progressSchema } from "@/schemas/log/entry";
@@ -160,6 +160,12 @@ async function readCandidates(
       playMinutesAt: entries.playMinutesAt,
       notes: entries.notes,
       shelf: entries.shelf,
+      extSource: entries.extSource,
+      extId: entries.extId,
+      imageUrl: entries.imageUrl,
+      startedAt: entries.startedAt,
+      completedAt: entries.completedAt,
+      repeatCount: entries.repeatCount,
       device: entries.device,
       storefront: entries.storefront,
     })
@@ -172,7 +178,8 @@ async function readCandidates(
         or(...reach),
       ),
     );
-  return rows.map(({ progress, createdAt, statusAt, ratingAt, playMinutesAt, ...row }) => {
+  return rows.map(
+    ({ progress, createdAt, statusAt, ratingAt, playMinutesAt, startedAt, completedAt, ...row }) => {
     const parsed = progressSchema.safeParse(progress);
     return {
       ...row,
@@ -181,8 +188,11 @@ async function readCandidates(
       ratingAt: ms(ratingAt),
       playMinutes: parsed.success ? (parsed.data.playMinutes ?? null) : null,
       playMinutesAt: ms(playMinutesAt),
+      startedAt: ms(startedAt),
+      completedAt: ms(completedAt),
     };
-  });
+    },
+  );
 }
 
 /** One statement per planned write, every one scoped to the caller's `user_id`. */
@@ -237,11 +247,37 @@ function toGameStatement(client: DbClient, userId: string, op: GameOp, now: Date
         .update(entries)
         .set({ gameId: op.gameId, updatedAt: now })
         .where(and(own(op.id), isNull(entries.gameId)));
-    case "notes":
+    case "mergeFields":
+      // The kept entry's gaps filled from the dropped one; a re-read of both ran in this push.
       return client
         .update(entries)
-        .set({ notes: op.notes, updatedAt: now })
-        .where(and(own(op.id), eq(entries.notes, "")));
+        .set({
+          extSource: op.extSource,
+          extId: op.extId,
+          imageUrl: op.imageUrl,
+          shelf: op.shelf,
+          device: op.device,
+          storefront: op.storefront,
+          notes: op.notes,
+          repeatCount: op.repeatCount,
+          startedAt: op.startedAt === null ? null : new Date(op.startedAt),
+          completedAt: op.completedAt === null ? null : new Date(op.completedAt),
+          updatedAt: now,
+        })
+        .where(own(op.id));
+    case "repointList":
+      // List items match an entry by external id: follow the kept entry's, unless that list has it.
+      return client
+        .update(listItems)
+        .set({ extSource: op.toSource, extId: op.toId })
+        .where(
+          and(
+            eq(listItems.userId, userId),
+            eq(listItems.extSource, op.fromSource),
+            eq(listItems.extId, op.fromId),
+            sql`NOT EXISTS (SELECT 1 FROM list_items x WHERE x.list_id = list_items.list_id AND x.ext_source = ${op.toSource} AND x.ext_id = ${op.toId})`,
+          ),
+        );
     case "drop":
       return client.update(entries).set({ deletedAt: now, updatedAt: now }).where(own(op.id));
     case "relink":
