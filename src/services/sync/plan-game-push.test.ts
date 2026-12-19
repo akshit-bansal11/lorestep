@@ -249,6 +249,7 @@ describe("planGamePush removed", () => {
     expect(unknown.ops).toEqual([]);
     expect(unknown.results[0]).toMatchObject({ platformId: "620", entryId: null });
   });
+});
 
 describe("planGamePush links and the trash shelf", () => {
   it("stamps a new game link with the clamped mark clock, so add then remove works", () => {
