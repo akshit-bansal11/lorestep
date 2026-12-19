@@ -15,10 +15,17 @@ function initialsOf(name: string): string {
 
 /** Responsive grid of cast, crew, characters, voice actors or companies with portraits/initials. */
 export default function PeopleGrid({ people }: PeopleGridProps) {
+  const seen = new Map<string, number>();
+  const keyed = people.map((person) => {
+    const base = `${person.name}|${person.role}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return { person, key: `${base}|${count}` };
+  });
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {people.map((person) => (
-        <li className="flex min-w-0 items-center gap-2.5" key={`${person.name}|${person.role}`}>
+      {keyed.map(({ person, key }) => (
+        <li className="flex min-w-0 items-center gap-2.5" key={key}>
           {person.image !== null ? (
             <span className="relative block size-12 shrink-0 overflow-hidden rounded-full bg-raise">
               <Image
