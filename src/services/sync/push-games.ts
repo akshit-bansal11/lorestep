@@ -193,10 +193,7 @@ function toGameStatement(client: DbClient, userId: string, op: GameOp, now: Date
         .set({ notes: op.notes, updatedAt: now })
         .where(and(own(op.id), eq(entries.notes, "")));
     case "drop":
-      return client
-        .update(entries)
-        .set({ deletedAt: now, updatedAt: now })
-        .where(own(op.id));
+      return client.update(entries).set({ deletedAt: now, updatedAt: now }).where(own(op.id));
     case "relink":
       return client
         .update(entryLinks)
@@ -257,7 +254,11 @@ export async function pushGameMarks(
     } catch (error) {
       if (pgErrorCode(error) !== PG_UNIQUE_VIOLATION) throw error;
       if (attempt >= GAME_PUSH_ATTEMPTS) {
-        throw new HttpError(409, "conflict", "Another device is pushing the same games. Try again.");
+        throw new HttpError(
+          409,
+          "conflict",
+          "Another device is pushing the same games. Try again.",
+        );
       }
       links = await readLinks(client, userId, marks);
     }

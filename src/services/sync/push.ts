@@ -53,7 +53,12 @@ async function readState(client: DbClient, userId: string, marks: readonly SyncM
 }
 
 /** One statement per planned write, every one scoped to the caller's `user_id`. */
-export function toStatement(client: DbClient, userId: string, op: SyncOp, now: Date): BatchItem<"pg"> {
+export function toStatement(
+  client: DbClient,
+  userId: string,
+  op: SyncOp,
+  now: Date,
+): BatchItem<"pg"> {
   switch (op.type) {
     case "create":
       return client.insert(entries).values({

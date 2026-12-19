@@ -189,7 +189,13 @@ export function planGamePush(
         changed = true;
       }
       if (mark.status !== undefined && newer(at, entry.statusAt)) {
-        ops.push({ type: "status", id: entry.id, status: mark.status, statusAt: at, remove: false });
+        ops.push({
+          type: "status",
+          id: entry.id,
+          status: mark.status,
+          statusAt: at,
+          remove: false,
+        });
         entry.status = mark.status;
         entry.statusAt = at;
         changed = true;

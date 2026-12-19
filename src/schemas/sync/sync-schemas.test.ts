@@ -43,7 +43,13 @@ describe("syncPushSchema", () => {
   });
 });
 
-const GAME = { kind: "game", platform: "epic", platformId: "ns:item:app", title: "Hades", at: 1_800_000_000_000 };
+const GAME = {
+  kind: "game",
+  platform: "epic",
+  platformId: "ns:item:app",
+  title: "Hades",
+  at: 1_800_000_000_000,
+};
 
 describe("syncPushSchema game marks", () => {
   it("accepts a bare mark, a clear and every optional field, and keeps absent as absent", () => {
@@ -70,8 +76,12 @@ describe("syncPushSchema game marks", () => {
   });
 
   it("refuses a game kind on a streaming platform, a game platform on a streaming kind", () => {
-    expect(syncPushSchema.safeParse({ marks: [{ ...GAME, platform: "netflix" }] }).success).toBe(false);
-    expect(syncPushSchema.safeParse({ marks: [{ ...MARK, platform: "steam" }] }).success).toBe(false);
+    expect(syncPushSchema.safeParse({ marks: [{ ...GAME, platform: "netflix" }] }).success).toBe(
+      false,
+    );
+    expect(syncPushSchema.safeParse({ marks: [{ ...MARK, platform: "steam" }] }).success).toBe(
+      false,
+    );
     expect(syncPushSchema.safeParse({ marks: [{ ...MARK, kind: "game" }] }).success).toBe(false);
     expect(syncPushSchema.safeParse({ marks: [{ ...GAME, kind: "series" }] }).success).toBe(false);
   });
@@ -80,7 +90,9 @@ describe("syncPushSchema game marks", () => {
     for (const bad of [{ rating: 0 }, { rating: 11 }, { rating: 5.5 }, { playMinutes: -1 }]) {
       expect(syncPushSchema.safeParse({ marks: [{ ...GAME, ...bad }] }).success).toBe(false);
     }
-    expect(syncPushSchema.safeParse({ marks: [{ ...GAME, rating: 10, playMinutes: 0 }] }).success).toBe(true);
+    expect(
+      syncPushSchema.safeParse({ marks: [{ ...GAME, rating: 10, playMinutes: 0 }] }).success,
+    ).toBe(true);
   });
 });
 

@@ -201,7 +201,9 @@ describe("planGamePush clocks", () => {
   });
 
   it("sets the PC device from installed once and never clears it", () => {
-    expect(types(plan([mark({ installed: true })], [link()], [candidate()]))).toEqual(["installed"]);
+    expect(types(plan([mark({ installed: true })], [link()], [candidate()]))).toEqual([
+      "installed",
+    ]);
     const held = candidate({ device: "ps5" });
     expect(plan([mark({ installed: true })], [link()], [held]).ops).toEqual([]);
     expect(plan([mark({ installed: false })], [link()], [candidate()]).ops).toEqual([]);

@@ -65,5 +65,8 @@ export const gameMarkSchema = z.object({
 
 /** Body of POST /api/v1/sync/push. Marks apply in order. */
 export const syncPushSchema = z.object({
-  marks: z.array(z.union([syncMarkSchema, gameMarkSchema])).min(1).max(SYNC_LIMITS.pushMax),
+  marks: z
+    .array(z.union([syncMarkSchema, gameMarkSchema]))
+    .min(1)
+    .max(SYNC_LIMITS.pushMax),
 });
