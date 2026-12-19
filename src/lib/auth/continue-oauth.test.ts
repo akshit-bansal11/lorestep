@@ -6,7 +6,7 @@ import {
   continueBody,
   describeOAuthQuery,
   grantLines,
-  isExtensionClient,
+  isOwnOAuthClient,
   readOAuthQuery,
   searchFromRecord,
 } from "@/lib/auth/continue-oauth";
@@ -107,20 +107,31 @@ describe("describeOAuthQuery and grantLines", () => {
   });
 });
 
-describe("isExtensionClient", () => {
+describe("isOwnOAuthClient", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
   it("accepts only the configured extension client id", () => {
     vi.stubEnv("EXTENSION_OAUTH_CLIENT_ID", "QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX");
-    expect(isExtensionClient(SIGNED)).toBe(true);
-    expect(isExtensionClient("client_id=evil-app&sig=x")).toBe(false);
-    expect(isExtensionClient("client_id=qhsrhewakssseavpdisiawjbadmxtmnvx&sig=x")).toBe(false);
+    expect(isOwnOAuthClient(SIGNED)).toBe(true);
+    expect(isOwnOAuthClient("client_id=evil-app&sig=x")).toBe(false);
+    expect(isOwnOAuthClient("client_id=qhsrhewakssseavpdisiawjbadmxtmnvx&sig=x")).toBe(false);
+  });
+
+  it("accepts the Codex client only when CODEX_OAUTH_CLIENT_ID is set and non-empty", () => {
+    vi.stubEnv("EXTENSION_OAUTH_CLIENT_ID", "QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX");
+    expect(isOwnOAuthClient("client_id=codex-client&sig=x")).toBe(false);
+    vi.stubEnv("CODEX_OAUTH_CLIENT_ID", "");
+    expect(isOwnOAuthClient("client_id=&sig=x")).toBe(false);
+    expect(isOwnOAuthClient("client_id=codex-client&sig=x")).toBe(false);
+    vi.stubEnv("CODEX_OAUTH_CLIENT_ID", "codex-client");
+    expect(isOwnOAuthClient("client_id=codex-client&sig=x")).toBe(true);
+    expect(isOwnOAuthClient("client_id=other&sig=x")).toBe(false);
   });
 
   it("throws when the extension client id is not configured", () => {
     vi.stubEnv("EXTENSION_OAUTH_CLIENT_ID", "");
-    expect(() => isExtensionClient(SIGNED)).toThrow();
+    expect(() => isOwnOAuthClient(SIGNED)).toThrow();
   });
 });

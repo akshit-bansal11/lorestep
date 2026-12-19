@@ -4,6 +4,7 @@ import type { SYNC_KINDS, SYNC_PLATFORMS } from "@/constants/sync/sync";
 import type { syncPullQuerySchema } from "@/schemas/sync/pull";
 import type { syncMarkSchema } from "@/schemas/sync/push";
 import type { Entry } from "@/types/log/entry";
+import type { GamePlatform } from "@/types/sync/store-game";
 
 export type SyncKind = (typeof SYNC_KINDS)[number];
 export type SyncPlatform = (typeof SYNC_PLATFORMS)[number];
@@ -39,7 +40,7 @@ export interface SyncLink {
 
 /** Where one pushed mark ended up. `entryId` is null for a clear of an unknown title. */
 export interface SyncResult {
-  platform: SyncPlatform;
+  platform: SyncPlatform | GamePlatform;
   platformId: string;
   entryId: string | null;
   status: string | null;
@@ -61,10 +62,14 @@ export type SyncOp =
   | { type: "status"; id: string; status: string | null; statusAt: number; remove: boolean }
   | {
       type: "link";
-      platform: SyncPlatform;
+      platform: SyncPlatform | GamePlatform;
       platformId: string;
       entryId: string;
       url: string | null;
+      /** The link's clock when it is not the server time (game links: the clamped mark `at`). */
+      at?: number;
+      /** No row existed when planned: a plain insert, so a racing writer is a unique violation. */
+      fresh?: boolean;
     }
   | { type: "touch"; id: string };
 
@@ -89,8 +94,14 @@ export interface SyncChangeLink {
   url: string | null;
 }
 
+/** An entry as pull sends it: the per-field clocks of rating and play time ride along. */
+export interface SyncEntry extends Entry {
+  ratingAt: string | null;
+  playMinutesAt: string | null;
+}
+
 export interface SyncChange {
-  entry: Entry;
+  entry: SyncEntry;
   links: SyncChangeLink[];
   deleted: boolean;
 }

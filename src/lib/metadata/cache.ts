@@ -10,13 +10,13 @@ export interface TtlCache<V> {
  * cold start, so it trims provider calls but never guarantees a hit. Bounded by evicting the
  * oldest entry; a Map iterates in insertion order.
  */
-export function createTtlCache<V>(): TtlCache<V> {
+export function createTtlCache<V>(ttlMs: number = CACHE_TTL_MS): TtlCache<V> {
   const entries = new Map<string, { at: number; value: V }>();
   return {
     get(key) {
       const hit = entries.get(key);
       if (hit === undefined) return undefined;
-      if (Date.now() - hit.at >= CACHE_TTL_MS) {
+      if (Date.now() - hit.at >= ttlMs) {
         entries.delete(key);
         return undefined;
       }

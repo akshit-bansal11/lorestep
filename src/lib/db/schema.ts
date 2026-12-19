@@ -19,6 +19,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { GAME_PLATFORMS } from "@/constants/sync/game-platforms";
 import type {
   Arc,
   Edition,
@@ -163,9 +164,10 @@ const KINDS_SQL = sql.raw("'movie', 'series', 'anime', 'manga', 'game'");
 const EXT_SOURCES_SQL = sql.raw("'tmdb', 'omdb', 'mal', 'igdb'");
 const STATUSES_SQL = sql.raw("'planned', 'in_progress', 'completed', 'on_hold', 'dropped'");
 const SHELVES_SQL = sql.raw("'own', 'wishlist', 'trash'");
-const PLATFORMS_SQL = sql.raw(
-  "'netflix', 'primevideo', 'hotstar', 'zee5', 'hbomax', 'crunchyroll'",
-);
+const STREAMING_PLATFORMS_SQL =
+  "'netflix', 'primevideo', 'hotstar', 'zee5', 'hbomax', 'crunchyroll'";
+const GAME_PLATFORMS_SQL = GAME_PLATFORMS.map((name) => `'${name}'`).join(", ");
+const PLATFORMS_SQL = sql.raw(`${STREAMING_PLATFORMS_SQL}, ${GAME_PLATFORMS_SQL}`);
 
 const deletedAt = () => timestamp("deleted_at", { withTimezone: true });
 
@@ -198,10 +200,14 @@ export const entries = pgTable(
     shelf: text("shelf"),
     /** @classification personal */
     rating: smallint("rating"),
+    /** @classification personal — last-write-wins clock for rating (migration 0006). */
+    ratingAt: timestamp("rating_at", { withTimezone: true }),
     /** @classification personal */
     notes: text("notes").notNull().default(""),
     /** @classification personal — read whole; validated by the entries service. */
     progress: jsonb("progress").notNull().default({}),
+    /** @classification personal — last-write-wins clock for progress.playMinutes (migration 0006). */
+    playMinutesAt: timestamp("play_minutes_at", { withTimezone: true }),
     /** @classification personal */
     repeatCount: integer("repeat_count").notNull().default(0),
     /** @classification personal */
@@ -292,7 +298,7 @@ export const entryLinks = pgTable(
     check("entry_links_platform_check", sql`${table.platform} IN (${PLATFORMS_SQL})`),
     check(
       "entry_links_platform_id_check",
-      sql`char_length(${table.platformId}) <= 128 AND ${table.platformId} ~ '^[A-Za-z0-9_-]+$'`,
+      sql`char_length(${table.platformId}) <= 128 AND (${table.platformId} ~ '^[A-Za-z0-9_-]+$' OR (${table.platform} IN (${sql.raw(GAME_PLATFORMS_SQL)}) AND ${table.platformId} ~ '^[A-Za-z0-9._:!-]+$'))`,
     ),
     httpsUrlCheck("entry_links_url_check", table.url),
     index("entry_links_entry_id_idx").on(table.entryId),

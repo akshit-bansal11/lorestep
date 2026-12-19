@@ -6,6 +6,14 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
+- Migration `db/migrations/0006_game_links.sql` must be applied BEFORE the merge to main, not with the
+  deploy: the running code selects `rating_at` and `play_minutes_at`, so a deploy first fails every
+  entries read. It is additive, so the old code keeps working after it. Closes when 0006 is on
+  production.
+- `CODEX_OAUTH_CLIENT_ID` in Vercel: the owner creates a public client in Neon Console > Settings >
+  Better Auth > OAuth clients (redirects `http://127.0.0.1:47821-47830/callback`, resource
+  `/api/v1/sync`, Skip consent OFF). Unverified: Neon accepts http loopback redirect URIs. Closes
+  when a Codex sync call returns 200.
 - Archive or delete the old `akshit-bansal11/dogear` repo after this PR merges (owner).
 - First green e2e run against Neon. Provisioned 2026-11-09: secrets `DATABASE_URL_CI` and
   `NEON_AUTH_BASE_URL_CI`; the `ci` branch was created after Neon Auth was enabled on
@@ -183,12 +191,24 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Deferred (M13 follow-ups)
 
-- M13 sync SQL is UNVERIFIED against Postgres: the D-15 keep expression (`EXISTS` over
-  `list_items` join `lists`), the `(updated_at, id) >` keyset, `coalesce(excluded.url, ...)` in the
-  link upsert, and the batch as one transaction. Unit tests mock the database. Closes when a
-  DB-backed sync test runs on the CI branch (needs `DATABASE_URL_CI`).
+- M13 streaming sync SQL is UNVERIFIED against Postgres: the D-15 keep expression (`EXISTS` over
+  `list_items` join `lists`) and `coalesce(excluded.url, ...)` in the link upsert. Game push, merge
+  and pull run on the CI branch in `src/services/sync/push-games.db.test.ts`. Closes when that file
+  covers a streaming push too.
 - Sync pull can miss a write whose transaction commits with an `updated_at` earlier than a cursor
   already handed out (keyset on a commit-order-free clock). Closes if Dogear shows stale marks, by
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Deferred (Codex sync follow-ups)
+
+- Codex game sync SQL is UNVERIFIED against Postgres (`jsonb_set` on `progress`, the `NOT EXISTS`
+  trash guard, the `sources->>'igdbId'` catalog lookup, the retry on 23505). Unit tests mock the
+  database. Closes when a DB-backed test runs on the CI branch.
+- Contract v1 item 3, last sentence: the site's "+" adopting a Codex entry (live entry with the
+  `game_id`, else the one with `game_id` NULL and the same `title_norm`) is not built.
+- Game dedup step (b) finds a `game_id` only through IGDB (steam, gog, epic) and a catalog game
+  whose `sources.igdbId` matches; other stores fall to the title match. The catalog holds no store
+  ids.
+- Two merges racing on the same pair of entries are not guarded; a second push settles it.
