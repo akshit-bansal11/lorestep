@@ -66,7 +66,7 @@ export default function EntryRow({ entry, onOpen, onSave }: EntryRowProps) {
       <td className={cn(CELL_CLASS, "hidden sm:table-cell")}>
         <ProgressEditCell entry={entry} onSave={onSave} size="sm" />
       </td>
-      <td className={cn(CELL_CLASS, "hidden lg:table-cell")}>
+      <td className={cn(CELL_CLASS, "hidden md:table-cell")}>
         <DateEditCell
           entry={entry}
           field="startedAt"
