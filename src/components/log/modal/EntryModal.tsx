@@ -1,10 +1,10 @@
 "use client";
 
+import ModalDialog from "@/components/log/ModalDialog";
 import EntryDeleteButton from "@/components/log/modal/EntryDeleteButton";
 import EntryFields from "@/components/log/modal/EntryFields";
 import EntryModalHeader from "@/components/log/modal/EntryModalHeader";
 import MetadataPanel from "@/components/log/modal/MetadataPanel";
-import ModalDialog from "@/components/log/ModalDialog";
 import { useEntryMetadata } from "@/hooks/log/use-entry-metadata";
 import type { Entry } from "@/types/log/entry";
 import type { LocalPatch } from "@/types/log/library";
