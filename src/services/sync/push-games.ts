@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, or, type SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 
 import { PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
@@ -49,20 +49,68 @@ async function readLinks(
     .map((row) => ({ ...row, updatedAt: row.updatedAt.getTime() }));
 }
 
+/** The links of these entries, whatever store id they are for. */
+async function readEntryLinks(
+  client: DbClient,
+  userId: string,
+  entryIds: readonly string[],
+): Promise<GameLink[]> {
+  if (entryIds.length === 0) return [];
+  const rows = await client
+    .select({
+      platform: entryLinks.platform,
+      platformId: entryLinks.platformId,
+      entryId: entryLinks.entryId,
+      updatedAt: entryLinks.updatedAt,
+    })
+    .from(entryLinks)
+    .where(and(eq(entryLinks.userId, userId), inArray(entryLinks.entryId, [...entryIds])));
+  return rows.map((row) => ({ ...row, updatedAt: row.updatedAt.getTime() }));
+}
+
+/** The ids of the live linked entries that already hold a catalog `game_id`. */
+async function readSettledEntries(
+  client: DbClient,
+  userId: string,
+  links: readonly GameLink[],
+): Promise<Set<string>> {
+  if (links.length === 0) return new Set();
+  const rows = await client
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        eq(entries.userId, userId),
+        isNull(entries.deletedAt),
+        isNotNull(entries.gameId),
+        inArray(entries.id, [...new Set(links.map((link) => link.entryId))]),
+      ),
+    );
+  return new Set(rows.map((row) => row.id));
+}
+
 /**
- * Catalog `game_id` per store key for the marks that have no link yet: IGDB `external_games`
- * (one call for the whole push, never inside a transaction), then the catalog game carrying that
- * IGDB id. Anything unresolved is simply absent and falls through to the title match.
+ * Catalog `game_id` per store key for the marks that still need one: no link, a link to an entry
+ * that is deleted, or a link to an entry without a `game_id` (so a later push can set it or
+ * merge). IGDB `external_games` is asked once for the whole push, never inside a transaction, then
+ * the catalog game carrying that IGDB id. Anything unresolved is absent and falls through to the
+ * link and the title match.
  */
 async function resolveGameIds(
   client: DbClient,
+  userId: string,
   marks: readonly GameMark[],
   links: readonly GameLink[],
 ): Promise<Map<string, string>> {
-  const linked = new Set(links.map((link) => `${link.platform}:${link.platformId}`));
-  const unlinked = marks.filter((mark) => mark.removed !== true && !linked.has(storeKey(mark)));
+  const settled = await readSettledEntries(client, userId, links);
+  const settledKeys = new Set(
+    links
+      .filter((link) => settled.has(link.entryId))
+      .map((link) => `${link.platform}:${link.platformId}`),
+  );
+  const unsettled = marks.filter((mark) => mark.removed !== true && !settledKeys.has(storeKey(mark)));
   // A failed lookup reads as "unresolved": the push still works, by link and title.
-  const { games: resolved } = await resolveStoreGames(unlinked);
+  const { games: resolved } = await resolveStoreGames(unsettled);
   const igdbIds = [...new Set([...resolved.values()].map((game) => game.igdbId))];
   const gameIds = new Map<string, string>();
   if (igdbIds.length === 0) return gameIds;
@@ -111,6 +159,7 @@ async function readCandidates(
       progress: entries.progress,
       playMinutesAt: entries.playMinutesAt,
       notes: entries.notes,
+      shelf: entries.shelf,
       device: entries.device,
       storefront: entries.storefront,
     })
@@ -222,6 +271,11 @@ function toGameStatement(client: DbClient, userId: string, op: GameOp, now: Date
             sql`NOT EXISTS (SELECT 1 FROM entry_links WHERE entry_id = ${op.id}::uuid AND user_id = ${userId}::uuid)`,
           ),
         );
+    case "untrash":
+      return client
+        .update(entries)
+        .set({ shelf: "own", updatedAt: now })
+        .where(and(own(op.id), eq(entries.shelf, "trash")));
     default:
       return toStatement(client, userId, op, now);
   }
@@ -239,11 +293,20 @@ export async function pushGameMarks(
 ): Promise<PushOutcome> {
   const client = db();
   let links = await readLinks(client, userId, marks);
-  const gameIds = await resolveGameIds(client, marks, links);
+  const gameIds = await resolveGameIds(client, userId, marks, links);
 
   for (let attempt = 1; ; attempt += 1) {
     const candidates = await readCandidates(client, userId, marks, links, gameIds);
-    const plan = planGamePush(marks, links, candidates, gameIds, Date.now(), () =>
+    // A title match already linked to another id of the same store is another edition.
+    const known = new Set(links.map((link) => `${link.platform}:${link.platformId}`));
+    const candidateLinks = (
+      await readEntryLinks(
+        client,
+        userId,
+        candidates.map((candidate) => candidate.id),
+      )
+    ).filter((link) => !known.has(`${link.platform}:${link.platformId}`));
+    const plan = planGamePush(marks, [...links, ...candidateLinks], candidates, gameIds, Date.now(), () =>
       crypto.randomUUID(),
     );
     try {

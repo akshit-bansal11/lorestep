@@ -94,13 +94,14 @@ export function toStatement(
         );
     }
     case "link": {
+      const stamp = op.at === undefined ? now : new Date(op.at);
       const insert = client.insert(entryLinks).values({
         userId,
         platform: op.platform,
         platformId: op.platformId,
         entryId: op.entryId,
         url: op.url,
-        updatedAt: now,
+        updatedAt: stamp,
       });
       // A fresh link is a plain insert: a device that linked the same store id first makes this
       // one a unique violation, and the push is planned again from the new state.
@@ -110,7 +111,7 @@ export function toStatement(
         set: {
           entryId: op.entryId,
           url: sql`coalesce(excluded.url, ${entryLinks.url})`,
-          updatedAt: now,
+          updatedAt: stamp,
         },
       });
     }

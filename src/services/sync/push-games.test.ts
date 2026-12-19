@@ -91,12 +91,31 @@ describe("pushGameMarks", () => {
     expect(state.batches[0]).toHaveLength(4);
   });
 
-  it("does not ask IGDB for a game that is already linked", async () => {
-    const row = { platform: "steam", platformId: "620", entryId: ENTRY, updatedAt: new Date(0) };
-    state.results = [[row], []];
+  const row = { platform: "steam", platformId: "620", entryId: ENTRY, updatedAt: new Date(0) };
+
+  it("does not ask IGDB for a game whose linked entry already has a game id", async () => {
+    state.results = [[row], [{ id: ENTRY }], []];
     await pushGameMarks(USER, [mark({ status: "completed" })]);
 
     expect(resolveStoreGames.mock.calls[0]?.[0]).toEqual([]);
+  });
+
+  it("asks IGDB again for a linked game whose entry is deleted or has no game id", async () => {
+    state.results = [[row], [], []];
+    await pushGameMarks(USER, [mark({ status: "completed" })]);
+
+    expect(resolveStoreGames.mock.calls[0]?.[0]).toHaveLength(1);
+  });
+
+  it("reads the links of title-matched entries, so another edition is not taken", async () => {
+    const found = { id: ENTRY, titleNorm: "portal 2", gameId: null, createdAt: new Date(0), status: null, statusAt: null, rating: null, ratingAt: null, progress: {}, playMinutesAt: null, notes: "", shelf: "own", device: null, storefront: "steam" };
+    const other = { platform: "steam", platformId: "999", entryId: ENTRY, updatedAt: new Date(0) };
+    state.results = [[], [found], [other], [{ live: 0 }]];
+    const outcome = await pushGameMarks(USER, [mark()]);
+
+    expect(outcome.applied).toBe(1);
+    // A new entry and its link, not a link to the other edition.
+    expect(state.batches[0]).toHaveLength(2);
   });
 
   it("plans again from fresh state when another device wins the race", async () => {

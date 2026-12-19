@@ -31,6 +31,7 @@ const candidate = (over: Partial<GameCandidate> = {}): GameCandidate => ({
   playMinutes: null,
   playMinutesAt: null,
   notes: "",
+  shelf: "own",
   device: null,
   storefront: "steam",
   ...over,
@@ -221,14 +222,14 @@ describe("planGamePush removed", () => {
     const links = [link(), link({ platform: "gog", platformId: "1" })];
     const result = plan([removed], links, [candidate()]);
 
-    expect(types(result)).toEqual(["unlink", "touch"]);
+    expect(types(result)).toEqual(["unlink", "touch", "trash"]);
     expect(result.applied).toBe(1);
   });
 
   it("moves an entry with no link left to the trash shelf, never deleting it", () => {
     const result = plan([removed], [link()], [candidate()]);
 
-    expect(types(result)).toEqual(["unlink", "trash"]);
+    expect(types(result)).toEqual(["unlink", "touch", "trash"]);
     expect(types(result)).not.toContain("drop");
   });
 
@@ -240,5 +241,50 @@ describe("planGamePush removed", () => {
     const unknown = plan([removed], [], []);
     expect(unknown.ops).toEqual([]);
     expect(unknown.results[0]).toMatchObject({ platformId: "620", entryId: null });
+  });
+
+describe("planGamePush links and the trash shelf", () => {
+  it("stamps a new game link with the clamped mark clock, so add then remove works", () => {
+    const first = plan([mark({ at: NOW - 2000 }), mark({ at: NOW - 1000, removed: true })]);
+
+    expect(first.ops.find((op) => op.type === "link")).toMatchObject({ at: NOW - 2000 });
+    expect(types(first)).toEqual(["createGame", "link", "unlink", "touch", "trash"]);
+    expect(first.applied).toBe(2);
+  });
+
+  it("does not take a same-title entry that is linked to another id on the same store", () => {
+    const edition = candidate({ titleNorm: normTitle(TITLE) });
+    const other = link({ platformId: "999" });
+    const result = plan([mark()], [other], [edition]);
+
+    expect(result.creates).toBe(1);
+    // Another store's link does not make it a different edition.
+    const gog = plan([mark()], [link({ platform: "gog", platformId: "999" })], [edition]);
+    expect(gog.creates).toBe(0);
+  });
+
+  it("sees a same-push link made earlier when matching titles", () => {
+    const result = plan([
+      mark({ platformId: "1", title: "Dead Space (2008)" }),
+      mark({ platformId: "2", title: "Dead Space" }),
+    ]);
+
+    // normTitle drops the parentheses; the second is still a different Steam id.
+    expect(result.creates).toBe(2);
+  });
+
+  it("owns a trashed entry again when its first link comes back", () => {
+    const trashed = candidate({ titleNorm: normTitle(TITLE), shelf: "trash" });
+    const result = plan([mark({ platform: "custom", platformId: "mine" })], [], [trashed]);
+
+    expect(types(result)).toEqual(["untrash", "link"]);
+    expect(result.applied).toBe(1);
+  });
+
+  it("keeps a trashed entry's shelf while it still has another link", () => {
+    const trashed = candidate({ titleNorm: normTitle(TITLE), shelf: "trash" });
+    const result = plan([mark()], [link({ platform: "gog", platformId: "1" })], [trashed]);
+
+    expect(result.ops.map((op) => op.type)).not.toContain("untrash");
   });
 });

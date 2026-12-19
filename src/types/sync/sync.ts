@@ -66,6 +66,8 @@ export type SyncOp =
       platformId: string;
       entryId: string;
       url: string | null;
+      /** The link's clock when it is not the server time (game links: the clamped mark `at`). */
+      at?: number;
       /** No row existed when planned: a plain insert, so a racing writer is a unique violation. */
       fresh?: boolean;
     }

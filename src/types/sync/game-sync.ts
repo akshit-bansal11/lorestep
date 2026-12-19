@@ -21,6 +21,7 @@ export interface GameCandidate {
   playMinutes: number | null;
   playMinutesAt: number | null;
   notes: string;
+  shelf: string | null;
   device: string | null;
   storefront: string | null;
 }
@@ -59,7 +60,8 @@ export type GameOp =
   | { type: "relink"; from: string; to: string }
   | { type: "notes"; id: string; notes: string }
   | { type: "unlink"; platform: string; platformId: string; entryId: string }
-  | { type: "trash"; id: string };
+  | { type: "trash"; id: string }
+  | { type: "untrash"; id: string };
 
 export interface GamePlan {
   ops: GameOp[];

@@ -6,6 +6,14 @@ import type { SyncResult } from "@/types/sync/sync";
 import { normTitle } from "@/utils/log/norm-title";
 import { truncate } from "@/utils/truncate";
 
+/** A link in the plan: its entry and its clock (the clamped `at` of the mark that made it). */
+interface LinkState {
+  platform: string;
+  platformId: string;
+  entryId: string;
+  updatedAt: number;
+}
+
 const keyOf = (platform: string, platformId: string) => `${platform}:${platformId}`;
 
 const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
@@ -30,7 +38,7 @@ function merge(
   a: GameCandidate,
   b: GameCandidate,
   live: Map<string, GameCandidate>,
-  links: Map<string, { entryId: string; updatedAt: number }>,
+  links: Map<string, LinkState>,
   ops: GameOp[],
 ): GameCandidate {
   const [keep, drop] = a.createdAt <= b.createdAt ? [a, b] : [b, a];
@@ -89,7 +97,7 @@ export function planGamePush(
   const links = new Map(
     linkRows.map((link) => [
       keyOf(link.platform, link.platformId),
-      { entryId: link.entryId, updatedAt: link.updatedAt },
+      { ...link },
     ]),
   );
   const plan: GamePlan = { ops: [], results: [], applied: 0, skipped: 0, creates: 0 };
@@ -114,8 +122,9 @@ export function planGamePush(
         platformId: mark.platformId,
         entryId: link.entryId,
       });
-      const left = [...links.values()].some((other) => other.entryId === link.entryId);
-      ops.push({ type: left ? "touch" : "trash", id: link.entryId });
+      // `trash` only moves an entry with no link left in the database, so it is always asked for.
+      ops.push({ type: "touch", id: link.entryId }, { type: "trash", id: link.entryId });
+      if (linked !== undefined) linked.shelf = "trash";
       plan.applied += 1;
       plan.results.push(resultOf(mark, linked));
       continue;
@@ -123,6 +132,14 @@ export function planGamePush(
 
     const titleNorm = normTitle(mark.title);
     const gameId = gameIds.get(key) ?? null;
+    // Same title but already linked to a different id on this platform: a different edition.
+    const linkedToOther = (entryId: string) =>
+      [...links.values()].some(
+        (other) =>
+          other.entryId === entryId &&
+          other.platform === mark.platform &&
+          other.platformId !== mark.platformId,
+      );
     let entry = link === undefined ? undefined : live.get(link.entryId);
     if (entry === undefined && gameId !== null) {
       entry = [...live.values()].find((candidate) => candidate.gameId === gameId);
@@ -131,6 +148,7 @@ export function planGamePush(
       const hits = [...live.values()].filter(
         (candidate) =>
           candidate.titleNorm === titleNorm &&
+          !linkedToOther(candidate.id) &&
           (gameId === null || candidate.gameId === null || candidate.gameId === gameId),
       );
       entry = hits.length === 1 ? hits[0] : undefined;
@@ -154,6 +172,7 @@ export function planGamePush(
         playMinutes,
         playMinutesAt: playMinutes === null ? null : at,
         notes: "",
+        shelf: "own",
         device: mark.installed === true ? GAME_INSTALLED_DEVICE : null,
         storefront: GAME_STOREFRONT[mark.platform],
       };
@@ -219,11 +238,25 @@ export function planGamePush(
       }
     }
 
+    const relinked = links.get(key)?.entryId !== entry.id;
+    const hadLink = [...links.values()].some((other) => other.entryId === entry.id);
+    // A game coming back from the trash shelf with its first link is owned again.
+    if (relinked && !hadLink && entry.shelf === "trash") {
+      ops.push({ type: "untrash", id: entry.id });
+      entry.shelf = "own";
+      changed = true;
+    }
+
     if (changed) plan.applied += 1;
     else plan.skipped += 1;
 
-    if (links.get(key)?.entryId !== entry.id) {
-      links.set(key, { entryId: entry.id, updatedAt: at });
+    if (relinked) {
+      links.set(key, {
+        platform: mark.platform,
+        platformId: mark.platformId,
+        entryId: entry.id,
+        updatedAt: at,
+      });
       ops.push({
         type: "link",
         platform: mark.platform,
@@ -231,6 +264,8 @@ export function planGamePush(
         entryId: entry.id,
         url: null,
         fresh: link === undefined,
+        // The game link's clock is the mark's, so a later `removed` compares like with like.
+        at,
       });
       // A new link alone still has to reach other devices through the pull cursor.
       if (!changed) ops.push({ type: "touch", id: entry.id });
