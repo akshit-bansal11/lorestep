@@ -51,7 +51,11 @@ const plan = (
   gameIds: [string, string][] = [],
 ) => {
   let n = 0;
-  return planGamePush(marks, links, candidates, new Map(gameIds), NOW, () => `new-${(n += 1)}`);
+  const nextId = () => {
+    n += 1;
+    return `new-${n}`;
+  };
+  return planGamePush(marks, links, candidates, new Map(gameIds), NOW, nextId);
 };
 
 const types = (result: ReturnType<typeof plan>) => result.ops.map((op) => op.type);
