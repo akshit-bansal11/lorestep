@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import ToastItem from "@/components/log/ToastItem";
 import {
   getServerToastsSnapshot,
@@ -8,10 +9,25 @@ import {
   subscribeToasts,
 } from "@/utils/log/toast-store";
 
-/** Top-layer notification region driven by the toast store. */
+/** The topmost open dialog, or null. A modal dialog makes everything outside it inert. */
+function topDialog(): HTMLElement | null {
+  const open = document.querySelectorAll("dialog[open]");
+  return open.item(open.length - 1);
+}
+
+/** Top-layer notification region driven by the toast store; it moves into an open dialog so its buttons stay usable. */
 export default function ToastRegion() {
   const toasts = useSyncExternalStore(subscribeToasts, getToastsSnapshot, getServerToastsSnapshot);
   const listRef = useRef<HTMLOListElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const sync = () => setHost(topDialog());
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = listRef.current;
@@ -20,11 +36,11 @@ export default function ToastRegion() {
     // hidePopover() on a closed popover is a no-op; removal from the DOM closes it on unmount.
     el.hidePopover();
     el.showPopover();
-  }, [toasts]);
+  }, [toasts, host]);
 
   if (toasts.length === 0) return null;
 
-  return (
+  const list = (
     <ol
       aria-label="Notifications"
       className="fixed inset-auto right-4 bottom-4 left-4 m-0 flex list-none flex-col gap-2 border-0 bg-transparent p-0 text-ink sm:left-auto sm:w-96"
@@ -36,4 +52,5 @@ export default function ToastRegion() {
       ))}
     </ol>
   );
+  return host === null ? list : createPortal(list, host);
 }

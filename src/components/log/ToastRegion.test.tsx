@@ -66,4 +66,17 @@ describe("ToastRegion", () => {
 
     expect(screen.queryByRole("status")).toBeNull();
   });
+
+  it("renders inside an open dialog so its buttons are not inert", async () => {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    document.body.append(dialog);
+    render(<ToastRegion />);
+    act(() => {
+      showToast({ text: "Could not save Dune.", tone: "error" });
+    });
+    await act(async () => {});
+    expect(dialog.contains(screen.getByRole("list", { name: "Notifications" }))).toBe(true);
+    dialog.remove();
+  });
 });
