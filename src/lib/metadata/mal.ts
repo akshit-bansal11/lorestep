@@ -1,7 +1,9 @@
+import { PEOPLE_MAX } from "@/constants/metadata/metadata";
 import { HttpError } from "@/lib/http/http-error";
 import { safeFetchJson } from "@/lib/http/safe-fetch";
 import { namesOf, round1, yearOf } from "@/lib/providers/format";
 import type { MetadataResult } from "@/types/metadata/metadata";
+import type { MetadataPerson } from "@/types/metadata/person";
 
 export type MalKind = "anime" | "manga";
 
@@ -15,6 +17,8 @@ export interface MalDetails {
   average_episode_duration?: number;
   num_chapters?: number;
   genres?: Array<{ name?: string }>;
+  themes?: Array<{ name?: string }>;
+  demographics?: Array<{ name?: string }>;
   studios?: Array<{ name?: string }>;
   authors?: Array<{ node?: { first_name?: string; last_name?: string } }>;
   serialization?: Array<{ node?: { name?: string } }>;
@@ -24,10 +28,72 @@ export interface MalDetails {
 export interface JikanExtras {
   characters: string[];
   directors: string[];
+  people?: MetadataPerson[];
 }
+
+export interface JikanCharacterEntry {
+  character?: { name?: string; images?: { jpg?: { image_url?: string } } };
+  role?: string;
+  voice_actors?: Array<{
+    person?: { name?: string; images?: { jpg?: { image_url?: string } } };
+    language?: string;
+  }>;
+}
+
+export interface JikanStaffEntry {
+  person?: { name?: string; images?: { jpg?: { image_url?: string } } };
+  positions?: string[];
+}
+
+const jikanImage = (url?: string): string | null =>
+  url && !url.includes("questionmark") ? url : null;
 
 const fullName = (node?: { first_name?: string; last_name?: string }) =>
   `${node?.first_name ?? ""} ${node?.last_name ?? ""}`.trim();
+
+/** Pure: Jikan characters and staff rows into unified people entries. */
+export function mapJikanPeople(
+  characters: JikanCharacterEntry[],
+  staff: JikanStaffEntry[],
+): MetadataPerson[] {
+  const people: MetadataPerson[] = [];
+  let characterCount = 0;
+  for (const entry of characters) {
+    if (characterCount >= 8) break;
+    const name = entry.character?.name?.trim();
+    if (!name) continue;
+    characterCount += 1;
+    people.push({
+      name,
+      role: "Character",
+      image: jikanImage(entry.character?.images?.jpg?.image_url),
+    });
+    const japaneseVa = entry.voice_actors?.find((actor) => actor.language === "Japanese");
+    const vaName = japaneseVa?.person?.name?.trim();
+    if (vaName) {
+      people.push({
+        name: vaName,
+        role: `Voice (Japanese) · ${name}`,
+        image: jikanImage(japaneseVa?.person?.images?.jpg?.image_url),
+      });
+    }
+  }
+
+  let staffCount = 0;
+  for (const entry of staff) {
+    if (staffCount >= 6) break;
+    const name = entry.person?.name?.trim();
+    if (!name) continue;
+    staffCount += 1;
+    people.push({
+      name,
+      role: entry.positions?.[0] ?? "Staff",
+      image: jikanImage(entry.person?.images?.jpg?.image_url),
+    });
+  }
+
+  return people.slice(0, PEOPLE_MAX);
+}
 
 /** Pure: MAL details + Jikan extras into the shared metadata shape. */
 export function mapMalDetails(
@@ -38,6 +104,8 @@ export function mapMalDetails(
   const anime = kind === "anime";
   const authors = (data.authors ?? []).map((author) => fullName(author.node)).filter(Boolean);
   const director = anime ? extras.directors.slice(0, 2).join(", ") : authors.join(", ");
+  const genres = namesOf(data.genres);
+  const themes = [...new Set([...namesOf(data.themes), ...namesOf(data.demographics)])];
 
   return {
     title: data.title || "",
@@ -52,8 +120,11 @@ export function mapMalDetails(
         : null,
     episodeCount: anime && typeof data.num_episodes === "number" ? data.num_episodes : null,
     chapterCount: !anime && typeof data.num_chapters === "number" ? data.num_chapters : null,
-    genresThemes: namesOf(data.genres),
+    genresThemes: [...new Set([...genres, ...themes])],
+    genres,
+    themes,
     cast: extras.characters.slice(0, 5),
+    people: (extras.people ?? []).slice(0, PEOPLE_MAX),
     director: director === "" ? null : director,
     producer: anime
       ? (namesOf(data.studios)[0] ?? null)
@@ -63,37 +134,30 @@ export function mapMalDetails(
 
 async function fetchJikanExtras(id: string, kind: MalKind): Promise<JikanExtras> {
   const base = `https://api.jikan.moe/v4/${kind}/${encodeURIComponent(id)}`;
-  const [characters, staff] = await Promise.all([
-    safeFetchJson<{ data?: Array<{ character?: { name?: string } }> }>(`${base}/characters`),
-    kind === "anime"
-      ? safeFetchJson<{ data?: Array<{ person?: { name?: string }; positions?: string[] }> }>(
-          `${base}/staff`,
-        )
-      : null,
-  ]);
+  const characters = await safeFetchJson<{ data?: JikanCharacterEntry[] }>(`${base}/characters`);
+  const staff =
+    kind === "anime" ? await safeFetchJson<{ data?: JikanStaffEntry[] }>(`${base}/staff`) : null;
+  const characterRows =
+    characters.ok && Array.isArray(characters.data.data) ? characters.data.data : [];
+  const staffRows = staff?.ok && Array.isArray(staff.data.data) ? staff.data.data : [];
 
   return {
-    characters:
-      characters.ok && Array.isArray(characters.data.data)
-        ? characters.data.data
-            .slice(0, 10)
-            .map((entry) => entry.character?.name)
-            .filter((name): name is string => Boolean(name))
-        : [],
-    directors:
-      staff?.ok && Array.isArray(staff.data.data)
-        ? staff.data.data
-            .filter((entry) => entry.positions?.some((p) => p.toLowerCase().includes("director")))
-            .map((entry) => entry.person?.name)
-            .filter((name): name is string => Boolean(name))
-        : [],
+    characters: characterRows
+      .slice(0, 10)
+      .map((entry) => entry.character?.name)
+      .filter((name): name is string => Boolean(name)),
+    directors: staffRows
+      .filter((entry) => entry.positions?.some((p) => p.toLowerCase().includes("director")))
+      .map((entry) => entry.person?.name)
+      .filter((name): name is string => Boolean(name)),
+    people: mapJikanPeople(characterRows, staffRows),
   };
 }
 
 const ANIME_FIELDS =
-  "title,main_picture,start_date,mean,synopsis,num_episodes,average_episode_duration,genres,studios";
+  "title,main_picture,start_date,mean,synopsis,num_episodes,average_episode_duration,genres,themes,demographics,studios";
 const MANGA_FIELDS =
-  "title,main_picture,start_date,mean,synopsis,num_chapters,genres,authors{first_name,last_name},serialization";
+  "title,main_picture,start_date,mean,synopsis,num_chapters,genres,themes,demographics,authors{first_name,last_name},serialization";
 
 /**
  * Anime or manga by MAL id. Null when `MAL_CLIENT_ID` is unset; a failing MAL is a 502 (the
