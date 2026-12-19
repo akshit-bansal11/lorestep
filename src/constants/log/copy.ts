@@ -116,6 +116,11 @@ export const LIBRARY_COPY = {
     genres: "Genres",
     themes: "Themes",
     castAndTeam: "Cast & team",
+    close: "Close",
+    deleteAction: "Delete",
+    deleteConfirm: "Delete {title}? This can be undone for {sec} seconds.",
+    confirmDelete: "Confirm",
+    keep: "Keep",
   },
 } as const;
 

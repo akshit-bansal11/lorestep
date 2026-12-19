@@ -1,0 +1,48 @@
+"use client";
+
+import EntryDeleteButton from "@/components/log/modal/EntryDeleteButton";
+import EntryFields from "@/components/log/modal/EntryFields";
+import EntryModalHeader from "@/components/log/modal/EntryModalHeader";
+import MetadataPanel from "@/components/log/modal/MetadataPanel";
+import ModalDialog from "@/components/log/ModalDialog";
+import { useEntryMetadata } from "@/hooks/log/use-entry-metadata";
+import type { Entry } from "@/types/log/entry";
+import type { LocalPatch } from "@/types/log/library";
+
+interface EntryModalProps {
+  entry: Entry | null;
+  onClose: () => void;
+  onSave: (entry: Entry, patch: LocalPatch) => void;
+  onDelete: (entry: Entry) => void;
+}
+
+/** Centred modal for one entry: instant-save fields, enriched metadata and confirmed delete. */
+export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryModalProps) {
+  const metadata = useEntryMetadata(entry);
+
+  function handleDelete(target: Entry) {
+    onDelete(target);
+    onClose();
+  }
+
+  return (
+    <ModalDialog
+      initialFocus="heading"
+      onClose={onClose}
+      open={entry !== null}
+      title={entry?.title ?? ""}
+      variant="centre"
+    >
+      {entry !== null && (
+        <div className="flex flex-col gap-5" key={entry.id}>
+          <EntryModalHeader entry={entry} onClose={onClose} />
+          <EntryFields entry={entry} onSave={onSave} />
+          <MetadataPanel state={metadata} />
+          <footer className="border-line border-t pt-4">
+            <EntryDeleteButton entry={entry} onDelete={handleDelete} />
+          </footer>
+        </div>
+      )}
+    </ModalDialog>
+  );
+}
