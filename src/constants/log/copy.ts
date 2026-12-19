@@ -121,6 +121,7 @@ export const LIBRARY_COPY = {
     deleteConfirm: "Delete {title}? This can be undone for {sec} seconds.",
     confirmDelete: "Confirm",
     keep: "Keep",
+    notFound: "That entry could not be found.",
   },
 } as const;
 

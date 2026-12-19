@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
-import EntryEditor from "@/components/log/EntryEditor";
 import KindTabs from "@/components/log/KindTabs";
 import LibraryTable from "@/components/log/LibraryTable";
+import EntryModal from "@/components/log/modal/EntryModal";
 import SearchAddDialog from "@/components/log/SearchAddDialog";
 import StatusSelect from "@/components/log/StatusSelect";
 import ToastRegion from "@/components/log/ToastRegion";
@@ -16,6 +16,8 @@ import { SORT_CHOICES, SORT_DEFAULT_LABEL, UNDO_WINDOW_SEC } from "@/constants/l
 import { CANONICAL_STATUSES } from "@/constants/log/statuses";
 import { useLibrary } from "@/hooks/log/use-library";
 import { useOnline } from "@/hooks/log/use-online";
+import { useOpenParam } from "@/hooks/log/use-open-param";
+import { fetchEntry } from "@/lib/api/entry-detail-client";
 import type { Entry } from "@/types/log/entry";
 import type { LocalPatch } from "@/types/log/library";
 import { cn } from "@/utils/cn";
@@ -32,21 +34,62 @@ import { showToast } from "@/utils/log/toast-store";
 const copy = LIBRARY_COPY;
 const SORT_IDS = SORT_CHOICES.map((option) => option.id);
 
-/** The signed-in media log: filters, the list, the editor drawer and the add dialog. */
+/** The signed-in media log: filters, the list, the entry modal and the add dialog. */
 export default function LibraryApp() {
   const library = useLibrary();
   const online = useOnline();
+  const { kind: openKind, openId, clear: clearOpenParam } = useOpenParam();
   const view = useSyncExternalStore(
     subscribeLibraryView,
     getLibraryViewSnapshot,
     getServerLibraryViewSnapshot,
   );
-  const [editing, setEditing] = useState<Entry | null>(null);
+  const [openEntry, setOpenEntry] = useState<Entry | null>(null);
   const [adding, setAdding] = useState(false);
   const { filters, create, update, remove, restore, setKind, setStatus, setSearch } = library;
+  const itemsRef = useRef(library.items);
+  const handledOpenRef = useRef<string | null>(null);
 
-  const closeEditor = useCallback(() => setEditing(null), []);
+  const closeModal = useCallback(() => setOpenEntry(null), []);
   const closeAdd = useCallback(() => setAdding(false), []);
+
+  useEffect(() => {
+    itemsRef.current = library.items;
+  }, [library.items]);
+
+  useEffect(() => {
+    if (openId === null || openKind === null) return;
+    if (handledOpenRef.current === openId) return;
+    let cancelled = false;
+    const found = itemsRef.current.find((item) => item.id === openId);
+    const task =
+      found !== undefined
+        ? Promise.resolve(found)
+        : fetchEntry(openId).then((result) => (result.ok ? result.data : null));
+    task.then((entry) => {
+      if (cancelled) return;
+      handledOpenRef.current = openId;
+      setKind(openKind);
+      if (entry !== null) {
+        setOpenEntry(entry);
+      } else {
+        showToast({
+          key: "open-entry",
+          text: copy.modal.notFound,
+          tone: "error",
+        });
+      }
+      clearOpenParam();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [clearOpenParam, openId, openKind, setKind]);
+
+  const activeEntry =
+    openEntry === null
+      ? null
+      : (library.items.find((item) => item.id === openEntry.id) ?? openEntry);
 
   async function undoDelete(entry: Entry): Promise<void> {
     const result = await restore(entry);
@@ -66,22 +109,13 @@ export default function LibraryApp() {
     });
   }
 
-  async function save(entry: Entry, patch: LocalPatch) {
-    const result = await update(entry, patch);
-    if (result.ok) {
-      showToast({
-        key: "save",
-        text: copy.editor.saved.replace("{title}", entry.title),
-        tone: "success",
-      });
-    }
-    return result;
-  }
-
   const saveCell = useCallback(
     async (entry: Entry, patch: LocalPatch) => {
       const result = await update(entry, patch);
       const ok = result.ok;
+      if (ok) {
+        setOpenEntry((prev) => (prev?.id === result.data.id ? result.data : prev));
+      }
       showToast({
         key: "cell-save",
         text: (ok ? copy.editor.saved : copy.cells.saveFailed).replace("{title}", entry.title),
@@ -91,11 +125,17 @@ export default function LibraryApp() {
     [update],
   );
 
-  // The editor closes only once the server agreed; on a failure it stays open and shows why.
   async function deleteEntry(entry: Entry) {
     const result = await remove(entry);
-    if (!result.ok) return result;
-    setEditing(null);
+    if (!result.ok) {
+      showToast({
+        key: "delete",
+        text: failureMessage(result.failure),
+        tone: "error",
+      });
+      return result;
+    }
+    setOpenEntry(null);
     showToast({
       text: copy.remove.done
         .replace("{title}", entry.title)
@@ -183,13 +223,18 @@ export default function LibraryApp() {
         onAdd={() => setAdding(true)}
         onClearFilters={clearFilters}
         onLoadMore={library.loadMore}
-        onOpen={setEditing}
+        onOpen={setOpenEntry}
         onRetry={library.reload}
         onSave={saveCell}
         view={view}
       />
 
-      <EntryEditor entry={editing} onClose={closeEditor} onDelete={deleteEntry} onSave={save} />
+      <EntryModal
+        entry={activeEntry}
+        onClose={closeModal}
+        onDelete={deleteEntry}
+        onSave={saveCell}
+      />
       <SearchAddDialog
         defaultKind={filters.kind}
         onAdded={added}
