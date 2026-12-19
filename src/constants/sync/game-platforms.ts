@@ -12,8 +12,8 @@ export const GAME_PLATFORMS = [
   "custom",
 ] as const;
 
-/** Mirrors `entry_links_platform_id_check` for game platforms (allows `:` for Epic IDs). */
-export const GAME_PLATFORM_ID_PATTERN = /^[A-Za-z0-9_:-]+$/;
+/** Mirrors `entry_links_platform_id_check` for game platforms (`:` Epic, `.` Amazon, `.` and `!` Xbox). */
+export const GAME_PLATFORM_ID_PATTERN = /^[A-Za-z0-9._:!-]+$/;
 
 /**
  * IGDB v4 `external_game_source` IDs for game storefronts.

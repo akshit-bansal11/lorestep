@@ -30,6 +30,13 @@ describe("parseStoreKey", () => {
     });
   });
 
+  it("accepts Amazon product ids and Xbox AUMIDs", () => {
+    const amazon = "amzn1.adg.product.4fe75bbc-5a67-4f4f-9b35-6b5c90567da5";
+    const xbox = "Example.Game_8wekyb3d8bbwe!App";
+    expect(parseStoreKey(`amazon:${amazon}`)).toEqual({ platform: "amazon", platformId: amazon });
+    expect(parseStoreKey(`xbox:${xbox}`)).toEqual({ platform: "xbox", platformId: xbox });
+  });
+
   it("rejects missing colon, unknown platforms, empty ids, and invalid characters", () => {
     expect(parseStoreKey("steam620")).toBeNull();
     expect(parseStoreKey(":620")).toBeNull();

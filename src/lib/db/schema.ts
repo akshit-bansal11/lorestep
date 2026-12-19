@@ -298,7 +298,7 @@ export const entryLinks = pgTable(
     check("entry_links_platform_check", sql`${table.platform} IN (${PLATFORMS_SQL})`),
     check(
       "entry_links_platform_id_check",
-      sql`char_length(${table.platformId}) <= 128 AND (${table.platformId} ~ '^[A-Za-z0-9_-]+$' OR (${table.platform} IN (${sql.raw(GAME_PLATFORMS_SQL)}) AND ${table.platformId} ~ '^[A-Za-z0-9_:-]+$'))`,
+      sql`char_length(${table.platformId}) <= 128 AND (${table.platformId} ~ '^[A-Za-z0-9_-]+$' OR (${table.platform} IN (${sql.raw(GAME_PLATFORMS_SQL)}) AND ${table.platformId} ~ '^[A-Za-z0-9._:!-]+$'))`,
     ),
     httpsUrlCheck("entry_links_url_check", table.url),
     index("entry_links_entry_id_idx").on(table.entryId),
