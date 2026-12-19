@@ -175,13 +175,18 @@ test.describe("the signed-in library", () => {
     await signUp(page);
     await page.goto("/library");
     const created = page.waitForResponse(
-      (response) => response.url().includes("/api/v1/entries") && response.request().method() === "POST",
+      (response) =>
+        response.url().includes("/api/v1/entries") && response.request().method() === "POST",
     );
     await addDune(page);
     const body: unknown = await (await created).json();
     const id =
-      typeof body === "object" && body !== null && "data" in body &&
-      typeof body.data === "object" && body.data !== null && "id" in body.data &&
+      typeof body === "object" &&
+      body !== null &&
+      "data" in body &&
+      typeof body.data === "object" &&
+      body.data !== null &&
+      "id" in body.data &&
       typeof body.data.id === "string"
         ? body.data.id
         : "";
