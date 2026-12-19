@@ -1,22 +1,23 @@
-import type { CSSProperties, KeyboardEvent, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { LaunchState } from "@/hooks/library/library-reducer";
-import type { Game, Platform, StoreStatus, ViewId } from "@/types/library";
+import type { IconName } from "@/types/common/icon";
+import type { Game, Platform } from "@/types/library";
 
-export type EmptyKind = "loading" | "scanning" | "empty" | "view-empty" | "no-match" | "failed";
+export type EmptyKind =
+  | "loading"
+  | "scanning"
+  | "empty"
+  | "view-empty"
+  | "folder-empty"
+  | "no-match"
+  | "failed";
 
 export type GridStyle = CSSProperties & { [property: `--${string}`]: string };
 
-export interface SidebarProps {
-  view: ViewId;
-  counts: Record<ViewId, number>;
-  stores: StoreStatus[];
-  onSelect: (view: ViewId) => void;
-  onRetry: () => void;
-}
-
-export interface SidebarItemProps {
+export interface NavItemProps {
   label: string;
   count: number;
+  icon?: IconName;
   selected: boolean;
   onSelect: () => void;
 }
@@ -48,15 +49,21 @@ export interface EmptyStateProps {
   onClearSearch: () => void;
 }
 
-export interface ActionBarProps {
-  game: Game | null;
+export interface DetailPaneProps {
+  game: Game;
   launch: LaunchState;
   onPlay: (id: number) => void;
+  onClose: () => void;
+  /** A failed action from somewhere without its own error slot, such as a context menu. */
+  error: string;
+  children: ReactNode;
 }
 
 export interface GameGridProps {
   games: Game[];
   selectedId: number | null;
+  tileLevel: number;
+  onTileLevelChange: (level: number) => void;
   onSelect: (id: number) => void;
   onPlay: (id: number) => void;
 }

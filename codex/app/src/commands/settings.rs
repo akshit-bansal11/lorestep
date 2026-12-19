@@ -4,7 +4,7 @@ use tauri::State;
 use crate::error::CommandError;
 use crate::state::AppState;
 
-const ALLOWED_KEYS: [&str; 1] = ["view"];
+const ALLOWED_KEYS: [&str; 3] = ["view", "layout", "tile_level"];
 const MAX_VALUE_BYTES: usize = 64;
 
 fn check_key(key: &str) -> Result<(), CommandError> {
@@ -46,4 +46,24 @@ pub async fn set_setting(
             .map_err(CommandError::from)
     })
     .await?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_key;
+
+    #[test]
+    fn check_key_accepts_the_three_keys() {
+        assert!(
+            ["view", "layout", "tile_level"]
+                .iter()
+                .all(|k| check_key(k).is_ok())
+        );
+    }
+
+    #[test]
+    fn check_key_rejects_unknown_and_empty() {
+        assert!(check_key("other").is_err());
+        assert!(check_key("").is_err());
+    }
 }

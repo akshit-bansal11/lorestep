@@ -39,6 +39,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
   GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
   gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
+- Codex sign-in: the Neon public client "Lorestep Codex" exists (`IYyunuGsJmuibvRMEpqYigaeMuzjbxvn`, public) and the GitHub repository variable `CODEX_OAUTH_CLIENT_ID` is set (2026-12-19). Left: the same value as `CODEX_OAUTH_CLIENT_ID` in Vercel, and site PR C, whose `/oauth/login` gate accepts the client. Allow Localhost was needed only to register the `http://127.0.0.1` redirects; with it off, Neon still sent a Codex sign-in on to `/oauth/login` (owner, 2026-12-19), where the live gate refused it ("This link has expired"). UNVERIFIED: the last step, Neon returning the code to `127.0.0.1` with it off. If that fails, use an https callback page on the site that forwards to the loopback port. Closes when a build signs in.
+- Site PR C (`feat/codex-sync-api`) is not built. Until it ships, Codex sync pushes pause in `waitingForServer` and the info and prices endpoints answer 404. Closes when the PR merges and a Codex sync round trip succeeds.
 
 ## Deferred
 
@@ -105,8 +107,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Codex: Steam, GOG registry reads and launching (`ShellExecuteExW`) are not exercised in CI; only the registry wrapper is. Closes when a CI step or a recorded owner check covers them (TEST-19).
 - Codex: one malformed manifest is skipped without a message. Closes when M3's status line shows a skipped count.
 - Codex: `library://changed` sends the whole list. Closes when 2,000 games make it slow (spec section 8 budget measured) or M3's watcher adds deltas.
-- Codex: Steam covers load from `steamcdn-a.akamaihd.net` at run time, against "local files first" (spec principle 2). Closes with M4's cover cache.
-- Codex: the window has the native title bar, not the Mica backdrop of spec section 4. Closes when the design pass for chrome lands.
+- Codex: store covers load at run time from the Steam, GOG and Epic CDNs, against "local files first" (spec principle 2); only custom covers are local. Closes when a local cover cache lands.
 - Codex: idle memory (spec section 8, under 150 MB) and "window open to covers, 2,000 games, under 400 ms" are not measured yet (DECISIONS "Codex UI is React 19" says M1 measures). Closes when a CI benchmark or an owner measurement records both.
 - Codex: `winreg` 0.56 and `windows` 0.101 are two registry/OS layers; revisit if binary size matters at M8.
 
@@ -211,3 +212,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Codex: M3 to M8
+
+- The M7 providers (Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games, itch.io) are unverified on a real device. Closes per store when an owner check on a real PC lists its games.
+- Epic `catcache.bin` may list items the user does not own (unverified). Closes when checked against a real account.
+- The NSIS bundle has not been built. Closes when the first `codex-v*` tag builds and attaches the installer.
+- The 0 to 10 run score is deferred (DECISIONS.md, "Run check ships a verdict"). Closes when a licensed benchmark dataset and the test set exist.

@@ -19,7 +19,11 @@ impl CommandError {
 
 impl From<CoreError> for CommandError {
     fn from(e: CoreError) -> Self {
-        Self::new("library_error", e.to_string())
+        match e {
+            CoreError::User(u) => Self::new(u.code(), u.to_string()),
+            dialog @ CoreError::Dialog(_) => Self::new("dialog_failed", dialog.to_string()),
+            other => Self::new("library_error", other.to_string()),
+        }
     }
 }
 

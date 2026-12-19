@@ -721,3 +721,59 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: dimmed under All and in their store view; Play is disabled.
 - Consequence: the full list is always visible.
 - Revisit when: the owner asks to hide them, or the dimmed counts mislead.
+
+## 2026-12-18 Run check ships a verdict; the 0 to 10 score stays hidden
+
+- Context: spec section 6 defines a 0 to 10 run score needing `bench.db`, a licensed benchmark dataset and a 100-game test set.
+- Options: ship a score from unlicensed data; ship a coarse verdict now; ship nothing.
+- Choice: owner decision. A verdict ("Below minimum", "Meets minimum", "Meets recommended") from memory, video memory, storage and Windows figures. No score code exists.
+- Consequence: users see a verdict with every part listed; CPU and GPU are shown, never judged.
+- Revisit when: a licensed benchmark dataset exists.
+
+## 2026-12-18 The Codex installer ships unsigned
+
+- Context: `codex-release.yml` builds an NSIS installer on a `codex-v*` tag.
+- Options: buy a code-signing certificate first; ship unsigned.
+- Choice: owner decision. Unsigned.
+- Consequence: Windows SmartScreen warns; the user clicks More info, then Run anyway. `docs/CODEX.md` says so under "Releasing Lorestep Codex".
+- Revisit when: the owner buys a signing certificate.
+
+## 2026-12-18 The Codex library opens offline with a stored session
+
+- Context: sign-in needs Lorestep, which can be unreachable.
+- Options: block the library until sign-in succeeds; open it from the local database.
+- Choice: owner decision. With a stored refresh token and Lorestep unreachable, the library opens with an Offline badge and Codex retries (15 s, doubling to 5 min). A 400 or 401 on refresh deletes the credential and signs out.
+- Consequence: the library never depends on the network; sync pushes wait.
+- Revisit when: the owner wants the library gated on a live session.
+
+## 2026-12-18 Install and Uninstall only for stores with a hand-off
+
+- Context: only Steam, Epic and GOG have a known store dialog to hand off to.
+- Options: show the buttons for every store and fail; show them only where a hand-off exists.
+- Choice: `HANDOFF_PLATFORMS` (`codex/src/constants/handoff.ts`) lists steam, epic and gog. The other stores and custom games get neither button.
+- Consequence: no button that cannot work.
+- Revisit when: a provider's hand-off is verified on a real device.
+
+## 2026-12-18 Fixed loopback ports 47821 to 47830 for sign-in
+
+- Context: the OAuth redirect is `http://127.0.0.1:<port>/callback` (RFC 8252 7.3), and Neon may need each redirect URI registered.
+- Options: an ephemeral port; ten fixed ports.
+- Choice: the first free port of 47821 to 47830 (`auth::callback::PORTS`); all ten URIs are registered on the Codex client.
+- Consequence: at most ten sign-ins in flight; the client needs ten redirect URIs.
+- Revisit when: Neon is confirmed to accept any loopback port.
+
+## 2026-12-18 Removing a custom game sends removed: true, and the site trashes it
+
+- Context: a hand-made game the user removes must leave the account too.
+- Options: the site hard-deletes the entry; the site moves it to Trash.
+- Choice: agreed with the site, contract v1.2: the push sends `removed: true` (platform custom only) and the site moves the entry to Trash.
+- Consequence: a removal can be undone from the site.
+- Revisit when: the site's Trash retention changes.
+
+## 2026-12-18 Deleting a Codex folder is a hard delete
+
+- Context: `Library::delete_folder` runs `DELETE FROM folders`.
+- Options: soft delete with an undo; hard delete.
+- Choice: hard delete. Sub-folders and ticks go with it by `ON DELETE CASCADE`; games and game files are never touched.
+- Consequence: a deleted folder cannot be restored.
+- Revisit when: the owner asks for undo.

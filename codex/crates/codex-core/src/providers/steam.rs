@@ -7,7 +7,7 @@ use crate::error::ProviderError;
 use crate::game::{FoundGame, Game};
 use crate::launch;
 use crate::platform::Platform;
-use crate::provider::Provider;
+use crate::provider::{Handoff, Provider};
 use crate::registry::{self, Hive};
 use crate::vdf::{self, Vdf, VdfError};
 
@@ -29,41 +29,54 @@ impl Provider for SteamProvider {
     }
 
     fn scan(&self) -> Result<Vec<FoundGame>, ProviderError> {
-        let Some(root) = steam_root()? else {
-            return Ok(Vec::new());
-        };
-        let vdf_path = root.join("steamapps").join("libraryfolders.vdf");
-        let text = match fs::read_to_string(&vdf_path) {
-            Ok(text) => text,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(source) => {
-                return Err(ProviderError::Io {
-                    path: vdf_path,
-                    source,
-                });
-            }
-        };
-        let mut libraries = parse_library_folders(&text).map_err(|e| ProviderError::Parse {
-            what: vdf_path.display().to_string(),
-            detail: e.to_string(),
-        })?;
-        push_unique(&mut libraries, root);
-        scan_libraries(&libraries)
+        scan_libraries(&libraries()?)
     }
 
     fn launch(&self, game: &Game) -> Result<(), ProviderError> {
-        let uri = launch_uri(&game.platform_id)
-            .ok_or_else(|| ProviderError::NotLaunchable(game.title.clone()))?;
-        launch::open_uri(&uri)?;
-        Ok(())
+        open_app_uri("rungameid", game)
     }
 
-    fn watch_paths(&self) -> Vec<PathBuf> {
-        let Ok(Some(root)) = steam_root() else {
-            return Vec::new();
-        };
-        vec![root.join("steamapps")]
+    fn install(&self, game: &Game) -> Result<Handoff, ProviderError> {
+        open_app_uri("install", game).map(|()| Handoff::Dialog)
     }
+
+    fn uninstall(&self, game: &Game) -> Result<Handoff, ProviderError> {
+        open_app_uri("uninstall", game).map(|()| Handoff::Dialog)
+    }
+
+    /// Every library's `steamapps`, where the `appmanifest_*.acf` files live.
+    fn watch_paths(&self) -> Vec<PathBuf> {
+        libraries()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|library| library.join("steamapps"))
+            .collect()
+    }
+}
+
+/// Every Steam library folder, the Steam folder itself last; empty when Steam or its
+/// `libraryfolders.vdf` is not there.
+fn libraries() -> Result<Vec<PathBuf>, ProviderError> {
+    let Some(root) = steam_root()? else {
+        return Ok(Vec::new());
+    };
+    let vdf_path = root.join("steamapps").join("libraryfolders.vdf");
+    let text = match fs::read_to_string(&vdf_path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(source) => {
+            return Err(ProviderError::Io {
+                path: vdf_path,
+                source,
+            });
+        }
+    };
+    let mut libraries = parse_library_folders(&text).map_err(|e| ProviderError::Parse {
+        what: vdf_path.display().to_string(),
+        detail: e.to_string(),
+    })?;
+    push_unique(&mut libraries, root);
+    Ok(libraries)
 }
 
 /// Appends `path` unless an equal path (ASCII case-insensitive, as on NTFS) is already there.
@@ -162,7 +175,7 @@ fn scan_libraries(libraries: &[PathBuf]) -> Result<Vec<FoundGame>, ProviderError
     Ok(games)
 }
 
-fn steam_root() -> Result<Option<PathBuf>, ProviderError> {
+pub(crate) fn steam_root() -> Result<Option<PathBuf>, ProviderError> {
     let value =
         registry::read_string(Hive::CurrentUser, STEAM_KEY, "SteamPath").map_err(|source| {
             ProviderError::Registry {
@@ -175,10 +188,16 @@ fn steam_root() -> Result<Option<PathBuf>, ProviderError> {
         .map(|v| PathBuf::from(v.replace('/', "\\"))))
 }
 
-/// The only place a Steam URI is built; ids that are not all digits are refused.
-fn launch_uri(platform_id: &str) -> Option<String> {
+/// The only place a Steam URI is built, `steam://<verb>/<appid>`; ids that are not all digits are refused.
+fn app_uri(verb: &str, platform_id: &str) -> Option<String> {
     (!platform_id.is_empty() && platform_id.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| format!("steam://rungameid/{platform_id}"))
+        .then(|| format!("steam://{verb}/{platform_id}"))
+}
+
+fn open_app_uri(verb: &str, game: &Game) -> Result<(), ProviderError> {
+    let uri = app_uri(verb, &game.platform_id)
+        .ok_or_else(|| ProviderError::NotLaunchable(game.title.clone()))?;
+    Ok(launch::open_uri(&uri)?)
 }
 
 #[cfg(test)]
@@ -251,21 +270,35 @@ mod tests {
     }
 
     #[test]
-    fn launch_uri_is_built_for_digit_ids_only() {
+    fn app_uri_is_built_for_digit_ids_only() {
         assert_eq!(
-            launch_uri("1000001"),
+            app_uri("rungameid", "1000001"),
             Some("steam://rungameid/1000001".to_owned())
         );
     }
 
     #[test]
-    fn launch_uri_refuses_injected_id() {
-        assert_eq!(launch_uri("1000001&x"), None);
+    fn install_and_uninstall_uris_name_the_appid() {
+        assert_eq!(
+            [
+                app_uri("install", "1000001"),
+                app_uri("uninstall", "1000001")
+            ],
+            [
+                Some("steam://install/1000001".to_owned()),
+                Some("steam://uninstall/1000001".to_owned())
+            ]
+        );
     }
 
     #[test]
-    fn launch_uri_refuses_empty_id() {
-        assert_eq!(launch_uri(""), None);
+    fn app_uri_refuses_injected_id() {
+        assert_eq!(app_uri("rungameid", "1000001&x"), None);
+    }
+
+    #[test]
+    fn app_uri_refuses_empty_id() {
+        assert_eq!(app_uri("uninstall", ""), None);
     }
 
     #[test]

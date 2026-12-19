@@ -5,16 +5,40 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rusqlite::types::Type;
-use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ffi, params};
+use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, ToSql, ffi, params};
 
-use crate::error::CoreError;
-use crate::game::{FoundGame, Game};
+use crate::custom;
+use crate::error::{CoreError, UserError};
+use crate::game::{FoundGame, Game, OwnedGame};
 use crate::platform::Platform;
 
-const SCHEMA_VERSION: i64 = 1;
-const SCHEMA: &str = include_str!("schema.sql");
+mod custom_games;
+mod folders;
+mod info;
+mod sessions;
+mod sync;
 
-const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes FROM games";
+/// Entry n (from 1) moves a database from `user_version` n - 1 to n. Append only; never edit a shipped entry.
+const MIGRATIONS: [&str; 7] = [
+    include_str!("migrations/001-library.sql"),
+    include_str!("migrations/002-folders.sql"),
+    include_str!("migrations/003-art.sql"),
+    include_str!("migrations/004-sessions.sql"),
+    include_str!("migrations/005-custom.sql"),
+    include_str!("migrations/006-sync.sql"),
+    include_str!("migrations/007-info.sql"),
+];
+const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;
+
+/// The two columns before the last are seconds played: in all (Codex's sessions, or Steam's own figure when
+/// larger, since Steam also counts games Codex started), and since local midnight (a session across
+/// midnight counts only its part after).
+const GAME_COLUMNS: &str = "SELECT id, platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes, user_rating, hidden, cover_url, hero_url,
+MAX(COALESCE(steam_playtime_s, 0), (SELECT COALESCE(SUM(ended_at - started_at), 0) FROM sessions WHERE game_id = games.id)),
+(SELECT COALESCE(SUM(MAX(0, ended_at - MAX(started_at, (SELECT CAST(strftime('%s', 'now', 'localtime', 'start of day', 'utc') AS INTEGER))))), 0)
+ FROM sessions WHERE game_id = games.id),
+custom_cover_path
+FROM games";
 
 const UPSERT: &str = "INSERT INTO games (platform, platform_id, title, install_dir, exe, launch_args, work_dir, size_bytes)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -24,6 +48,18 @@ ON CONFLICT (platform, platform_id) DO UPDATE SET
 WHERE title IS NOT excluded.title OR install_dir IS NOT excluded.install_dir OR exe IS NOT excluded.exe
    OR launch_args IS NOT excluded.launch_args OR work_dir IS NOT excluded.work_dir
    OR size_bytes IS NOT excluded.size_bytes";
+
+/// Adds an owned game as not installed. An existing row only gains a title when it has none,
+/// takes each art URL the store gave (a missing one never clears it), and keeps its install data.
+const UPSERT_OWNED: &str = "INSERT INTO games (platform, platform_id, title, cover_url, hero_url)
+VALUES (?1, ?2, ?3, ?4, ?5)
+ON CONFLICT (platform, platform_id) DO UPDATE SET
+    title = CASE WHEN games.title = '' THEN excluded.title ELSE games.title END,
+    cover_url = COALESCE(excluded.cover_url, games.cover_url),
+    hero_url = COALESCE(excluded.hero_url, games.hero_url)
+WHERE games.title = ''
+   OR games.cover_url IS NOT COALESCE(excluded.cover_url, games.cover_url)
+   OR games.hero_url IS NOT COALESCE(excluded.hero_url, games.hero_url)";
 
 /// Marks every game of one platform that the scan did not find as not installed.
 const BLANK_MISSING: &str = "UPDATE games SET install_dir = NULL
@@ -58,8 +94,8 @@ fn io_err(path: &Path, source: std::io::Error) -> CoreError {
     }
 }
 
-/// Sets pragmas, checks integrity and version, applies the schema.
-fn init(conn: Connection) -> Result<Connection, CoreError> {
+/// Sets pragmas, checks integrity and version, runs every pending migration.
+fn init(mut conn: Connection) -> Result<Connection, CoreError> {
     conn.busy_timeout(Duration::from_millis(5000))?;
     conn.query_row("PRAGMA journal_mode=WAL", [], |_| Ok(()))?;
     conn.execute_batch("PRAGMA foreign_keys=ON;")?;
@@ -72,8 +108,16 @@ fn init(conn: Connection) -> Result<Connection, CoreError> {
     if version > SCHEMA_VERSION {
         return Err(CoreError::DbTooNew(version));
     }
-    conn.execute_batch(SCHEMA)?;
-    conn.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION};"))?;
+    // Each migration and its version bump commit together: a failure rolls back both.
+    for (n, sql) in (1_i64..).zip(MIGRATIONS) {
+        if n <= version {
+            continue;
+        }
+        let tx = conn.transaction()?;
+        tx.execute_batch(sql)?;
+        tx.pragma_update(None, "user_version", n)?;
+        tx.commit()?;
+    }
     Ok(conn)
 }
 
@@ -110,22 +154,49 @@ fn row_to_game(r: &Row<'_>) -> rusqlite::Result<Game> {
         let msg = format!("unknown platform {raw}");
         rusqlite::Error::FromSqlConversionFailure(1, Type::Text, msg.into())
     })?;
+    let exe: Option<String> = r.get(5)?;
+    let custom_cover_path: Option<String> = r.get(15)?;
     Ok(Game {
         id: r.get(0)?,
         platform,
         platform_id: r.get(2)?,
         title: r.get(3)?,
         install_dir: r.get(4)?,
-        exe: r.get(5)?,
+        is_installer: platform == Platform::Custom
+            && exe.as_deref().is_some_and(custom::is_installer),
+        exe,
         launch_args: r.get(6)?,
         work_dir: r.get(7)?,
         size_bytes: r.get(8)?,
+        rating: r.get(9)?,
+        hidden: r.get(10)?,
+        cover_url: r.get(11)?,
+        hero_url: r.get(12)?,
+        play_minutes_total: r.get::<_, i64>(13)? / 60,
+        play_minutes_today: r.get::<_, i64>(14)? / 60,
+        custom_cover_rev: custom_cover_path.as_deref().and_then(custom::cover_rev),
+        custom_cover_path,
     })
+}
+
+fn game_in(conn: &Connection, id: i64) -> Result<Option<Game>, CoreError> {
+    let sql = format!("{GAME_COLUMNS} WHERE id = ?1");
+    Ok(conn.query_row(&sql, [id], row_to_game).optional()?)
+}
+
+/// The `detail` column of `EXPLAIN QUERY PLAN`, for tests that pin an index.
+#[cfg(test)]
+fn query_plan(conn: &Connection, sql: &str, params: impl rusqlite::Params) -> Vec<String> {
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    stmt.query_map(params, |r| r.get(3))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
 }
 
 impl Library {
     /// Creates the folder, opens (or creates) the file, sets WAL, `busy_timeout` 5000 ms, `foreign_keys=ON`,
-    /// runs `PRAGMA quick_check`, applies the schema, sets `user_version`.
+    /// runs `PRAGMA quick_check`, runs the migrations above `user_version`.
     /// A file that is not a database or fails the check is renamed to `library.db.corrupt-<unix seconds>` and a fresh one is created.
     /// `user_version` above SCHEMA_VERSION returns `CoreError::DbTooNew`.
     pub fn open(path: &Path) -> Result<Library, CoreError> {
@@ -162,13 +233,40 @@ impl Library {
     }
 
     pub fn game(&self, id: i64) -> Result<Option<Game>, CoreError> {
+        game_in(&lock(&self.conn), id)
+    }
+
+    /// `None` clears the rating; `Some(n)` needs 1 to 10.
+    pub fn set_rating(&self, id: i64, rating: Option<i64>) -> Result<Game, CoreError> {
+        if rating.is_some_and(|n| !(1..=10).contains(&n)) {
+            return Err(UserError::RatingOutOfRange.into());
+        }
+        self.update_game(
+            "UPDATE games SET user_rating = ?2 WHERE id = ?1",
+            id,
+            rating,
+        )
+    }
+
+    pub fn set_hidden(&self, id: i64, hidden: bool) -> Result<Game, CoreError> {
+        self.update_game("UPDATE games SET hidden = ?2 WHERE id = ?1", id, hidden)
+    }
+
+    /// Runs one `UPDATE ... WHERE id = ?1` and re-reads the row under the same lock (the mutex is not re-entrant).
+    fn update_game(&self, sql: &str, id: i64, value: impl ToSql) -> Result<Game, CoreError> {
         let conn = lock(&self.conn);
-        let sql = format!("{GAME_COLUMNS} WHERE id = ?1");
-        Ok(conn.query_row(&sql, [id], row_to_game).optional()?)
+        if conn.execute(sql, params![id, value])? == 0 {
+            return Err(UserError::GameNotFound.into());
+        }
+        game_in(&conn, id)?.ok_or_else(|| UserError::GameNotFound.into())
     }
 
     /// Stores one provider's successful scan. Returns true when any row was inserted, changed or marked not installed.
     pub fn apply_scan(&self, platform: Platform, found: &[FoundGame]) -> Result<bool, CoreError> {
+        // Hand-added games have no store to read: an empty "scan" must never blank their install_dir.
+        if platform == Platform::Custom {
+            return Ok(false);
+        }
         let mut conn = lock(&self.conn);
         let tx = conn.transaction()?;
         tx.execute_batch(
@@ -195,6 +293,29 @@ impl Library {
         changed += tx.execute(BLANK_MISSING, [platform.as_str()])?;
         tx.commit()?;
         Ok(changed > 0)
+    }
+
+    /// Stores owned games: a new one becomes a not-installed row; an existing row keeps its install data,
+    /// and its title unless that is empty; art URLs refresh when the store gives one and are never cleared.
+    /// Never deletes. Returns the number of rows inserted, retitled or given new art.
+    pub fn upsert_owned(&self, games: &[OwnedGame]) -> Result<usize, CoreError> {
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction()?;
+        let mut changed = 0;
+        {
+            let mut upsert = tx.prepare(UPSERT_OWNED)?;
+            for g in games {
+                changed += upsert.execute(params![
+                    g.platform.as_str(),
+                    g.platform_id,
+                    g.title,
+                    g.cover_url,
+                    g.hero_url,
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(changed)
     }
 
     pub fn setting(&self, key: &str) -> Result<Option<String>, CoreError> {
@@ -340,6 +461,95 @@ mod tests {
         assert!(by_pid(&lib, "ns:item:app").install_dir.is_some());
     }
 
+    fn owned(platform_id: &str, title: &str) -> OwnedGame {
+        OwnedGame {
+            platform: Platform::Steam,
+            platform_id: platform_id.to_owned(),
+            title: title.to_owned(),
+            cover_url: None,
+            hero_url: None,
+        }
+    }
+
+    #[test]
+    fn owned_art_is_set_refreshed_and_never_cleared_and_keeps_install_data() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let with_art = |cover: &str| OwnedGame {
+            cover_url: Some(cover.to_owned()),
+            hero_url: Some("https://example.test/hero.jpg".to_owned()),
+            ..owned("1", "Test Other Name")
+        };
+
+        let first = lib
+            .upsert_owned(&[with_art("https://example.test/a.jpg")])
+            .unwrap();
+        let same = lib
+            .upsert_owned(&[with_art("https://example.test/a.jpg")])
+            .unwrap();
+        let refreshed = lib
+            .upsert_owned(&[with_art("https://example.test/b.jpg")])
+            .unwrap();
+        let without = lib.upsert_owned(&[owned("1", "Test Other Name")]).unwrap();
+
+        let game = by_pid(&lib, "1");
+        assert_eq!((first, same, refreshed, without), (1, 0, 1, 0));
+        assert_eq!(
+            game.cover_url.as_deref(),
+            Some("https://example.test/b.jpg")
+        );
+        assert_eq!(
+            game.hero_url.as_deref(),
+            Some("https://example.test/hero.jpg")
+        );
+        assert_eq!(game.title, "Test Game 1");
+        assert_eq!(game.install_dir.as_deref(), Some(r"D:\Games\Test Game 1"));
+        assert_eq!(game.size_bytes, Some(1024));
+    }
+
+    #[test]
+    fn owned_game_is_added_not_installed() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let changed = lib.upsert_owned(&[owned("2", "Test Owned 2")]).unwrap();
+
+        let game = by_pid(&lib, "2");
+        assert_eq!(changed, 1);
+        assert_eq!(
+            (game.title.as_str(), game.install_dir),
+            ("Test Owned 2", None)
+        );
+    }
+
+    #[test]
+    fn owned_game_merges_with_installed_row_and_keeps_its_data() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let before = by_pid(&lib, "1");
+
+        let changed = lib.upsert_owned(&[owned("1", "Test Other Name")]).unwrap();
+
+        assert_eq!(changed, 0);
+        assert_eq!(lib.games().unwrap(), [before]);
+    }
+
+    #[test]
+    fn owned_game_fills_an_empty_title_only() {
+        let lib = Library::open_in_memory().unwrap();
+        let untitled = FoundGame {
+            title: String::new(),
+            ..found("1")
+        };
+        lib.apply_scan(Platform::Steam, &[untitled]).unwrap();
+
+        let changed = lib.upsert_owned(&[owned("1", "Test Owned 1")]).unwrap();
+
+        let game = by_pid(&lib, "1");
+        assert_eq!(changed, 1);
+        assert_eq!(game.title, "Test Owned 1");
+        assert!(game.install_dir.is_some());
+    }
+
     #[test]
     fn blank_out_update_searches_the_index() {
         let lib = Library::open_in_memory().unwrap();
@@ -412,5 +622,188 @@ mod tests {
         let result = Library::open(&path);
 
         assert!(matches!(result, Err(CoreError::DbTooNew(99))));
+    }
+
+    #[test]
+    fn fresh_database_is_at_the_latest_version_and_has_folder_tables() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        let tables: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master
+                 WHERE type = 'table' AND name IN ('folders', 'folder_games')",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+
+        assert_eq!(version, SCHEMA_VERSION);
+        assert_eq!(tables, 2);
+    }
+
+    #[test]
+    fn version_1_database_gains_folders_and_keeps_its_games() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(MIGRATIONS[0]).unwrap();
+            conn.pragma_update(None, "user_version", 1).unwrap();
+            conn.execute(
+                "INSERT INTO games (platform, platform_id, title, user_rating, hidden)
+                 VALUES ('steam', '1', 'Test Game 1', 7, 1)",
+                [],
+            )
+            .unwrap();
+        }
+
+        let lib = Library::open(&path).unwrap();
+
+        let conn = lock(&lib.conn);
+        let version: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
+        let (rating, hidden): (i64, i64) = conn
+            .query_row(
+                "SELECT user_rating, hidden FROM games WHERE platform_id = '1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let folders: i64 = conn
+            .query_row("SELECT COUNT(*) FROM folders", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(version, SCHEMA_VERSION);
+        assert_eq!((rating, hidden), (7, 1));
+        assert_eq!(folders, 0);
+    }
+
+    #[test]
+    fn foreign_keys_are_on_after_open() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let on: i64 = lock(&lib.conn)
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .unwrap();
+
+        assert_eq!(on, 1);
+    }
+
+    fn lib_with_game() -> (Library, i64) {
+        let lib = Library::open_in_memory().unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+        let id = by_pid(&lib, "1").id;
+        (lib, id)
+    }
+
+    #[test]
+    fn set_rating_stores_the_value_and_none_clears_it() {
+        let (lib, id) = lib_with_game();
+
+        let rated = lib.set_rating(id, Some(7)).unwrap();
+        let cleared = lib.set_rating(id, None).unwrap();
+
+        assert_eq!(rated.rating, Some(7));
+        assert_eq!(cleared.rating, None);
+    }
+
+    #[test]
+    fn out_of_range_rating_is_refused_and_changes_nothing() {
+        let (lib, id) = lib_with_game();
+        lib.set_rating(id, Some(4)).unwrap();
+
+        let low = lib.set_rating(id, Some(0));
+        let high = lib.set_rating(id, Some(11));
+
+        assert!(matches!(
+            low,
+            Err(CoreError::User(UserError::RatingOutOfRange))
+        ));
+        assert!(matches!(
+            high,
+            Err(CoreError::User(UserError::RatingOutOfRange))
+        ));
+        assert_eq!(lib.game(id).unwrap().unwrap().rating, Some(4));
+    }
+
+    #[test]
+    fn unknown_game_id_is_game_not_found_for_rating_and_hidden() {
+        let lib = Library::open_in_memory().unwrap();
+
+        let rating = lib.set_rating(99, Some(3));
+        let hidden = lib.set_hidden(99, true);
+
+        assert!(matches!(
+            rating,
+            Err(CoreError::User(UserError::GameNotFound))
+        ));
+        assert!(matches!(
+            hidden,
+            Err(CoreError::User(UserError::GameNotFound))
+        ));
+    }
+
+    #[test]
+    fn set_hidden_toggles_and_games_lists_the_fields() {
+        let (lib, id) = lib_with_game();
+
+        let hidden = lib.set_hidden(id, true).unwrap();
+        let listed = lib.games().unwrap();
+        let shown = lib.set_hidden(id, false).unwrap();
+
+        assert!(hidden.hidden);
+        assert!(listed[0].hidden);
+        assert!(!shown.hidden);
+    }
+
+    #[test]
+    fn rescan_and_reappearing_game_keep_rating_and_hidden() {
+        let (lib, id) = lib_with_game();
+        lib.set_rating(id, Some(9)).unwrap();
+        lib.set_hidden(id, true).unwrap();
+        let renamed = FoundGame {
+            title: "Renamed Test Game".to_owned(),
+            ..found("1")
+        };
+
+        lib.apply_scan(Platform::Steam, &[renamed]).unwrap();
+        lib.apply_scan(Platform::Steam, &[]).unwrap();
+        lib.apply_scan(Platform::Steam, &[found("1")]).unwrap();
+
+        let game = lib.game(id).unwrap().unwrap();
+        assert_eq!((game.rating, game.hidden), (Some(9), true));
+    }
+
+    #[test]
+    fn hidden_update_searches_by_primary_key() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+
+        let plan = query_plan(
+            &conn,
+            "UPDATE games SET hidden = ?2 WHERE id = ?1",
+            params![1, 1],
+        );
+
+        assert!(plan.iter().any(|d| d.starts_with("SEARCH games")));
+    }
+
+    #[test]
+    fn sibling_names_collide_case_insensitively_at_top_level() {
+        let lib = Library::open_in_memory().unwrap();
+        let conn = lock(&lib.conn);
+        let insert = "INSERT INTO folders (parent_id, name, position) VALUES (NULL, ?1, 1)";
+        conn.execute(insert, ["Co-op"]).unwrap();
+
+        let result = conn.execute(insert, ["co-op"]);
+
+        assert!(matches!(
+            result,
+            Err(rusqlite::Error::SqliteFailure(f, _)) if f.code == ErrorCode::ConstraintViolation
+        ));
     }
 }

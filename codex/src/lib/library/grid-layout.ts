@@ -1,7 +1,8 @@
-import { CAPTION_HEIGHT, COVER_RATIO, GRID_GAP, OVERSCAN_ROWS, TILE_WIDTH } from "@/constants/grid";
+import { CAPTION_HEIGHT, COVER_RATIO, GRID_GAP, OVERSCAN_ROWS } from "@/constants/grid";
 
 export interface GridLayout {
   columns: number;
+  tileWidth: number;
   rowHeight: number;
   rows: number;
   totalHeight: number;
@@ -18,13 +19,13 @@ export interface TilePosition {
   left: number;
 }
 
-export function computeLayout(viewportWidth: number, count: number): GridLayout {
+export function computeLayout(viewportWidth: number, count: number, tileWidth: number): GridLayout {
   const safeCount = Math.max(0, Math.floor(count));
-  const columns = Math.max(1, Math.floor((viewportWidth + GRID_GAP) / (TILE_WIDTH + GRID_GAP)));
-  const rowHeight = TILE_WIDTH * COVER_RATIO + CAPTION_HEIGHT + GRID_GAP;
+  const columns = Math.max(1, Math.floor((viewportWidth + GRID_GAP) / (tileWidth + GRID_GAP)));
+  const rowHeight = tileWidth * COVER_RATIO + CAPTION_HEIGHT + GRID_GAP;
   const rows = safeCount === 0 ? 0 : Math.ceil(safeCount / columns);
   const totalHeight = rows === 0 ? 0 : rows * rowHeight - GRID_GAP;
-  return { columns, rowHeight, rows, totalHeight, count: safeCount };
+  return { columns, tileWidth, rowHeight, rows, totalHeight, count: safeCount };
 }
 
 export function visibleRange(
@@ -49,7 +50,7 @@ export function tilePosition(index: number, layout: GridLayout): TilePosition {
   const column = index % layout.columns;
   return {
     top: row * layout.rowHeight,
-    left: column * (TILE_WIDTH + GRID_GAP),
+    left: column * (layout.tileWidth + GRID_GAP),
   };
 }
 

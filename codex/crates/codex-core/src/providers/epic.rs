@@ -8,7 +8,11 @@ use crate::error::ProviderError;
 use crate::game::{FoundGame, Game};
 use crate::launch;
 use crate::platform::Platform;
-use crate::provider::Provider;
+use crate::provider::{Handoff, Provider};
+
+/// Epic has no uninstall link (only `launch` and `install` actions are known), so uninstall opens
+/// the launcher's library, where the user picks Uninstall from the game's menu.
+const LIBRARY_URI: &str = "com.epicgames.launcher://store/library";
 
 pub struct EpicProvider {
     manifests_dir: PathBuf,
@@ -41,9 +45,16 @@ impl Provider for EpicProvider {
     }
 
     fn launch(&self, game: &Game) -> Result<(), ProviderError> {
-        let uri = launch_uri(&game.platform_id)
-            .ok_or_else(|| ProviderError::NotLaunchable(game.title.clone()))?;
-        Ok(launch::open_uri(&uri)?)
+        open_apps_uri(game, "action=launch&silent=true")
+    }
+
+    fn install(&self, game: &Game) -> Result<Handoff, ProviderError> {
+        open_apps_uri(game, "action=install").map(|()| Handoff::Dialog)
+    }
+
+    fn uninstall(&self, _game: &Game) -> Result<Handoff, ProviderError> {
+        launch::open_uri(LIBRARY_URI)?;
+        Ok(Handoff::Library)
     }
 
     fn watch_paths(&self) -> Vec<PathBuf> {
@@ -80,6 +91,15 @@ fn valid_part(part: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
+/// The Epic platform id, `namespace:item:app`; `None` when a part is not `[A-Za-z0-9._-]+`.
+/// Installed and owned Epic games both build their id here, so their rows merge.
+pub(crate) fn platform_id(namespace: &str, item: &str, app: &str) -> Option<String> {
+    [namespace, item, app]
+        .into_iter()
+        .all(valid_part)
+        .then(|| format!("{namespace}:{item}:{app}"))
+}
+
 /// `None` means DLC, incomplete, not a game, or malformed.
 fn parse_item(json: &str) -> Option<FoundGame> {
     let item: Item = serde_json::from_str(json).ok()?;
@@ -91,22 +111,16 @@ fn parse_item(json: &str) -> Option<FoundGame> {
         .app_categories
         .iter()
         .any(|c| c.eq_ignore_ascii_case("games"));
-    let parts_ok = [
-        &item.catalog_namespace,
-        &item.catalog_item_id,
-        &item.app_name,
-    ]
-    .into_iter()
-    .all(|p| valid_part(p));
-    if is_dlc || item.is_incomplete || !is_game || !parts_ok || item.display_name.is_empty() {
+    if is_dlc || item.is_incomplete || !is_game || item.display_name.is_empty() {
         return None;
     }
     Some(FoundGame {
         platform: Platform::Epic,
-        platform_id: format!(
-            "{}:{}:{}",
-            item.catalog_namespace, item.catalog_item_id, item.app_name
-        ),
+        platform_id: platform_id(
+            &item.catalog_namespace,
+            &item.catalog_item_id,
+            &item.app_name,
+        )?,
         title: item.display_name,
         install_dir: PathBuf::from(item.install_location),
         exe: None,
@@ -136,14 +150,22 @@ fn scan_manifests(dir: &Path) -> Result<Vec<FoundGame>, ProviderError> {
         .collect())
 }
 
-fn launch_uri(platform_id: &str) -> Option<String> {
+/// `com.epicgames.launcher://apps/<ns>%3A<item>%3A<app>?<query>`; `None` unless the id has three valid parts.
+fn apps_uri(platform_id: &str, query: &str) -> Option<String> {
     let parts: Vec<&str> = platform_id.split(':').collect();
     let [ns, item, app] = parts.as_slice() else {
         return None;
     };
-    [ns, item, app].into_iter().all(|p| valid_part(p)).then(|| {
-        format!("com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true")
-    })
+    [ns, item, app]
+        .into_iter()
+        .all(|p| valid_part(p))
+        .then(|| format!("com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?{query}"))
+}
+
+fn open_apps_uri(game: &Game, query: &str) -> Result<(), ProviderError> {
+    let uri = apps_uri(&game.platform_id, query)
+        .ok_or_else(|| ProviderError::NotLaunchable(game.title.clone()))?;
+    Ok(launch::open_uri(&uri)?)
 }
 
 #[cfg(test)]
@@ -207,7 +229,7 @@ mod tests {
     #[test]
     fn launch_uri_encodes_the_three_parts() {
         assert_eq!(
-            launch_uri(ID).as_deref(),
+            apps_uri(ID, "action=launch&silent=true").as_deref(),
             Some(
                 "com.epicgames.launcher://apps/fixturens%3Aitem00000000000000000000000000001%3AFixtureRacerApp?action=launch&silent=true"
             )
@@ -215,8 +237,18 @@ mod tests {
     }
 
     #[test]
+    fn install_uri_uses_the_install_action() {
+        assert_eq!(
+            apps_uri(ID, "action=install").as_deref(),
+            Some(
+                "com.epicgames.launcher://apps/fixturens%3Aitem00000000000000000000000000001%3AFixtureRacerApp?action=install"
+            )
+        );
+    }
+
+    #[test]
     fn launch_uri_of_two_part_id_is_none() {
-        assert_eq!(launch_uri("fixturens:item1"), None);
+        assert_eq!(apps_uri("fixturens:item1", "action=install"), None);
     }
 
     #[test]

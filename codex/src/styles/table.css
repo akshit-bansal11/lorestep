@@ -1,0 +1,118 @@
+.table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.game-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.game-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--head-h);
+  padding: 0;
+  text-align: left;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border-bottom: thin solid var(--color-border);
+}
+
+.game-table td {
+  height: var(--row-h);
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-table tbody tr[data-installed]:hover {
+  background: var(--color-surface-hover);
+}
+
+.game-table tbody tr:has(.row-title[aria-current="true"]) {
+  background: var(--color-surface-selected);
+}
+
+.game-table td:not(.col-title) {
+  color: var(--color-text-muted);
+}
+
+.game-table .col-title {
+  width: auto;
+}
+
+.game-table .col-platform {
+  width: 9rem;
+}
+
+.game-table .col-rating {
+  width: 8rem;
+}
+
+.game-table .col-size {
+  width: 7rem;
+  text-align: right;
+}
+
+.game-table .col-installed {
+  width: 9rem;
+}
+
+.sort-button,
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  min-height: var(--row-h);
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.sort-button {
+  min-height: var(--head-h);
+}
+
+.row-title {
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sort-button:hover {
+  background: var(--color-surface-hover);
+}
+
+.sort-button:focus-visible,
+.row-title:focus-visible {
+  outline: medium solid var(--color-accent);
+  outline-offset: calc(var(--space-1) * -1);
+}
+
+.row-title[aria-current="true"] {
+  font-weight: var(--font-weight-strong);
+}
+
+.sort-glyph {
+  display: inline-flex;
+  color: var(--color-text-muted);
+  opacity: 0;
+}
+
+.sort-glyph[data-active="true"] {
+  opacity: 1;
+}

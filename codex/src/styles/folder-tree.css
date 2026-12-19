@@ -1,0 +1,74 @@
+.folder-tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  padding-left: calc(var(--space-1) + var(--depth) * var(--space-4));
+  color: var(--color-text);
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.folder-row:hover {
+  background: var(--color-surface-hover);
+}
+
+.folder-row:active {
+  background: var(--color-surface);
+}
+
+.folder-row[aria-selected="true"] {
+  background: var(--color-surface-selected);
+  font-weight: var(--font-weight-strong);
+}
+
+.folder-disclosure {
+  display: inline-flex;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--color-text-muted);
+}
+
+.folder-chevron {
+  display: inline-flex;
+  transition: transform var(--duration) var(--ease);
+}
+
+.folder-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-empty {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.folder-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}

@@ -2,8 +2,8 @@ import type { ViewHeaderProps } from "@/types/library/components";
 
 export default function ViewHeader({ title, count, total }: ViewHeaderProps) {
   return (
-    <p className="view-header">
-      {count === total ? `${title} · ${count}` : `${title} · ${count} of ${total}`}
-    </p>
+    <h2 className="view-title">
+      {title} <span className="view-count">{count === total ? count : `${count} of ${total}`}</span>
+    </h2>
   );
 }

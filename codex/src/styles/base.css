@@ -2,24 +2,73 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  /* Native Windows controls use the arrow, never the link hand. */
+  cursor: default;
+  user-select: none;
+  -webkit-user-drag: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 
 html,
 body,
 #root {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  /* Transparent over the window's Mica backdrop. */
+  background: var(--color-window);
   color: var(--color-text);
   font:
     var(--font-weight-regular) var(--font-size-base) / var(--line-height-base) var(--font-family);
+  caret-color: var(--color-accent);
 }
 
-button {
+::selection {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+button,
+input,
+select,
+textarea {
   font: inherit;
+  color: inherit;
+}
+
+input:not([type="range"], [type="checkbox"], [type="radio"]),
+textarea,
+[contenteditable],
+.selectable {
+  cursor: text;
+  user-select: text;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--color-accent);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  text-wrap: balance;
+}
+
+:focus {
+  outline: none;
 }
 
 :focus-visible {
@@ -52,4 +101,109 @@ button {
 .skip-link:focus {
   left: var(--space-2);
   z-index: 1;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* One button system: secondary by default, .button-primary for the one filled action. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.button:hover {
+  background: var(--color-surface-hover);
+}
+
+.button:active {
+  background: var(--color-surface-selected);
+  transform: scale(0.97);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: none;
+  transform: none;
+}
+
+.button-primary {
+  min-height: calc(var(--control-h) + var(--space-2));
+  padding: 0 var(--space-5);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.button-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.button-primary:active {
+  background: var(--color-accent);
+}
+
+/* Icon-only square button, as in a toolbar. */
+.button-icon {
+  width: var(--control-h);
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.button-icon:hover {
+  background: var(--color-surface-hover);
+  border-color: transparent;
+}
+
+.alert-text {
+  margin: 0;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+.select {
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.select:hover {
+  background: var(--color-surface-hover);
+}
+
+.select:disabled {
+  color: var(--color-text-muted);
 }

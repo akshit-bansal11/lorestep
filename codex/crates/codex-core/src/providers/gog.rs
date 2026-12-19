@@ -7,10 +7,13 @@ use crate::error::ProviderError;
 use crate::game::{FoundGame, Game};
 use crate::launch;
 use crate::platform::Platform;
-use crate::provider::Provider;
+use crate::provider::{Handoff, Provider};
 use crate::registry::{self, Hive};
 
 const GAMES_KEY: &str = r"SOFTWARE\WOW6432Node\GOG.com\Games";
+/// GOG's Inno Setup installers register `<gameID>_is1` here, with `UninstallString` pointing at
+/// `unins000.exe` (or `unins001.exe`, ...) in the game folder.
+const UNINSTALL_KEY: &str = r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall";
 
 pub struct GogProvider;
 
@@ -62,6 +65,37 @@ fn clean_relative(rel: &str) -> bool {
         && Path::new(rel)
             .components()
             .all(|c| matches!(c, Component::Normal(_)))
+}
+
+/// GOG ids are digits; anything else never reaches a URI or a registry path.
+fn valid_id(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Splits an `UninstallString` into (exe, args). Only an `.exe` inside `install_dir` is accepted,
+/// so a tampered or unexpected entry never runs something else.
+fn uninstaller(command: &str, install_dir: &Path) -> Option<(PathBuf, Option<String>)> {
+    let command = command.trim();
+    let (exe, args) = match command.strip_prefix('"') {
+        Some(rest) => rest.split_once('"')?,
+        None => (command, ""),
+    };
+    let exe = PathBuf::from(exe);
+    let folder = install_dir
+        .to_string_lossy()
+        .trim_end_matches('\\')
+        .to_lowercase();
+    let inside = exe
+        .to_string_lossy()
+        .to_lowercase()
+        .starts_with(&format!("{folder}\\"));
+    let plain = exe
+        .components()
+        .all(|c| !matches!(c, Component::ParentDir | Component::CurDir));
+    let is_exe = exe
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("exe"));
+    (!folder.is_empty() && inside && plain && is_exe).then(|| (exe, non_empty(args.trim())))
 }
 
 fn non_empty(s: &str) -> Option<String> {
@@ -137,6 +171,10 @@ impl Provider for GogProvider {
             .collect())
     }
 
+    fn watch_keys(&self) -> Vec<&'static str> {
+        vec![GAMES_KEY]
+    }
+
     fn launch(&self, game: &Game) -> Result<(), ProviderError> {
         let exe = game
             .exe
@@ -148,6 +186,31 @@ impl Provider for GogProvider {
             game.work_dir.as_deref().map(Path::new),
         )?;
         Ok(())
+    }
+
+    fn install(&self, game: &Game) -> Result<Handoff, ProviderError> {
+        if !valid_id(&game.platform_id) {
+            return Err(ProviderError::NotLaunchable(game.title.clone()));
+        }
+        launch::open_uri(&format!("goggalaxy://openGameView/{}", game.platform_id))?;
+        Ok(Handoff::Dialog)
+    }
+
+    /// Runs the game's own uninstaller from its Windows uninstall entry; it asks before removing anything.
+    fn uninstall(&self, game: &Game) -> Result<Handoff, ProviderError> {
+        let missing = || ProviderError::NoUninstaller(game.title.clone());
+        if !valid_id(&game.platform_id) {
+            return Err(missing());
+        }
+        let key = format!(r"{UNINSTALL_KEY}\{}_is1", game.platform_id);
+        let command = registry::read_string(Hive::LocalMachine, &key, "UninstallString")
+            .map_err(|e| registry_err(&key, e))?
+            .ok_or_else(missing)?;
+        let install_dir = game.install_dir.as_deref().ok_or_else(missing)?;
+        let (exe, args) = uninstaller(&command, Path::new(install_dir)).ok_or_else(missing)?;
+        // No working folder: a process sitting in the game folder would stop it being removed.
+        launch::open_exe(&exe, args.as_deref(), None)?;
+        Ok(Handoff::Dialog)
     }
 }
 
@@ -260,6 +323,57 @@ mod tests {
     #[test]
     fn malformed_info_gives_no_exe() {
         assert_eq!(build_game(&reg(), Some("{not json")).unwrap().exe, None);
+    }
+
+    #[test]
+    fn quoted_uninstaller_inside_the_game_folder_is_accepted() {
+        let command = format!(r#""{ROOT}\unins000.exe" /LOG"#);
+        assert_eq!(
+            uninstaller(&command, Path::new(ROOT)),
+            Some((
+                PathBuf::from(format!(r"{ROOT}\unins000.exe")),
+                Some("/LOG".to_owned())
+            ))
+        );
+    }
+
+    #[test]
+    fn uninstaller_folder_match_ignores_case_and_trailing_slash() {
+        let command = r#""c:\fixture\gog\fixture tactics\unins001.exe""#;
+        let dir = format!(r"{ROOT}\");
+        assert!(uninstaller(command, Path::new(&dir)).is_some_and(|(_, args)| args.is_none()));
+    }
+
+    #[test]
+    fn uninstaller_outside_the_game_folder_is_refused() {
+        let command = r#""C:\Windows\System32\cmd.exe" /c del""#;
+        assert_eq!(uninstaller(command, Path::new(ROOT)), None);
+    }
+
+    #[test]
+    fn uninstaller_in_a_sibling_folder_with_the_same_prefix_is_refused() {
+        let command = format!(r#""{ROOT} Extra\unins000.exe""#);
+        assert_eq!(uninstaller(&command, Path::new(ROOT)), None);
+    }
+
+    #[test]
+    fn uninstaller_escaping_with_parent_dir_is_refused() {
+        let command = format!(r#""{ROOT}\..\..\evil.exe""#);
+        assert_eq!(uninstaller(&command, Path::new(ROOT)), None);
+    }
+
+    #[test]
+    fn uninstaller_that_is_not_an_exe_is_refused() {
+        let command = format!(r#""{ROOT}\unins000.bat""#);
+        assert_eq!(uninstaller(&command, Path::new(ROOT)), None);
+    }
+
+    #[test]
+    fn non_digit_ids_are_invalid() {
+        assert_eq!(
+            [valid_id("9000001"), valid_id("9000001/x"), valid_id("")],
+            [true, false, false]
+        );
     }
 
     #[test]

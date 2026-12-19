@@ -11,7 +11,8 @@ code wins and the gap goes in `DRIFT.md`.
 1. Drive the official launchers, never replace them. Steam, Epic, GOG and the rest keep doing
    downloads, DRM, updates and cloud saves; Codex tells them what to do.
 2. Local files first, network second. Installed games come from each launcher's manifests and the
-   registry. No login is needed for the core library.
+   registry. The app sits behind the user's Lorestep account (owner decision 2026-12-18), but a
+   stored sign-in opens the library offline (section 9, "Account").
 3. Zero cost when idle: no service, no polling, no tray process by default.
 4. Speed is the feature: every moment in section 8 has a budget.
 5. One store failing never breaks the app. Its row shows "Couldn't read Epic" and a Retry.
@@ -179,6 +180,12 @@ fn part_score(vs_min: f32, vs_rec: f32) -> f32 {
 Confidence: High (all parts matched, requirements parsed) shows the score; Medium (one part
 estimated) shows it marked; Low shows no score, only the requirements beside this PC's parts.
 
+**Shipped now: a verdict, not a score.** Until the licence and test set exist, Codex shows
+"Below minimum", "Meets minimum" or "Meets recommended", decided only by memory, video memory,
+storage and Windows figures (DirectX is listed, not yet probed), with every part listed. CPU and GPU models are shown side
+by side and never judged. No score code exists in the tree; the score and `bench.db` arrive only
+when the gate above is met.
+
 ## 7. Data model
 
 One SQLite file, `%LOCALAPPDATA%\Lorestep Codex\library.db`; covers in `covers\` beside it;
@@ -237,6 +244,29 @@ Launching uses `ShellExecuteExW`, following Flick's `crates/index-apps/src/launc
 (https://github.com/akshit-bansal11/flick). DRM stores always launch through their URI, never the
 game's exe.
 
+### Account
+
+Sign-in reuses Lorestep for Chrome's OAuth 2.1 authorization code + PKCE flow against Neon Auth
+(`docs/EXTENSION.md`, "Sign-in"): same authorize, token and userinfo endpoints, scope
+`openid email offline_access`, `resource` on both token requests, one refresh in flight, refresh
+60 s early, one retry on 401. Code: `codex/crates/codex-core/src/auth/`.
+
+- Desktop differences: the system browser and a loopback redirect
+  `http://127.0.0.1:<port>/callback` (RFC 8252 7.3). The port is the first free one of
+  47821 to 47830 (`auth::callback::PORTS`) until Neon is confirmed to accept any loopback port;
+  all ten redirect URIs must be registered with the Codex client. The listener binds 127.0.0.1
+  only, checks `state`, ends on exactly one valid callback, and times out after 5 minutes.
+- Client id: public, not a secret, read at compile time from the `CODEX_OAUTH_CLIENT_ID`
+  environment variable. A build without it shows "Sign-in isn't configured in this build."
+- Storage: the refresh token lives only in Windows Credential Manager (generic credential
+  `Lorestep Codex/refresh`, this user on this PC); the access token only in memory. Neither is
+  logged or sent to the WebView; the page sees only the status (`auth://changed`).
+- Offline: with a stored refresh token and Lorestep unreachable, the library opens with an
+  Offline badge and Codex retries (15 s, doubling to 5 min). A 400 or 401 on refresh deletes the
+  credential and signs out.
+- Sign out deletes the credential. No revocation request: Neon Auth documents none.
+- HTTP: `codex-core/src/net/http.rs`, WinHTTP, https only, never follows redirects, 1 MiB body cap.
+
 ## 10. Milestones
 
 | # | Milestone | Done when |
@@ -244,12 +274,19 @@ game's exe.
 | M0 | Bootstrap: `codex/` skeleton, CI job, this file | CI green; an empty window opens; unsigned exe artifact |
 | M1 | Library: Steam, Epic, GOG readers, SQLite, tiles, search | Installed games from 3 stores show and launch |
 | M2 | Folders: tree, checklist, smart views, favorites, hide, rating, table, 10 tile sizes | Every folder action works by mouse and keyboard |
-| M3 | Actions: install/uninstall hand-offs, watcher, sessions, playtime | A Steam install appears live; playtime counts |
-| M4 | Own games, custom covers, launch arguments | A hand-added game launches and tracks playtime |
+| M3 | Actions: install/uninstall hand-offs (Steam, Epic, GOG only), watcher, sessions from process tracking, playtime | A Steam install appears live; playtime counts |
+| M4 | Own games (`.exe`, `.msi`; platform custom), custom covers in `covers\`, launch arguments | A hand-added game launches and tracks playtime |
 | M5 | Game info, ratings, requirements, prices, account value, cache | Info panel filled and cached; account value shown with its unpriced count |
-| M6 | Run score (hidden until licence + test set) | Code complete behind the gate in section 6 |
-| M7 | Ubisoft, EA, Battle.net, Xbox, Amazon, itch.io | Each store on its own switch |
-| M8 | Release: installer, tags, `/codex` page | Tagged release with an installer |
+| M6 | Run check: a verdict from this PC against requirements; the 0 to 10 score stays deferred (hidden until licence + test set) | The verdict shows; no score code exists |
+| M7 | Ubisoft, EA, Battle.net, Xbox, Amazon, itch.io providers (unverified on a real device) | Each store on its own switch |
+| M8 | Release: `codex-release.yml` (tag `codex-v*`) builds an unsigned NSIS installer; the `/codex` page is not built | Tagged release with an installer |
 
 Store readers are tested against synthetic sample files (`.acf`, `.vdf`, `.item`, registry
 exports) modelled on the real formats; no real user library goes in the repo.
+
+## Releasing Lorestep Codex
+
+- Set the repository variable `CODEX_OAUTH_CLIENT_ID` first: GitHub → Settings → Secrets and variables → Actions → Variables.
+- Bump the version in `codex/Cargo.toml` (`[workspace.package]`) and `codex/package.json`.
+- Push tag `codex-vX.Y.Z` from `main`.
+- The installer is unsigned, so Windows SmartScreen warns: More info → Run anyway.

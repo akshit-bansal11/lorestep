@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -49,7 +49,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       # Biome from the root lockfile; extension/biome.json extends the root config
@@ -101,7 +101,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: codex/package-lock.json
 
@@ -117,6 +117,9 @@ jobs:
       # embeds codex/dist. No installer and no signing in M0 (M8).
       - name: Build the unsigned app
         run: cargo build --release --locked -p codex-app
+        env:
+          # The public OAuth client id; empty until provisioned, which builds a sign-in-off app.
+          CODEX_OAUTH_CLIENT_ID: ${{ vars.CODEX_OAUTH_CLIENT_ID }}
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -154,7 +157,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -220,7 +223,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
