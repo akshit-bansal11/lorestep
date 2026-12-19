@@ -726,6 +726,7 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: only one `e2e` job runs against the shared Neon CI branch at a time, and waiting runs
   are queued rather than cancelled.
 - Revisit when: CI moves to ephemeral per-run Neon branches.
+
 ## 2026-12-19 Radix Select over a native select in the tracker
 
 - Context: the tracker needs a styled dropdown panel in the site tokens; a native `<select>` popup cannot be styled.
@@ -745,6 +746,6 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 ## 2026-12-19 List view removed; modal replaces the drawer
 
 - Context: owner asked for a popup on click, no side panel, no list view.
-- Choice: `EntryModal` (cover, name, year, genres, themes, cast and team, inline-editable fields) replaces `EntryEditor`; a stored `"list"` view maps to cards; `LibraryList`, `EntryListRow`, `NoticeBar`, `EntryEditor` and `SelectField` are deleted.
+- Choice: `EntryModal` (cover, name, year, genres, themes, cast and team, inline-editable fields) replaces `EntryEditor`; a stored `"list"` view maps to cards; `LibraryList`, `EntryListRow`, `NoticeBar` and `EntryEditor` are deleted.
 - Consequence: metadata `people` is `{ name, role, image }` from TMDB, MAL and IGDB (merged, photos hot-linked with `referrerPolicy="no-referrer"`, initials when none). `/library?kind=<kind>&open=<id>` opens an entry's modal.
 - Revisit when: a list view is wanted again.

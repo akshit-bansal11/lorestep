@@ -7,7 +7,7 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 ### Added
 
 - **`/games/[slug]` static timeline pages** built on a shared `Timeline` component, with per-row game editions kept as a native `<details>` disclosure (`Editions (n)`).
-- **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library.
+- **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library; saving closes it and shows a toast bottom right.
 - **Duplicate check on submit** via `POST /api/v1/entries/duplicates` (rate limit key `entriesCheck`, 30/min/user), wired into both the timeline log dialog and the tracker add dialog with "Open it", "Add anyway" and (for unlinked matching games) "Link it to this game".
 - **`ci-neon-database` concurrency group** on the CI `e2e` job so branches do not race while reseeding the shared Neon CI branch.
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
@@ -22,18 +22,15 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - **Production watch orders seeded 2026-12-18** via the Migrate production workflow (run 50311853834), so `/screen` lists 17 chronologies.
 - **`ScreenTimeline` now wraps the shared `Timeline` component** through `toScreenBlocks`, matching the games timeline adapter (`toGameBlocks`).
 - **The tracker edits in place.** Status, rating, progress, started and completed dates change straight from the table or a card and save at once, with a toast at the bottom right. Clicking a title opens a modal with the cover, year, genres, themes and cast and team with photos; the side panel and the list view are gone.
-
 - **Every screen chronology is rebuilt in true in-universe order and brought up to date through December 2026.** Films and series only: Marvel One-Shots, I Am Groot and Forces of Destiny shorts are gone, and so are unreleased and unannounced placeholders. New: Maul: Shadow Lord, Tales of the Underworld, The Mandalorian and Grogu, Wonder Man, Daredevil: Born Again Season 2, The Punisher: One Last Kill, Spider-Man: Brand New Day, VisionQuest, X-Men '97 Season 2, Marvel Zombies, Supergirl, Lanterns, Clayface and The Rings of Power Season 3. The full Marvel chronology now runs each studio's continuity in its own order, with release and in-universe years in their own fields.
 - **Dark only.** The site and Lorestep for Chrome 0.9.0 use Plotline's palette, with Big Shoulders Display, Gloock and Hanken Grotesk, and the light/dark switch is gone. The home page is rebuilt, and `/extension` is new.
 - **The site lives at lorestep.akshitbansal.dev.** Its canonical address, sitemap, `robots.txt` and link-preview card all name it, and is-it-canon.vercel.app redirects to it, path for path, whenever that host is attached to the project.
 - **Every page uses the width of the screen**, up to 1760px, rather than a 768px column. Wide screens fill with columns and grids instead of longer lines: the home page's headline sits beside its numbers, About flows into two or three columns, Docs gets a sticky contents sidebar with its sections in two columns, a chronology's notes sit beside their titles, and card grids grow to three, four or five across. Type steps up on large screens.
-- **A warm palette with one accent colour**. The accent marks what is active, current or a link, and the focus ring is drawn in it.
 - **A new home page**: a headline and the two ways in, the dataset's counts up front, the three sections, and a three-step "how it works".
 - **Chronologies read as a timeline**: a rail through numbered stops that light up on hover, with placement notes set in from it.
 
 ### Fixed
 
-- The games table no longer collapses to its first 60 rows when one status far down is edited, and the palette scroll no longer re-fires on later remounts.
 - The command palette, shortcuts list, game detail and mobile franchise list are real modal dialogs (focus kept inside, background inert, focus returned), and the palette is a labelled combobox with a visible focus ring.
 - A skip link and `id="main"` on every page; the active franchise is marked with `aria-current`; the "Every game" view has a heading.
 - Clearing all tracked games names the count and offers Undo; a failed CSV copy and price errors are announced.

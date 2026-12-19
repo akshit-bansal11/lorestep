@@ -191,13 +191,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
 
-## Deferred (PR #29 follow-ups)
+## Deferred (integration follow-ups)
 
-- `isWhole` is duplicated between `src/utils/log/log-draft.ts` and `src/utils/log/entry-draft.ts`
-  (kept separate to avoid conflicting with PR #28 on `feat/site-tracker-inline`, which edits
-  `entry-draft.ts`). Closes when deduped after both PR #28 and PR #29 merge.
-- The timeline log dialog (`src/components/log/LogForm.tsx`) renders an inline success state
-  instead of a toast. Closes when switched to PR #28's toast after both PR #28 and PR #29 merge.
 - Live prices on `/games/[slug]` fetch only the first 60 games per franchise (`PRICES_MAX_GAMES` in
   `src/schemas/canon/prices.ts`); larger franchises fall back to stored quotes for the remaining
   rows. Closes if `/api/prices` batches past 60 or the limit changes.
@@ -207,12 +202,4 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - `ImportBanner` is mounted on `/games` so it is not dead code, though the localStorage marks it
   imports no longer have a UI outside `/library`. Closes when the owner confirms keeping or
   removing it.
-- `DuplicateNotice`'s "Open it" button links to `/library?kind=<kind>&open=<entryId>`, which
-  depends on PR #28 (`feat/site-tracker-inline`) adding the `?open=` handler. Closes when PR #28
-  merges with that handler.
-## Deferred (tracker PR A follow-ups)
-
-- `isWhole` is duplicated between PR A's `entry-draft.ts` and PR B's `log-draft.ts` once both merge. Closes when one copy is deleted.
-- PR B's log dialog uses an inline success state; switch it to a toast after both PRs merge.
 - Radix select inside the native dialog and the progress popover are proved only by e2e. Closes when `e2e/library.spec.ts` is green in CI.
-- Below `lg` the table hides Started and keeps Completed visible down to `md`; decide whether Started should show with Completed.

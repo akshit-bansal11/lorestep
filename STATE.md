@@ -2,10 +2,9 @@
 
 Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
 
-- Branch: `feat/site-watch-orders`, PR #29 (companion PR #28 on `feat/site-tracker-inline`).
-- In flight: nothing on this branch.
-- Next: merge PR #28 and PR #29 in coordinated order (resolve continuity-file conflicts by keeping both sides), and ship the `/library?kind=<kind>&open=<entryId>` handler in PR #28 so "Open it" opens the matched entry. After both merge, dedupe `isWhole` (`log-draft.ts` / `entry-draft.ts`) and switch `LogForm`'s inline success state to PR #28's toast (`OPEN_ITEMS.md`).
-- Scope shipped on PR #29: `/games` static index inside `(site)` and `/games/[slug]` SSG timelines (with kept per-row `GameEditions` disclosure), shared `Timeline` with screen/game adapters, trimmed palette index, games logging table UI removed (`ImportBanner` and `PUT /api/v1/entries/game/:gameId` kept), signed-in `+` row log button/dialog, `POST /api/v1/entries/duplicates` (`entriesCheck`, 30/min/user) wired into both add forms, and `ci-neon-database` concurrency group on the CI `e2e` job.
-- Production watch orders: seeded 2026-12-18 via the Migrate production workflow (run 50311853834), so `/screen` lists 17 chronologies.
-- Neon Auth: production live; extension sign-in not yet tested live (`OPEN_ITEMS.md`). Extension client contract: `docs/EXTENSION.md`; routes and auth allowlist: `docs/ROUTE-REGISTER.md`.
-- Game counts and PR #28 merge state: UNKNOWN — needs confirmation.
+- Branch: `feat/integrate-site-codex`, the combined site work: watch-order timelines (B) and tracker editing (A), merged and fixed together; never yet built end to end (CI decides).
+- Watch orders: `/screen/[slug]` and `/games/[slug]` are static timelines on the shared `Timeline`, with `/games` as a static franchise index and a signed-in `+` row button. Production watch orders were seeded 2026-12-18 (Migrate production run 50311853834), so `/screen` lists 17 chronologies.
+- Tracker: `/library` edits in place (status, rating, progress, dates) with toasts, a modal on title click, and `?open=<entryId>`.
+- Duplicate check: `POST /api/v1/entries/duplicates` runs on submit in both add forms. The `+` dialog now closes on success and shows a toast (`Timeline` mounts the one `ToastRegion` on timeline pages).
+- Neon Auth: production live; extension sign-in not yet tested live (`OPEN_ITEMS.md`). Routes and auth allowlist: `docs/ROUTE-REGISTER.md`; extension contract: `docs/EXTENSION.md`.
+- Next: merge `feat/codex-sync-api` and `feat/codex-m2-organise` into this branch, then open one squash PR to `main`.
