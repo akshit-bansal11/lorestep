@@ -56,8 +56,16 @@ export default function DateEditCell({
     onSave(entry, patch);
   }
 
-  function commit(rawValue: string) {
-    const trimmed = rawValue.trim();
+  function commit(input: HTMLInputElement) {
+    // A partly typed or impossible date reads as "" but is not a deliberate clear.
+    if (input.validity.badInput) {
+      input.value = currentInput;
+      showToast({ tone: "error", text: LIBRARY_COPY.cells.invalidDate.replace("{label}", label) });
+      setEditing(false);
+      return;
+    }
+
+    const trimmed = input.value.trim();
     if (trimmed === "") {
       if (currentValue !== null) saveField(null);
       setEditing(false);
@@ -66,7 +74,7 @@ export default function DateEditCell({
 
     const iso = dateInputToIso(trimmed);
     if (iso === null) {
-      showToast({ tone: "error", text: `${label} must be a real date.` });
+      showToast({ tone: "error", text: LIBRARY_COPY.cells.invalidDate.replace("{label}", label) });
       setEditing(false);
       return;
     }
@@ -82,7 +90,7 @@ export default function DateEditCell({
       event.preventDefault();
       skipBlurRef.current = true;
       returnFocusRef.current = true;
-      commit(event.currentTarget.value);
+      commit(event.currentTarget);
     } else if (event.key === "Escape") {
       event.preventDefault();
       skipBlurRef.current = true;
@@ -102,7 +110,7 @@ export default function DateEditCell({
             skipBlurRef.current = false;
             return;
           }
-          commit(event.currentTarget.value);
+          commit(event.currentTarget);
         }}
         onKeyDown={handleKeyDown}
         ref={inputRef}

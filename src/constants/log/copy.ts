@@ -33,6 +33,7 @@ export const LIBRARY_COPY = {
     startedAt: "Started of {title}",
     completedAt: "Completed of {title}",
     saveFailed: "Could not save {title}. The change was not applied.",
+    invalidDate: "{label} must be a real date.",
   },
   loading: "Loading your library…",
   loadMore: "Load more",

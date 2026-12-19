@@ -10,11 +10,6 @@ vi.mock("@/utils/log/toast-store", () => ({
   showToast: vi.fn(),
 }));
 
-vi.mock("@/utils/log/date-input", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@/utils/log/date-input")>();
-  return { ...original, dateInputToIso: vi.fn(original.dateInputToIso) };
-});
-
 describe("DateEditCell", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -74,19 +69,17 @@ describe("DateEditCell", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it("shows an error toast and does not save on an invalid date", async () => {
+  it("keeps the stored date and shows an error when the input is partly typed", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const entry = testEntry({ startedAt: null });
+    const entry = testEntry({ startedAt: "2026-12-18T12:00:00.000Z" });
     render(<DateEditCell entry={entry} field="startedAt" label="Started" onSave={onSave} />);
 
-    // A date input sanitises an impossible value to "" before the component sees it,
-    // so the invalid branch is only reachable through the parser rejecting the value.
-    vi.mocked(dateInputToIso).mockReturnValueOnce(null);
     await user.click(screen.getByRole("button", { name: "Started of Dune" }));
-    fireEvent.change(screen.getByLabelText("Started of Dune"), {
-      target: { value: "2026-12-18" },
-    });
+    const input = screen.getByLabelText("Started of Dune");
+    // A real browser reads a partly typed date as "" and flags it as bad input.
+    Object.defineProperty(input, "validity", { value: { badInput: true }, configurable: true });
+    fireEvent.change(input, { target: { value: "" } });
     await user.keyboard("{Enter}");
 
     expect(onSave).not.toHaveBeenCalled();
