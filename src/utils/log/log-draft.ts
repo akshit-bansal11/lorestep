@@ -14,7 +14,6 @@ import { pick } from "@/utils/log/pick";
 
 const { errors: copy } = LOG_FORM_COPY;
 
-
 /** Build the initial quick-log draft from a timeline row's target. */
 export function emptyLogDraft(target: TimelineLogTarget): LogDraft {
   return {
