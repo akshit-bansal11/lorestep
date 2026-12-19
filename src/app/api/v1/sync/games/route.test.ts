@@ -22,7 +22,7 @@ const BASE = "https://lorestep.test/api/v1/sync/games";
 const AUTH = { authorization: "Bearer a.b.c" };
 
 const call = (
-  route: typeof getInfo,
+  route: (request: Request) => Promise<Response>,
   kind: "info" | "prices",
   query: string,
   headers: Record<string, string> = AUTH,
