@@ -11,7 +11,7 @@ import {
 
 /** The topmost open dialog, or null. A modal dialog makes everything outside it inert. */
 function topDialog(): HTMLElement | null {
-  const open = document.querySelectorAll("dialog[open]");
+  const open = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
   return open.item(open.length - 1);
 }
 
@@ -32,6 +32,8 @@ export default function ToastRegion() {
   useEffect(() => {
     const el = listRef.current;
     if (toasts.length === 0 || el === null || typeof el.showPopover !== "function") return;
+    // The portal moves the list when `host` changes; a list not in its host yet is shown next run.
+    if (!(host ?? document.body).contains(el)) return;
     // Hide then show re-enters the top layer, so the region sits above a dialog opened since.
     // hidePopover() on a closed popover is a no-op; removal from the DOM closes it on unmount.
     el.hidePopover();
