@@ -5,6 +5,7 @@ import { CANONICAL_STATUSES, SHELVES } from "@/constants/log/statuses";
 import type { Entry, Progress } from "@/types/log/entry";
 import type { EntryPatchInput } from "@/types/log/entry-input";
 import type { DraftErrors, EntryDraft } from "@/types/log/library";
+import { isWhole } from "@/utils/log/is-whole";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
 
@@ -27,12 +28,6 @@ export function draftFromEntry(entry: Entry): EntryDraft {
     volumes: text(entry.progress.volumes),
     playMinutes: text(entry.progress.playMinutes),
   };
-}
-
-function isWhole(value: string, min: number, max: number): boolean {
-  if (!/^\d+$/.test(value.trim())) return false;
-  const number = Number(value);
-  return number >= min && number <= max;
 }
 
 /** Field errors by name, empty when the draft can be sent. Empty fields are valid (cleared). */

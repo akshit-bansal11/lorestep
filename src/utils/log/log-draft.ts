@@ -8,17 +8,12 @@ import type { LogDraft, LogDraftErrors } from "@/types/log/log-draft";
 import type { MediaKind, SearchResult } from "@/types/metadata/metadata";
 import { dateInputToIso } from "@/utils/log/date-input";
 import { entryFromResult } from "@/utils/log/entry-from-result";
+import { isWhole } from "@/utils/log/is-whole";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
 
 const { errors: copy } = LOG_FORM_COPY;
 
-function isWhole(value: string, min: number, max: number): boolean {
-  const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed)) return false;
-  const number = Number(trimmed);
-  return number >= min && number <= max;
-}
 
 /** Build the initial quick-log draft from a timeline row's target. */
 export function emptyLogDraft(target: TimelineLogTarget): LogDraft {
