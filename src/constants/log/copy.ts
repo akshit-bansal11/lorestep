@@ -15,6 +15,7 @@ export const LIBRARY_COPY = {
   columns: {
     title: "Title",
     year: "Year",
+    status: "Status",
     rating: "Rating",
     progress: "Progress",
     started: "Started",
