@@ -52,6 +52,10 @@ export function useEntryMetadata(entry: Entry | null): EntryMetadataState {
     let cancelled = false;
     fetchEntryMetadata(currentEntry).then((result) => {
       if (cancelled) return;
+      if (!result.ok && result.failure.status === 404) {
+        setLoaded({ key, status: "empty", data: null, message: "" });
+        return;
+      }
       if (!result.ok) {
         setLoaded({
           key,

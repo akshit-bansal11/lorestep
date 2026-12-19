@@ -35,6 +35,15 @@ describe("useEntryMetadata", () => {
     await waitFor(() => expect(result.current.status).toBe("empty"));
   });
 
+  it("treats a 404 as empty, not an error", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      failure: { status: 404, code: "not_found", message: "Not found", retryAfterSec: null },
+    });
+    const { result } = renderHook(() => useEntryMetadata(testEntry()));
+    await waitFor(() => expect(result.current.status).toBe("empty"));
+  });
+
   it("reports a failure and refetches on retry", async () => {
     fetchMock.mockResolvedValueOnce({
       ok: false,
