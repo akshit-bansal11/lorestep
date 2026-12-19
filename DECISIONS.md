@@ -638,3 +638,15 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: no new dependency or driver. Two devices linking the same game with no catalog
   `game_id` are safe (link key); two merges racing on the same pair are not guarded.
 - Revisit when: pushes show 409 `conflict` in practice, or a pooled driver is adopted.
+
+## 2026-12-19 Codex sync review fixes: provider failure is 503, game links carry the mark's clock
+
+- Context: deep review of PR C.
+- Choice: info and prices answer 503 for a provider outage or missing key (unknown games stay
+  omitted), so Codex does not store "nothing" for days; a failed Steam requirements fetch is not
+  cached; a failed IGDB lookup in push means "unresolved". A game link stores the mark's clamped
+  `at` (the 2026-12-19 entry above said server time: superseded), so add then remove in one push
+  works. Merge now fills the kept entry from the dropped one and re-points the dropped entry's
+  list items (keyed by external id) to the kept id. Play time has its own cap (10,000,000
+  minutes): Steam reports it uncapped.
+- Revisit when: list items gain an entry id, which would make the re-point unnecessary.
