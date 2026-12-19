@@ -39,8 +39,6 @@ export function settleEntry(
   ownedFields: readonly (keyof LocalPatch)[],
   takeServerFields: boolean,
 ): Entry {
-  const server = takeServerFields
-    ? { updatedAt: source.updatedAt, statusAt: source.statusAt }
-    : {};
+  const server = takeServerFields ? { updatedAt: source.updatedAt, statusAt: source.statusAt } : {};
   return { ...current, ...pickFields(source, ownedFields), ...server };
 }
