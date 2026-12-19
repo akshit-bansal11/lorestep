@@ -233,14 +233,10 @@ describe("codexGameInfo", () => {
     expect(items).toHaveLength(1);
     expect(items[0]?.requirements).toBeUndefined();
     expect(items[0]?.summary).toBe("Portal summary");
-  });
 
-  it("does not cache an item whose Steam requirements failed", async () => {
-    const key = [{ platform: "steam", platformId: "400" }] as const;
-    mockResolveStoreGames.mockClear();
-    await codexGameInfo(key);
-
-    expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
+    // Not cached, so the next call asks the providers again.
+    await codexGameInfo([{ platform: "steam", platformId: "400" }]);
+    expect(mockResolveStoreGames).toHaveBeenCalledTimes(2);
   });
 
   it("answers 503 when IGDB resolution fails, even with other keys cached", async () => {

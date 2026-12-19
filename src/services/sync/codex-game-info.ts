@@ -144,10 +144,7 @@ async function fetchIgdbGames(ids: readonly number[]): Promise<Map<number, Mappe
   if (ids.length === 0) return byId;
 
   const access = await getIgdbAccess();
-  if (access === null) {
-    console.warn("codexGameInfo: IGDB credentials unavailable");
-    return byId;
-  }
+  if (access === null) throw providerUnavailable("IGDB", false);
 
   const limit = Math.min(IGDB_MAX_LIMIT, ids.length);
   const res = await safeFetchJson<unknown[]>(IGDB_GAMES_URL, {
@@ -157,7 +154,7 @@ async function fetchIgdbGames(ids: readonly number[]): Promise<Map<number, Mappe
   });
   if (!res.ok || !Array.isArray(res.data)) {
     console.warn("codexGameInfo: IGDB games lookup failed", res.ok ? "invalid payload" : res.error);
-    return byId;
+    throw providerUnavailable("IGDB");
   }
 
   for (const row of res.data) {

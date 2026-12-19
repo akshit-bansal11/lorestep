@@ -229,13 +229,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Radix select inside the native dialog and the progress popover are proved only by e2e. Closes when `e2e/library.spec.ts` is green in CI.
 ## Deferred (Codex sync follow-ups)
 
-- Codex game sync SQL is UNVERIFIED against Postgres (`jsonb_set` on `progress`, the `NOT EXISTS`
-  trash guard, the `sources->>'igdbId'` catalog lookup, the retry on 23505). Unit tests mock the
-  database. Closes when a DB-backed test runs on the CI branch.
 - Game dedup step (b) finds a `game_id` only through IGDB (steam, gog, epic) and a catalog game
   whose `sources.igdbId` matches; other stores fall to the title match. The catalog holds no store
   ids.
 - Two merges racing on the same pair of entries are not guarded; a second push settles it.
+
 ## Codex: M3 to M8
 
 - The M7 providers (Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games, itch.io) are unverified on a real device. Closes per store when an owner check on a real PC lists its games.
