@@ -22,6 +22,9 @@ export interface AltTitleCandidate {
 /** Only provider ids that are plain digits reach a URL or a query. */
 const NUMERIC_ID = /^\d+$/;
 
+/** The "+" form waits on this lookup, so an outage costs one timeout, not three. */
+const NO_RETRIES = 0;
+
 const cache = createTtlCache<string[]>();
 
 /** Null means "provider unavailable": the result is not cached so the next call retries. */
@@ -33,8 +36,8 @@ async function fetchTmdb(kind: MediaKind, id: string): Promise<string[] | null> 
   if (alt === null || translations === null) return null;
 
   const [altRes, translationsRes] = await Promise.all([
-    safeFetchJson<TmdbAltTitlesResponse>(alt.url, alt.init),
-    safeFetchJson<TmdbTranslationsResponse>(translations.url, translations.init),
+    safeFetchJson<TmdbAltTitlesResponse>(alt.url, alt.init, NO_RETRIES),
+    safeFetchJson<TmdbTranslationsResponse>(translations.url, translations.init, NO_RETRIES),
   ]);
   if (!altRes.ok && !translationsRes.ok) return null;
   return mapTmdbAltTitles(
@@ -51,6 +54,7 @@ async function fetchMal(kind: MediaKind, id: string): Promise<string[] | null> {
   const res = await safeFetchJson<{ alternative_titles?: MalAltTitles }>(
     `https://api.myanimelist.net/v2/${kind}/${id}?fields=alternative_titles`,
     { headers: { "X-MAL-CLIENT-ID": clientId } },
+    NO_RETRIES,
   );
   return res.ok ? mapMalAltTitles(res.data.alternative_titles) : null;
 }
@@ -60,11 +64,15 @@ async function fetchIgdb(kind: MediaKind, id: string): Promise<string[] | null> 
   const access = await getIgdbAccess();
   if (access === null) return null;
 
-  const res = await safeFetchJson<IgdbAltTitleRow[]>("https://api.igdb.com/v4/games", {
-    method: "POST",
-    headers: igdbHeaders(access),
-    body: `fields alternative_names.name; where id = ${id};`,
-  });
+  const res = await safeFetchJson<IgdbAltTitleRow[]>(
+    "https://api.igdb.com/v4/games",
+    {
+      method: "POST",
+      headers: igdbHeaders(access),
+      body: `fields alternative_names.name; where id = ${id};`,
+    },
+    NO_RETRIES,
+  );
   return res.ok && Array.isArray(res.data) ? mapIgdbAltTitles(res.data) : null;
 }
 

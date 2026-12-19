@@ -1,3 +1,4 @@
+import { SIMILARITY_MIN } from "@/constants/log/duplicates";
 import { normTitle } from "@/utils/log/norm-title";
 
 const NUMERAL_TOKEN = /^(\d+|[ivxlcdm]+)$/;
@@ -27,6 +28,9 @@ function levenshteinRatio(a: string, b: string): number {
   const right = [...b];
   const maxLen = Math.max(left.length, right.length);
   if (maxLen === 0) return 0;
+  // The ratio never exceeds this, so a pair below the threshold skips the quadratic distance.
+  const bound = Math.min(left.length, right.length) / maxLen;
+  if (bound < SIMILARITY_MIN) return bound;
   return 1 - levenshtein(left, right) / maxLen;
 }
 
