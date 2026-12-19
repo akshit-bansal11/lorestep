@@ -1,0 +1,11 @@
+"AppState"
+{
+	"appid"		"1000002"
+	"Universe"		"1"
+	"name"		"Fixture Download"
+	"StateFlags"		"1026"
+	"installdir"		"Fixture Download"
+	"SizeOnDisk"		"0"
+	"BytesToDownload"		"3000000"
+	"BytesDownloaded"		"1000000"
+}

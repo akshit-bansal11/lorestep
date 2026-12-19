@@ -1,13 +1,12 @@
-import { and, count, eq, inArray, isNull, lt, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or, type SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 
-import { ENTRY_LIMITS } from "@/constants/log/entries";
 import { SYNC_KINDS } from "@/constants/sync/sync";
 import { db } from "@/lib/db/client";
 import { KEEP } from "@/lib/db/keep";
 import { entries, entryLinks } from "@/lib/db/schema";
 import { statusDatesInsert, statusDatesSet } from "@/lib/db/status-dates";
-import { HttpError } from "@/lib/http/http-error";
+import { ensureCapacity } from "@/services/sync/ensure-capacity";
 import { planPush } from "@/services/sync/plan-push";
 import type { DbClient } from "@/types/db/db";
 import type { PushOutcome, SyncCandidate, SyncMark, SyncOp } from "@/types/sync/sync";
@@ -54,7 +53,12 @@ async function readState(client: DbClient, userId: string, marks: readonly SyncM
 }
 
 /** One statement per planned write, every one scoped to the caller's `user_id`. */
-function toStatement(client: DbClient, userId: string, op: SyncOp, now: Date): BatchItem<"pg"> {
+export function toStatement(
+  client: DbClient,
+  userId: string,
+  op: SyncOp,
+  now: Date,
+): BatchItem<"pg"> {
   switch (op.type) {
     case "create":
       return client.insert(entries).values({
@@ -89,25 +93,28 @@ function toStatement(client: DbClient, userId: string, op: SyncOp, now: Date): B
           ),
         );
     }
-    case "link":
-      return client
-        .insert(entryLinks)
-        .values({
-          userId,
-          platform: op.platform,
-          platformId: op.platformId,
+    case "link": {
+      const stamp = op.at === undefined ? now : new Date(op.at);
+      const insert = client.insert(entryLinks).values({
+        userId,
+        platform: op.platform,
+        platformId: op.platformId,
+        entryId: op.entryId,
+        url: op.url,
+        updatedAt: stamp,
+      });
+      // A fresh link is a plain insert: a device that linked the same store id first makes this
+      // one a unique violation, and the push is planned again from the new state.
+      if (op.fresh === true) return insert;
+      return insert.onConflictDoUpdate({
+        target: [entryLinks.userId, entryLinks.platform, entryLinks.platformId],
+        set: {
           entryId: op.entryId,
-          url: op.url,
-          updatedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: [entryLinks.userId, entryLinks.platform, entryLinks.platformId],
-          set: {
-            entryId: op.entryId,
-            url: sql`coalesce(excluded.url, ${entryLinks.url})`,
-            updatedAt: now,
-          },
-        });
+          url: sql`coalesce(excluded.url, ${entryLinks.url})`,
+          updatedAt: stamp,
+        },
+      });
+    }
     case "touch":
       return client
         .update(entries)
@@ -125,16 +132,7 @@ export async function pushMarks(userId: string, marks: readonly SyncMark[]): Pro
   const { links, candidates } = await readState(client, userId, marks);
   const plan = planPush(marks, links, candidates, Date.now(), () => crypto.randomUUID());
 
-  if (plan.creates > 0) {
-    const [row] = await client
-      .select({ live: count() })
-      .from(entries)
-      .where(and(eq(entries.userId, userId), isNull(entries.deletedAt)));
-    // ponytail: read-then-write cap; two concurrent pushes can pass it by a few rows.
-    if ((row?.live ?? 0) + plan.creates > ENTRY_LIMITS.perUser) {
-      throw new HttpError(409, "limit", `Your library is full (${ENTRY_LIMITS.perUser} entries).`);
-    }
-  }
+  await ensureCapacity(client, userId, plan.creates);
 
   const now = new Date();
   const [first, ...rest] = plan.ops.map((op) => toStatement(client, userId, op, now));

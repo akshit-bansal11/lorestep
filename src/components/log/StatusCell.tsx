@@ -18,5 +18,5 @@ export default function StatusCell({ entry }: { entry: Entry }) {
   ) {
     return <StatusChip kind={entry.kind} status={chipStatus} />;
   }
-  return status === "" ? <Blank /> : <>{status}</>;
+  return status === "" ? <Blank /> : status;
 }

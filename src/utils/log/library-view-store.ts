@@ -9,7 +9,9 @@ const listeners = new Set<() => void>();
 /** The stored layout, or the default when nothing valid is stored or storage is blocked. */
 export function getLibraryViewSnapshot(): LibraryView {
   try {
-    return pick(IDS, localStorage.getItem(LIBRARY_VIEW_STORAGE_KEY) ?? "") ?? DEFAULT_LIBRARY_VIEW;
+    const raw = localStorage.getItem(LIBRARY_VIEW_STORAGE_KEY) ?? "";
+    if (raw === "list") return "cards";
+    return pick(IDS, raw) ?? DEFAULT_LIBRARY_VIEW;
   } catch {
     return DEFAULT_LIBRARY_VIEW;
   }

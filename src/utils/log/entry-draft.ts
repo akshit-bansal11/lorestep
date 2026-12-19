@@ -1,14 +1,15 @@
 import { LIBRARY_COPY } from "@/constants/log/copy";
-import { RATING_MAX, RATING_MIN } from "@/constants/log/entries";
+import { ENTRY_LIMITS, RATING_MAX, RATING_MIN } from "@/constants/log/entries";
 import { PROGRESS_FIELDS } from "@/constants/log/library";
 import { CANONICAL_STATUSES, SHELVES } from "@/constants/log/statuses";
 import type { Entry, Progress } from "@/types/log/entry";
 import type { EntryPatchInput } from "@/types/log/entry-input";
 import type { DraftErrors, EntryDraft } from "@/types/log/library";
+import { isWhole } from "@/utils/log/is-whole";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
 
-const COUNT_MAX = 100_000;
+const COUNT_MAX = ENTRY_LIMITS.progressValue;
 const { errors } = LIBRARY_COPY.editor;
 
 const text = (value: number | undefined) => (value === undefined ? "" : String(value));
@@ -29,12 +30,6 @@ export function draftFromEntry(entry: Entry): EntryDraft {
   };
 }
 
-function isWhole(value: string, min: number, max: number): boolean {
-  if (!/^\d+$/.test(value.trim())) return false;
-  const number = Number(value);
-  return number >= min && number <= max;
-}
-
 /** Field errors by name, empty when the draft can be sent. Empty fields are valid (cleared). */
 export function validateDraft(entry: Entry, draft: EntryDraft): DraftErrors {
   const found: DraftErrors = {};
@@ -44,7 +39,10 @@ export function validateDraft(entry: Entry, draft: EntryDraft): DraftErrors {
   if (!isMediaKind(entry.kind)) return found;
   for (const field of PROGRESS_FIELDS[entry.kind]) {
     const value = draft[field.key];
-    if (value.trim() !== "" && !isWhole(value, 0, COUNT_MAX)) {
+    if (
+      value.trim() !== "" &&
+      !isWhole(value, 0, field.key === "playMinutes" ? ENTRY_LIMITS.playMinutes : COUNT_MAX)
+    ) {
       found[field.key] = errors.count.replace("{label}", field.label);
     }
   }

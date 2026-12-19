@@ -1,5 +1,4 @@
-import type { Franchise } from "@/types/canon/canon";
-import type { SearchHit } from "@/types/canon/search";
+import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 
 /** 0 = no match. Higher is a better match; a prefix beats a word start beats a substring. */
 function score(haystack: string, needle: string): number {
@@ -10,12 +9,6 @@ function score(haystack: string, needle: string): number {
   return text[at - 1] === " " ? 2 : 1;
 }
 
-export function matchesFranchise(franchise: Franchise, needle: string): boolean {
-  if (needle === "") return true;
-  if (score(franchise.name, needle) > 0) return true;
-  return franchise.games.some((game) => score(game.title, needle) > 0);
-}
-
 /**
  * Franchises and games in one ranked list for the command palette. Games rank
  * below franchises at equal score, because typing "mass" almost always means
@@ -23,7 +16,7 @@ export function matchesFranchise(franchise: Franchise, needle: string): boolean 
  */
 export function searchHits(
   query: string,
-  franchises: readonly Franchise[],
+  franchises: readonly PaletteFranchise[],
   limit: number,
 ): SearchHit[] {
   const needle = query.trim().toLowerCase();

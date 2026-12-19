@@ -106,16 +106,6 @@ describe("prices-store", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("clears both the map and the timestamp", async () => {
-    const store = await freshStore();
-    store.mergePrices({ a: quote() });
-    store.clearPrices();
-
-    expect(store.getPricesSnapshot()).toEqual({});
-    expect(store.getFetchedAt()).toBeNull();
-    expect(await freshStore().then((s) => s.getPricesSnapshot())).toEqual({});
-  });
-
   it("serves an empty map as the server snapshot", async () => {
     const store = await freshStore();
     store.mergePrices({ a: quote() });

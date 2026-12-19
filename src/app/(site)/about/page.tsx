@@ -60,7 +60,7 @@ export default function Page() {
           <p className={PROSE_CLASS}>
             Some franchises split into storylines that stand alone, such as Assassin&apos;s Creed,
             Zelda&apos;s branching timeline and Mega Man&apos;s far-future chain. Those declare
-            their storylines, the games of each one sit together in the order, and the table breaks
+            their storylines, the games of each one sit together in the order, and the page breaks
             into a section per storyline. Each game also carries a note on why it sits where it
             does, shown under &ldquo;Why here&rdquo; in its detail panel, and is marked Core,
             Optional or Skippable.

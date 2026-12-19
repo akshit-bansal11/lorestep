@@ -1,15 +1,14 @@
 "use client";
 
 import { type KeyboardEvent, useId, useState } from "react";
-import type { Franchise } from "@/types/canon/canon";
-import type { SearchHit } from "@/types/canon/search";
+import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 import { searchHits } from "@/utils/canon/search-hits";
 import { cn } from "@/utils/cn";
 
 const LIMIT = 12;
 
 interface CommandPaletteProps {
-  franchises: readonly Franchise[];
+  franchises: readonly PaletteFranchise[];
   onPick: (hit: SearchHit) => void;
 }
 

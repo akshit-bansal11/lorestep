@@ -98,6 +98,39 @@ describe("useLibrary", () => {
     expect(view.result.current.items.find((e) => e.id === "a")?.status).toBe("completed");
   });
 
+  it("returns the server's entry when a date update succeeds", async () => {
+    const view = await loaded();
+    const updated = { ...dune, startedAt: "2026-12-18T12:00:00.000Z" };
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: true, data: updated });
+
+    let result: Awaited<ReturnType<typeof view.result.current.update>> | undefined;
+    await act(async () => {
+      result = await view.result.current.update(dune, {
+        startedAt: "2026-12-18T12:00:00.000Z",
+      });
+    });
+
+    expect(result).toEqual({ ok: true, data: updated });
+    expect(view.result.current.items.find((e) => e.id === "a")?.startedAt).toBe(
+      "2026-12-18T12:00:00.000Z",
+    );
+  });
+
+  it("returns the failure when a date update fails", async () => {
+    const view = await loaded();
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: false, failure: offline });
+
+    let result: Awaited<ReturnType<typeof view.result.current.update>> | undefined;
+    await act(async () => {
+      result = await view.result.current.update(dune, {
+        completedAt: "2026-12-18T12:00:00.000Z",
+      });
+    });
+
+    expect(result).toEqual({ ok: false, failure: offline });
+    expect(view.result.current.items.find((e) => e.id === "a")?.completedAt).toBeNull();
+  });
+
   it("removes a deleted entry and puts it back when the delete fails", async () => {
     const view = await loaded();
     vi.mocked(deleteEntry).mockResolvedValueOnce({ ok: false, failure: offline });
@@ -149,5 +182,123 @@ describe("useLibrary", () => {
       await view.result.current.create({ kind: "movie", title: "Alien" });
     });
     expect(titles(view)).toContain("Alien");
+  });
+
+  describe("overlapping saves of one entry", () => {
+    type Patched = Awaited<ReturnType<typeof patchEntry>>;
+    const deferred = () => {
+      let finish: (value: Patched) => void = () => undefined;
+      const promise = new Promise<Patched>((resolve) => {
+        finish = resolve;
+      });
+      return { promise, finish };
+    };
+    const itemA = (view: Awaited<ReturnType<typeof loaded>>) =>
+      view.result.current.items.find((e) => e.id === "a");
+
+    it("keeps a newer edit of another field when an older save resolves late", async () => {
+      const view = await loaded();
+      const first = deferred();
+      const second = deferred();
+      vi.mocked(patchEntry).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      let p1: Promise<unknown> = Promise.resolve();
+      let p2: Promise<unknown> = Promise.resolve();
+      act(() => {
+        p1 = view.result.current.update(dune, { status: "dropped" });
+        p2 = view.result.current.update(dune, { rating: 2 });
+      });
+      await act(async () => {
+        second.finish({
+          ok: true,
+          data: { ...dune, status: "completed", rating: 2, updatedAt: "2026-11-06" },
+        });
+        await p2;
+      });
+      await act(async () => {
+        first.finish({
+          ok: true,
+          data: { ...dune, status: "dropped", rating: 9, updatedAt: "2026-11-05" },
+        });
+        await p1;
+      });
+      expect(itemA(view)).toMatchObject({ status: "dropped", rating: 2, updatedAt: "2026-11-06" });
+    });
+
+    it("does not wipe a newer edit when an older save fails afterwards", async () => {
+      const view = await loaded();
+      const first = deferred();
+      const second = deferred();
+      vi.mocked(patchEntry).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      let p1: Promise<unknown> = Promise.resolve();
+      let p2: Promise<unknown> = Promise.resolve();
+      act(() => {
+        p1 = view.result.current.update(dune, { status: "dropped" });
+        p2 = view.result.current.update(dune, { rating: 2 });
+      });
+      await act(async () => {
+        second.finish({ ok: true, data: { ...dune, rating: 2, updatedAt: "2026-11-06" } });
+        await p2;
+      });
+      await act(async () => {
+        first.finish({ ok: false, failure: offline });
+        await p1;
+      });
+      expect(itemA(view)).toMatchObject({ status: "completed", rating: 2 });
+    });
+
+    it("lets the newest of two saves of the same field win", async () => {
+      const view = await loaded();
+      const first = deferred();
+      const second = deferred();
+      vi.mocked(patchEntry).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      let p1: Promise<unknown> = Promise.resolve();
+      let p2: Promise<unknown> = Promise.resolve();
+      act(() => {
+        p1 = view.result.current.update(dune, { rating: 3 });
+        p2 = view.result.current.update(dune, { rating: 7 });
+      });
+      await act(async () => {
+        second.finish({ ok: true, data: { ...dune, rating: 7, updatedAt: "2026-11-06" } });
+        await p2;
+      });
+      await act(async () => {
+        first.finish({ ok: true, data: { ...dune, rating: 3, updatedAt: "2026-11-05" } });
+        await p1;
+      });
+      expect(itemA(view)).toMatchObject({ rating: 7, updatedAt: "2026-11-06" });
+    });
+
+    it("rolls back to the last confirmed value when two saves of a field both fail", async () => {
+      const view = await loaded();
+      const first = deferred();
+      const second = deferred();
+      vi.mocked(patchEntry).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      let p1: Promise<unknown> = Promise.resolve();
+      let p2: Promise<unknown> = Promise.resolve();
+      act(() => {
+        p1 = view.result.current.update(dune, { rating: 3 });
+        p2 = view.result.current.update(dune, { rating: 7 });
+      });
+      await act(async () => {
+        first.finish({ ok: false, failure: offline });
+        await p1;
+        second.finish({ ok: false, failure: offline });
+        await p2;
+      });
+      expect(itemA(view)?.rating).toBe(dune.rating);
+    });
+
+    it("shows the dates the server sets when a status changes", async () => {
+      const view = await loaded();
+      const completedAt = "2026-11-06T00:00:00.000Z";
+      vi.mocked(patchEntry).mockResolvedValueOnce({
+        ok: true,
+        data: { ...dune, status: "completed", completedAt },
+      });
+      await act(async () => {
+        await view.result.current.update(dune, { status: "completed" });
+      });
+      expect(itemA(view)).toMatchObject({ status: "completed", completedAt });
+    });
   });
 });

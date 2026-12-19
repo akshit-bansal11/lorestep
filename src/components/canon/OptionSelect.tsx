@@ -1,6 +1,13 @@
 "use client";
 
-import { CONTROL_CLASS } from "@/constants/canon/ui";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { SELECT_NONE_VALUE } from "@/constants/ui/select";
 import type { Option } from "@/types/canon/user";
 import { cn } from "@/utils/cn";
 
@@ -11,7 +18,7 @@ interface OptionSelectProps {
   options: readonly Option[];
   onChange: (value: string) => void;
   className?: string;
-  /** Extra classes for the `<select>` itself, such as a taller touch height. */
+  /** Extra classes for the trigger, such as a taller touch height. */
   selectClassName?: string;
 }
 
@@ -25,31 +32,23 @@ export default function OptionSelect({
   selectClassName,
 }: OptionSelectProps) {
   return (
-    <span className={cn("relative inline-flex", className)}>
-      <select
-        aria-label={label}
-        className={cn(
-          CONTROL_CLASS,
-          "w-full appearance-none pr-5",
-          value === "" ? "text-faint" : "text-ink",
-          selectClassName,
-        )}
-        onChange={(event) => onChange(event.target.value)}
-        value={value}
+    <span className={cn("inline-flex", className)}>
+      <Select
+        onValueChange={(next) => onChange(next === SELECT_NONE_VALUE ? "" : next)}
+        value={value === "" ? SELECT_NONE_VALUE : value}
       >
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-[9px] text-faint"
-      >
-        ▼
-      </span>
+        <SelectTrigger aria-label={label} className={selectClassName}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={SELECT_NONE_VALUE}>{placeholder}</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option.id} value={option.id}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </span>
   );
 }

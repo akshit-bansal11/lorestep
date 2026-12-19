@@ -617,3 +617,326 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-19 Games logging UI removed; ImportBanner and game editions kept
+
+- Context: PR #29 moves `/games` into the `(site)` layout as static franchise index and timeline
+  pages matching `/screen`, so games logging moves to the account library via the row `+` button.
+- Options: keep the old localStorage games table alongside `/games/[slug]`; remove the table and
+  drop `ImportBanner` and editions; remove the table while keeping `ImportBanner`, the sync route
+  and per-row editions.
+- Choice: remove the games logging table UI (`CanonApp` and its table, filter, sort, CSV and hash
+  view modules). Keep `PUT /api/v1/entries/game/:gameId` for extension/app sync and mount
+  `ImportBanner` on `/games` so old browser marks stay importable and the component is not dead
+  code. Game editions are KEPT as a per-row native `<details>` disclosure (`GameEditions`,
+  owner-side override 2026-12-18, not dropped).
+- Consequence: localStorage marks imported by `ImportBanner` no longer have a browsing/editing UI
+  outside `/library`. URLs change from `/games#/<id>` to `/games/<id>`.
+- Revisit when: the owner confirms whether `ImportBanner` should remain on `/games`.
+
+## 2026-12-19 Generic Timeline component with screen and game adapters
+
+- Context: `/screen/[slug]` and the new `/games/[slug]` render the same vertical rail, numbered
+  stops, optional collapsed side groups, placement notes and row `+` action.
+- Options: duplicate the timeline markup for games; extract a shared `Timeline` component fed by
+  pure data adapters.
+- Choice: shared `src/components/timeline/Timeline.tsx` (with `TimelineRow`, `TimelineMeta` and
+  `TimelineGroupHeader`) taking `TimelineBlock[]` and an optional `renderDetail` slot for game
+  prices and editions. `toScreenBlocks` and `toGameBlocks` adapt each dataset without `"use client"`
+  on the core timeline so server pages and `GameTimeline` share the same component.
+- Consequence: `ScreenTimeline` becomes a thin wrapper. Every title row gains an `id` anchor and
+  right padding for the `+` button so hydration does not shift layout.
+- Revisit when: games and screen chronologies diverge in row structure beyond `renderDetail`.
+
+## 2026-12-19 Command palette receives a trimmed franchise index
+
+- Context: `GamesPalette` runs on the client on `/games` and every `/games/[slug]` page. Passing
+  full `Franchise[]` objects would serialise editions, notes and stored prices into every page's
+  RSC payload.
+- Options: pass full `Franchise[]`; project to a minimal `PaletteFranchise[]` containing only
+  franchise `id`/`name` and game `id`/`title`/`year`.
+- Choice: `toPaletteIndex` builds `PaletteFranchise[]` on the server; `searchHits` and
+  `CommandPalette` accept `readonly PaletteFranchise[]`.
+- Consequence: smaller RSC payloads across `/games` and `/games/[slug]` while keeping client-side
+  search instant.
+- Revisit when: the palette needs to search or display another field (for example arc names).
+
+## 2026-12-19 Duplicate check rules, 0.9 similarity threshold and numeral guard
+
+- Context: adding from either a timeline row or the tracker Add dialog should warn when the user
+  already has the same title under another spelling, language or unlinked game entry.
+- Options: exact `normTitle` match only; unconstrained fuzzy matching; ordered rules with a high
+  similarity threshold and a numeral guard.
+- Choice: `findDuplicates` runs six rules in order (`game-id`, `ext`, `adoptable`, `title`,
+  `alt-title`, `similar`), one match per existing entry. For a game candidate with non-null
+  `gameId`, a single existing `gameId === null` entry with the same `normTitle` reports `adoptable`
+  before `title` when `game-id` matched nothing (two or more fall through to `title`). `similar`
+  requires `SIMILARITY_MIN = 0.9` (max Levenshtein ratio across `normTitle` with and without
+  spaces) and `sameNumerals` (identical sequence of Arabic or Roman numeral tokens), preventing
+  pairs such as "Mass Effect 2" vs "Mass Effect 3" or "Final Fantasy VII" vs "Final Fantasy VIII"
+  from matching as duplicates.
+- Consequence: near-duplicate spellings match while numbered sequels do not. False-positive and
+  false-negative rates on real libraries: UNKNOWN — needs confirmation.
+- Revisit when: real user libraries show missed duplicates or false warnings around 0.9.
+
+## 2026-12-19 POST for the read-only duplicate check route
+
+- Context: the duplicate check reads the signed-in user's entries without mutating data, so HTTP
+  semantics could suggest GET or POST.
+- Options: GET with query parameters; POST with a JSON body.
+- Choice: `POST /api/v1/entries/duplicates`, gated by `guardMutation` (`requireUser`,
+  `assertSameOrigin` with double-submit CSRF, and `RATE_LIMITS.entriesCheck` at 30/min/user).
+  Request body is validated with `z.strictObject` and capped at 64 KB.
+- Consequence: the candidate title, optional external id and optional game id travel in the body
+  instead of URL logs/length limits, and cookie callers get the standard CSRF check.
+- Revisit when: caching or safe-method semantics are needed at the HTTP layer.
+
+## 2026-12-19 MAL alternate titles limited to English, Japanese and synonyms
+
+- Context: `getAltTitles` fetches other-language titles from TMDB, MAL and IGDB so `alt-title`
+  matching can catch localised titles across languages in `ALT_TITLE_LANGS`.
+- Options: scrape extra MAL pages for more languages; call only the official MAL v2 API.
+- Choice: call only the official MAL v2 endpoint with `fields=alternative_titles`, mapping `en`,
+  `ja` and `synonyms` (`mapMalAltTitles`). The other 12 languages in `ALT_TITLE_LANGS` come from
+  TMDB and IGDB only; OMDb returns none.
+- Consequence: anime and manga matched only via MAL miss localised titles outside English,
+  Japanese and MAL synonyms, and candidates without an `ext` id get no alternate titles.
+- Revisit when: MAL exposes additional translation fields in its official API.
+
+## 2026-12-19 Duplicate check runs at submit, not per keystroke
+
+- Context: checking duplicates calls the database and may call an external metadata provider for
+  alternate titles (rate-limited at 30/min/user under `entriesCheck`).
+- Options: debounced check on every title keystroke; check once when the user submits the add form.
+- Choice: run `checkDuplicates` inside the submit flow of both `LogForm` and `SearchAddDialog`.
+  Matches (or a check failure) stop creation and display `DuplicateNotice` with "Open it",
+  "Add anyway" (and "Link it to this game" when `adoptable`); the draft is never cleared.
+- Consequence: avoids burning user rate-limit budget and provider quota while typing, at the cost
+  of warning on submit rather than inline before clicking Add.
+- Revisit when: users ask for earlier warnings and provider quota/rate limits support it.
+
+## 2026-12-19 CI e2e job runs under a ci-neon-database concurrency group
+
+- Context: every branch's `e2e` job reseeds the single shared Neon CI branch (`seed-db.mjs` drops
+  and recreates the catalog tables), so concurrent runs race and fail with `42P01`.
+- Options: provision a Neon branch per PR; serialise `e2e` jobs with a GitHub Actions concurrency
+  group.
+- Choice: add `concurrency: { group: ci-neon-database, cancel-in-progress: false }` to the `e2e`
+  job in `.github/workflows/ci.yml`.
+- Consequence: only one `e2e` job runs against the shared Neon CI branch at a time, and waiting runs
+  are queued rather than cancelled.
+- Revisit when: CI moves to ephemeral per-run Neon branches.
+
+## 2026-12-19 Radix Select over a native select in the tracker
+
+- Context: the tracker needs a styled dropdown panel in the site tokens; a native `<select>` popup cannot be styled.
+- Options: native `<select>` (UI-01); Radix Select.
+- Choice: Radix Select, portalled into the open native `<dialog>` so it stays above the top layer. Dialogs stay native (UI-10).
+- Consequence: UI-01 is overridden for selects only. The portal-in-dialog design is proved by the e2e spec `e2e/library.spec.ts` (Escape closes only the select).
+- Revisit when: the e2e shows the select hidden or clickable-through inside a dialog.
+
+## 2026-12-19 Toasts from a store, native popover for the progress cell
+
+- Context: saves are instant and need feedback at the bottom right; the notice bar was page-bound.
+- Options: a context provider; a module store read with `useSyncExternalStore`.
+- Choice: `src/utils/log/toast-store.ts` with a top-layer `ToastRegion`; the progress cell uses the native popover.
+- Consequence: no provider to mount. An Undo toast cannot be clicked while a modal is open (modal is inert), so undo toasts appear after the modal closes. Popover opening is covered by e2e only (happy-dom has no popover).
+- Revisit when: a toast must be actionable above a modal.
+
+## 2026-12-19 List view removed; modal replaces the drawer
+
+- Context: owner asked for a popup on click, no side panel, no list view.
+- Choice: `EntryModal` (cover, name, year, genres, themes, cast and team, inline-editable fields) replaces `EntryEditor`; a stored `"list"` view maps to cards; `LibraryList`, `EntryListRow`, `NoticeBar` and `EntryEditor` are deleted.
+- Consequence: metadata `people` is `{ name, role, image }` from TMDB, MAL and IGDB (merged, photos hot-linked with `referrerPolicy="no-referrer"`, initials when none). `/library?kind=<kind>&open=<id>` opens an entry's modal.
+- Revisit when: a list view is wanted again.
+## 2026-12-19 Codex game sync: optimistic batch, not an interactive transaction
+
+- Context: PR C. A Codex push can carry the same new game from two devices at once. The site's
+  Neon HTTP driver has no interactive transaction, only `db.batch` (one transaction of fixed
+  statements), so a read followed by a conditional write cannot be made atomic in code.
+- Options: move game push to a pooled driver with real transactions; guard each write in SQL
+  (`INSERT ... WHERE NOT EXISTS`); plan from a read, send one batch, and re-plan when it hits a
+  unique violation.
+- Choice: the third. A new game's link is a plain insert (primary key) and its `game_id` is under
+  the partial unique index, so the loser's whole batch rolls back; `pushGameMarks` reads again and
+  plans again, up to 3 attempts, then 409 `conflict`. Per-field last write wins runs in the plan
+  and again in each statement (`rating_at`, `play_minutes_at`, `status_at`; NULL is oldest). A
+  merge keeps the older entry and soft-deletes the other first, so `game_id` never collides.
+- Also chosen: `installed: true` sets device "pc" only when the device is empty (never overwrites
+  a device the user picked); storefront maps xbox to `microsoft` and custom to `other` (the
+  site's ids); an extension pull with no `kinds` gets movie, series and anime only; a `removed`
+  mark is compared with the link's `updated_at` (server time), since a deleted link keeps no clock.
+- Consequence: no new dependency or driver. Two devices linking the same game with no catalog
+  `game_id` are safe (link key); two merges racing on the same pair are not guarded.
+- Revisit when: pushes show 409 `conflict` in practice, or a pooled driver is adopted.
+
+## 2026-12-19 Codex sync review fixes: provider failure is 503, game links carry the mark's clock
+
+- Context: deep review of PR C.
+- Choice: info and prices answer 503 for a provider outage or missing key (unknown games stay
+  omitted), so Codex does not store "nothing" for days; a failed Steam requirements fetch is not
+  cached; a failed IGDB lookup in push means "unresolved". A game link stores the mark's clamped
+  `at` (the 2026-12-19 entry above said server time: superseded), so add then remove in one push
+  works. Merge now fills the kept entry from the dropped one and re-points the dropped entry's
+  list items (keyed by external id) to the kept id. Play time has its own cap (10,000,000
+  minutes): Steam reports it uncapped.
+- Revisit when: list items gain an entry id, which would make the re-point unnecessary.
+## 2026-12-18 Lorestep Codex lives in `codex/`, not its own repo
+
+- Context: docs/CODEX.md specifies a Windows desktop game library; it needs a home.
+- Options: a separate repo; a self-contained folder here, as `extension/` was done.
+- Choice: `codex/`. Own `package.json`, Cargo workspace and `biome.json` (extends the root); the root ESLint, `tsc` and stylelint configs ignore it; its own `codex` job in ci.yml is in `ci-ok`'s needs.
+- Consequence: the root `check` job's `biome ci .` also formats `codex/`; the site's Vercel project sees the folder; one PR can carry a Codex milestone. Codex releases (M8) need a tag scheme that does not collide with the site's. No Dependabot entry for `codex/` yet.
+- Revisit when: Codex CI time slows the site's checks, or Codex needs its own release cadence and permissions.
+
+## 2026-12-18 Codex UI is React 19 and TypeScript on Vite
+
+- Context: Codex's Rust core does the work; the webview only draws (docs/CODEX.md section 9).
+- Options: Svelte 5; plain JavaScript with no build step (as `extension/`); React 19 with TypeScript.
+- Choice: React 19 + TypeScript + Vite. Same stack as Flick's desktop UI and the site, so conventions and components carry over; plain JS rejected because the UI grows past what hand-written DOM stays readable at (tile grid, folder tree, table, info panel); Svelte rejected as a second UI framework to learn and maintain.
+- Consequence: a build step. Any cargo command that compiles the app needs `codex/dist/` first, because Tauri embeds it (`npm run check` orders this). Idle memory against the 150 MB budget (section 8) is measured at M1, not assumed.
+- Revisit when: the UI bundle or idle memory misses the section 8 budget.
+
+## 2026-12-18 Codex lockfiles and icons come from CI; the exe is built with cargo, not the Tauri CLI
+
+- Context: cargo, npm and node do not run on the owner's machine (`CLAUDE.md` 0.5). `tauri build` needs the CLI; the unsigned exe needs no installer.
+- Options: `@tauri-apps/cli` as a devDependency and `npx tauri build --no-bundle`; `cargo install tauri-cli` in CI (Salted); `custom-protocol` in `codex/app/Cargo.toml` and `cargo build --release` (Salted's `app/Cargo.toml:23-25`).
+- Choice: the last. `codex-lockfile.yml` writes `Cargo.lock` and `package-lock.json`, runs `cargo fmt --all` and renders the icons once with `npx @tauri-apps/cli icon`. The `codex` job builds with `cargo build --release --locked -p codex-app`. The CLI is not a dependency.
+- Consequence: `tauri dev` does not work while `custom-protocol` is on (the page is always the embedded one); a bot commit follows a manifest change and does not start CI, so the next commit is the human one. No installer or updater until M8.
+- Revisit when: M8 adds the installer (the CLI joins then), or someone needs HMR in `tauri dev`.
+
+## 2026-12-18 VDF parser is ours, in codex-core
+
+- Context: Steam's library and manifest files are Valve KeyValues (VDF); M1 reads three of them.
+- Options: a `keyvalues` or `vdf` crate; a hand-written parser of about 120 lines.
+- Choice: hand-written parser in `codex-core`, with fixtures.
+- Consequence: no new dependency (neither lockfile has one for this). Only the VDF shapes the readers need are supported.
+- Revisit when: a Steam file uses a VDF shape the parser rejects, or a second reader needs more of the format.
+
+## 2026-12-18 Registry access through winreg 0.56
+
+- Context: Steam, Epic and GOG locations are read from the Windows registry.
+- Options: `windows` crate registry calls with `unsafe` helpers, as Flick `crates/index-apps/src/extra.rs:98-216` (about 120 lines of unsafe).
+- Choice: `winreg = "0.56"`, a safe API already resolved in `codex/Cargo.lock`.
+- Consequence: two OS layers (`winreg` and `windows` 0.101) stay in the build. See OPEN_ITEMS.md (binary size at M8).
+- Revisit when: binary size matters at M8, or `winreg` stops being maintained.
+
+## 2026-12-18 Epic platform_id carries the launch identifiers
+
+- Context: an Epic launch URI needs CatalogNamespace, CatalogItemId and AppName. The `games` table has no column for them.
+- Options: an extra `launch_uri` column (schema drift from spec section 7); re-reading the `.item` file at launch (a second disk read, stale if the manifest moved).
+- Choice: `platform_id = "<CatalogNamespace>:<CatalogItemId>:<AppName>"`.
+- Consequence: the schema matches spec section 7. Launch needs no extra read.
+- Revisit when: a store needs a launch field that does not fit one string.
+
+## 2026-12-18 games table has every spec section 7 column in M1
+
+- Context: M2 to M5 each need columns the spec already defines.
+- Options: a minimal table plus an `ALTER TABLE` per milestone (DB-10 expand/contract churn).
+- Choice: create the full table now; M1 reads and writes only the columns it needs.
+- Consequence: M2 to M5 add no `ALTER`.
+- Revisit when: spec section 7 changes a column's shape.
+
+## 2026-12-18 The UI starts the first rescan, not the backend
+
+- Context: a scan in `setup` can emit events before the page is listening.
+- Options: scan in `setup`.
+- Choice: the UI calls `get_library` to draw the cached library, then `rescan`. The backend never scans on its own at start-up.
+- Consequence: the race is gone. An empty cache shows the empty state until the first rescan finishes.
+- Revisit when: M3's file watcher needs a background scan.
+
+## 2026-12-18 Tile grid windowing is hand-written
+
+- Context: the library grid can grow to 2,000 games (spec section 8).
+- Options: `@tanstack/react-virtual` or `react-window`.
+- Choice: about 60 lines of pure, tested windowing functions.
+- Consequence: no new dependency. Adding one needs explicit instruction.
+- Revisit when: the grid misses the spec section 8 budget at 2,000 games.
+
+## 2026-12-18 Steam covers load from the Steam CDN
+
+- Context: Steam's on-disk `librarycache` needs the asset protocol and a wider CSP.
+- Options: read `librarycache` through the asset protocol.
+- Choice: `https://steamcdn-a.akamaihd.net/steam/apps/<appid>/library_600x900.jpg`; the CSP `img-src` gains only that host.
+- Consequence: covers need the network at run time, against spec principle 2 (local files first). Tracked in OPEN_ITEMS.md until M4's cover cache.
+- Revisit when: M4 adds the cover cache.
+
+## 2026-12-18 Full Provider trait, default methods until M3
+
+- Context: spec section 9 defines a full `Provider` trait.
+- Options: a three-method trait; the code would then disagree with spec section 9 (a DRIFT.md entry).
+- Choice: full trait. `install`, `uninstall` and `watch_paths` are default methods returning `ProviderError::Unsupported` or an empty list until M3.
+- Consequence: code matches spec section 9, so no DRIFT.md entry.
+- Revisit when: M3 implements install, uninstall and watching.
+
+## 2026-12-18 GOG launch order: registry first, then the primary FileTask
+
+- Context: some GOG entries carry a registry `exe`, `workingDir` and `launchParam`; some have a primary FileTask; DLC entries carry `dependsOn`. STORE-FORMATS.md "GOG update" records this.
+- Options: primary FileTask first (implied by the chosen fallback order).
+- Choice: launch from the registry `exe`, `workingDir` and `launchParam` first, fall back to the primary FileTask. Entries with `dependsOn` (DLC) are skipped.
+- Consequence: fixtures must cover a base game with a registry exe, a base game without a `.info` file, and a DLC entry that is skipped.
+- Revisit when: a GOG game launches the wrong file, or a DLC needs its own library entry.
+
+## 2026-12-18 Uninstalled games are dimmed, not hidden
+
+- Context: the library lists games the stores report, including ones not on disk.
+- Options: UNKNOWN — needs confirmation (the plan records the choice only).
+- Choice: dimmed under All and in their store view; Play is disabled.
+- Consequence: the full list is always visible.
+- Revisit when: the owner asks to hide them, or the dimmed counts mislead.
+
+## 2026-12-18 Run check ships a verdict; the 0 to 10 score stays hidden
+
+- Context: spec section 6 defines a 0 to 10 run score needing `bench.db`, a licensed benchmark dataset and a 100-game test set.
+- Options: ship a score from unlicensed data; ship a coarse verdict now; ship nothing.
+- Choice: owner decision. A verdict ("Below minimum", "Meets minimum", "Meets recommended") from memory, video memory, storage and Windows figures. No score code exists.
+- Consequence: users see a verdict with every part listed; CPU and GPU are shown, never judged.
+- Revisit when: a licensed benchmark dataset exists.
+
+## 2026-12-18 The Codex installer ships unsigned
+
+- Context: `codex-release.yml` builds an NSIS installer on a `codex-v*` tag.
+- Options: buy a code-signing certificate first; ship unsigned.
+- Choice: owner decision. Unsigned.
+- Consequence: Windows SmartScreen warns; the user clicks More info, then Run anyway. `docs/CODEX.md` says so under "Releasing Lorestep Codex".
+- Revisit when: the owner buys a signing certificate.
+
+## 2026-12-18 The Codex library opens offline with a stored session
+
+- Context: sign-in needs Lorestep, which can be unreachable.
+- Options: block the library until sign-in succeeds; open it from the local database.
+- Choice: owner decision. With a stored refresh token and Lorestep unreachable, the library opens with an Offline badge and Codex retries (15 s, doubling to 5 min). A 400 or 401 on refresh deletes the credential and signs out.
+- Consequence: the library never depends on the network; sync pushes wait.
+- Revisit when: the owner wants the library gated on a live session.
+
+## 2026-12-18 Install and Uninstall only for stores with a hand-off
+
+- Context: only Steam, Epic and GOG have a known store dialog to hand off to.
+- Options: show the buttons for every store and fail; show them only where a hand-off exists.
+- Choice: `HANDOFF_PLATFORMS` (`codex/src/constants/handoff.ts`) lists steam, epic and gog. The other stores and custom games get neither button.
+- Consequence: no button that cannot work.
+- Revisit when: a provider's hand-off is verified on a real device.
+
+## 2026-12-18 Fixed loopback ports 47821 to 47830 for sign-in
+
+- Context: the OAuth redirect is `http://127.0.0.1:<port>/callback` (RFC 8252 7.3), and Neon may need each redirect URI registered.
+- Options: an ephemeral port; ten fixed ports.
+- Choice: the first free port of 47821 to 47830 (`auth::callback::PORTS`); all ten URIs are registered on the Codex client.
+- Consequence: at most ten sign-ins in flight; the client needs ten redirect URIs.
+- Revisit when: Neon is confirmed to accept any loopback port.
+
+## 2026-12-18 Removing a custom game sends removed: true, and the site trashes it
+
+- Context: a hand-made game the user removes must leave the account too.
+- Options: the site hard-deletes the entry; the site moves it to Trash.
+- Choice: agreed with the site, contract v1.2: the push sends `removed: true` (platform custom only) and the site moves the entry to Trash.
+- Consequence: a removal can be undone from the site.
+- Revisit when: the site's Trash retention changes.
+
+## 2026-12-18 Deleting a Codex folder is a hard delete
+
+- Context: `Library::delete_folder` runs `DELETE FROM folders`.
+- Options: soft delete with an undo; hard delete.
+- Choice: hard delete. Sub-folders and ticks go with it by `ON DELETE CASCADE`; games and game files are never touched.
+- Consequence: a deleted folder cannot be restored.
+- Revisit when: the owner asks for undo.

@@ -26,3 +26,9 @@ test("a chronology taller than the viewport scrolls", async ({ page }) => {
   await page.mouse.wheel(0, 1000);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
+
+test("a screen timeline hides log buttons when signed out", async ({ page }) => {
+  await page.goto("/screen/mcu");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: /to your library/ })).toHaveCount(0);
+});

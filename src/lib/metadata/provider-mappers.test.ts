@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { PEOPLE_MAX } from "@/constants/metadata/metadata";
 import { mapIgdbGame } from "@/lib/metadata/igdb";
-import { mapMalDetails } from "@/lib/metadata/mal";
+import { mapJikanPeople, mapMalDetails } from "@/lib/metadata/mal";
 import { getMissingFields, mergeMetadata } from "@/lib/metadata/merge";
 import { mapOmdbTitle } from "@/lib/metadata/omdb";
 import { mapTmdbDetails } from "@/lib/metadata/tmdb";
@@ -57,6 +58,44 @@ describe("mapTmdbDetails", () => {
       image: null,
     });
   });
+
+  it("maps profile photos to full URLs, sets genres, leaves themes unset and caps people", () => {
+    const cast = Array.from({ length: 15 }, (_, index) => ({
+      name: `Actor ${index + 1}`,
+      character: index === 0 ? "Paul" : "",
+      profile_path: index === 0 ? "/paul.jpg" : null,
+    }));
+    const crew = [
+      { name: "Denis", job: "Director", profile_path: "/denis.jpg" },
+      { name: "Eric", job: "Screenplay", profile_path: null },
+      { name: "Mary", job: "Producer", profile_path: "/mary.jpg" },
+      { name: "Jon", job: "Writer", profile_path: "/jon.jpg" },
+      { name: "Extra 1", job: "Producer", profile_path: null },
+      { name: "Extra 2", job: "Producer", profile_path: null },
+      { name: "Extra 3", job: "Producer", profile_path: null },
+      { name: "Ignored", job: "Gaffer", profile_path: "/gaffer.jpg" },
+    ];
+    const result = mapTmdbDetails(
+      { title: "Dune", genres: [{ id: 878, name: "Science Fiction" }] },
+      "movie",
+      { cast, crew },
+    );
+
+    expect(result.genres).toEqual(["Science Fiction"]);
+    expect(result.themes).toBeUndefined();
+    expect(result.people?.slice(0, 2)).toEqual([
+      { name: "Actor 1", role: "Paul", image: "https://image.tmdb.org/t/p/w500/paul.jpg" },
+      { name: "Actor 2", role: "Cast", image: null },
+    ]);
+    expect(result.people).toContainEqual({
+      name: "Denis",
+      role: "Director",
+      image: "https://image.tmdb.org/t/p/w500/denis.jpg",
+    });
+    expect(result.people?.some((person) => person.name === "Ignored")).toBe(false);
+    expect(result.people?.length).toBe(18);
+    expect(result.people?.length).toBeLessThanOrEqual(PEOPLE_MAX);
+  });
 });
 
 describe("mapOmdbTitle", () => {
@@ -99,6 +138,10 @@ describe("mapOmdbTitle", () => {
 
     expect(series).toMatchObject({ type: "series", year: "2008", rating: null });
     expect(mapOmdbTitle({ ...payload, Type: "series" }, "movie").type).toBe("movie");
+  });
+
+  it("sets genres alongside genresThemes", () => {
+    expect(mapOmdbTitle(payload).genres).toEqual(["Crime", "Drama"]);
   });
 });
 
@@ -154,6 +197,71 @@ describe("mapMalDetails", () => {
       producer: "Young Animal",
     });
   });
+
+  it("splits themes and demographics from genres", () => {
+    const result = mapMalDetails(
+      {
+        title: "Akira",
+        genres: [{ name: "Action" }],
+        themes: [{ name: "Sci-Fi" }],
+        demographics: [{ name: "Seinen" }],
+      },
+      "anime",
+      { characters: [], directors: [] },
+    );
+
+    expect(result.genres).toEqual(["Action"]);
+    expect(result.themes).toEqual(["Sci-Fi", "Seinen"]);
+    expect(result.genresThemes).toEqual(["Action", "Sci-Fi", "Seinen"]);
+  });
+
+  it("maps Jikan people, nulls questionmark images, and pairs Japanese voice actors", () => {
+    const people = mapJikanPeople(
+      [
+        {
+          character: {
+            name: "Spike",
+            images: { jpg: { image_url: "https://cdn.myanimelist.net/spike.jpg" } },
+          },
+          voice_actors: [
+            {
+              language: "English",
+              person: {
+                name: "Steve Blum",
+                images: { jpg: { image_url: "https://cdn.myanimelist.net/steve.jpg" } },
+              },
+            },
+            {
+              language: "Japanese",
+              person: {
+                name: "Koichi Yamadera",
+                images: { jpg: { image_url: "https://cdn.myanimelist.net/questionmark_23.gif" } },
+              },
+            },
+          ],
+        },
+      ],
+      [
+        {
+          person: {
+            name: "Shinichiro Watanabe",
+            images: { jpg: { image_url: "https://cdn.myanimelist.net/watanabe.jpg" } },
+          },
+          positions: ["Director", "Series Composition"],
+        },
+      ],
+    );
+
+    expect(people).toEqual([
+      { name: "Spike", role: "Character", image: "https://cdn.myanimelist.net/spike.jpg" },
+      { name: "Koichi Yamadera", role: "Voice (Japanese) · Spike", image: null },
+      {
+        name: "Shinichiro Watanabe",
+        role: "Director",
+        image: "https://cdn.myanimelist.net/watanabe.jpg",
+      },
+    ]);
+  });
 });
 
 describe("mapIgdbGame", () => {
@@ -180,6 +288,36 @@ describe("mapIgdbGame", () => {
       director: "Supergiant",
       producer: "Supergiant Publishing",
     });
+  });
+
+  it("rewrites company logo urls to t_logo_med and splits genres and themes", () => {
+    const result = mapIgdbGame({
+      name: "Hades",
+      genres: [{ name: "Roguelike" }],
+      themes: [{ name: "Action" }],
+      involved_companies: [
+        {
+          company: {
+            name: "Supergiant",
+            logo: { url: "//images.igdb.com/igdb/image/upload/t_thumb/x.jpg" },
+          },
+          developer: true,
+        },
+        { company: { name: "Support Co" }, developer: false, publisher: false },
+      ],
+    });
+
+    expect(result.genres).toEqual(["Roguelike"]);
+    expect(result.themes).toEqual(["Action"]);
+    expect(result.genresThemes).toEqual(["Roguelike", "Action"]);
+    expect(result.people).toEqual([
+      {
+        name: "Supergiant",
+        role: "Developer",
+        image: "https://images.igdb.com/igdb/image/upload/t_logo_med/x.jpg",
+      },
+      { name: "Support Co", role: "Company", image: null },
+    ]);
   });
 });
 
@@ -217,5 +355,55 @@ describe("mergeMetadata and getMissingFields", () => {
       "genresThemes",
       "lengthMinutes",
     ]);
+  });
+
+  it("does not require new genres, themes, or people fields", () => {
+    expect(
+      getMissingFields(
+        {
+          title: "Dune",
+          type: "movie",
+          description: "Spice.",
+          year: "2021",
+          rating: 8,
+          genresThemes: ["Sci-Fi"],
+          lengthMinutes: 155,
+        },
+        "movie",
+      ),
+    ).toEqual([]);
+  });
+
+  it("dedupes people by name and role, fills missing images, and caps at PEOPLE_MAX", () => {
+    const extra = Array.from({ length: PEOPLE_MAX + 5 }, (_, index) => ({
+      name: `Person ${index + 1}`,
+      role: "Cast",
+      image: null,
+    }));
+    const merged = mergeMetadata(
+      {
+        genres: ["Action"],
+        themes: ["Cyberpunk"],
+        people: [{ name: "Denis", role: "Director", image: null }, ...extra.slice(0, 10)],
+      },
+      {
+        genres: ["action", "Drama"],
+        themes: ["cyberpunk", "Noir"],
+        people: [
+          { name: "denis", role: "director", image: "https://img/denis.jpg" },
+          ...extra.slice(10),
+        ],
+      },
+    );
+
+    expect(merged?.genres).toEqual(["Action", "Drama"]);
+    expect(merged?.themes).toEqual(["Cyberpunk", "Noir"]);
+    expect(merged?.genresThemes).toEqual(["Action", "Drama", "Cyberpunk", "Noir"]);
+    expect(merged?.people?.[0]).toEqual({
+      name: "Denis",
+      role: "Director",
+      image: "https://img/denis.jpg",
+    });
+    expect(merged?.people?.length).toBe(PEOPLE_MAX);
   });
 });

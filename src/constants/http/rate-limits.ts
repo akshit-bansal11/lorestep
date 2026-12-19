@@ -32,6 +32,8 @@ export const RATE_LIMITS = {
   resolveLink: { limit: 30, windowSec: 60 },
   /** Per user, every entries mutation (create, edit, delete, game status). */
   entriesWrite: { limit: 120, windowSec: 60 },
+  /** Per user: the add-form duplicate check (reads the library, may call a metadata provider). */
+  entriesCheck: { limit: 30, windowSec: 60 },
   /** Per user: a one-off bulk insert of up to 1000 rows. */
   importLocal: { limit: 10, windowSec: 3600 },
   /** Per user: account erase and session sign-out. */
@@ -41,4 +43,7 @@ export const RATE_LIMITS = {
   /** Per user, extension sync (PLAN.md M13). */
   syncPull: { limit: 60, windowSec: 60 },
   syncPush: { limit: 60, windowSec: 60 },
+  /** Per user, Codex game info and prices: each call fans out to IGDB, Steam and ITAD. */
+  codexInfo: { limit: 60, windowSec: 60 },
+  codexPrices: { limit: 30, windowSec: 60 },
 };

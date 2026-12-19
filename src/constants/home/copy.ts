@@ -37,7 +37,7 @@ export const HOME_FACTS = [
   },
   {
     title: "No account to browse",
-    body: "The watch orders and the games table are open to everyone. Marks you make there are kept in this browser.",
+    body: "The watch orders and the game orders are open to everyone. Logging a title in your library needs an account.",
   },
   {
     title: "Your data leaves with you",
@@ -53,7 +53,7 @@ export const HOME_FAQ = [
   {
     question: "Does Lorestep cost anything?",
     answer:
-      "No. It is MIT licensed and has no payment dependency. You can browse the watch orders and the games table without an account. The library, lists and sync need one.",
+      "No. It is MIT licensed and has no payment dependency. You can browse the watch orders and the game orders without an account. The library, lists and sync need one.",
   },
   {
     question: "Which services does the extension work on?",

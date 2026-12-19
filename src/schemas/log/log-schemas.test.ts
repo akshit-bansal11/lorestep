@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { progressSchema } from "@/schemas/log/entry";
 import { metadataParamsSchema } from "@/schemas/log/metadata";
 import { resolveBodySchema } from "@/schemas/log/resolve";
 import { searchParamsSchema } from "@/schemas/log/search";
@@ -54,5 +55,12 @@ describe("resolveBodySchema", () => {
     ["an oversized url", { url: `https://www.imdb.com/${"a".repeat(2100)}` }],
   ])("rejects %s", (_name, body) => {
     expect(resolveBodySchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe("progressSchema", () => {
+  it("reads a Steam-sized play time but caps the other counts lower", () => {
+    expect(progressSchema.safeParse({ playMinutes: 2_000_000 }).success).toBe(true);
+    expect(progressSchema.safeParse({ episodes: 2_000_000 }).success).toBe(false);
   });
 });

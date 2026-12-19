@@ -33,6 +33,8 @@ export function mapOmdbTitle(data: OmdbTitle, kind?: MediaKind): MetadataResult 
   const imdbRating = Number.isFinite(rated) && rated > 0 ? round1(rated) : null;
   const minutes = Number(data.Runtime?.match(/\d+/)?.[0]);
 
+  const genres = list(data.Genre);
+
   return {
     title: data.Title || "",
     description: field(data.Plot) ?? "",
@@ -42,7 +44,8 @@ export function mapOmdbTitle(data: OmdbTitle, kind?: MediaKind): MetadataResult 
     rating: imdbRating,
     imdbRating,
     lengthMinutes: Number.isFinite(minutes) ? minutes : null,
-    genresThemes: list(data.Genre),
+    genresThemes: genres,
+    genres,
     cast: list(data.Actors),
     director: field(data.Director),
     producer: field(data.Production) ?? field(data.Writer),

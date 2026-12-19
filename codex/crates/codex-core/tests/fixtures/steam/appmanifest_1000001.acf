@@ -1,0 +1,19 @@
+"AppState"
+{
+	"appid"		"1000001"
+	"Universe"		"1"
+	"name"		"Fixture Quest"
+	"StateFlags"		"4"
+	"installdir"		"Fixture Quest"
+	"LastUpdated"		"1700000000"
+	"SizeOnDisk"		"5000000"
+	"buildid"		"1"
+	"InstalledDepots"
+	{
+		"1000002"
+		{
+			"manifest"		"1111111111111111111"
+			"size"		"5000000"
+		}
+	}
+}

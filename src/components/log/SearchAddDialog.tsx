@@ -1,20 +1,26 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
+import DuplicateNotice from "@/components/log/DuplicateNotice";
 import ModalDialog from "@/components/log/ModalDialog";
 import { LOG_CONTROL_CLASS, LOG_LABEL_CLASS, LOG_SECONDARY_CLASS } from "@/constants/log/classes";
 import { LIBRARY_COPY } from "@/constants/log/copy";
+import { DUPLICATE_COPY } from "@/constants/log/duplicate-copy";
+import { ENTRY_LIMITS } from "@/constants/log/entries";
 import { KIND_TABS } from "@/constants/log/library";
+import { useDuplicateCheck } from "@/hooks/log/use-duplicate-check";
 import { useMetadataSearch } from "@/hooks/log/use-metadata-search";
 import { fetchMetadata } from "@/lib/api/log-client";
 import type { ApiResult } from "@/types/api/api";
+import type { DuplicateMatch } from "@/types/log/duplicate";
 import type { Entry } from "@/types/log/entry";
 import type { EntryCreateInput } from "@/types/log/entry-input";
 import type { MediaKind, SearchResult } from "@/types/metadata/metadata";
 import { cn } from "@/utils/cn";
 import { describeResult } from "@/utils/log/describe-result";
-import { entryFromResult } from "@/utils/log/entry-from-result";
+import { entryFromResult, sourceOf } from "@/utils/log/entry-from-result";
 import { failureMessage } from "@/utils/log/failure-message";
 import { isMediaKind } from "@/utils/log/media-kind";
 
@@ -38,16 +44,21 @@ interface AddFormProps {
 }
 
 function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
+  const router = useRouter();
   const [term, setTerm] = useState("");
   const [type, setType] = useState<MediaKind | "">(defaultKind);
   const [adding, setAdding] = useState<SearchResult | null>(null);
+  const [pendingResult, setPendingResult] = useState<SearchResult | null>(null);
   const [failure, setFailure] = useState("");
+  const duplicates = useDuplicateCheck();
   const search = useMetadataSearch(term, type);
+  const checkingDuplicates = duplicates.status === "checking";
+  const busy = adding !== null || checkingDuplicates;
+  const showDuplicateNotice = duplicates.status === "found" || duplicates.status === "error";
   const noResults =
     !search.loading && !search.idle && search.failure === null && search.results.length === 0;
 
-  async function add(result: SearchResult) {
-    if (adding !== null) return;
+  async function commitAdd(result: SearchResult) {
     setAdding(result);
     setFailure("");
     // A metadata miss never blocks the add: the title, year and id from the search are enough.
@@ -62,6 +73,55 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
     onAdded(created.data, filled === null || (filled.missingFields ?? []).length > 0);
   }
 
+  async function add(result: SearchResult) {
+    if (busy) return;
+    setFailure("");
+    setPendingResult(null);
+    const title = result.title.trim().slice(0, ENTRY_LIMITS.title);
+    const matches = await duplicates.check({
+      kind: result.type,
+      title: title !== "" ? title : result.title.slice(0, ENTRY_LIMITS.title),
+      ext: { source: sourceOf(result), id: result.id.slice(0, ENTRY_LIMITS.extId) },
+      gameId: null,
+    });
+    if (matches === null || matches.length > 0) {
+      setPendingResult(result);
+      return;
+    }
+    await commitAdd(result);
+  }
+
+  async function addAnyway() {
+    if (busy || pendingResult === null) return;
+    const target = pendingResult;
+    setPendingResult(null);
+    duplicates.reset();
+    await commitAdd(target);
+  }
+
+  function openMatch(match: DuplicateMatch) {
+    const params = new URLSearchParams({ kind: match.kind, open: match.id });
+    onClose();
+    router.push(`/library?${params.toString()}`);
+  }
+
+  function clearPendingDuplicate() {
+    if (pendingResult !== null || duplicates.status !== "idle") {
+      setPendingResult(null);
+      duplicates.reset();
+    }
+  }
+
+  function handleTermChange(value: string) {
+    setTerm(value);
+    clearPendingDuplicate();
+  }
+
+  function handleTypeChange(value: string) {
+    setType(isMediaKind(value) ? value : "");
+    clearPendingDuplicate();
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
@@ -70,7 +130,7 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
           <input
             autoComplete="off"
             className={cn(LOG_CONTROL_CLASS, "w-full")}
-            onChange={(event) => setTerm(event.target.value)}
+            onChange={(event) => handleTermChange(event.target.value)}
             type="search"
             value={term}
           />
@@ -81,7 +141,7 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
           </span>
           <OptionSelect
             label={copy.typeLabel}
-            onChange={(value) => setType(isMediaKind(value) ? value : "")}
+            onChange={handleTypeChange}
             options={KIND_TABS}
             placeholder={copy.anyType}
             selectClassName="h-11! sm:h-11! text-[13px]!"
@@ -93,12 +153,23 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
 
       <div aria-live="polite" role="status">
         {search.loading && <p className="text-[13px] text-muted">{copy.searching}</p>}
+        {checkingDuplicates && <p className="text-[13px] text-muted">{DUPLICATE_COPY.checking}</p>}
         {adding !== null && (
           <p className="text-[13px] text-muted">
             {copy.prefilling.replace("{title}", adding.title)}
           </p>
         )}
       </div>
+
+      {pendingResult !== null && showDuplicateNotice && (
+        <DuplicateNotice
+          error={duplicates.status === "error"}
+          matches={duplicates.matches}
+          onAddAnyway={addAnyway}
+          onOpen={openMatch}
+          title={pendingResult.title}
+        />
+      )}
 
       <div role="alert">
         {failure !== "" && <p className="text-[13px] text-danger">{failure}</p>}
@@ -122,7 +193,7 @@ function AddForm({ defaultKind, onCreate, onAdded, onClose }: AddFormProps) {
             <li key={`${result.type}-${result.id}`}>
               <button
                 className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-1 py-2 text-left transition-colors duration-[160ms] hover:bg-raise aria-disabled:pointer-events-none aria-disabled:opacity-60 motion-reduce:transition-none"
-                aria-disabled={adding !== null}
+                aria-disabled={busy}
                 onClick={() => add(result)}
                 type="button"
               >

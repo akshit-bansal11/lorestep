@@ -7,3 +7,9 @@ export interface SearchHit {
   label: string;
   sub: string;
 }
+
+export interface PaletteFranchise {
+  id: string;
+  name: string;
+  games: { id: string; title: string; year: number }[];
+}

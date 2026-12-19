@@ -30,7 +30,7 @@ describe("requireBearerUser", () => {
     vi.stubEnv("APP_ORIGIN", "https://lorestep.test");
     vi.stubEnv("EXTENSION_OAUTH_CLIENT_ID", "extension-client");
     createRemoteJWKSet.mockReturnValue(KEYS);
-    verifyExtensionToken.mockResolvedValue(USER_ID);
+    verifyExtensionToken.mockResolvedValue({ userId: USER_ID, client: "extension" });
   });
 
   afterEach(() => {
@@ -42,14 +42,26 @@ describe("requireBearerUser", () => {
 
     const user = await requireBearerUser(request({ authorization: "Bearer a.b.c" }));
 
-    expect(user).toEqual({ userId: USER_ID, via: "bearer" });
+    expect(user).toEqual({ userId: USER_ID, via: "bearer", client: "extension" });
     expect(verifyExtensionToken).toHaveBeenCalledWith("a.b.c", {
       getKey: KEYS,
       issuer: "https://issuer.test",
       audience: "https://lorestep.test/api/v1/sync",
-      clientId: "extension-client",
+      clientIds: { extension: "extension-client", codex: null },
     });
     expect(createRemoteJWKSet).toHaveBeenCalledWith(new URL(`${BASE}/.well-known/jwks.json`));
+  });
+
+  it("passes the Codex client id and returns client codex", async () => {
+    vi.stubEnv("CODEX_OAUTH_CLIENT_ID", "codex-client");
+    verifyExtensionToken.mockResolvedValue({ userId: USER_ID, client: "codex" });
+
+    const user = await requireBearerUser(request({ authorization: "Bearer a.b.c" }));
+
+    expect(user.client).toBe("codex");
+    expect(verifyExtensionToken.mock.calls[0]?.[1]).toMatchObject({
+      clientIds: { extension: "extension-client", codex: "codex-client" },
+    });
   });
 
   it("uses the Auth base URL as issuer when NEON_AUTH_ISSUER is unset", async () => {

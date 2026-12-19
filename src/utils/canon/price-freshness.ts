@@ -1,5 +1,5 @@
 /** How long a cached price is treated as fresh enough to skip the open-time refresh. */
-export const PRICE_TTL_MS = 30 * 60 * 1000;
+const PRICE_TTL_MS = 30 * 60 * 1000;
 
 /**
  * Prices refresh when the site is opened, but only if the cache has actually
