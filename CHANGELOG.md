@@ -6,6 +6,10 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **`/games/[slug]` static timeline pages** built on a shared `Timeline` component, with per-row game editions kept as a native `<details>` disclosure (`Editions (n)`).
+- **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library.
+- **Duplicate check on submit** via `POST /api/v1/entries/duplicates` (rate limit key `entriesCheck`, 30/min/user), wired into both the timeline log dialog and the tracker add dialog with "Open it", "Add anyway" and (for unlinked matching games) "Link it to this game".
+- **`ci-neon-database` concurrency group** on the CI `e2e` job so branches do not race while reseeding the shared Neon CI branch.
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
 - **A header on every page**, with the logo, the sections, the current one marked.
 - **Issue forms** for a wrong or missing entry, a bug and a feature, and a pull request template. Blank issues are off, and security reports are pointed to a private advisory.
@@ -14,6 +18,9 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Changed
 
+- **`/games` moved into the `(site)` layout** as a static franchise index with the shared header and footer, a trimmed command-palette index and `ImportBanner`; URLs moved from `/games#/<id>` to `/games/<id>`.
+- **Production watch orders seeded 2026-12-18** via the Migrate production workflow (run 50311853834), so `/screen` lists 17 chronologies.
+- **`ScreenTimeline` now wraps the shared `Timeline` component** through `toScreenBlocks`, matching the games timeline adapter (`toGameBlocks`).
 - **Every screen chronology is rebuilt in true in-universe order and brought up to date through December 2026.** Films and series only: Marvel One-Shots, I Am Groot and Forces of Destiny shorts are gone, and so are unreleased and unannounced placeholders. New: Maul: Shadow Lord, Tales of the Underworld, The Mandalorian and Grogu, Wonder Man, Daredevil: Born Again Season 2, The Punisher: One Last Kill, Spider-Man: Brand New Day, VisionQuest, X-Men '97 Season 2, Marvel Zombies, Supergirl, Lanterns, Clayface and The Rings of Power Season 3. The full Marvel chronology now runs each studio's continuity in its own order, with release and in-universe years in their own fields.
 - **Dark only.** The site and Lorestep for Chrome 0.9.0 use Plotline's palette, with Big Shoulders Display, Gloock and Hanken Grotesk, and the light/dark switch is gone. The home page is rebuilt, and `/extension` is new.
 - **The site lives at lorestep.akshitbansal.dev.** Its canonical address, sitemap, `robots.txt` and link-preview card all name it, and is-it-canon.vercel.app redirects to it, path for path, whenever that host is attached to the project.
@@ -35,6 +42,10 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - Entrance stagger on data rows is gone, and the longest motion is 400ms.
 - The empty Books card on the home page faded its text to 60% opacity, below WCAG AA contrast. It is drawn with a dashed border instead.
 - On a phone, the games toolbar's filters could not wrap and pushed the whole page sideways.
+
+### Removed
+
+- **Games logging table UI** (`CanonApp`, filters, sorting, CSV export, hash views and local tracking controls). `ImportBanner` and `PUT /api/v1/entries/game/:gameId` stay for importing old browser marks and sync.
 
 ### Security
 

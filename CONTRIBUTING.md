@@ -36,7 +36,7 @@ A franchise is one connected storyline with at least two games:
 
 | Field | Holds |
 | --- | --- |
-| `id` | Lowercase, hyphenated, unique. It is the address: `/games#/<id>` |
+| `id` | Lowercase, hyphenated, unique. It is the address: `/games/<id>` |
 | `name` | As the site shows it |
 | `scope` | What is in and what is left out, in a sentence or two |
 | `caveat` | How the order was decided. Shown under "How this order was decided"; this is where a disputed placement is argued |
