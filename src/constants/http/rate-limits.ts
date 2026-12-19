@@ -43,4 +43,7 @@ export const RATE_LIMITS = {
   /** Per user, extension sync (PLAN.md M13). */
   syncPull: { limit: 60, windowSec: 60 },
   syncPush: { limit: 60, windowSec: 60 },
+  /** Per user, Codex game info and prices: each call fans out to IGDB, Steam and ITAD. */
+  codexInfo: { limit: 60, windowSec: 60 },
+  codexPrices: { limit: 30, windowSec: 60 },
 };

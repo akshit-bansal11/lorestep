@@ -13,6 +13,15 @@ export interface AuthedUser {
   via: "session" | "bearer";
 }
 
+/** Which public OAuth client a bearer token was issued to. */
+export type AuthClient = "extension" | "codex";
+
+/** A bearer caller: `client` says whether the token is the extension's or Codex's. */
+export interface BearerUser extends AuthedUser {
+  via: "bearer";
+  client: AuthClient;
+}
+
 /** The signed-in browser user as Neon Auth's session reports it, for export and erase. */
 export interface SessionAccount {
   userId: string;
@@ -25,7 +34,14 @@ export interface ExtensionTokenDeps {
   getKey: JWTVerifyGetKey;
   issuer: string;
   audience: string;
-  clientId: string;
+  /** Accepted `client_id` per client; a null one never matches (unset env fails closed). */
+  clientIds: Record<AuthClient, string | null>;
+}
+
+/** A verified extension or Codex token. */
+export interface VerifiedToken {
+  userId: string;
+  client: AuthClient;
 }
 
 /** The second argument of the `/api/auth/[...path]` handlers. */

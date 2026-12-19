@@ -6,6 +6,9 @@ const read = (name: string) => {
   return value === undefined || value === "" ? null : value;
 };
 
+/** A variable that may be absent: its value, or null when unset or empty. */
+export const optionalEnv = read;
+
 /** A variable the server cannot run without. Throws at the call site, never at import. */
 export function requiredEnv(name: string): string {
   const value = read(name);

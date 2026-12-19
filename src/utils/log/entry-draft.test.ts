@@ -62,3 +62,13 @@ describe("patchFromDraft", () => {
     expect(patch.status).toBeNull();
   });
 });
+
+describe("validateDraft play time", () => {
+  const game = testEntry({ kind: "game", progress: {}, rating: null });
+
+  it("allows play time far past the other counts, and not past its own cap", () => {
+    const draft = { ...draftFromEntry(game), playMinutes: "2000000" };
+    expect(validateDraft(game, draft).playMinutes).toBeUndefined();
+    expect(validateDraft(game, { ...draft, playMinutes: "10000001" }).playMinutes).toBeDefined();
+  });
+});

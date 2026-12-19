@@ -32,6 +32,8 @@ export async function pullChanges(userId: string, query: SyncPullQuery): Promise
     .select({
       ...ENTRY_COLUMNS,
       deletedAt: entries.deletedAt,
+      ratingAt: entries.ratingAt,
+      playMinutesAt: entries.playMinutesAt,
       cursorAt: sql<string>`${entries.updatedAt}::text`,
     })
     .from(entries)
@@ -56,7 +58,11 @@ export async function pullChanges(userId: string, query: SyncPullQuery): Promise
   const last = rows.at(-1);
   return {
     changes: rows.map((row) => ({
-      entry: toEntry(row),
+      entry: {
+        ...toEntry(row),
+        ratingAt: row.ratingAt?.toISOString() ?? null,
+        playMinutesAt: row.playMinutesAt?.toISOString() ?? null,
+      },
       deleted: row.deletedAt !== null,
       links: links
         .filter((link) => link.entryId === row.id)
