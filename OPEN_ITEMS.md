@@ -6,6 +6,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
+- Migration `db/migrations/0006_game_links.sql` must be applied BEFORE the merge to main, not with the
+  deploy: the running code selects `rating_at` and `play_minutes_at`, so a deploy first fails every
+  entries read. It is additive, so the old code keeps working after it. Closes when 0006 is on
+  production.
 - `CODEX_OAUTH_CLIENT_ID` in Vercel: the owner creates a public client in Neon Console > Settings >
   Better Auth > OAuth clients (redirects `http://127.0.0.1:47821-47830/callback`, resource
   `/api/v1/sync`, Skip consent OFF). Unverified: Neon accepts http loopback redirect URIs. Closes
@@ -208,4 +212,3 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   whose `sources.igdbId` matches; other stores fall to the title match. The catalog holds no store
   ids.
 - Two merges racing on the same pair of entries are not guarded; a second push settles it.
-- A relinked entry stays on the trash shelf if a `removed` mark moved it there.

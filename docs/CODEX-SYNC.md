@@ -38,3 +38,29 @@ extension asking for games is 403, and its pull without `kinds` returns only mov
 Codex only. 1 to 50 raw keys, else 400; a key that does not parse is omitted like an unknown one.
 200 `{data: {items}}`, `no-store`. Prices are decimals in `currency`, region from
 `x-vercel-ip-country` (two capitals) else US.
+
+## Deploy order
+
+Migration `db/migrations/0006_game_links.sql` runs BEFORE the merge to main, not with the deploy.
+The new code selects `entries.rating_at` and `entries.play_minutes_at`, so deploying it first fails
+every entries read. The migration only widens checks and adds nullable columns, so the code already
+running is unaffected by it.
+
+## Failures
+
+`games/info` and `games/prices` answer 503 (`provider_unavailable`, or `not_configured` for a
+missing key) when IGDB or ITAD fails, even if some keys were cached;
+only an unknown game is omitted. A failed Steam requirements fetch returns the item without
+`requirements` and does not cache it. A failed IGDB lookup during push is treated as "unresolved":
+the push still works by link and title.
+
+## Merge
+
+When a mark gives an entry a `game_id` another entry already holds, the older entry is kept and
+the other soft-deleted. The kept entry's empty fields (external id, image, shelf, device,
+storefront) are filled from it; notes are joined with a blank line (cut at the cap); earliest
+`startedAt`, latest `completedAt`, larger repeat count. List items match an entry by external id,
+so when both entries have different external ids the dropped entry's list items are re-pointed to
+the kept id (skipped for a list that already holds it). A link's clock is the mark's clamped `at`.
+Same-title entries already linked to a different id on the same store are never merged
+(editions), and an entry on the `trash` shelf returns to `own` when its first link comes back.
