@@ -107,7 +107,7 @@ export async function createEntry(userId: string, input: EntryCreate): Promise<E
     const result = await db().execute<{ id: string }>(sql`
       INSERT INTO entries (user_id, kind, title, title_norm, year, status, status_at, shelf, rating,
         notes, progress, repeat_count, device, storefront, game_id, ext_source, ext_id, image_url,
-        started_at, completed_at)
+        started_at, completed_at, rating_at, play_minutes_at)
       SELECT ${userId}::uuid, ${input.kind}, ${input.title}, ${normTitle(input.title)},
         ${input.year ?? null}::smallint, ${status}, ${statusAt}::timestamptz,
         ${input.shelf ?? null}, ${input.rating ?? null}::smallint, ${input.notes ?? ""},
@@ -115,7 +115,9 @@ export async function createEntry(userId: string, input: EntryCreate): Promise<E
         ${input.device ?? null}, ${input.storefront ?? null}, ${input.gameId ?? null},
         ${input.ext?.source ?? null}, ${input.ext?.id ?? null}, ${input.imageUrl ?? null},
         ${iso(input.startedAt === undefined ? dates.startedAt : input.startedAt)}::timestamptz,
-        ${iso(input.completedAt === undefined ? dates.completedAt : input.completedAt)}::timestamptz
+        ${iso(input.completedAt === undefined ? dates.completedAt : input.completedAt)}::timestamptz,
+        ${input.rating == null ? null : iso(now)}::timestamptz,
+        ${input.progress?.playMinutes === undefined ? null : iso(now)}::timestamptz
       WHERE (SELECT count(*) FROM entries WHERE user_id = ${userId} AND deleted_at IS NULL)
         < ${ENTRY_LIMITS.perUser}
       RETURNING id`);
@@ -143,6 +145,9 @@ export async function updateEntry(
     // Before `rest`, so a date the caller sends in the same patch wins.
     ...(status === undefined ? {} : statusDatesSet(status, now)),
     ...rest,
+    // The sync clocks of rating and play time: a site edit beats any older push.
+    ...(rest.rating === undefined ? {} : { ratingAt: now }),
+    ...(rest.progress?.playMinutes === undefined ? {} : { playMinutesAt: now }),
     ...(title === undefined ? {} : { title, titleNorm: normTitle(title) }),
     ...(status === undefined ? {} : { status, statusAt: now }),
     ...(ext === undefined ? {} : { extSource: ext?.source ?? null, extId: ext?.id ?? null }),
