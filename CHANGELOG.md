@@ -14,6 +14,8 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Changed
 
+- **The tracker edits in place.** Status, rating, progress, started and completed dates change straight from the table or a card and save at once, with a toast at the bottom right. Clicking a title opens a modal with the cover, year, genres, themes and cast and team with photos; the side panel and the list view are gone.
+
 - **Every screen chronology is rebuilt in true in-universe order and brought up to date through December 2026.** Films and series only: Marvel One-Shots, I Am Groot and Forces of Destiny shorts are gone, and so are unreleased and unannounced placeholders. New: Maul: Shadow Lord, Tales of the Underworld, The Mandalorian and Grogu, Wonder Man, Daredevil: Born Again Season 2, The Punisher: One Last Kill, Spider-Man: Brand New Day, VisionQuest, X-Men '97 Season 2, Marvel Zombies, Supergirl, Lanterns, Clayface and The Rings of Power Season 3. The full Marvel chronology now runs each studio's continuity in its own order, with release and in-universe years in their own fields.
 - **Dark only.** The site and Lorestep for Chrome 0.9.0 use Plotline's palette, with Big Shoulders Display, Gloock and Hanken Grotesk, and the light/dark switch is gone. The home page is rebuilt, and `/extension` is new.
 - **The site lives at lorestep.akshitbansal.dev.** Its canonical address, sitemap, `robots.txt` and link-preview card all name it, and is-it-canon.vercel.app redirects to it, path for path, whenever that host is attached to the project.

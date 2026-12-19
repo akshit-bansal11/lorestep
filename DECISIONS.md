@@ -617,3 +617,26 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-19 Radix Select over a native select in the tracker
+
+- Context: the tracker needs a styled dropdown panel in the site tokens; a native `<select>` popup cannot be styled.
+- Options: native `<select>` (UI-01); Radix Select.
+- Choice: Radix Select, portalled into the open native `<dialog>` so it stays above the top layer. Dialogs stay native (UI-10).
+- Consequence: UI-01 is overridden for selects only. The portal-in-dialog design is proved by the e2e spec `e2e/library.spec.ts` (Escape closes only the select).
+- Revisit when: the e2e shows the select hidden or clickable-through inside a dialog.
+
+## 2026-12-19 Toasts from a store, native popover for the progress cell
+
+- Context: saves are instant and need feedback at the bottom right; the notice bar was page-bound.
+- Options: a context provider; a module store read with `useSyncExternalStore`.
+- Choice: `src/utils/log/toast-store.ts` with a top-layer `ToastRegion`; the progress cell uses the native popover.
+- Consequence: no provider to mount. An Undo toast cannot be clicked while a modal is open (modal is inert), so undo toasts appear after the modal closes. Popover opening is covered by e2e only (happy-dom has no popover).
+- Revisit when: a toast must be actionable above a modal.
+
+## 2026-12-19 List view removed; modal replaces the drawer
+
+- Context: owner asked for a popup on click, no side panel, no list view.
+- Choice: `EntryModal` (cover, name, year, genres, themes, cast and team, inline-editable fields) replaces `EntryEditor`; a stored `"list"` view maps to cards; `LibraryList`, `EntryListRow`, `NoticeBar`, `EntryEditor` and `SelectField` are deleted.
+- Consequence: metadata `people` is `{ name, role, image }` from TMDB, MAL and IGDB (merged, photos hot-linked with `referrerPolicy="no-referrer"`, initials when none). `/library?kind=<kind>&open=<id>` opens an entry's modal.
+- Revisit when: a list view is wanted again.

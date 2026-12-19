@@ -192,3 +192,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Deferred (tracker PR A follow-ups)
+
+- `isWhole` is duplicated between PR A's `entry-draft.ts` and PR B's `log-draft.ts` once both merge. Closes when one copy is deleted.
+- PR B's log dialog uses an inline success state; switch it to a toast after both PRs merge.
+- Radix select inside the native dialog and the progress popover are proved only by e2e. Closes when `e2e/library.spec.ts` is green in CI.
+- Below `lg` the table hides Started and keeps Completed visible down to `md`; decide whether Started should show with Completed.
