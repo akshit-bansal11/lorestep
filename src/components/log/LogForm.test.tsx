@@ -53,7 +53,8 @@ describe("LogForm", () => {
     for (const toast of getToastsSnapshot()) dismissToast(toast.id);
   });
 
-  it("renders a kind select only when multiple kind choices exist", () => {
+  it("renders a kind select only when multiple kind choices exist", async () => {
+    const user = userEvent.setup();
     const { rerender } = render(<LogForm onClose={vi.fn()} target={singleKindTarget} />);
 
     expect(screen.queryByRole("combobox", { name: LOG_FORM_COPY.fields.kind })).toBeNull();
@@ -61,7 +62,7 @@ describe("LogForm", () => {
 
     rerender(<LogForm onClose={vi.fn()} target={multiKindTarget} />);
 
-    expect(screen.getByRole("combobox", { name: LOG_FORM_COPY.fields.kind })).toBeTruthy();
+    await user.click(screen.getByRole("combobox", { name: LOG_FORM_COPY.fields.kind }));
     expect(screen.getByRole("option", { name: LOG_FORM_COPY.kindLabels.anime })).toBeTruthy();
   });
 
@@ -109,15 +110,14 @@ describe("LogForm", () => {
     render(<LogForm onClose={onClose} target={singleKindTarget} />);
     await user.click(screen.getByRole("button", { name: LOG_FORM_COPY.actions.submit }));
 
-    await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).not.toBe("");
-    });
+    expect(await screen.findByText("The server answered 500. Try again.")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
     expect(getToastsSnapshot()).toHaveLength(0);
     expect((screen.getByLabelText(LOG_FORM_COPY.fields.title) as HTMLInputElement).value).toBe(
       "Dune",
     );
   });
+
   it("shows the duplicate notice with Open it and Add anyway when a match is found", async () => {
     const user = userEvent.setup();
     vi.mocked(checkDuplicates).mockResolvedValueOnce({

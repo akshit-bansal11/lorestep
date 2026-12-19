@@ -176,7 +176,8 @@ test.describe("the signed-in library", () => {
     await page.goto("/library");
     const created = page.waitForResponse(
       (response) =>
-        response.url().includes("/api/v1/entries") && response.request().method() === "POST",
+        new URL(response.url()).pathname === "/api/v1/entries" &&
+        response.request().method() === "POST",
     );
     await addDune(page);
     const body: unknown = await (await created).json();
