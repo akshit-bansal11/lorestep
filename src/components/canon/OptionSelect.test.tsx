@@ -22,36 +22,37 @@ function renderSelect(onChange: (value: string) => void, value = "") {
 }
 
 describe("OptionSelect", () => {
-  it("is reachable by its aria-label", () => {
+  it("exposes an accessible name equal to label", () => {
     renderSelect(vi.fn());
-    expect(screen.getByLabelText("Status")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Status" })).toBeTruthy();
   });
 
-  it("renders the placeholder as the empty option plus every option", () => {
-    renderSelect(vi.fn());
-    const options = screen.getAllByRole("option");
-
-    expect(options).toHaveLength(OPTIONS.length + 1);
-    expect(options[0]?.textContent).toBe("Status…");
-    expect(options[0]?.getAttribute("value")).toBe("");
-    expect(screen.getByRole("option", { name: "Playing" })).toBeTruthy();
-    expect(screen.getByRole("option", { name: "Completed" })).toBeTruthy();
+  it("shows the current option's label", () => {
+    renderSelect(vi.fn(), "playing");
+    expect(screen.getByRole("combobox", { name: "Status" }).textContent).toBe("Playing");
   });
 
-  it("fires onChange with the selected id", async () => {
+  it("picks an option and calls onChange with its id", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderSelect(onChange);
 
-    await user.selectOptions(screen.getByLabelText("Status"), "completed");
+    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await user.click(screen.getByRole("option", { name: "Completed" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("completed");
   });
 
-  it("reflects the current value", () => {
-    renderSelect(vi.fn(), "playing");
-    const select = screen.getByLabelText("Status");
-    expect(select).toHaveProperty("value", "playing");
+  it("picks the placeholder and calls onChange with an empty string", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderSelect(onChange, "playing");
+
+    await user.click(screen.getByRole("combobox", { name: "Status" }));
+    await user.click(screen.getByRole("option", { name: "Status…" }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("");
   });
 });

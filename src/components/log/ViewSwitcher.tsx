@@ -6,7 +6,7 @@ import type { LibraryView } from "@/types/log/library";
 import { cn } from "@/utils/cn";
 import { setLibraryView } from "@/utils/log/library-view-store";
 
-/** Cards / List / Table toggle; the choice is kept in this browser. */
+/** Cards / Table toggle; the choice is kept in this browser. */
 export default function ViewSwitcher({ view }: { view: LibraryView }) {
   return (
     <fieldset aria-label={LIBRARY_COPY.viewGroup} className="m-0 flex min-w-0 gap-1 border-0 p-0">

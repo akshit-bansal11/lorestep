@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { gotoClean, openFranchise } from "./helpers";
+import { chooseOption, gotoClean, openFranchise } from "./helpers";
 
 const TITLE = "Half-Life: Alyx";
 
@@ -14,7 +14,7 @@ test.describe("importing this browser's marks", () => {
   test("sign up, import, then the marks come back from the account alone", async ({ page }) => {
     await gotoClean(page);
     await openFranchise(page, /^Half-Life/);
-    await statusSelect(page).selectOption("completed");
+    await chooseOption(statusSelect(page), "Completed");
 
     const hydrated = page.waitForResponse("**/api/v1/auth-providers");
     await page.goto("/sign-up");
@@ -42,6 +42,6 @@ test.describe("importing this browser's marks", () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await openFranchise(page, /^Half-Life/);
-    await expect(statusSelect(page)).toHaveValue("completed");
+    await expect(statusSelect(page)).toHaveText("Completed");
   });
 });

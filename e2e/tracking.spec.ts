@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { gotoClean, openFranchise, readEntries } from "./helpers";
+import { chooseOption, gotoClean, openFranchise, readEntries } from "./helpers";
 
 const TITLE = "Half-Life: Alyx";
 const GAME_ID = "hl-half-life-alyx";
@@ -14,20 +14,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("setting a status reveals the row's device and store selects", async ({ page }) => {
-  await expect(statusSelect(page)).toHaveValue("");
+  await expect(statusSelect(page)).toHaveText("—");
   await expect(deviceSelect(page)).toHaveCount(0);
   await expect(storeSelect(page)).toHaveCount(0);
 
-  await statusSelect(page).selectOption("playing");
+  await chooseOption(statusSelect(page), "Playing");
 
   await expect(deviceSelect(page)).toBeVisible();
   await expect(storeSelect(page)).toBeVisible();
 });
 
 test("tracking survives a reload", async ({ page }) => {
-  await statusSelect(page).selectOption("backlogged");
-  await deviceSelect(page).selectOption("steam-deck");
-  await storeSelect(page).selectOption("steam");
+  await chooseOption(statusSelect(page), "Backlogged");
+  await chooseOption(deviceSelect(page), "Steam Deck");
+  await chooseOption(storeSelect(page), "Steam");
 
   await expect
     .poll(() => readEntries(page))
@@ -35,21 +35,21 @@ test("tracking survives a reload", async ({ page }) => {
 
   await page.reload();
 
-  await expect(statusSelect(page)).toHaveValue("backlogged");
-  await expect(deviceSelect(page)).toHaveValue("steam-deck");
-  await expect(storeSelect(page)).toHaveValue("steam");
+  await expect(statusSelect(page)).toHaveText("Backlogged");
+  await expect(deviceSelect(page)).toHaveText("Steam Deck");
+  await expect(storeSelect(page)).toHaveText("Steam");
 });
 
 test("clearing the status hides the extra selects and drops the stored entry", async ({ page }) => {
-  await statusSelect(page).selectOption("completed");
-  await deviceSelect(page).selectOption("pc");
+  await chooseOption(statusSelect(page), "Completed");
+  await chooseOption(deviceSelect(page), "PC");
   await expect
     .poll(() => readEntries(page))
     .toEqual({
       [GAME_ID]: { status: "completed", device: "pc" },
     });
 
-  await statusSelect(page).selectOption("");
+  await chooseOption(statusSelect(page), "—");
 
   await expect(deviceSelect(page)).toHaveCount(0);
   await expect(storeSelect(page)).toHaveCount(0);

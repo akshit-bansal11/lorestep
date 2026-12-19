@@ -2,13 +2,12 @@
 
 import EntryRow from "@/components/log/EntryRow";
 import LibraryCards from "@/components/log/LibraryCards";
-import LibraryList from "@/components/log/LibraryList";
 import { CARD_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import { LOG_SECONDARY_CLASS, LOG_TH_CLASS } from "@/constants/log/classes";
 import { KIND_NAMES, LIBRARY_COPY } from "@/constants/log/copy";
 import type { ApiFailure } from "@/types/api/api";
 import type { Entry } from "@/types/log/entry";
-import type { LibraryView } from "@/types/log/library";
+import type { LibraryView, LocalPatch } from "@/types/log/library";
 import type { MediaKind } from "@/types/metadata/metadata";
 import { cn } from "@/utils/cn";
 import { failureMessage } from "@/utils/log/failure-message";
@@ -32,6 +31,7 @@ interface LibraryTableProps {
   /** Why the next page failed; the loaded rows stay on screen. */
   moreFailure: ApiFailure | null;
   onOpen: (entry: Entry) => void;
+  onSave: (entry: Entry, patch: LocalPatch) => void;
   onAdd: () => void;
   onRetry: () => void;
   onLoadMore: () => void;
@@ -55,6 +55,7 @@ export default function LibraryTable({
   loadingMore,
   moreFailure,
   onOpen,
+  onSave,
   onAdd,
   onRetry,
   onLoadMore,
@@ -113,8 +114,7 @@ export default function LibraryTable({
 
   return (
     <div aria-busy={refreshing} className="flex flex-col gap-3">
-      {view === "cards" && <LibraryCards items={items} onOpen={onOpen} />}
-      {view === "list" && <LibraryList items={items} onOpen={onOpen} />}
+      {view === "cards" && <LibraryCards items={items} onOpen={onOpen} onSave={onSave} />}
       {view === "table" && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
@@ -136,11 +136,11 @@ export default function LibraryTable({
                 <th className={cn(LOG_TH_CLASS, "hidden sm:table-cell")} scope="col">
                   {copy.columns.progress}
                 </th>
-                <th className={cn(LOG_TH_CLASS, "hidden md:table-cell")} scope="col">
-                  {copy.columns.completed}
-                </th>
                 <th className={cn(LOG_TH_CLASS, "hidden lg:table-cell")} scope="col">
                   {copy.columns.started}
+                </th>
+                <th className={cn(LOG_TH_CLASS, "hidden md:table-cell")} scope="col">
+                  {copy.columns.completed}
                 </th>
                 <th className={cn(LOG_TH_CLASS, "hidden lg:table-cell")} scope="col">
                   {copy.columns.updated}
@@ -149,7 +149,7 @@ export default function LibraryTable({
             </thead>
             <tbody>
               {items.map((entry) => (
-                <EntryRow entry={entry} key={entry.id} onOpen={onOpen} />
+                <EntryRow entry={entry} key={entry.id} onOpen={onOpen} onSave={onSave} />
               ))}
             </tbody>
           </table>

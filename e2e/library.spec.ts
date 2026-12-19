@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { chooseOption } from "./helpers";
 
 test.describe("the signed-in library", () => {
   test.skip(
@@ -50,7 +51,16 @@ test.describe("the signed-in library", () => {
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
-  test("first run, add, edit, reload, delete and undo", async ({ page }) => {
+  async function addDune(page: Page): Promise<void> {
+    await page.getByRole("button", { name: "Add title" }).first().click();
+    await page.getByLabel("Title to search for").fill("dune");
+    await page.getByRole("button", { name: /^Dune/ }).click();
+    await expect(page.getByRole("button", { name: "Edit Dune" })).toBeVisible();
+  }
+
+  const notifications = (page: Page) => page.getByRole("list", { name: "Notifications" });
+
+  test("first run, add, edit in place, reload, delete and undo", async ({ page }) => {
     await stubProviders(page);
     await signUp(page);
     await page.goto("/library");
@@ -67,58 +77,123 @@ test.describe("the signed-in library", () => {
     await expect(search).toBeFocused();
     await search.fill("dune");
     await page.getByRole("button", { name: /^Dune/ }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Added Dune" })).toBeVisible();
-    const row = page.getByRole("button", { name: "Edit Dune" });
-    await expect(row).toBeVisible();
+    await expect(
+      notifications(page).getByRole("status").filter({ hasText: "Added Dune" }),
+    ).toBeVisible();
 
     // The same title shows as a card, and the table comes back.
     await page.getByRole("button", { name: "Cards" }).click();
-    await expect(page.getByRole("button", { name: "Edit Dune" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit Dune" }).first()).toBeVisible();
     await expect(page.getByRole("table")).toBeHidden();
     await page.getByRole("button", { name: "Table" }).click();
     await expect(page.getByRole("row", { name: /Dune/ })).toBeVisible();
 
-    // Edit: status and rating, saved together.
-    await row.click();
-    const drawer = page.getByRole("dialog", { name: "Edit Dune" });
-    await expect(drawer).toBeVisible();
-    await drawer.getByLabel("Status", { exact: true }).selectOption("completed");
-    await drawer.getByLabel("Rating (1 to 10)").fill("9");
-    await drawer.getByRole("button", { name: "Save changes" }).click();
-    await expect(drawer).toBeHidden();
+    // Status picked in the table saves at once and says so in a toast.
+    await chooseOption(page.getByRole("combobox", { name: "Status of Dune" }), "Completed");
+    await expect(
+      notifications(page).getByRole("status").filter({ hasText: "Saved Dune" }),
+    ).toBeVisible();
     await expect(page.getByRole("row", { name: /Dune/ })).toContainText("Completed");
 
-    // The edit is on the server, not just in the page.
-    await page.reload();
-    await expect(page.getByRole("row", { name: /Dune/ })).toContainText("9");
+    // Started date: edit in place, saved on Enter.
+    await page.getByRole("button", { name: "Started of Dune" }).click();
+    await page.getByLabel("Started of Dune").fill("2026-12-18");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Started of Dune" })).not.toHaveText("—");
 
-    // Delete, then undo within the window.
+    // The edits are on the server, not just in the page.
+    await page.reload();
+    await expect(page.getByRole("row", { name: /Dune/ })).toContainText("Completed");
+    await expect(page.getByRole("button", { name: "Started of Dune" })).not.toHaveText("—");
+
+    // Delete from the modal, then undo within the window.
     await page.getByRole("button", { name: "Edit Dune" }).click();
-    const editor = page.getByRole("dialog", { name: "Edit Dune" });
-    await editor.getByRole("button", { name: "Delete" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Deleted Dune" })).toBeVisible();
-    const undo = page.getByRole("button", { name: "Undo" });
-    await expect(undo).toBeFocused();
+    const modal = page.getByRole("dialog", { name: "Dune" });
+    await modal.getByRole("button", { name: "Delete" }).click();
+    await modal.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      notifications(page).getByRole("status").filter({ hasText: "Deleted Dune" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit Dune" })).toBeHidden();
-    await undo.click();
+    await notifications(page).getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("button", { name: "Edit Dune" })).toBeVisible();
   });
 
-  test("an invalid rating is named inline and keeps what was typed", async ({ page }) => {
+  test("a title opens a modal; its select works inside and Escape closes only the select", async ({
+    page,
+  }) => {
     await stubProviders(page);
     await signUp(page);
     await page.goto("/library");
-    await page.getByRole("button", { name: "Add title" }).first().click();
-    await page.getByLabel("Title to search for").fill("dune");
-    await page.getByRole("button", { name: /^Dune/ }).click();
-    await page.getByRole("button", { name: "Edit Dune" }).click();
+    await addDune(page);
 
-    const drawer = page.getByRole("dialog", { name: "Edit Dune" });
-    const rating = drawer.getByLabel("Rating (1 to 10)");
-    await rating.fill("11");
-    await drawer.getByRole("button", { name: "Save changes" }).click();
-    await expect(rating).toHaveAccessibleDescription(/whole number from 1 to 10/);
-    await expect(rating).toHaveValue("11");
+    await page.getByRole("button", { name: "Edit Dune" }).click();
+    const modal = page.getByRole("dialog", { name: "Dune" });
+    await expect(modal.getByRole("heading", { name: "Dune" })).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations,
+    ).toEqual([]);
+
+    const status = modal.getByRole("combobox", { name: "Status of Dune" });
+    await status.click();
+    const option = page.getByRole("option", { name: "Completed", exact: true });
+    await expect(option).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(option).toBeHidden();
+    await expect(modal).toBeVisible();
+
+    await chooseOption(status, "Completed");
+    await expect(status).toContainText("Completed");
+    await page.keyboard.press("Escape");
+    await expect(modal).toBeHidden();
+  });
+
+  test("the toast stays inside the viewport at 320 and 1280 px", async ({ page }) => {
+    await stubProviders(page);
+    await signUp(page);
+    await page.goto("/library");
+    await addDune(page);
+
+    const options = ["Completed", "No status"];
+    for (const [index, width] of [320, 1280].entries()) {
+      await page.setViewportSize({ width, height: 800 });
+      await chooseOption(
+        page.getByRole("combobox", { name: "Status of Dune" }).first(),
+        options[index] ?? "Completed",
+      );
+      const toast = notifications(page).getByRole("status").first();
+      await expect(toast).toBeVisible();
+      const box = await toast.boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.x ?? -1) >= 0).toBe(true);
+      expect((box?.x ?? 0) + (box?.width ?? 0) <= width).toBe(true);
+    }
+  });
+
+  test("/library?open=<id> opens that entry's modal", async ({ page }) => {
+    await stubProviders(page);
+    await signUp(page);
+    await page.goto("/library");
+    const created = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/v1/entries") && response.request().method() === "POST",
+    );
+    await addDune(page);
+    const body: unknown = await (await created).json();
+    const id =
+      typeof body === "object" &&
+      body !== null &&
+      "data" in body &&
+      typeof body.data === "object" &&
+      body.data !== null &&
+      "id" in body.data &&
+      typeof body.data.id === "string"
+        ? body.data.id
+        : "";
+    expect(id).not.toBe("");
+
+    await page.goto(`/library?kind=movie&open=${id}`);
+    await expect(page.getByRole("dialog", { name: "Dune" })).toBeVisible();
   });
 
   test("offline, a load failure is retryable and the page says so", async ({ page, context }) => {

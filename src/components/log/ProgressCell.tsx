@@ -8,14 +8,18 @@ import { isMediaKind } from "@/utils/log/media-kind";
 export default function ProgressCell({ entry }: { entry: Entry }) {
   if (entry.status === "completed") {
     return (
-      <div className="flex flex-col gap-1">
-        <div aria-hidden="true" className="h-1.5 w-20 rounded-full bg-raise">
-          <div className="h-full w-full rounded-full bg-status-completed" />
-        </div>
-        <span className="text-[11px] text-muted">{LIBRARY_COPY.complete}</span>
+      <div
+        aria-label={LIBRARY_COPY.complete}
+        aria-valuemax={100}
+        aria-valuemin={0}
+        aria-valuenow={100}
+        className="h-1.5 w-20 rounded-full bg-raise"
+        role="progressbar"
+      >
+        <div className="h-full w-full rounded-full bg-status-completed" />
       </div>
     );
   }
   const text = isMediaKind(entry.kind) ? formatProgress(entry.kind, entry.progress) : "";
-  return text === "" ? <Blank /> : <>{text}</>;
+  return text === "" ? <Blank /> : text;
 }
