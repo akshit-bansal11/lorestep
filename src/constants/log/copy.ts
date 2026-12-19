@@ -15,7 +15,6 @@ export const LIBRARY_COPY = {
   columns: {
     title: "Title",
     year: "Year",
-    status: "Status",
     rating: "Rating",
     progress: "Progress",
     started: "Started",
@@ -61,8 +60,6 @@ export const LIBRARY_COPY = {
     generic: "The server answered {status}. Try again.",
   },
   editor: {
-    title: "Edit {title}",
-    status: "Status",
     noStatus: "No status",
     shelf: "Shelf",
     noShelf: "No shelf",
@@ -74,13 +71,6 @@ export const LIBRARY_COPY = {
     storefront: "Storefront",
     noStorefront: "No storefront",
     progress: "Progress",
-    save: "Save changes",
-    saving: "Saving…",
-    close: "Close",
-    discardPrompt: "Discard your unsaved changes?",
-    discard: "Discard",
-    keepEditing: "Keep editing",
-    delete: "Delete",
     saved: "Saved {title}.",
     errors: {
       rating: "Rating must be a whole number from 1 to 10.",
