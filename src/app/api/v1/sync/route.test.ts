@@ -45,7 +45,7 @@ describe("/api/v1/sync", () => {
     vi.stubEnv("APP_ORIGIN", "https://lorestep.test");
     vi.stubEnv("EXTENSION_OAUTH_CLIENT_ID", "extension-client");
     rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30 });
-    verifyExtensionToken.mockResolvedValue(USER_ID);
+    verifyExtensionToken.mockResolvedValue({ userId: USER_ID, client: "extension" });
     pullChanges.mockResolvedValue({ changes: [], cursor: null });
     pushMarks.mockResolvedValue([]);
   });

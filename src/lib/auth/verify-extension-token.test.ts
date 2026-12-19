@@ -7,6 +7,7 @@ import type { ExtensionTokenDeps } from "@/types/auth/auth";
 const ISSUER = "https://ep-test.neonauth.test";
 const AUDIENCE = "https://lorestep.test/api/v1/sync";
 const CLIENT_ID = "extension-client";
+const CODEX_ID = "codex-client";
 const USER_ID = "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b";
 
 let keys: Awaited<ReturnType<typeof generateKeyPair>>;
@@ -40,12 +41,29 @@ describe("verifyExtensionToken", () => {
       getKey: () => keys.publicKey,
       issuer: ISSUER,
       audience: AUDIENCE,
-      clientId: CLIENT_ID,
+      clientIds: { extension: CLIENT_ID, codex: CODEX_ID },
     };
   });
 
-  it("returns the sub of a valid token", async () => {
-    await expect(verifyExtensionToken(await sign(claims()), deps)).resolves.toBe(USER_ID);
+  it("returns the sub and client of a valid token", async () => {
+    await expect(verifyExtensionToken(await sign(claims()), deps)).resolves.toEqual({
+      userId: USER_ID,
+      client: "extension",
+    });
+  });
+
+  it("returns client codex for the Codex client id", async () => {
+    const token = await sign({ ...claims(), client_id: CODEX_ID });
+    await expect(verifyExtensionToken(token, deps)).resolves.toEqual({
+      userId: USER_ID,
+      client: "codex",
+    });
+  });
+
+  it("never matches the Codex client when its id is unset, even for an empty client_id", async () => {
+    const unset = { clientIds: { extension: CLIENT_ID, codex: null } };
+    await expectStatus(await sign({ ...claims(), client_id: CODEX_ID }), 401, unset);
+    await expectStatus(await sign({ ...claims(), client_id: "" }), 401, unset);
   });
 
   it("rejects a wrong issuer", async () => {

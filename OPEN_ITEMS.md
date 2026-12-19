@@ -6,6 +6,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
+- `CODEX_OAUTH_CLIENT_ID` in Vercel: the owner creates a public client in Neon Console > Settings >
+  Better Auth > OAuth clients (redirects `http://127.0.0.1:47821-47830/callback`, resource
+  `/api/v1/sync`, Skip consent OFF). Unverified: Neon accepts http loopback redirect URIs. Closes
+  when a Codex sync call returns 200.
 - Archive or delete the old `akshit-bansal11/dogear` repo after this PR merges (owner).
 - First green e2e run against Neon. Provisioned 2026-11-09: secrets `DATABASE_URL_CI` and
   `NEON_AUTH_BASE_URL_CI`; the `ci` branch was created after Neon Auth was enabled on
