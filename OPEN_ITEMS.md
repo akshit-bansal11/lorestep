@@ -39,7 +39,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
   GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
   gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
-- `CODEX_OAUTH_CLIENT_ID` for Codex. Create a Neon public client "Lorestep Codex" with redirect URIs `http://127.0.0.1:47821/callback` through `http://127.0.0.1:47830/callback`, then set the GitHub repository variable `CODEX_OAUTH_CLIENT_ID`. Until then a build shows "Sign-in isn't configured in this build." Closes when a tagged build signs in.
+- Codex sign-in: the Neon public client "Lorestep Codex" exists (`IYyunuGsJmuibvRMEpqYigaeMuzjbxvn`, public) and the GitHub repository variable `CODEX_OAUTH_CLIENT_ID` is set (2026-12-19). Left: the same value as `CODEX_OAUTH_CLIENT_ID` in Vercel, and site PR C, whose `/oauth/login` gate accepts the client. UNVERIFIED: that Neon honours the `http://127.0.0.1` redirects with Allow Localhost off (registering them needed it on; Neon says to keep it off in production). If it does not, use an https callback page on the site that forwards to the loopback port. Closes when a build signs in.
 - Site PR C (`feat/codex-sync-api`) is not built. Until it ships, Codex sync pushes pause in `waitingForServer` and the info and prices endpoints answer 404. Closes when the PR merges and a Codex sync round trip succeeds.
 
 ## Deferred
