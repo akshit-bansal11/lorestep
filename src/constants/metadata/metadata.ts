@@ -11,6 +11,7 @@ export const CACHE_MAX_ENTRIES = 500;
 
 export const SEARCH_MAX_RESULTS = 30;
 export const SEARCH_PER_PROVIDER = 12;
+export const PEOPLE_MAX = 24;
 
 export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 

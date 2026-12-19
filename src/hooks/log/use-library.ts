@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { DEFAULT_KIND, SEARCH_DEBOUNCE_MS } from "@/constants/log/library";
 import {
@@ -13,7 +13,7 @@ import {
 import type { ApiFailure, ApiResult } from "@/types/api/api";
 import type { Entry } from "@/types/log/entry";
 import type { EntryCreateInput } from "@/types/log/entry-input";
-import type { LibraryFilters, LocalPatch, SortKey } from "@/types/log/library";
+import type { LibraryFilters, LocalPatch, SaveTracker, SortKey } from "@/types/log/library";
 import type { MediaKind } from "@/types/metadata/metadata";
 import {
   applyLocalPatch,
@@ -23,6 +23,7 @@ import {
   replaceEntry,
   sortEntries,
 } from "@/utils/log/entry-list";
+import { patchedFields, settleEntry } from "@/utils/log/settle-entry";
 
 /** One answered load. `key` ties it to the filters it answered, so a stale one never shows. */
 interface Loaded {
@@ -50,6 +51,12 @@ function mapItems(loaded: Loaded | null, change: (items: Entry[]) => Entry[]): L
  * the previous copy with the failure returned for the caller to show.
  */
 export function useLibrary() {
+  const savesRef = useRef<SaveTracker>({
+    counter: 0,
+    fieldSeq: new Map(),
+    latest: new Map(),
+    inFlight: new Map(),
+  });
   const [kind, setKind] = useState<MediaKind>(DEFAULT_KIND);
   const [status, setStatus] = useState<LibraryFilters["status"]>("");
   const [search, setSearch] = useState("");
@@ -132,12 +139,42 @@ export function useLibrary() {
   );
 
   const update = useCallback(async (entry: Entry, patch: LocalPatch): Promise<ApiResult<Entry>> => {
-    const optimistic = applyLocalPatch(entry, patch);
+    const saves = savesRef.current;
+    const seq = ++saves.counter;
+    const fields = patchedFields(patch);
+    const inFlight = saves.inFlight.get(entry.id);
+    const base = inFlight?.entry ?? entry;
+    for (const field of fields) saves.fieldSeq.set(`${entry.id}:${field}`, seq);
+    saves.latest.set(entry.id, seq);
+    const optimistic = applyLocalPatch(base, patch);
+    saves.inFlight.set(entry.id, {
+      count: (inFlight?.count ?? 0) + 1,
+      entry: optimistic,
+      confirmed: inFlight?.confirmed ?? entry,
+    });
     setLoaded((prev) => mapItems(prev, (list) => replaceEntry(list, optimistic)));
+
     const result = await patchEntry(entry.id, patch);
-    const settled = result.ok ? result.data : entry;
+
+    const owned = fields.filter((field) => saves.fieldSeq.get(`${entry.id}:${field}`) === seq);
+    const pending = saves.inFlight.get(entry.id);
+    const current = pending?.entry ?? entry;
+    const confirmed = pending?.confirmed ?? entry;
+    const latest = saves.latest.get(entry.id) === seq;
+    const settled = result.ok
+      ? settleEntry(current, result.data, owned, latest)
+      : settleEntry(current, confirmed, owned, false);
+    if (pending !== undefined && pending.count > 1) {
+      saves.inFlight.set(entry.id, {
+        count: pending.count - 1,
+        entry: settled,
+        confirmed: result.ok ? settleEntry(confirmed, result.data, fields, latest) : confirmed,
+      });
+    } else {
+      saves.inFlight.delete(entry.id);
+    }
     setLoaded((prev) => mapItems(prev, (list) => replaceEntry(list, settled)));
-    return result;
+    return result.ok ? { ok: true, data: settled } : result;
   }, []);
 
   const remove = useCallback(async (entry: Entry): Promise<ApiResult<null>> => {

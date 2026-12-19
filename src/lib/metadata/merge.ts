@@ -1,4 +1,6 @@
+import { PEOPLE_MAX } from "@/constants/metadata/metadata";
 import type { MediaKind, MetadataResult } from "@/types/metadata/metadata";
+import type { MetadataPerson } from "@/types/metadata/person";
 
 const isPositive = (value?: number | null) =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
@@ -19,6 +21,37 @@ export function getMissingFields(data: MetadataResult, kind: MediaKind): string[
 
 const union = <T>(a?: T[], b?: T[]) => [...new Set([...(a ?? []), ...(b ?? [])])];
 
+const unionText = (a?: string[], b?: string[]): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of [...(a ?? []), ...(b ?? [])]) {
+    const key = item.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+};
+
+const mergePeople = (a?: MetadataPerson[], b?: MetadataPerson[]): MetadataPerson[] => {
+  const out: MetadataPerson[] = [];
+  const indexByKey = new Map<string, number>();
+  for (const person of [...(a ?? []), ...(b ?? [])]) {
+    const key = `${person.name.toLowerCase()}|${person.role.toLowerCase()}`;
+    const existingIndex = indexByKey.get(key);
+    if (existingIndex === undefined) {
+      indexByKey.set(key, out.length);
+      out.push(person);
+      continue;
+    }
+    const existing = out[existingIndex];
+    if (existing && existing.image === null && person.image !== null) {
+      out[existingIndex] = { ...existing, image: person.image };
+    }
+  }
+  return out.slice(0, PEOPLE_MAX);
+};
+
 /** Prefer `primary`, fill its gaps from `secondary`; longer description and higher rating win. */
 export function mergeMetadata(
   primary: MetadataResult | null,
@@ -31,6 +64,8 @@ export function mergeMetadata(
   const ratings = [primary.rating, secondary.rating].filter(
     (value): value is number => typeof value === "number",
   );
+  const genres = unionText(primary.genres, secondary.genres);
+  const themes = unionText(primary.themes, secondary.themes);
 
   return {
     title: primary.title || secondary.title,
@@ -44,9 +79,15 @@ export function mergeMetadata(
     lengthMinutes: primary.lengthMinutes ?? secondary.lengthMinutes ?? null,
     episodeCount: primary.episodeCount ?? secondary.episodeCount ?? null,
     chapterCount: primary.chapterCount ?? secondary.chapterCount ?? null,
-    genresThemes: union(primary.genresThemes, secondary.genresThemes),
+    genresThemes: unionText(unionText(primary.genresThemes, secondary.genresThemes), [
+      ...genres,
+      ...themes,
+    ]),
+    genres,
+    themes,
     genreIds: union(primary.genreIds, secondary.genreIds),
     cast: union(primary.cast, secondary.cast).slice(0, 10),
+    people: mergePeople(primary.people, secondary.people),
     director: primary.director || secondary.director || null,
     producer: primary.producer || secondary.producer || null,
   };

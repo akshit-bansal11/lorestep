@@ -1,4 +1,5 @@
 import type { MEDIA_KINDS } from "@/constants/metadata/metadata";
+import type { MetadataPerson } from "@/types/metadata/person";
 
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
@@ -15,8 +16,11 @@ export interface MetadataResult {
   episodeCount?: number | null;
   chapterCount?: number | null;
   genresThemes?: string[];
+  genres?: string[];
+  themes?: string[];
   genreIds?: number[];
   cast?: string[];
+  people?: MetadataPerson[];
   director?: string | null;
   producer?: string | null;
 }

@@ -1,12 +1,15 @@
 "use client";
 
 import Blank from "@/components/log/Blank";
-import ProgressCell from "@/components/log/ProgressCell";
-import StatusCell from "@/components/log/StatusCell";
+import DateEditCell from "@/components/log/cells/DateEditCell";
+import ProgressEditCell from "@/components/log/cells/ProgressEditCell";
+import RatingEditCell from "@/components/log/cells/RatingEditCell";
+import StatusEditCell from "@/components/log/cells/StatusEditCell";
 import { NUM_CLASS } from "@/constants/canon/ui";
 import { LIBRARY_COPY } from "@/constants/log/copy";
 import { LIBRARY_CELL_CLASS as CELL_CLASS } from "@/constants/log/library";
 import type { Entry } from "@/types/log/entry";
+import type { LocalPatch } from "@/types/log/library";
 import { cn } from "@/utils/cn";
 import { formatDate } from "@/utils/log/format-date";
 import { formatProgress } from "@/utils/log/format-progress";
@@ -15,6 +18,7 @@ import { isMediaKind } from "@/utils/log/media-kind";
 interface EntryRowProps {
   entry: Entry;
   onOpen: (entry: Entry) => void;
+  onSave: (entry: Entry, patch: LocalPatch) => void;
 }
 
 const FAINT = <Blank />;
@@ -29,13 +33,11 @@ function dateCell(iso: string | null) {
  * activated from the keyboard without a click handler on the `<tr>`. Year and progress fold under
  * the title below the `sm` breakpoint instead of scrolling the table sideways.
  */
-export default function EntryRow({ entry, onOpen }: EntryRowProps) {
+export default function EntryRow({ entry, onOpen, onSave }: EntryRowProps) {
   const progress = isMediaKind(entry.kind) ? formatProgress(entry.kind, entry.progress) : "";
   const secondary = [entry.year === null ? "" : String(entry.year), progress]
     .filter(Boolean)
     .join(" · ");
-
-  const completedAt = entry.completedAt ?? (entry.status === "completed" ? entry.statusAt : null);
 
   return (
     <tr>
@@ -56,17 +58,31 @@ export default function EntryRow({ entry, onOpen }: EntryRowProps) {
         {entry.year ?? FAINT}
       </td>
       <td className={CELL_CLASS}>
-        <StatusCell entry={entry} />
+        <StatusEditCell entry={entry} onSave={onSave} size="sm" />
       </td>
-      <td className={cn(CELL_CLASS, NUM_CLASS)}>{entry.rating ?? FAINT}</td>
-      <td className={cn(CELL_CLASS, NUM_CLASS, "hidden text-muted sm:table-cell")}>
-        <ProgressCell entry={entry} />
+      <td className={CELL_CLASS}>
+        <RatingEditCell entry={entry} onSave={onSave} size="sm" />
       </td>
-      <td className={cn(CELL_CLASS, NUM_CLASS, "hidden text-muted md:table-cell")}>
-        {dateCell(completedAt)}
+      <td className={cn(CELL_CLASS, "hidden sm:table-cell")}>
+        <ProgressEditCell entry={entry} onSave={onSave} size="sm" />
       </td>
-      <td className={cn(CELL_CLASS, NUM_CLASS, "hidden text-muted lg:table-cell")}>
-        {dateCell(entry.startedAt)}
+      <td className={cn(CELL_CLASS, "hidden lg:table-cell")}>
+        <DateEditCell
+          entry={entry}
+          field="startedAt"
+          label={LIBRARY_COPY.columns.started}
+          onSave={onSave}
+          size="sm"
+        />
+      </td>
+      <td className={cn(CELL_CLASS, "hidden md:table-cell")}>
+        <DateEditCell
+          entry={entry}
+          field="completedAt"
+          label={LIBRARY_COPY.columns.completed}
+          onSave={onSave}
+          size="sm"
+        />
       </td>
       <td className={cn(CELL_CLASS, NUM_CLASS, "hidden text-muted lg:table-cell")}>
         {dateCell(entry.statusAt ?? entry.updatedAt)}

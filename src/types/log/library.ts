@@ -1,3 +1,4 @@
+import type { Entry } from "@/types/log/entry";
 import type { EntryPatchInput } from "@/types/log/entry-input";
 import type { CanonicalStatus } from "@/types/log/status";
 import type { MediaKind } from "@/types/metadata/metadata";
@@ -33,13 +34,29 @@ export type DraftErrors = Partial<Record<DraftField, string>>;
 /** The patch fields the editor can change; the rest of an entry is read-only here. */
 export type LocalPatch = Pick<
   EntryPatchInput,
-  "status" | "shelf" | "rating" | "notes" | "progress" | "device" | "storefront"
+  | "status"
+  | "shelf"
+  | "rating"
+  | "notes"
+  | "progress"
+  | "device"
+  | "storefront"
+  | "startedAt"
+  | "completedAt"
 >;
 
-/** The one status line under the toolbar: a result, an error, or a delete with its undo. */
-export interface Notice {
-  text: string;
-  onUndo?: () => void;
-}
+export type LibraryView = "cards" | "table";
 
-export type LibraryView = "cards" | "list" | "table";
+/** Bookkeeping that lets overlapping saves of one entry settle without overwriting each other. */
+export interface SaveTracker {
+  counter: number;
+  /** `<entryId>:<field>` to the sequence number of the newest save that set it. */
+  fieldSeq: Map<string, number>;
+  /** Entry id to the sequence number of its newest save. */
+  latest: Map<string, number>;
+  /**
+   * Entry id to the saves still in flight: the entry as they currently leave it, and the copy the
+   * server last confirmed, which a failed save rolls back to.
+   */
+  inFlight: Map<string, { count: number; entry: Entry; confirmed: Entry }>;
+}
