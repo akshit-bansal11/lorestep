@@ -3,27 +3,35 @@ import { after } from "next/server";
 import { RATE_LIMITS } from "@/constants/http/rate-limits";
 import { SYNC_LIMITS } from "@/constants/sync/sync";
 import { requireBearerUser } from "@/lib/auth/require-bearer-user";
+import { requireCodexClient } from "@/lib/auth/require-codex-client";
 import { enforceRateLimit } from "@/lib/http/enforce-rate-limit";
 import { HttpError } from "@/lib/http/http-error";
 import { readJson } from "@/lib/http/read-json";
 import { fail, ok } from "@/lib/http/respond";
 import { syncPushSchema } from "@/schemas/sync/push";
 import { enrichEntries } from "@/services/metadata/enrich-entries";
-import { pushMarks } from "@/services/sync/push";
+import { pushAll } from "@/services/sync/push-all";
 
 /**
- * Extension push: up to 200 marks, applied in order, last write wins, safe to resend. After the
- * response, the caller's new entries get their year and poster looked up.
+ * Extension and Codex push: up to 200 marks, applied in order, last write wins, safe to resend.
+ * A game mark from the extension is 403. After the response, the caller's new entries get their
+ * year and poster looked up.
  */
 export async function POST(request: Request) {
   try {
-    const { userId } = await requireBearerUser(request);
+    const user = await requireBearerUser(request);
+    const { userId } = user;
     await enforceRateLimit(`sync-push:${userId}`, RATE_LIMITS.syncPush);
     const body = syncPushSchema.safeParse(await readJson(request, SYNC_LIMITS.pushBytes));
     if (!body.success) {
-      throw new HttpError(400, "invalid_body", "Check each mark's platform, id, title and status.");
+      throw new HttpError(
+        400,
+        "invalid_body",
+        "Check each mark's kind, platform, id, title and fields.",
+      );
     }
-    const outcome = await pushMarks(userId, body.data.marks);
+    if (body.data.marks.some((mark) => mark.kind === "game")) requireCodexClient(user);
+    const outcome = await pushAll(userId, body.data.marks);
     if (outcome.applied > 0) {
       after(async () => {
         try {
