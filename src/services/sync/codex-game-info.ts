@@ -148,10 +148,7 @@ async function fetchIgdbGames(ids: readonly number[]): Promise<Map<number, Mappe
     body: `where id = (${ids.join(",")}); fields ${IGDB_FIELDS}; limit ${limit};`,
   });
   if (!res.ok || !Array.isArray(res.data)) {
-    console.warn(
-      "codexGameInfo: IGDB games lookup failed",
-      res.ok ? "invalid payload" : res.error,
-    );
+    console.warn("codexGameInfo: IGDB games lookup failed", res.ok ? "invalid payload" : res.error);
     return byId;
   }
 

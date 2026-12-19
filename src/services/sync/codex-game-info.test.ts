@@ -42,9 +42,7 @@ describe("stripHtmlToText", () => {
   it("converts HTML tags and entities to readable plain text", () => {
     const html =
       "<strong>Minimum:</strong><br><ul><li><strong>OS:</strong> Windows&reg; 10</li><li><strong>Notes:</strong> DirectX &amp; 64-bit&#39;s</li></ul>";
-    expect(stripHtmlToText(html)).toBe(
-      "Minimum:\n- OS: Windows® 10\n- Notes: DirectX & 64-bit's",
-    );
+    expect(stripHtmlToText(html)).toBe("Minimum:\n- OS: Windows® 10\n- Notes: DirectX & 64-bit's");
   });
 
   it("does not double-decode escaped entities", () => {

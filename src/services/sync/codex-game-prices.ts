@@ -71,8 +71,7 @@ export function mapItadPriceEntry(
     (historyAll !== null ? nonEmptyString(historyAll.currency) : undefined);
   if (currency === undefined) return null;
 
-  const url =
-    bestDeal !== null && typeof bestDeal.url === "string" ? httpsOnly(bestDeal.url) : "";
+  const url = bestDeal !== null && typeof bestDeal.url === "string" ? httpsOnly(bestDeal.url) : "";
 
   const mapped: CodexGamePrice = { key, currency, updatedAt };
   if (current !== undefined) mapped.current = current;

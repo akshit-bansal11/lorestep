@@ -164,7 +164,8 @@ const KINDS_SQL = sql.raw("'movie', 'series', 'anime', 'manga', 'game'");
 const EXT_SOURCES_SQL = sql.raw("'tmdb', 'omdb', 'mal', 'igdb'");
 const STATUSES_SQL = sql.raw("'planned', 'in_progress', 'completed', 'on_hold', 'dropped'");
 const SHELVES_SQL = sql.raw("'own', 'wishlist', 'trash'");
-const STREAMING_PLATFORMS_SQL = "'netflix', 'primevideo', 'hotstar', 'zee5', 'hbomax', 'crunchyroll'";
+const STREAMING_PLATFORMS_SQL =
+  "'netflix', 'primevideo', 'hotstar', 'zee5', 'hbomax', 'crunchyroll'";
 const GAME_PLATFORMS_SQL = GAME_PLATFORMS.map((name) => `'${name}'`).join(", ");
 const PLATFORMS_SQL = sql.raw(`${STREAMING_PLATFORMS_SQL}, ${GAME_PLATFORMS_SQL}`);
 
