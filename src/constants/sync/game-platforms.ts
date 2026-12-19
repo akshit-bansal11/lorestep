@@ -14,3 +14,15 @@ export const GAME_PLATFORMS = [
 
 /** Mirrors `entry_links_platform_id_check` for game platforms (allows `:` for Epic IDs). */
 export const GAME_PLATFORM_ID_PATTERN = /^[A-Za-z0-9_:-]+$/;
+
+/**
+ * IGDB v4 `external_game_source` IDs for game storefronts.
+ * Only documented IDs are listed; other platforms are skipped rather than guessed.
+ */
+export const IGDB_EXTERNAL_GAME_SOURCES: Readonly<
+  Partial<Record<(typeof GAME_PLATFORMS)[number], number>>
+> = {
+  steam: 1,
+  gog: 5,
+  epic: 26,
+};
