@@ -191,10 +191,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Deferred (M13 follow-ups)
 
-- M13 sync SQL is UNVERIFIED against Postgres: the D-15 keep expression (`EXISTS` over
-  `list_items` join `lists`), the `(updated_at, id) >` keyset, `coalesce(excluded.url, ...)` in the
-  link upsert, and the batch as one transaction. Unit tests mock the database. Closes when a
-  DB-backed sync test runs on the CI branch (needs `DATABASE_URL_CI`).
+- M13 streaming sync SQL is UNVERIFIED against Postgres: the D-15 keep expression (`EXISTS` over
+  `list_items` join `lists`) and `coalesce(excluded.url, ...)` in the link upsert. Game push, merge
+  and pull run on the CI branch in `src/services/sync/push-games.db.test.ts`. Closes when that file
+  covers a streaming push too.
 - Sync pull can miss a write whose transaction commits with an `updated_at` earlier than a cursor
   already handed out (keyset on a commit-order-free clock). Closes if Dogear shows stale marks, by
   adding an overlap window to the cursor.
