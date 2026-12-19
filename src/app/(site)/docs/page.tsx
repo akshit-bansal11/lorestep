@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HotkeyList from "@/components/canon/HotkeyList";
 import ProseSection from "@/components/site/ProseSection";
-import { STATUSES } from "@/constants/canon/statuses";
-import { TIER_OPTIONS } from "@/constants/canon/tiers";
 import {
   CODE_CLASS,
   PAGE_CLASS,
@@ -25,9 +23,6 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION },
 };
-
-const listNames = (items: readonly { label: string }[]) =>
-  items.map((item) => item.label).join(", ");
 
 export default function Page() {
   return (
@@ -62,30 +57,13 @@ export default function Page() {
             header also links to Games, and the footer to Books, which is empty for now.
           </p>
           <p className={PROSE_CLASS}>
-            <strong className="font-medium text-ink">Games</strong> opens on a grid of every
-            franchise. Pick one to get its table, one row per game in story order. The sidebar
-            filters and switches franchises, and on a narrow screen it opens from the ☰ button.
-            Above the table you can search the games, filter them by status, by tier (
-            {listNames(TIER_OPTIONS)}) and by platform, sort by a column, and reset the filters.
-            Select a game&apos;s title to open its detail panel, with its editions and the note on
-            why it sits where it does.
-          </p>
-          <p className={PROSE_CLASS}>
-            Each row has three fields you set yourself: status ({listNames(STATUSES)}), the device
-            you play on, and the store you own it from. They are saved in this browser and shared
-            between its open tabs. Clearing a game&apos;s status clears its device and store too.
-            &ldquo;Clear tracking&rdquo; wipes every game, and asks for a second press first.
-            &ldquo;Copy CSV&rdquo; copies the table.
-          </p>
-          <p className={PROSE_CLASS}>
-            &ldquo;Update data&rdquo; fetches current best prices from IsThereAnyDeal for the rows
-            in view, up to 60 at a time. Prices are kept in the browser and refreshed in the
-            background when you open the site, once they are 30 minutes old.
-          </p>
-          <p className={PROSE_CLASS}>
-            The current view lives in the address, as in{" "}
-            <code className={CODE_CLASS}>/games#/witcher</code>, so a reload keeps your place and a
-            link opens one series.
+            <strong className="font-medium text-ink">Games</strong> opens on every franchise. Pick
+            one (such as <code className={CODE_CLASS}>/games/witcher</code>) to read its storylines
+            in order. Each row shows the release year, platform, best version, hours, current price,
+            editions and a note on why it sits where it does. Press{" "}
+            <kbd className={CODE_CLASS}>Ctrl</kbd> / <kbd className={CODE_CLASS}>⌘ K</kbd> to jump
+            to any franchise or game, and signed-in readers can add any row to their library with{" "}
+            <code className={CODE_CLASS}>+</code>.
           </p>
           <p className={PROSE_CLASS}>
             <strong className="font-medium text-ink">Movies &amp; Series</strong> lists each
@@ -99,10 +77,7 @@ export default function Page() {
           id="shortcuts"
           title="Keyboard shortcuts"
         >
-          <p className={PROSE_CLASS}>
-            These work in the games view. Press <kbd className={CODE_CLASS}>?</kbd> there to see
-            them.
-          </p>
+          <p className={PROSE_CLASS}>Available on the games pages.</p>
           <HotkeyList />
         </ProseSection>
 

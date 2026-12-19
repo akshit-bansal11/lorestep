@@ -142,8 +142,6 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Deferred (M4, M9 follow-ups)
 
-- `/games` renders `AppHeader`, not `SiteHeader`, so it has no sign-in control. Closes when the
-  library UI (M10) settles one header for signed-in pages.
 - Metadata and search caches are per serverless instance (best effort, 5 min). Accepted: Neon is
   the only store and the cache only saves provider quota. Revisit if provider limits are hit.
 - No IMDb rating on TMDB-link or title-search resolves, and OMDb search hits carry no rating.
@@ -192,3 +190,23 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   adding an overlap window to the cursor.
 - Sync push checks the 5000-entry cap by a read before the batch; two concurrent pushes can pass it
   by a few rows. Accepted (one Dogear per browser, 60 pushes a minute).
+
+## Deferred (PR #29 follow-ups)
+
+- `isWhole` is duplicated between `src/utils/log/log-draft.ts` and `src/utils/log/entry-draft.ts`
+  (kept separate to avoid conflicting with PR #28 on `feat/site-tracker-inline`, which edits
+  `entry-draft.ts`). Closes when deduped after both PR #28 and PR #29 merge.
+- The timeline log dialog (`src/components/log/LogForm.tsx`) renders an inline success state
+  instead of a toast. Closes when switched to PR #28's toast after both PR #28 and PR #29 merge.
+- Live prices on `/games/[slug]` fetch only the first 60 games per franchise (`PRICES_MAX_GAMES` in
+  `src/schemas/canon/prices.ts`); larger franchises fall back to stored quotes for the remaining
+  rows. Closes if `/api/prices` batches past 60 or the limit changes.
+- No signed-in e2e test covers the `+` timeline log flow (`e2e/games.spec.ts` and
+  `e2e/screen.spec.ts` assert only that the button is hidden when signed out; unit tests cover the
+  signed-in flow). Closes when CI can drive signed-in sessions for that flow.
+- `ImportBanner` is mounted on `/games` so it is not dead code, though the localStorage marks it
+  imports no longer have a UI outside `/library`. Closes when the owner confirms keeping or
+  removing it.
+- `DuplicateNotice`'s "Open it" button links to `/library?kind=<kind>&open=<entryId>`, which
+  depends on PR #28 (`feat/site-tracker-inline`) adding the `?open=` handler. Closes when PR #28
+  merges with that handler.

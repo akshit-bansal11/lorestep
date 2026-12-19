@@ -97,9 +97,3 @@ export function mergePrices(next: PriceMap): void {
   write(record);
   emit();
 }
-
-export function clearPrices(): void {
-  cache = EMPTY_RECORD;
-  write(EMPTY_RECORD);
-  emit();
-}

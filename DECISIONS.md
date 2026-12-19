@@ -617,3 +617,112 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: `canon/Backdrop` had no remaining consumer and is deleted. Filters that swap rows
   without changing the count or the ends do not collapse the table.
 - Revisit when: the drawer should open from the left, or a filter can swap rows with equal ends.
+
+## 2026-12-19 Games logging UI removed; ImportBanner and game editions kept
+
+- Context: PR #29 moves `/games` into the `(site)` layout as static franchise index and timeline
+  pages matching `/screen`, so games logging moves to the account library via the row `+` button.
+- Options: keep the old localStorage games table alongside `/games/[slug]`; remove the table and
+  drop `ImportBanner` and editions; remove the table while keeping `ImportBanner`, the sync route
+  and per-row editions.
+- Choice: remove the games logging table UI (`CanonApp` and its table, filter, sort, CSV and hash
+  view modules). Keep `PUT /api/v1/entries/game/:gameId` for extension/app sync and mount
+  `ImportBanner` on `/games` so old browser marks stay importable and the component is not dead
+  code. Game editions are KEPT as a per-row native `<details>` disclosure (`GameEditions`,
+  owner-side override 2026-12-18, not dropped).
+- Consequence: localStorage marks imported by `ImportBanner` no longer have a browsing/editing UI
+  outside `/library`. URLs change from `/games#/<id>` to `/games/<id>`.
+- Revisit when: the owner confirms whether `ImportBanner` should remain on `/games`.
+
+## 2026-12-19 Generic Timeline component with screen and game adapters
+
+- Context: `/screen/[slug]` and the new `/games/[slug]` render the same vertical rail, numbered
+  stops, optional collapsed side groups, placement notes and row `+` action.
+- Options: duplicate the timeline markup for games; extract a shared `Timeline` component fed by
+  pure data adapters.
+- Choice: shared `src/components/timeline/Timeline.tsx` (with `TimelineRow`, `TimelineMeta` and
+  `TimelineGroupHeader`) taking `TimelineBlock[]` and an optional `renderDetail` slot for game
+  prices and editions. `toScreenBlocks` and `toGameBlocks` adapt each dataset without `"use client"`
+  on the core timeline so server pages and `GameTimeline` share the same component.
+- Consequence: `ScreenTimeline` becomes a thin wrapper. Every title row gains an `id` anchor and
+  right padding for the `+` button so hydration does not shift layout.
+- Revisit when: games and screen chronologies diverge in row structure beyond `renderDetail`.
+
+## 2026-12-19 Command palette receives a trimmed franchise index
+
+- Context: `GamesPalette` runs on the client on `/games` and every `/games/[slug]` page. Passing
+  full `Franchise[]` objects would serialise editions, notes and stored prices into every page's
+  RSC payload.
+- Options: pass full `Franchise[]`; project to a minimal `PaletteFranchise[]` containing only
+  franchise `id`/`name` and game `id`/`title`/`year`.
+- Choice: `toPaletteIndex` builds `PaletteFranchise[]` on the server; `searchHits` and
+  `CommandPalette` accept `readonly PaletteFranchise[]`.
+- Consequence: smaller RSC payloads across `/games` and `/games/[slug]` while keeping client-side
+  search instant.
+- Revisit when: the palette needs to search or display another field (for example arc names).
+
+## 2026-12-19 Duplicate check rules, 0.9 similarity threshold and numeral guard
+
+- Context: adding from either a timeline row or the tracker Add dialog should warn when the user
+  already has the same title under another spelling, language or unlinked game entry.
+- Options: exact `normTitle` match only; unconstrained fuzzy matching; ordered rules with a high
+  similarity threshold and a numeral guard.
+- Choice: `findDuplicates` runs six rules in order (`game-id`, `ext`, `adoptable`, `title`,
+  `alt-title`, `similar`), one match per existing entry. For a game candidate with non-null
+  `gameId`, a single existing `gameId === null` entry with the same `normTitle` reports `adoptable`
+  before `title` when `game-id` matched nothing (two or more fall through to `title`). `similar`
+  requires `SIMILARITY_MIN = 0.9` (max Levenshtein ratio across `normTitle` with and without
+  spaces) and `sameNumerals` (identical sequence of Arabic or Roman numeral tokens), preventing
+  pairs such as "Mass Effect 2" vs "Mass Effect 3" or "Final Fantasy VII" vs "Final Fantasy VIII"
+  from matching as duplicates.
+- Consequence: near-duplicate spellings match while numbered sequels do not. False-positive and
+  false-negative rates on real libraries: UNKNOWN — needs confirmation.
+- Revisit when: real user libraries show missed duplicates or false warnings around 0.9.
+
+## 2026-12-19 POST for the read-only duplicate check route
+
+- Context: the duplicate check reads the signed-in user's entries without mutating data, so HTTP
+  semantics could suggest GET or POST.
+- Options: GET with query parameters; POST with a JSON body.
+- Choice: `POST /api/v1/entries/duplicates`, gated by `guardMutation` (`requireUser`,
+  `assertSameOrigin` with double-submit CSRF, and `RATE_LIMITS.entriesCheck` at 30/min/user).
+  Request body is validated with `z.strictObject` and capped at 64 KB.
+- Consequence: the candidate title, optional external id and optional game id travel in the body
+  instead of URL logs/length limits, and cookie callers get the standard CSRF check.
+- Revisit when: caching or safe-method semantics are needed at the HTTP layer.
+
+## 2026-12-19 MAL alternate titles limited to English, Japanese and synonyms
+
+- Context: `getAltTitles` fetches other-language titles from TMDB, MAL and IGDB so `alt-title`
+  matching can catch localised titles across languages in `ALT_TITLE_LANGS`.
+- Options: scrape extra MAL pages for more languages; call only the official MAL v2 API.
+- Choice: call only the official MAL v2 endpoint with `fields=alternative_titles`, mapping `en`,
+  `ja` and `synonyms` (`mapMalAltTitles`). The other 12 languages in `ALT_TITLE_LANGS` come from
+  TMDB and IGDB only; OMDb returns none.
+- Consequence: anime and manga matched only via MAL miss localised titles outside English,
+  Japanese and MAL synonyms, and candidates without an `ext` id get no alternate titles.
+- Revisit when: MAL exposes additional translation fields in its official API.
+
+## 2026-12-19 Duplicate check runs at submit, not per keystroke
+
+- Context: checking duplicates calls the database and may call an external metadata provider for
+  alternate titles (rate-limited at 30/min/user under `entriesCheck`).
+- Options: debounced check on every title keystroke; check once when the user submits the add form.
+- Choice: run `checkDuplicates` inside the submit flow of both `LogForm` and `SearchAddDialog`.
+  Matches (or a check failure) stop creation and display `DuplicateNotice` with "Open it",
+  "Add anyway" (and "Link it to this game" when `adoptable`); the draft is never cleared.
+- Consequence: avoids burning user rate-limit budget and provider quota while typing, at the cost
+  of warning on submit rather than inline before clicking Add.
+- Revisit when: users ask for earlier warnings and provider quota/rate limits support it.
+
+## 2026-12-19 CI e2e job runs under a ci-neon-database concurrency group
+
+- Context: every branch's `e2e` job reseeds the single shared Neon CI branch (`seed-db.mjs` drops
+  and recreates the catalog tables), so concurrent runs race and fail with `42P01`.
+- Options: provision a Neon branch per PR; serialise `e2e` jobs with a GitHub Actions concurrency
+  group.
+- Choice: add `concurrency: { group: ci-neon-database, cancel-in-progress: false }` to the `e2e`
+  job in `.github/workflows/ci.yml`.
+- Consequence: only one `e2e` job runs against the shared Neon CI branch at a time, and waiting runs
+  are queued rather than cancelled.
+- Revisit when: CI moves to ephemeral per-run Neon branches.

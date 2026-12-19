@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Franchise, Game } from "@/types/canon/canon";
-import { matchesFranchise, searchHits } from "@/utils/canon/search-hits";
+import { searchHits } from "@/utils/canon/search-hits";
 
 function makeGame(title: string): Game {
   return {
@@ -39,24 +39,6 @@ const HALO: Franchise = {
 };
 
 const FRANCHISES = [MASS_EFFECT, HALO];
-
-describe("matchesFranchise", () => {
-  it("keeps everything when nothing has been typed", () => {
-    expect(matchesFranchise(HALO, "")).toBe(true);
-  });
-
-  it("matches on the series name", () => {
-    expect(matchesFranchise(HALO, "hal")).toBe(true);
-  });
-
-  it("matches on a game inside the series", () => {
-    expect(matchesFranchise(HALO, "odst")).toBe(true);
-  });
-
-  it("rejects what matches neither", () => {
-    expect(matchesFranchise(HALO, "portal")).toBe(false);
-  });
-});
 
 describe("searchHits", () => {
   it("returns nothing for an empty query", () => {

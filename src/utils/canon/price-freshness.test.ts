@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { PRICE_TTL_MS, shouldAutoRefresh } from "@/utils/canon/price-freshness";
+import { shouldAutoRefresh } from "@/utils/canon/price-freshness";
 
 const NOW = 1_800_000_000_000;
+const TTL_MS = 30 * 60 * 1000;
 
 describe("shouldAutoRefresh", () => {
   it("refreshes when nothing has ever been fetched", () => {
@@ -13,12 +14,12 @@ describe("shouldAutoRefresh", () => {
   });
 
   it("refreshes once the cache reaches the TTL", () => {
-    expect(shouldAutoRefresh(NOW - PRICE_TTL_MS, NOW)).toBe(true);
-    expect(shouldAutoRefresh(NOW - PRICE_TTL_MS - 1, NOW)).toBe(true);
+    expect(shouldAutoRefresh(NOW - TTL_MS, NOW)).toBe(true);
+    expect(shouldAutoRefresh(NOW - TTL_MS - 1, NOW)).toBe(true);
   });
 
   it("treats a future timestamp as stale rather than caching forever", () => {
-    expect(shouldAutoRefresh(NOW + 10 * PRICE_TTL_MS, NOW)).toBe(true);
+    expect(shouldAutoRefresh(NOW + 10 * TTL_MS, NOW)).toBe(true);
   });
 
   it("honours an explicit ttl override", () => {

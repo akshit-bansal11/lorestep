@@ -1,8 +1,6 @@
 export const CONTROL_CLASS =
   "h-9 sm:h-7 rounded-control border border-edge bg-surface px-2 text-[12px] text-ink transition-[color,border-color,background-color,transform] duration-[160ms] ease-out hover:bg-raise focus-visible:border-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100";
 
-export const CELL_CLASS = "border-line border-b px-2 py-[7px] align-top";
-
 export const CARD_CLASS =
   "rounded-card bg-surface transition-[background-color,transform,box-shadow] duration-[260ms] ease-out hover:bg-raise motion-reduce:transition-none";
 

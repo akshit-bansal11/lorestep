@@ -103,6 +103,7 @@ scripts/                 # seed, enrich, audit and check scripts, plus their cac
 | --- | --- |
 | `/` | static, revalidated hourly — section cards with counts read from the database |
 | `/games` | static, revalidated hourly |
+| `/games/[slug]` | SSG, one prerendered page per franchise |
 | `/screen` | static, revalidated hourly |
 | `/screen/[slug]` | SSG, one prerendered page per chronology |
 | `/books` | static |

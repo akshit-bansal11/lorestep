@@ -1,8 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** Phone, large phone, tablet, laptop, desktop and wide desktop. */
-const WIDTHS = [360, 390, 768, 1024, 1440, 1920] as const;
-const CONTENT_PAGES = ["/", "/screen", "/screen/mcu", "/about", "/docs", "/extension"] as const;
+/** Small phone through wide desktop. */
+const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1920] as const;
+const CONTENT_PAGES = [
+  "/",
+  "/games",
+  "/screen",
+  "/screen/mcu",
+  "/about",
+  "/docs",
+  "/extension",
+] as const;
 
 const overflowsSideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -11,13 +19,9 @@ for (const width of WIDTHS) {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    /**
-     * The games view is a fixed shell whose table scrolls inside itself. If any toolbar row
-     * cannot wrap, the whole document scrolls sideways under it instead.
-     */
-    test("a franchise table does not scroll the page sideways", async ({ page }) => {
-      await page.goto("/games#/witcher");
-      await expect(page.getByRole("table")).toBeVisible();
+    test("a franchise timeline does not scroll the page sideways", async ({ page }) => {
+      await page.goto("/games/witcher");
+      await expect(page.locator("main ol").first()).toBeVisible();
       expect(await overflowsSideways(page)).toBe(false);
     });
 

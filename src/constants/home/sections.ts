@@ -5,7 +5,7 @@ export const HERO_LEDE =
   "Story-order guides for movies, series and games, a tracker that keeps your place, and an extension that marks what you watch.";
 export const HERO_ACTIONS = {
   primary: { label: "Browse watch orders", href: "/screen" },
-  ghost: { label: "Open the games table", href: "/games" },
+  ghost: { label: "Browse the games", href: "/games" },
 } as const;
 
 /** Stat labels in display order. */
