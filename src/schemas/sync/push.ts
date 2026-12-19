@@ -57,7 +57,7 @@ export const gameMarkSchema = z.object({
   title: markTitle,
   status: z.enum(CANONICAL_STATUSES).nullable().optional(),
   rating: z.int().min(RATING_MIN).max(RATING_MAX).nullable().optional(),
-  playMinutes: z.int().min(0).max(ENTRY_LIMITS.progressValue).optional(),
+  playMinutes: z.int().min(0).max(ENTRY_LIMITS.playMinutes).optional(),
   installed: z.boolean().optional(),
   removed: z.boolean().optional(),
   at: markAt,

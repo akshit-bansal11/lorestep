@@ -96,6 +96,14 @@ describe("syncPushSchema game marks", () => {
   });
 });
 
+describe("play time cap", () => {
+  it("takes a Steam-sized play time and still rejects an absurd one", () => {
+    const game = { kind: "game", platform: "steam", platformId: "620", title: "Portal 2", at: 1_800_000_000_000 };
+    expect(syncPushSchema.safeParse({ marks: [{ ...game, playMinutes: 2_000_000 }] }).success).toBe(true);
+    expect(syncPushSchema.safeParse({ marks: [{ ...game, playMinutes: 10_000_001 }] }).success).toBe(false);
+  });
+});
+
 describe("syncPullQuerySchema", () => {
   it("splits kinds, clamps the limit and rejects an unknown kind", () => {
     expect(syncPullQuerySchema.parse({ kinds: "movie,series", limit: "9999" })).toEqual({

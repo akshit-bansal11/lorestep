@@ -147,7 +147,7 @@ export async function updateEntry(
     ...rest,
     // The sync clocks of rating and play time: a site edit beats any older push.
     ...(rest.rating === undefined ? {} : { ratingAt: now }),
-    ...(rest.progress?.playMinutes === undefined ? {} : { playMinutesAt: now }),
+    ...(rest.progress === undefined ? {} : { playMinutesAt: now }),
     ...(title === undefined ? {} : { title, titleNorm: normTitle(title) }),
     ...(status === undefined ? {} : { status, statusAt: now }),
     ...(ext === undefined ? {} : { extSource: ext?.source ?? null, extId: ext?.id ?? null }),
