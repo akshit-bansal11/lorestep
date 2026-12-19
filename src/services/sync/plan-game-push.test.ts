@@ -1,0 +1,238 @@
+import { describe, expect, it } from "vitest";
+
+import { SYNC_LIMITS } from "@/constants/sync/sync";
+import { planGamePush } from "@/services/sync/plan-game-push";
+import type { GameCandidate, GameLink, GameMark } from "@/types/sync/game-sync";
+import { normTitle } from "@/utils/log/norm-title";
+
+const NOW = 1_800_000_000_000;
+const A = "00000000-0000-4000-8000-00000000000a";
+const B = "00000000-0000-4000-8000-00000000000b";
+const TITLE = "Portal 2";
+
+const mark = (over: Partial<GameMark> = {}): GameMark => ({
+  kind: "game",
+  platform: "steam",
+  platformId: "620",
+  title: TITLE,
+  at: NOW - 1000,
+  ...over,
+});
+
+const candidate = (over: Partial<GameCandidate> = {}): GameCandidate => ({
+  id: A,
+  titleNorm: "something else",
+  gameId: null,
+  createdAt: 1000,
+  status: null,
+  statusAt: null,
+  rating: null,
+  ratingAt: null,
+  playMinutes: null,
+  playMinutesAt: null,
+  notes: "",
+  device: null,
+  storefront: "steam",
+  ...over,
+});
+
+const link = (over: Partial<GameLink> = {}): GameLink => ({
+  platform: "steam",
+  platformId: "620",
+  entryId: A,
+  updatedAt: 0,
+  ...over,
+});
+
+const plan = (
+  marks: GameMark[],
+  links: GameLink[] = [],
+  candidates: GameCandidate[] = [],
+  gameIds: [string, string][] = [],
+) => {
+  let n = 0;
+  return planGamePush(marks, links, candidates, new Map(gameIds), NOW, () => `new-${(n += 1)}`);
+};
+
+const types = (result: ReturnType<typeof plan>) => result.ops.map((op) => op.type);
+
+describe("planGamePush dedup", () => {
+  it("creates and links an entry from a mark with no optional field", () => {
+    const result = plan([mark()]);
+
+    expect(types(result)).toEqual(["createGame", "link"]);
+    expect(result.ops[0]).toMatchObject({
+      id: "new-1",
+      status: null,
+      rating: null,
+      gameId: null,
+      storefront: "steam",
+    });
+    expect(result.ops[1]).toMatchObject({ entryId: "new-1", fresh: true });
+    expect(result).toMatchObject({ creates: 1, applied: 1, skipped: 0 });
+    expect(result.results[0]).toMatchObject({ platform: "steam", platformId: "620" });
+  });
+
+  it("(a) follows the link first, even when another entry matches the title", () => {
+    const twin = candidate({ id: B, titleNorm: normTitle(TITLE) });
+    const result = plan([mark({ status: "completed" })], [link()], [candidate({ id: A }), twin]);
+
+    expect(types(result)).toEqual(["status"]);
+    expect(result.results[0]?.entryId).toBe(A);
+  });
+
+  it("(b) lands on the live entry that holds the resolved game id", () => {
+    const result = plan([mark()], [], [candidate({ id: B, gameId: "g1" })], [["steam:620", "g1"]]);
+
+    expect(types(result)).toEqual(["link", "touch"]);
+    expect(result.results[0]?.entryId).toBe(B);
+  });
+
+  it("(c) takes exactly one title match, and creates when two entries share the title", () => {
+    const same = { titleNorm: normTitle(TITLE) };
+    expect(plan([mark()], [], [candidate(same)]).results[0]?.entryId).toBe(A);
+
+    const two = plan([mark()], [], [candidate(same), candidate({ ...same, id: B })]);
+    expect(two.creates).toBe(1);
+  });
+
+  it("(c) never takes an entry that holds another game's id", () => {
+    const result = plan(
+      [mark()],
+      [],
+      [candidate({ titleNorm: normTitle(TITLE), gameId: "g2" })],
+      [["steam:620", "g1"]],
+    );
+
+    expect(result.ops[0]).toMatchObject({ type: "createGame", gameId: "g1" });
+  });
+
+  it("sets the game id on a matched entry without one", () => {
+    const result = plan([mark()], [link()], [candidate()], [["steam:620", "g1"]]);
+
+    expect(result.ops[0]).toEqual({ type: "gameId", id: A, gameId: "g1" });
+  });
+
+  it("merges into the older entry when another already holds the game id", () => {
+    const newer = candidate({ id: A, createdAt: 2000, status: "planned", statusAt: 100 });
+    const holder = candidate({ id: B, createdAt: 1000, gameId: "g1" });
+    const result = plan([mark()], [link()], [newer, holder], [["steam:620", "g1"]]);
+
+    expect(result.ops[0]).toEqual({ type: "drop", id: A });
+    expect(result.ops[1]).toEqual({ type: "relink", from: A, to: B });
+    expect(result.ops[2]).toMatchObject({ type: "status", id: B, status: "planned" });
+    expect(types(result)).not.toContain("link");
+    expect(result.results[0]?.entryId).toBe(B);
+  });
+
+  it("drops the holder first when the linked entry is the older one, then takes its game id", () => {
+    const older = candidate({ id: A, createdAt: 1000 });
+    const holder = candidate({ id: B, createdAt: 2000, gameId: "g1" });
+    const result = plan([mark()], [link()], [older, holder], [["steam:620", "g1"]]);
+
+    expect(types(result).slice(0, 3)).toEqual(["drop", "relink", "gameId"]);
+    expect(result.ops[0]).toEqual({ type: "drop", id: B });
+    expect(result.ops[2]).toEqual({ type: "gameId", id: A, gameId: "g1" });
+  });
+});
+
+describe("planGamePush clocks", () => {
+  it("applies each field on its own clock", () => {
+    const entry = candidate({
+      status: "completed",
+      statusAt: NOW - 5000,
+      rating: 8,
+      ratingAt: NOW - 10,
+    });
+    const result = plan([mark({ status: "dropped", rating: 3 })], [link()], [entry]);
+
+    expect(types(result)).toEqual(["status"]);
+    expect(result).toMatchObject({ applied: 1, skipped: 0 });
+  });
+
+  it("treats a null clock as older than any push", () => {
+    const entry = candidate({ rating: 8, playMinutes: 30 });
+    const result = plan([mark({ rating: 4, playMinutes: 60 })], [link()], [entry]);
+
+    expect(types(result)).toEqual(["rating", "playMinutes"]);
+  });
+
+  it("skips a stale or equal mark but still reports it in results", () => {
+    const entry = candidate({
+      status: "completed",
+      statusAt: NOW - 1000,
+      rating: 8,
+      ratingAt: NOW - 1000,
+      playMinutes: 5,
+      playMinutesAt: NOW - 1000,
+    });
+    const result = plan([mark({ status: null, rating: 1, playMinutes: 0 })], [link()], [entry]);
+
+    expect(result.ops).toEqual([]);
+    expect(result).toMatchObject({ applied: 0, skipped: 1 });
+    expect(result.results[0]).toMatchObject({ platformId: "620", entryId: A, status: "completed" });
+  });
+
+  it("clamps a clock from the future", () => {
+    const result = plan([mark({ at: NOW * 2, status: "completed" })], [link()], [candidate()]);
+
+    expect(result.ops[0]).toMatchObject({
+      type: "status",
+      statusAt: NOW + SYNC_LIMITS.futureSkewMs,
+    });
+  });
+
+  it("clears a status with null and never deletes the entry", () => {
+    const entry = candidate({ status: "completed", statusAt: 1 });
+    const result = plan([mark({ status: null })], [link()], [entry]);
+
+    expect(result.ops[0]).toMatchObject({ type: "status", status: null, remove: false });
+  });
+
+  it("applies two marks for one game in one push, in order", () => {
+    const result = plan([
+      mark({ at: NOW - 2000, status: "in_progress" }),
+      mark({ at: NOW - 1000, status: "completed", rating: 9 }),
+    ]);
+
+    expect(types(result)).toEqual(["createGame", "link", "status", "rating"]);
+    expect(result.creates).toBe(1);
+    expect(result.results.map((entry) => entry.entryId)).toEqual(["new-1", "new-1"]);
+  });
+
+  it("sets the PC device from installed once and never clears it", () => {
+    expect(types(plan([mark({ installed: true })], [link()], [candidate()]))).toEqual(["installed"]);
+    const held = candidate({ device: "ps5" });
+    expect(plan([mark({ installed: true })], [link()], [held]).ops).toEqual([]);
+    expect(plan([mark({ installed: false })], [link()], [candidate()]).ops).toEqual([]);
+  });
+});
+
+describe("planGamePush removed", () => {
+  const removed = mark({ removed: true });
+
+  it("drops only that link and keeps the entry while another link remains", () => {
+    const links = [link(), link({ platform: "gog", platformId: "1" })];
+    const result = plan([removed], links, [candidate()]);
+
+    expect(types(result)).toEqual(["unlink", "touch"]);
+    expect(result.applied).toBe(1);
+  });
+
+  it("moves an entry with no link left to the trash shelf, never deleting it", () => {
+    const result = plan([removed], [link()], [candidate()]);
+
+    expect(types(result)).toEqual(["unlink", "trash"]);
+    expect(types(result)).not.toContain("drop");
+  });
+
+  it("ignores a stale removal and a removal of an unknown link", () => {
+    const stale = plan([removed], [link({ updatedAt: NOW })], [candidate()]);
+    expect(stale.ops).toEqual([]);
+    expect(stale).toMatchObject({ applied: 0, skipped: 1 });
+
+    const unknown = plan([removed], [], []);
+    expect(unknown.ops).toEqual([]);
+    expect(unknown.results[0]).toMatchObject({ platformId: "620", entryId: null });
+  });
+});
