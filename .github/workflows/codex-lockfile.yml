@@ -1,0 +1,89 @@
+# Mechanical housekeeping for codex/ on a runner, committed back to the branch it ran on, because
+# cargo and npm do not run on the owner's machine: resolves Cargo.lock and package-lock.json,
+# applies rustfmt, and renders the app icons once. Runs on any non-main push that changes a Codex
+# manifest; by hand once this file is on main: gh workflow run codex-lockfile.yml --ref <branch>.
+# Never writes to main. Its commit does not start CI (GITHUB_TOKEN pushes never do): make the
+# next commit yourself, as the DECISIONS.md entry on lockfile.yml says.
+name: codex-lockfile
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - codex/package.json
+      - codex/Cargo.toml
+      - codex/crates/*/Cargo.toml
+      - codex/app/Cargo.toml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-lockfile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      # No token stays in .git/config while npm, npx and cargo run third-party code; the last step pushes with it explicitly.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26.15.1
+
+      # An existing lock only gains what Cargo.toml added; nothing else moves.
+      - name: Resolve Cargo.lock
+        working-directory: codex
+        run: if [ -f Cargo.lock ]; then cargo update --workspace; else cargo generate-lockfile; fi
+
+      - name: Resolve package-lock.json without running install scripts
+        working-directory: codex
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Apply rustfmt
+        working-directory: codex
+        run: cargo fmt --all
+
+      # Once: later runs find the icons and skip. Rendered from the site's favicon (src/app/icon.svg).
+      # Only the four files tauri.conf.json bundles are kept; `tauri icon` also writes sizes the app does not ship.
+      - name: Render the app icons
+        run: |
+          if [ -f codex/app/icons/icon.ico ]; then
+            echo "Icons already committed."
+            exit 0
+          fi
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 src/app/icon.svg -o "$RUNNER_TEMP/codex-icon.png"
+          npx --yes @tauri-apps/cli@2.13.1 icon "$RUNNER_TEMP/codex-icon.png" -o codex/app/icons
+
+      - name: Commit if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u codex
+          git add codex/Cargo.lock codex/package-lock.json
+          git add codex/app/icons/32x32.png codex/app/icons/128x128.png "codex/app/icons/128x128@2x.png" codex/app/icons/icon.ico
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "chore(codex): regenerate lockfiles, rustfmt, icons"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase "$remote" "$GITHUB_REF_NAME"
+          git push "$remote" "HEAD:refs/heads/${GITHUB_REF_NAME}"

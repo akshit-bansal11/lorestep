@@ -1,6 +1,6 @@
 {
   "extends": ["stylelint-config-standard", "stylelint-config-tailwindcss"],
-  "ignoreFiles": ["node_modules/**", ".next/**", "extension/**"],
+  "ignoreFiles": ["node_modules/**", ".next/**", "extension/**", "codex/**"],
   "rules": {
     "at-rule-no-unknown": [
       true,

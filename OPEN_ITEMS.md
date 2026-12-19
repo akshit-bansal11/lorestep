@@ -10,10 +10,6 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   deploy: the running code selects `rating_at` and `play_minutes_at`, so a deploy first fails every
   entries read. It is additive, so the old code keeps working after it. Closes when 0006 is on
   production.
-- `CODEX_OAUTH_CLIENT_ID` in Vercel: the owner creates a public client in Neon Console > Settings >
-  Better Auth > OAuth clients (redirects `http://127.0.0.1:47821-47830/callback`, resource
-  `/api/v1/sync`, Skip consent OFF). Unverified: Neon accepts http loopback redirect URIs. Closes
-  when a Codex sync call returns 200.
 - Archive or delete the old `akshit-bansal11/dogear` repo after this PR merges (owner).
 - First green e2e run against Neon. Provisioned 2026-11-09: secrets `DATABASE_URL_CI` and
   `NEON_AUTH_BASE_URL_CI`; the `ci` branch was created after Neon Auth was enabled on
@@ -47,6 +43,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - `npm audit` still lists 4 moderate findings under drizzle-kit (old esbuild in `@esbuild-kit`,
   GHSA-67mh-4wv8-2f99, dev server only). The only offered fix is a drizzle-kit downgrade, so the
   gate's `high` floor lets them through. Closes when a drizzle-kit release drops `@esbuild-kit`.
+- Codex sign-in: the Neon public client "Lorestep Codex" exists (`IYyunuGsJmuibvRMEpqYigaeMuzjbxvn`, public) and the GitHub repository variable `CODEX_OAUTH_CLIENT_ID` is set (2026-12-19). Left: the same value as `CODEX_OAUTH_CLIENT_ID` in Vercel, then a deploy. Allow Localhost was needed only to register the `http://127.0.0.1` redirects; with it off, Neon still sent a Codex sign-in on to `/oauth/login` (owner, 2026-12-19), where the live gate refused it ("This link has expired"). UNVERIFIED: the last step, Neon returning the code to `127.0.0.1` with it off. If that fails, use an https callback page on the site that forwards to the loopback port. Closes when a build signs in.
+- Codex sync, game info and prices have never run against the live site. Closes when a Codex sync round trip succeeds on production.
 
 ## Deferred
 
@@ -98,6 +96,24 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Home order demo (`OrderDemo.tsx`) keeps its DOM in story order and moves rows by transform, so
   the reading order for release order differs from the visual one. Closes when the DOM reorders
   with a FLIP animation. (The toggles no longer shift layout on mount.)
+- Codex: `cargo deny` and `cargo audit` are not in the `codex` job (CI-13); only `npm audit`. Closes
+  when step 9 of PLAN-M0 lands (a `codex/deny.toml` and a CI step) and is green.
+- Codex: the app icon is the site's favicon rendered by `codex-lockfile.yml` (light ink on
+  transparent, weak on a light taskbar). A placeholder; closes when `codex/app/icons/` is rendered
+  from a dedicated Codex icon.
+- Codex: no stylelint or ESLint for `codex/` (Biome and `tsc` only), no dev server. Each closes with
+  the first milestone that needs it.
+- Codex: the Rust toolchain is unpinned (`stable` in the `codex` job and `codex-lockfile.yml`), so a
+  new stable release can break the gate unannounced. Closes when `codex/rust-toolchain.toml` pins a
+  version and the workflows read it.
+- Codex: "the window opens" is checked by the owner by hand on the CI artifact; CI builds the exe
+  but never launches it. Closes when a CI step launches the app and asserts it started.
+- Codex: Steam, GOG registry reads and launching (`ShellExecuteExW`) are not exercised in CI; only the registry wrapper is. Closes when a CI step or a recorded owner check covers them (TEST-19).
+- Codex: one malformed manifest is skipped without a message. Closes when M3's status line shows a skipped count.
+- Codex: `library://changed` sends the whole list. Closes when 2,000 games make it slow (spec section 8 budget measured) or M3's watcher adds deltas.
+- Codex: store covers load at run time from the Steam, GOG and Epic CDNs, against "local files first" (spec principle 2); only custom covers are local. Closes when a local cover cache lands.
+- Codex: idle memory (spec section 8, under 150 MB) and "window open to covers, 2,000 games, under 400 ms" are not measured yet (DECISIONS "Codex UI is React 19" says M1 measures). Closes when a CI benchmark or an owner measurement records both.
+- Codex: `winreg` 0.56 and `windows` 0.101 are two registry/OS layers; revisit if binary size matters at M8.
 
 ## Accepted
 
@@ -216,9 +232,13 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 - Codex game sync SQL is UNVERIFIED against Postgres (`jsonb_set` on `progress`, the `NOT EXISTS`
   trash guard, the `sources->>'igdbId'` catalog lookup, the retry on 23505). Unit tests mock the
   database. Closes when a DB-backed test runs on the CI branch.
-- Contract v1 item 3, last sentence: the site's "+" adopting a Codex entry (live entry with the
-  `game_id`, else the one with `game_id` NULL and the same `title_norm`) is not built.
 - Game dedup step (b) finds a `game_id` only through IGDB (steam, gog, epic) and a catalog game
   whose `sources.igdbId` matches; other stores fall to the title match. The catalog holds no store
   ids.
 - Two merges racing on the same pair of entries are not guarded; a second push settles it.
+## Codex: M3 to M8
+
+- The M7 providers (Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games, itch.io) are unverified on a real device. Closes per store when an owner check on a real PC lists its games.
+- Epic `catcache.bin` may list items the user does not own (unverified). Closes when checked against a real account.
+- The NSIS bundle has not been built. Closes when the first `codex-v*` tag builds and attaches the installer.
+- The 0 to 10 run score is deferred (DECISIONS.md, "Run check ships a verdict"). Closes when a licensed benchmark dataset and the test set exist.

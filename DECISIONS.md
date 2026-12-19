@@ -781,3 +781,162 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
   list items (keyed by external id) to the kept id. Play time has its own cap (10,000,000
   minutes): Steam reports it uncapped.
 - Revisit when: list items gain an entry id, which would make the re-point unnecessary.
+## 2026-12-18 Lorestep Codex lives in `codex/`, not its own repo
+
+- Context: docs/CODEX.md specifies a Windows desktop game library; it needs a home.
+- Options: a separate repo; a self-contained folder here, as `extension/` was done.
+- Choice: `codex/`. Own `package.json`, Cargo workspace and `biome.json` (extends the root); the root ESLint, `tsc` and stylelint configs ignore it; its own `codex` job in ci.yml is in `ci-ok`'s needs.
+- Consequence: the root `check` job's `biome ci .` also formats `codex/`; the site's Vercel project sees the folder; one PR can carry a Codex milestone. Codex releases (M8) need a tag scheme that does not collide with the site's. No Dependabot entry for `codex/` yet.
+- Revisit when: Codex CI time slows the site's checks, or Codex needs its own release cadence and permissions.
+
+## 2026-12-18 Codex UI is React 19 and TypeScript on Vite
+
+- Context: Codex's Rust core does the work; the webview only draws (docs/CODEX.md section 9).
+- Options: Svelte 5; plain JavaScript with no build step (as `extension/`); React 19 with TypeScript.
+- Choice: React 19 + TypeScript + Vite. Same stack as Flick's desktop UI and the site, so conventions and components carry over; plain JS rejected because the UI grows past what hand-written DOM stays readable at (tile grid, folder tree, table, info panel); Svelte rejected as a second UI framework to learn and maintain.
+- Consequence: a build step. Any cargo command that compiles the app needs `codex/dist/` first, because Tauri embeds it (`npm run check` orders this). Idle memory against the 150 MB budget (section 8) is measured at M1, not assumed.
+- Revisit when: the UI bundle or idle memory misses the section 8 budget.
+
+## 2026-12-18 Codex lockfiles and icons come from CI; the exe is built with cargo, not the Tauri CLI
+
+- Context: cargo, npm and node do not run on the owner's machine (`CLAUDE.md` 0.5). `tauri build` needs the CLI; the unsigned exe needs no installer.
+- Options: `@tauri-apps/cli` as a devDependency and `npx tauri build --no-bundle`; `cargo install tauri-cli` in CI (Salted); `custom-protocol` in `codex/app/Cargo.toml` and `cargo build --release` (Salted's `app/Cargo.toml:23-25`).
+- Choice: the last. `codex-lockfile.yml` writes `Cargo.lock` and `package-lock.json`, runs `cargo fmt --all` and renders the icons once with `npx @tauri-apps/cli icon`. The `codex` job builds with `cargo build --release --locked -p codex-app`. The CLI is not a dependency.
+- Consequence: `tauri dev` does not work while `custom-protocol` is on (the page is always the embedded one); a bot commit follows a manifest change and does not start CI, so the next commit is the human one. No installer or updater until M8.
+- Revisit when: M8 adds the installer (the CLI joins then), or someone needs HMR in `tauri dev`.
+
+## 2026-12-18 VDF parser is ours, in codex-core
+
+- Context: Steam's library and manifest files are Valve KeyValues (VDF); M1 reads three of them.
+- Options: a `keyvalues` or `vdf` crate; a hand-written parser of about 120 lines.
+- Choice: hand-written parser in `codex-core`, with fixtures.
+- Consequence: no new dependency (neither lockfile has one for this). Only the VDF shapes the readers need are supported.
+- Revisit when: a Steam file uses a VDF shape the parser rejects, or a second reader needs more of the format.
+
+## 2026-12-18 Registry access through winreg 0.56
+
+- Context: Steam, Epic and GOG locations are read from the Windows registry.
+- Options: `windows` crate registry calls with `unsafe` helpers, as Flick `crates/index-apps/src/extra.rs:98-216` (about 120 lines of unsafe).
+- Choice: `winreg = "0.56"`, a safe API already resolved in `codex/Cargo.lock`.
+- Consequence: two OS layers (`winreg` and `windows` 0.101) stay in the build. See OPEN_ITEMS.md (binary size at M8).
+- Revisit when: binary size matters at M8, or `winreg` stops being maintained.
+
+## 2026-12-18 Epic platform_id carries the launch identifiers
+
+- Context: an Epic launch URI needs CatalogNamespace, CatalogItemId and AppName. The `games` table has no column for them.
+- Options: an extra `launch_uri` column (schema drift from spec section 7); re-reading the `.item` file at launch (a second disk read, stale if the manifest moved).
+- Choice: `platform_id = "<CatalogNamespace>:<CatalogItemId>:<AppName>"`.
+- Consequence: the schema matches spec section 7. Launch needs no extra read.
+- Revisit when: a store needs a launch field that does not fit one string.
+
+## 2026-12-18 games table has every spec section 7 column in M1
+
+- Context: M2 to M5 each need columns the spec already defines.
+- Options: a minimal table plus an `ALTER TABLE` per milestone (DB-10 expand/contract churn).
+- Choice: create the full table now; M1 reads and writes only the columns it needs.
+- Consequence: M2 to M5 add no `ALTER`.
+- Revisit when: spec section 7 changes a column's shape.
+
+## 2026-12-18 The UI starts the first rescan, not the backend
+
+- Context: a scan in `setup` can emit events before the page is listening.
+- Options: scan in `setup`.
+- Choice: the UI calls `get_library` to draw the cached library, then `rescan`. The backend never scans on its own at start-up.
+- Consequence: the race is gone. An empty cache shows the empty state until the first rescan finishes.
+- Revisit when: M3's file watcher needs a background scan.
+
+## 2026-12-18 Tile grid windowing is hand-written
+
+- Context: the library grid can grow to 2,000 games (spec section 8).
+- Options: `@tanstack/react-virtual` or `react-window`.
+- Choice: about 60 lines of pure, tested windowing functions.
+- Consequence: no new dependency. Adding one needs explicit instruction.
+- Revisit when: the grid misses the spec section 8 budget at 2,000 games.
+
+## 2026-12-18 Steam covers load from the Steam CDN
+
+- Context: Steam's on-disk `librarycache` needs the asset protocol and a wider CSP.
+- Options: read `librarycache` through the asset protocol.
+- Choice: `https://steamcdn-a.akamaihd.net/steam/apps/<appid>/library_600x900.jpg`; the CSP `img-src` gains only that host.
+- Consequence: covers need the network at run time, against spec principle 2 (local files first). Tracked in OPEN_ITEMS.md until M4's cover cache.
+- Revisit when: M4 adds the cover cache.
+
+## 2026-12-18 Full Provider trait, default methods until M3
+
+- Context: spec section 9 defines a full `Provider` trait.
+- Options: a three-method trait; the code would then disagree with spec section 9 (a DRIFT.md entry).
+- Choice: full trait. `install`, `uninstall` and `watch_paths` are default methods returning `ProviderError::Unsupported` or an empty list until M3.
+- Consequence: code matches spec section 9, so no DRIFT.md entry.
+- Revisit when: M3 implements install, uninstall and watching.
+
+## 2026-12-18 GOG launch order: registry first, then the primary FileTask
+
+- Context: some GOG entries carry a registry `exe`, `workingDir` and `launchParam`; some have a primary FileTask; DLC entries carry `dependsOn`. STORE-FORMATS.md "GOG update" records this.
+- Options: primary FileTask first (implied by the chosen fallback order).
+- Choice: launch from the registry `exe`, `workingDir` and `launchParam` first, fall back to the primary FileTask. Entries with `dependsOn` (DLC) are skipped.
+- Consequence: fixtures must cover a base game with a registry exe, a base game without a `.info` file, and a DLC entry that is skipped.
+- Revisit when: a GOG game launches the wrong file, or a DLC needs its own library entry.
+
+## 2026-12-18 Uninstalled games are dimmed, not hidden
+
+- Context: the library lists games the stores report, including ones not on disk.
+- Options: UNKNOWN — needs confirmation (the plan records the choice only).
+- Choice: dimmed under All and in their store view; Play is disabled.
+- Consequence: the full list is always visible.
+- Revisit when: the owner asks to hide them, or the dimmed counts mislead.
+
+## 2026-12-18 Run check ships a verdict; the 0 to 10 score stays hidden
+
+- Context: spec section 6 defines a 0 to 10 run score needing `bench.db`, a licensed benchmark dataset and a 100-game test set.
+- Options: ship a score from unlicensed data; ship a coarse verdict now; ship nothing.
+- Choice: owner decision. A verdict ("Below minimum", "Meets minimum", "Meets recommended") from memory, video memory, storage and Windows figures. No score code exists.
+- Consequence: users see a verdict with every part listed; CPU and GPU are shown, never judged.
+- Revisit when: a licensed benchmark dataset exists.
+
+## 2026-12-18 The Codex installer ships unsigned
+
+- Context: `codex-release.yml` builds an NSIS installer on a `codex-v*` tag.
+- Options: buy a code-signing certificate first; ship unsigned.
+- Choice: owner decision. Unsigned.
+- Consequence: Windows SmartScreen warns; the user clicks More info, then Run anyway. `docs/CODEX.md` says so under "Releasing Lorestep Codex".
+- Revisit when: the owner buys a signing certificate.
+
+## 2026-12-18 The Codex library opens offline with a stored session
+
+- Context: sign-in needs Lorestep, which can be unreachable.
+- Options: block the library until sign-in succeeds; open it from the local database.
+- Choice: owner decision. With a stored refresh token and Lorestep unreachable, the library opens with an Offline badge and Codex retries (15 s, doubling to 5 min). A 400 or 401 on refresh deletes the credential and signs out.
+- Consequence: the library never depends on the network; sync pushes wait.
+- Revisit when: the owner wants the library gated on a live session.
+
+## 2026-12-18 Install and Uninstall only for stores with a hand-off
+
+- Context: only Steam, Epic and GOG have a known store dialog to hand off to.
+- Options: show the buttons for every store and fail; show them only where a hand-off exists.
+- Choice: `HANDOFF_PLATFORMS` (`codex/src/constants/handoff.ts`) lists steam, epic and gog. The other stores and custom games get neither button.
+- Consequence: no button that cannot work.
+- Revisit when: a provider's hand-off is verified on a real device.
+
+## 2026-12-18 Fixed loopback ports 47821 to 47830 for sign-in
+
+- Context: the OAuth redirect is `http://127.0.0.1:<port>/callback` (RFC 8252 7.3), and Neon may need each redirect URI registered.
+- Options: an ephemeral port; ten fixed ports.
+- Choice: the first free port of 47821 to 47830 (`auth::callback::PORTS`); all ten URIs are registered on the Codex client.
+- Consequence: at most ten sign-ins in flight; the client needs ten redirect URIs.
+- Revisit when: Neon is confirmed to accept any loopback port.
+
+## 2026-12-18 Removing a custom game sends removed: true, and the site trashes it
+
+- Context: a hand-made game the user removes must leave the account too.
+- Options: the site hard-deletes the entry; the site moves it to Trash.
+- Choice: agreed with the site, contract v1.2: the push sends `removed: true` (platform custom only) and the site moves the entry to Trash.
+- Consequence: a removal can be undone from the site.
+- Revisit when: the site's Trash retention changes.
+
+## 2026-12-18 Deleting a Codex folder is a hard delete
+
+- Context: `Library::delete_folder` runs `DELETE FROM folders`.
+- Options: soft delete with an undo; hard delete.
+- Choice: hard delete. Sub-folders and ticks go with it by `ON DELETE CASCADE`; games and game files are never touched.
+- Consequence: a deleted folder cannot be restored.
+- Revisit when: the owner asks for undo.

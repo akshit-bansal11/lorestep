@@ -1,0 +1,63 @@
+.folder-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.folder-toolbar-actions,
+.folder-form,
+.folder-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.folder-form-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.folder-form-field {
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+}
+
+.folder-form [role="alert"],
+.folder-dialog [role="alert"] {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.folder-dialog {
+  max-width: 28rem;
+  padding: var(--space-5);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+}
+
+.folder-dialog h2 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+}
+
+.folder-dialog::backdrop {
+  background: var(--color-scrim);
+}
+
+.folder-dialog-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}

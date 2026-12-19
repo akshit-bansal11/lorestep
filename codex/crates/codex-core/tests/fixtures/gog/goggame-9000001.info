@@ -1,0 +1,33 @@
+{
+  "buildId": "1",
+  "clientId": "9000001",
+  "gameId": "9000001",
+  "language": "English",
+  "languages": ["en-US"],
+  "name": "Fixture Tactics",
+  "playTasks": [
+    {
+      "isPrimary": true,
+      "type": "FileTask",
+      "path": "bin\\Tactics.exe",
+      "arguments": "-windowed",
+      "workingDir": "bin",
+      "name": "Fixture Tactics",
+      "category": "game"
+    },
+    {
+      "type": "FileTask",
+      "path": "tools\\Config.exe",
+      "name": "Settings",
+      "category": "tool"
+    },
+    {
+      "type": "URLTask",
+      "link": "https://example.invalid/manual",
+      "name": "Manual",
+      "category": "document"
+    }
+  ],
+  "rootGameId": "9000001",
+  "version": 1
+}

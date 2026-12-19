@@ -10,6 +10,15 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library; saving closes it and shows a toast bottom right.
 - **Duplicate check on submit** via `POST /api/v1/entries/duplicates` (rate limit key `entriesCheck`, 30/min/user), wired into both the timeline log dialog and the tracker add dialog with "Open it", "Add anyway" and (for unlinked matching games) "Link it to this game".
 - **`ci-neon-database` concurrency group** on the CI `e2e` job so branches do not race while reseeding the shared Neon CI branch.
+- **Lorestep Codex, in development.** Reads installed games from Steam, Epic and GOG, keeps them in a local library, shows them as a searchable grid and starts them through each store. Folders, smart views, favorites, hiding, ratings and a table view organise the library. Nothing is released. Spec: `docs/CODEX.md`.
+- **Codex install and uninstall.** Steam, Epic and GOG games hand off to the store's own dialog. Other stores and your own games have no such button.
+- **Codex play sessions and playtime.** Sessions come from process tracking and show total and today's playtime.
+- **Codex own games.** Add your own `.exe` or `.msi` as a custom game, with a custom cover stored under `%LOCALAPPDATA%\Lorestep Codex\covers`.
+- **Codex run check.** A "will it run" verdict compares this PC's memory, video memory, storage and Windows version with the game's requirements. There is no 0 to 10 score yet.
+- **Codex game info, prices and account value**, cached locally, from the Lorestep site and IsThereAnyDeal.
+- **Codex sign-in and sync.** OAuth 2.1 with PKCE against Neon Auth on loopback ports 47821 to 47830, the refresh token in Windows Credential Manager, and the library opening offline when a stored session exists. A sync engine pushes marks and pulls changes.
+- **Codex providers for Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games and itch.io.** Unverified on a real device.
+- **Codex release workflow.** `.github/workflows/codex-release.yml` builds an unsigned NSIS installer on a `codex-v*` tag. Windows SmartScreen warns on it.
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
 - **A header on every page**, with the logo, the sections, the current one marked.
 - **Issue forms** for a wrong or missing entry, a bug and a feature, and a pull request template. Blank issues are off, and security reports are pointed to a private advisory.
