@@ -135,6 +135,11 @@ jobs:
   e2e:
     name: Browser tests
     timeout-minutes: 30
+    # Every branch's e2e job reseeds the one shared Neon CI branch (seed-db.mjs drops and
+    # recreates the catalog tables), so two at once race and fail with 42P01. One at a time.
+    concurrency:
+      group: ci-neon-database
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     # Playwright builds and starts the app itself (see playwright.config.ts), and
     # the content pages read the database at build time. The auth tests will sign
