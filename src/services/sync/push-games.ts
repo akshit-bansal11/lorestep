@@ -108,7 +108,9 @@ async function resolveGameIds(
       .filter((link) => settled.has(link.entryId))
       .map((link) => `${link.platform}:${link.platformId}`),
   );
-  const unsettled = marks.filter((mark) => mark.removed !== true && !settledKeys.has(storeKey(mark)));
+  const unsettled = marks.filter(
+    (mark) => mark.removed !== true && !settledKeys.has(storeKey(mark)),
+  );
   // A failed lookup reads as "unresolved": the push still works, by link and title.
   const { games: resolved } = await resolveStoreGames(unsettled);
   const igdbIds = [...new Set([...resolved.values()].map((game) => game.igdbId))];
@@ -179,18 +181,27 @@ async function readCandidates(
       ),
     );
   return rows.map(
-    ({ progress, createdAt, statusAt, ratingAt, playMinutesAt, startedAt, completedAt, ...row }) => {
-    const parsed = progressSchema.safeParse(progress);
-    return {
-      ...row,
-      createdAt: createdAt.getTime(),
-      statusAt: ms(statusAt),
-      ratingAt: ms(ratingAt),
-      playMinutes: parsed.success ? (parsed.data.playMinutes ?? null) : null,
-      playMinutesAt: ms(playMinutesAt),
-      startedAt: ms(startedAt),
-      completedAt: ms(completedAt),
-    };
+    ({
+      progress,
+      createdAt,
+      statusAt,
+      ratingAt,
+      playMinutesAt,
+      startedAt,
+      completedAt,
+      ...row
+    }) => {
+      const parsed = progressSchema.safeParse(progress);
+      return {
+        ...row,
+        createdAt: createdAt.getTime(),
+        statusAt: ms(statusAt),
+        ratingAt: ms(ratingAt),
+        playMinutes: parsed.success ? (parsed.data.playMinutes ?? null) : null,
+        playMinutesAt: ms(playMinutesAt),
+        startedAt: ms(startedAt),
+        completedAt: ms(completedAt),
+      };
     },
   );
 }
@@ -342,8 +353,13 @@ export async function pushGameMarks(
         candidates.map((candidate) => candidate.id),
       )
     ).filter((link) => !known.has(`${link.platform}:${link.platformId}`));
-    const plan = planGamePush(marks, [...links, ...candidateLinks], candidates, gameIds, Date.now(), () =>
-      crypto.randomUUID(),
+    const plan = planGamePush(
+      marks,
+      [...links, ...candidateLinks],
+      candidates,
+      gameIds,
+      Date.now(),
+      () => crypto.randomUUID(),
     );
     try {
       await ensureCapacity(client, userId, plan.creates);

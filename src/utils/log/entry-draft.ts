@@ -44,7 +44,10 @@ export function validateDraft(entry: Entry, draft: EntryDraft): DraftErrors {
   if (!isMediaKind(entry.kind)) return found;
   for (const field of PROGRESS_FIELDS[entry.kind]) {
     const value = draft[field.key];
-    if (value.trim() !== "" && !isWhole(value, 0, field.key === "playMinutes" ? ENTRY_LIMITS.playMinutes : COUNT_MAX)) {
+    if (
+      value.trim() !== "" &&
+      !isWhole(value, 0, field.key === "playMinutes" ? ENTRY_LIMITS.playMinutes : COUNT_MAX)
+    ) {
       found[field.key] = errors.count.replace("{label}", field.label);
     }
   }

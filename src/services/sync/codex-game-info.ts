@@ -1,6 +1,6 @@
 import { CODEX_INFO_CACHE_TTL_MS } from "@/constants/sync/codex";
-import { safeFetchJson } from "@/lib/http/safe-fetch";
 import { providerUnavailable } from "@/lib/http/provider-unavailable";
+import { safeFetchJson } from "@/lib/http/safe-fetch";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { namesOf, round1 } from "@/lib/providers/format";
 import { getIgdbAccess, igdbHeaders } from "@/lib/providers/igdb-auth";

@@ -108,7 +108,22 @@ describe("pushGameMarks", () => {
   });
 
   it("reads the links of title-matched entries, so another edition is not taken", async () => {
-    const found = { id: ENTRY, titleNorm: "portal 2", gameId: null, createdAt: new Date(0), status: null, statusAt: null, rating: null, ratingAt: null, progress: {}, playMinutesAt: null, notes: "", shelf: "own", device: null, storefront: "steam" };
+    const found = {
+      id: ENTRY,
+      titleNorm: "portal 2",
+      gameId: null,
+      createdAt: new Date(0),
+      status: null,
+      statusAt: null,
+      rating: null,
+      ratingAt: null,
+      progress: {},
+      playMinutesAt: null,
+      notes: "",
+      shelf: "own",
+      device: null,
+      storefront: "steam",
+    };
     const other = { platform: "steam", platformId: "999", entryId: ENTRY, updatedAt: new Date(0) };
     state.results = [[], [found], [other], [{ live: 0 }]];
     const outcome = await pushGameMarks(USER, [mark()]);

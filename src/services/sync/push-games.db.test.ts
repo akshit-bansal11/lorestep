@@ -67,7 +67,9 @@ describe.skipIf(!process.env.DATABASE_URL)("game sync on Postgres", () => {
       progress: { playMinutes: 120_000 },
     });
     expect(one?.entry.ratingAt).toBe(new Date(T0 + 5000).toISOString());
-    expect(one?.links).toMatchObject([{ platform: "amazon", platformId: "amzn1.adg.product.db-1" }]);
+    expect(one?.links).toMatchObject([
+      { platform: "amazon", platformId: "amzn1.adg.product.db-1" },
+    ]);
   });
 
   it("keeps one entry when two devices push the same new game at once", async () => {

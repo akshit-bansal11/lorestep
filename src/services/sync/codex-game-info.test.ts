@@ -132,8 +132,7 @@ describe("codexGameInfo", () => {
   it("fetches IGDB info and Steam requirements only for steam keys, omitting unknown keys", async () => {
     mockResolveStoreGames.mockResolvedValue({
       failed: false,
-      games:
-       new Map([
+      games: new Map([
         ["steam:620", { igdbId: 72, title: "Portal 2" }],
         ["gog:1207658924", { igdbId: 1942, title: "The Witcher 3" }],
       ]),
@@ -216,8 +215,7 @@ describe("codexGameInfo", () => {
   it("omits requirements when Steam fails but still returns IGDB info", async () => {
     mockResolveStoreGames.mockResolvedValue({
       failed: false,
-      games:
-       new Map([["steam:400", { igdbId: 71, title: "Portal" }]]),
+      games: new Map([["steam:400", { igdbId: 71, title: "Portal" }]]),
     });
     mockGetIgdbAccess.mockResolvedValue({ clientId: "cid", token: "tok" });
     mockSafeFetchJson.mockImplementation((url) => {
@@ -262,15 +260,17 @@ describe("codexGameInfo", () => {
       failed: false,
     });
     mockGetIgdbAccess.mockResolvedValue(null);
-    await expect(
-      codexGameInfo([{ platform: "steam", platformId: "998" }]),
-    ).rejects.toMatchObject({ status: 503, code: "not_configured" });
+    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }])).rejects.toMatchObject({
+      status: 503,
+      code: "not_configured",
+    });
 
     mockGetIgdbAccess.mockResolvedValue({ clientId: "cid", token: "tok" });
     mockSafeFetchJson.mockResolvedValue({ ok: false, error: "Provider answered 429", status: 429 });
-    await expect(
-      codexGameInfo([{ platform: "steam", platformId: "998" }]),
-    ).rejects.toMatchObject({ status: 503, code: "provider_unavailable" });
+    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }])).rejects.toMatchObject({
+      status: 503,
+      code: "provider_unavailable",
+    });
   });
 
   it("omits a game IGDB does not know without failing", async () => {

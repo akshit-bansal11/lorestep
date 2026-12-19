@@ -152,10 +152,7 @@ export function planGamePush(
 ): GamePlan {
   const live = new Map(candidates.map((candidate) => [candidate.id, { ...candidate }]));
   const links = new Map(
-    linkRows.map((link) => [
-      keyOf(link.platform, link.platformId),
-      { ...link },
-    ]),
+    linkRows.map((link) => [keyOf(link.platform, link.platformId), { ...link }]),
   );
   const plan: GamePlan = { ops: [], results: [], applied: 0, skipped: 0, creates: 0 };
   const { ops } = plan;

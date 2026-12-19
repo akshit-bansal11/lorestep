@@ -219,9 +219,9 @@ describe("codexGamePrices", () => {
     });
     mockLookupId.mockRejectedValue(new Error("boom"));
 
-    await expect(
-      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
-    ).rejects.toThrow("boom");
+    await expect(codexGamePrices([{ platform: "steam", platformId: "400" }], "US")).rejects.toThrow(
+      "boom",
+    );
   });
 
   it("omits a game ITAD does not know without failing", async () => {
