@@ -48,7 +48,7 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div className={LOG_LABEL_CLASS}>
         <span aria-hidden="true">{copy.columns.status}</span>
-        <StatusEditCell entry={entry} onSave={onSave} size="md" />
+        <StatusEditCell entry={entry} onSave={onSave} />
       </div>
 
       <div className={LOG_LABEL_CLASS}>
@@ -58,7 +58,7 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
 
       <div className={LOG_LABEL_CLASS}>
         <span aria-hidden="true">{copy.columns.progress}</span>
-        <ProgressEditCell entry={entry} onSave={onSave} size="md" />
+        <ProgressEditCell entry={entry} onSave={onSave} />
       </div>
 
       <div className={LOG_LABEL_CLASS}>

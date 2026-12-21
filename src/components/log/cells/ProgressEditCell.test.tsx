@@ -22,7 +22,7 @@ describe("ProgressEditCell", () => {
     render(<ProgressEditCell entry={entry} onSave={vi.fn()} />);
 
     const trigger = screen.getByRole("button", { name: "Progress of Dune" });
-    expect(trigger.textContent).toBe("E3");
+    expect(trigger.textContent).toBe("3");
   });
 
   describe.skipIf(!hasPopover)("when Popover API is available", () => {

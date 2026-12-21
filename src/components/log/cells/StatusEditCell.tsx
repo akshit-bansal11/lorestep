@@ -13,17 +13,11 @@ import { pick } from "@/utils/log/pick";
 interface StatusEditCellProps {
   entry: Entry;
   onSave: (entry: Entry, patch: LocalPatch) => void;
-  size?: "sm" | "md";
   className?: string;
 }
 
-/** Inline status picker reusing the table's status chip inside a Radix select trigger. */
-export default function StatusEditCell({
-  entry,
-  onSave,
-  size = "sm",
-  className,
-}: StatusEditCellProps) {
+/** The status badge itself is the control: click it and the Radix list opens under it. */
+export default function StatusEditCell({ entry, onSave, className }: StatusEditCellProps) {
   const labels = isMediaKind(entry.kind) ? STATUS_LABELS[entry.kind] : null;
   const value = pick(CANONICAL_STATUSES, entry.status ?? "") ?? SELECT_NONE_VALUE;
 
@@ -38,8 +32,8 @@ export default function StatusEditCell({
     <Select onValueChange={handleValueChange} value={value}>
       <SelectTrigger
         aria-label={LIBRARY_COPY.cells.status.replace("{title}", entry.title)}
+        bare
         className={className}
-        size={size}
       >
         <StatusCell entry={entry} />
       </SelectTrigger>

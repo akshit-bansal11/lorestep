@@ -58,13 +58,13 @@ export default function EntryRow({ entry, onOpen, onSave }: EntryRowProps) {
         {entry.year ?? FAINT}
       </td>
       <td className={CELL_CLASS}>
-        <StatusEditCell entry={entry} onSave={onSave} size="sm" />
+        <StatusEditCell entry={entry} onSave={onSave} />
       </td>
       <td className={CELL_CLASS}>
         <RatingEditCell entry={entry} onSave={onSave} size="sm" />
       </td>
       <td className={cn(CELL_CLASS, "hidden sm:table-cell")}>
-        <ProgressEditCell entry={entry} onSave={onSave} size="sm" />
+        <ProgressEditCell entry={entry} onSave={onSave} />
       </td>
       <td className={cn(CELL_CLASS, "hidden md:table-cell")}>
         <DateEditCell
