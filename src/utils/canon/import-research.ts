@@ -88,7 +88,10 @@ export function rowName(row: Pick<ResearchRow, "title" | "season" | "episodes">)
 }
 
 function normal(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function slug(text: string): string {
