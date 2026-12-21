@@ -16,11 +16,10 @@ interface MetadataPanelProps {
 
 const SKELETON_CHIPS = ["a", "b", "c"] as const;
 const SKELETON_PEOPLE = ["a", "b", "c", "d", "e", "f"] as const;
-const CHIP_CLASS = "rounded-full bg-raise px-2.5 py-1 text-[12px] text-ink";
 const SECTION_LABEL_CLASS = "font-medium text-[12px] text-muted";
 const copy = LIBRARY_COPY.modal;
 
-/** Overview, genres, themes and cast/team section for the entry modal with all five states. */
+/** Synopsis and cast/team section for the entry modal with all five states. */
 export default function MetadataPanel({ state }: MetadataPanelProps) {
   const headingId = useId();
 
@@ -84,40 +83,12 @@ interface MetadataReadyProps {
 
 function MetadataReady({ data }: MetadataReadyProps) {
   const overview = data.description?.trim() ?? "";
-  const genres = data.genres ?? [];
-  const themes = data.themes ?? [];
   const people = data.people ?? [];
 
   return (
     <div className="flex flex-col gap-4">
       {overview !== "" && (
         <p className="max-w-prose text-[14px] text-ink leading-relaxed">{overview}</p>
-      )}
-
-      {genres.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <h4 className={SECTION_LABEL_CLASS}>{copy.genres}</h4>
-          <ul className="flex flex-wrap gap-1.5">
-            {genres.map((genre) => (
-              <li className={CHIP_CLASS} key={genre}>
-                {genre}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {themes.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <h4 className={SECTION_LABEL_CLASS}>{copy.themes}</h4>
-          <ul className="flex flex-wrap gap-1.5">
-            {themes.map((theme) => (
-              <li className={CHIP_CLASS} key={theme}>
-                {theme}
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
 
       {people.length > 0 && (

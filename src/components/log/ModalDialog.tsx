@@ -11,8 +11,8 @@ interface ModalDialogProps {
   onClose: () => void;
   /** Fired on Escape before the dialog closes; return true to keep it open (an unsaved draft). */
   onCancel?: () => boolean;
-  /** A side panel, or a centred box. */
-  variant: "drawer" | "centre";
+  /** A side panel, a centred box, or a wider centred box for a detail view. */
+  variant: "drawer" | "centre" | "wide";
   /** Where focus lands on open: the heading, or the first text field when the dialog is a search. */
   initialFocus: "heading" | "field";
   children: ReactNode;
@@ -58,7 +58,10 @@ export default function ModalDialog({
         "max-h-dvh overflow-y-auto bg-surface p-0 text-ink backdrop:bg-[var(--tone-veil)]",
         variant === "drawer"
           ? "m-0 mr-0 ml-auto h-dvh w-full max-w-md"
-          : "m-auto w-[calc(100%-2rem)] max-w-lg rounded-overlay shadow-[var(--tone-cast)]",
+          : cn(
+              "m-auto w-[calc(100%-2rem)] rounded-overlay shadow-[var(--tone-cast)]",
+              variant === "wide" ? "max-w-2xl" : "max-w-lg",
+            ),
       )}
       onCancel={(event) => {
         if (onCancel?.() === true) event.preventDefault();

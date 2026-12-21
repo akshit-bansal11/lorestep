@@ -23,7 +23,7 @@ export default function PeopleGrid({ people }: PeopleGridProps) {
     return { person, key: `${base}|${count}` };
   });
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {keyed.map(({ person, key }) => (
         <li className="flex min-w-0 items-center gap-2.5" key={key}>
           {person.image !== null ? (

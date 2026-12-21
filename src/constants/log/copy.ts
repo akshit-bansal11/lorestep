@@ -101,7 +101,8 @@ export const LIBRARY_COPY = {
     results: "Search results",
   },
   modal: {
-    details: "Details",
+    details: "Synopsis",
+    yourLog: "Your log",
     loadingDetails: "Loading details…",
     tryAgain: "Try again",
     noDetails: "No extra details found for this title.",
@@ -123,6 +124,15 @@ export const KIND_NAMES: Record<MediaKind, string> = {
   anime: "anime",
   manga: "manga",
   game: "games",
+};
+
+/** The unit after a title's total in the popup header. */
+export const TOTAL_UNITS: Record<MediaKind, string> = {
+  movie: "",
+  series: "eps",
+  anime: "eps",
+  manga: "ch",
+  game: "",
 };
 
 const BASE_STATUS_LABELS = {

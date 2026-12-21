@@ -26,3 +26,6 @@ export const LOG_TH_CLASS =
 
 export const LOG_TEXTAREA_CLASS =
   "min-h-28 w-full rounded-control border border-edge bg-surface px-3 py-2 text-[13px] text-ink placeholder:text-faint transition-colors duration-[160ms] hover:bg-raise focus-visible:border-accent disabled:opacity-40 motion-reduce:transition-none";
+
+/** A genre or theme tag in the entry popup. */
+export const LOG_CHIP_CLASS = "rounded-full bg-raise px-2.5 py-1 text-[12px] text-ink";

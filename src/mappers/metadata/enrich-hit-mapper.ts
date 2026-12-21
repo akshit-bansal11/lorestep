@@ -36,6 +36,7 @@ export function tmdbHit(item: TmdbMatchItem): EnrichHit {
 /** Pure: a MyAnimeList search result into a hit. Everything MAL lists is anime. */
 export function malHit({ node }: MalMatchItem): EnrichHit {
   return {
+    ...(node.id === undefined ? {} : { id: String(node.id) }),
     year: toYear(node.start_date),
     image: toImage(node.main_picture?.large ?? node.main_picture?.medium),
     animation: true,

@@ -16,7 +16,7 @@ interface EntryModalProps {
   onDelete: (entry: Entry) => void;
 }
 
-/** Centred modal for one entry: instant-save fields, enriched metadata and confirmed delete. */
+/** Centred modal for one entry: cover and click-to-edit values, details, your log, confirmed delete. */
 export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryModalProps) {
   const metadata = useEntryMetadata(entry);
 
@@ -31,13 +31,13 @@ export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryMo
       onClose={onClose}
       open={entry !== null}
       title={entry?.title ?? ""}
-      variant="centre"
+      variant="wide"
     >
       {entry !== null && (
         <div className="flex flex-col gap-5" key={entry.id}>
-          <EntryModalHeader entry={entry} onClose={onClose} />
-          <EntryFields entry={entry} onSave={onSave} />
+          <EntryModalHeader entry={entry} metadata={metadata} onClose={onClose} onSave={onSave} />
           <MetadataPanel state={metadata} />
+          <EntryFields entry={entry} onSave={onSave} />
           <footer className="border-line border-t pt-4">
             <EntryDeleteButton entry={entry} onDelete={handleDelete} />
           </footer>

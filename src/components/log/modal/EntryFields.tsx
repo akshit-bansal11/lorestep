@@ -1,19 +1,19 @@
 "use client";
 
+import { useId } from "react";
 import OptionSelect from "@/components/canon/OptionSelect";
 import DateEditCell from "@/components/log/cells/DateEditCell";
-import ProgressEditCell from "@/components/log/cells/ProgressEditCell";
-import RatingEditCell from "@/components/log/cells/RatingEditCell";
-import StatusEditCell from "@/components/log/cells/StatusEditCell";
 import NotesField from "@/components/log/modal/NotesField";
 import { DEVICES } from "@/constants/canon/devices";
 import { STOREFRONTS } from "@/constants/canon/storefronts";
+import { TITLE_CLASS } from "@/constants/canon/ui";
 import { LOG_LABEL_CLASS } from "@/constants/log/classes";
 import { LIBRARY_COPY } from "@/constants/log/copy";
 import { SHELF_OPTIONS } from "@/constants/log/library";
 import { SHELVES } from "@/constants/log/statuses";
 import type { Entry } from "@/types/log/entry";
 import type { LocalPatch } from "@/types/log/library";
+import { cn } from "@/utils/cn";
 import { pick } from "@/utils/log/pick";
 
 interface EntryFieldsProps {
@@ -23,8 +23,10 @@ interface EntryFieldsProps {
 
 const copy = LIBRARY_COPY;
 
-/** Editable fields for one entry inside the detail modal, reusing the inline table cells. */
+/** The "Your log" block of the detail modal: dates, game fields and notes. */
 export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
+  const headingId = useId();
+
   function handleShelfChange(value: string) {
     const shelf = value === "" ? null : pick(SHELVES, value);
     if (value !== "" && shelf === null) return;
@@ -45,23 +47,6 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className={LOG_LABEL_CLASS}>
-        <span aria-hidden="true">{copy.columns.status}</span>
-        <StatusEditCell entry={entry} onSave={onSave} />
-      </div>
-
-      <div className={LOG_LABEL_CLASS}>
-        <span aria-hidden="true">{copy.columns.rating}</span>
-        <RatingEditCell entry={entry} onSave={onSave} size="md" />
-      </div>
-
-      <div className={LOG_LABEL_CLASS}>
-        <span aria-hidden="true">{copy.columns.progress}</span>
-        <ProgressEditCell entry={entry} onSave={onSave} />
-      </div>
-
-      <div className={LOG_LABEL_CLASS}>
         <span aria-hidden="true">{copy.columns.started}</span>
         <DateEditCell
           entry={entry}
@@ -127,5 +112,6 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
         <NotesField entry={entry} key={entry.id} onSave={onSave} />
       </div>
     </div>
+    </section>
   );
 }
