@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import RatingSelect from "@/components/library/RatingSelect";
 import RatingStars from "@/components/library/RatingStars";
 import { CHANGE_RATING_LABEL, RATING_LABEL } from "@/constants/browse-copy";
+import { ratingAriaLabel } from "@/lib/library/rating";
 import type { RatingSelectProps } from "@/types/library/game-actions";
 
 /** Stars until clicked; then the editor, closed again by a choice, Escape or blur. */
@@ -37,7 +38,7 @@ export default function RatingField({ game, onChange }: RatingSelectProps) {
         ref={button}
         type="button"
         className="stars-button"
-        aria-label={CHANGE_RATING_LABEL}
+        aria-label={`${CHANGE_RATING_LABEL}, ${ratingAriaLabel(game.rating)}`}
         onClick={() => setEditing(true)}
       >
         <RatingStars rating={game.rating} />
