@@ -13,7 +13,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { classifyMatch } from "../src/utils/titles/match-title.ts";
+import { classifyMatch, cleanTitle, subtitleOf } from "../src/utils/titles/match-title.ts";
 
 const bearer = process.env.TMDB_BEARER_TOKEN;
 const clientId = process.env.IGDB_CLIENT_ID;
@@ -28,6 +28,14 @@ const SCREEN = path("../src/data/screen.json");
 const GAMES = path("../src/data/franchises.json");
 const IDS = path("../src/data/order-ids.json");
 const REVIEW = path("../docs/order-id-review.md");
+
+/** Franchise names that provider titles carry but the dataset's short titles drop. */
+const PREFIXES = {
+  "star-wars": ["Star Wars"],
+  "lord-of-the-rings": ["The Lord of the Rings", "The Hobbit"],
+  mcu: ["Marvel's"],
+  "marvel-chronology": ["Marvel's"],
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const yearOf = (text) => {
@@ -51,19 +59,25 @@ const tmdb = (route, params) =>
     headers: { Authorization: `Bearer ${bearer}` },
   });
 
-async function tmdbCandidates(name, kinds) {
+const toCandidate = (item, kind, rank) => ({
+  id: item.id,
+  // TMDB lists the best-known record first, so among namesakes the earlier result wins.
+  priority: rank,
+  kind,
+  title: item.title ?? item.name ?? "",
+  altTitles: [item.original_title ?? item.original_name ?? ""].filter(Boolean),
+  year: yearOf(item.release_date ?? item.first_air_date),
+});
+
+async function tmdbSearch(query, kinds) {
   const found = [];
   for (const kind of kinds) {
-    const data = await tmdb(`/search/${kind}`, { query: name, include_adult: "false" });
-    for (const item of (data.results ?? []).slice(0, 8)) {
-      found.push({
-        id: item.id,
-        kind,
-        title: item.title ?? item.name ?? "",
-        altTitles: [item.original_title ?? item.original_name ?? ""].filter(Boolean),
-        year: yearOf(item.release_date ?? item.first_air_date),
-      });
-    }
+    const route = kind === "multi" ? "/search/multi" : `/search/${kind}`;
+    const data = await tmdb(route, { query, include_adult: "false" });
+    (data.results ?? []).slice(0, 10).forEach((item, rank) => {
+      const itemKind = kind === "multi" ? item.media_type : kind;
+      if (itemKind === "movie" || itemKind === "tv") found.push(toCandidate(item, itemKind, rank));
+    });
     await sleep(60);
   }
   return found;
@@ -79,8 +93,17 @@ const { access_token: igdbToken } = await getJson("https://id.twitch.tv/oauth2/t
   body: tokenBody,
 });
 
-async function igdbCandidates(name) {
-  const query = name.replace(/["\\]/g, " ").trim();
+// IGDB game_type: 0 main game; 4 standalone expansion, 8 remake, 9 remaster, 10 expanded game;
+// 11 port, 12 fork; everything else (DLC, bundle, mod, ...) loses a tie.
+const gamePriority = (item) => {
+  if (item.version_parent !== undefined) return 3;
+  if (item.game_type === 0) return 0;
+  if ([4, 8, 9, 10].includes(item.game_type)) return 1;
+  if ([11, 12].includes(item.game_type)) return 2;
+  return 3;
+};
+
+async function igdbQuery(where) {
   const data = await getJson("https://api.igdb.com/v4/games", {
     method: "POST",
     headers: {
@@ -88,7 +111,7 @@ async function igdbCandidates(name) {
       Authorization: `Bearer ${igdbToken}`,
       "Content-Type": "text/plain",
     },
-    body: `search "${query}"; fields name,first_release_date,alternative_names.name; limit 10;`,
+    body: `${where} fields name,first_release_date,alternative_names.name,game_type,version_parent,total_rating_count;`,
   });
   await sleep(280);
   return data.map((item) => ({
@@ -100,7 +123,27 @@ async function igdbCandidates(name) {
       typeof item.first_release_date === "number"
         ? new Date(item.first_release_date * 1000).getUTCFullYear()
         : null,
+    priority: gamePriority(item) * 1000 + (999 - Math.min(item.total_rating_count ?? 0, 999)),
   }));
+}
+
+const quoted = (name) => name.replace(/["\\]/g, " ").trim();
+
+/** Tries each query in turn, stopping at the first sure match; keeps the best answer otherwise. */
+async function resolve(target, searches) {
+  const pool = new Map();
+  let best = classifyMatch(target, []);
+  for (const search of searches) {
+    for (const item of await search()) {
+      const key = `${item.kind}:${item.id}`;
+      if ((pool.get(key)?.priority ?? Number.POSITIVE_INFINITY) > item.priority)
+        pool.set(key, item);
+    }
+    const result = classifyMatch(target, [...pool.values()]);
+    if (result.status === "match") return result;
+    if (best.status === "none" || result.status === "review") best = result;
+  }
+  return best;
 }
 
 const ids = JSON.parse(readFileSync(IDS, "utf8"));
@@ -111,17 +154,35 @@ const note = (section, title, year, result) => review.push({ section, title, yea
 const screen = JSON.parse(readFileSync(SCREEN, "utf8"));
 for (const franchise of screen) {
   for (const entry of franchise.entries) {
-    if (entry.kind !== "title" || ids.screen[`${franchise.id}/${entry.id}`] !== undefined) continue;
-    const kind = entry.type === "tv" ? "tv" : entry.type === "movie" ? "movie" : null;
-    const result = classifyMatch(
-      { name: entry.name, year: entry.year, kind },
-      await tmdbCandidates(entry.name, kind === null ? ["movie", "tv"] : [kind]),
-    );
+    const key = `${franchise.id}/${entry.id}`;
+    if (entry.kind !== "title" || ids.screen[key] !== undefined) continue;
+
+    const cleaned = cleanTitle(entry.name);
+    const kind =
+      cleaned.series || entry.type === "tv" ? "tv" : entry.type === "movie" ? "movie" : null;
+    const kinds = kind === null ? ["movie", "tv"] : [kind];
+    const prefixed = (PREFIXES[franchise.id] ?? []).map((prefix) => `${prefix} ${cleaned.name}`);
+    const subtitle = subtitleOf(cleaned.name);
+    const target = {
+      name: cleaned.name,
+      year: entry.year ?? cleaned.year,
+      kind,
+      aliases: prefixed,
+      // A season row belongs to a show that began up to this many years earlier.
+      span: cleaned.series ? 15 : 0,
+    };
+    const queries = [
+      ...new Set([cleaned.name, ...prefixed, ...(subtitle === null ? [] : [subtitle])]),
+    ];
+    const result = await resolve(target, [
+      ...queries.map((query) => () => tmdbSearch(query, kinds)),
+      ...queries.slice(0, 2).map((query) => () => tmdbSearch(query, ["multi"])),
+    ]);
     if (result.status === "match") {
-      ids.screen[`${franchise.id}/${entry.id}`] = {
-        id: result.candidate.id,
-        kind: result.candidate.kind,
-      };
+      ids.screen[key] = { id: result.candidate.id, kind: result.candidate.kind };
+      console.log(
+        `screen ok  ${entry.name} (${entry.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`,
+      );
       matched += 1;
     } else {
       note(`Screen: ${franchise.title}`, entry.name, entry.year, result);
@@ -135,12 +196,16 @@ for (const franchise of franchises) {
     if (ids.games[game.id] !== undefined) continue;
     // The enrichment run already stored some ids; the page falls back to those, so skip them.
     if (typeof game.sources?.igdbId === "number") continue;
-    const result = classifyMatch(
-      { name: game.title, year: game.year, kind: "game" },
-      await igdbCandidates(game.title),
-    );
+    const name = quoted(game.title);
+    const result = await resolve({ name: game.title, year: game.year, kind: "game" }, [
+      () => igdbQuery(`where name ~ "${name}"; limit 50;`),
+      () => igdbQuery(`search "${name}"; limit 20;`),
+    ]);
     if (result.status === "match") {
       ids.games[game.id] = result.candidate.id;
+      console.log(
+        `game ok    ${game.title} (${game.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`,
+      );
       matched += 1;
     } else {
       note(`Games: ${franchise.name}`, game.title, game.year, result);

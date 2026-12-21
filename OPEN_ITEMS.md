@@ -4,10 +4,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
-- Watch-order posters and title cards: add GitHub secrets `TMDB_BEARER_TOKEN`, `IGDB_CLIENT_ID`,
-  `IGDB_CLIENT_SECRET`; run the "Match order ids" workflow; download the `order-ids` artifact, commit
-  `src/data/order-ids.json`, and settle the titles in `docs/order-id-review.md`. Until then every poster
-  is a placeholder (games with an enrichment id excepted). Closes when `order-ids.json` is committed.
+- Watch-order provider ids: 37 titles are still unmatched (remasters whose year differs, ambiguous names,
+  untitled films); list in `docs/order-id-review.md`. Add each id to `src/data/order-ids.json` by hand,
+  or leave the placeholder poster. Season rows show the series poster, not the season poster. Closes
+  when the list is empty or accepted.
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
 - Migration `db/migrations/0006_game_links.sql` must be applied BEFORE the merge to main, not with the
