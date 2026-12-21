@@ -47,6 +47,12 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
   }
 
   return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-4 border-line border-t pt-4">
+      <h3 className={cn(TITLE_CLASS, "text-[18px] text-ink")} id={headingId}>
+        {copy.modal.yourLog}
+      </h3>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className={LOG_LABEL_CLASS}>
         <span aria-hidden="true">{copy.columns.started}</span>
         <DateEditCell
           entry={entry}
