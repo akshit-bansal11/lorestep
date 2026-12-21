@@ -940,3 +940,19 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: hard delete. Sub-folders and ticks go with it by `ON DELETE CASCADE`; games and game files are never touched.
 - Consequence: a deleted folder cannot be restored.
 - Revisit when: the owner asks for undo.
+
+## 2026-12-21 Archive is a nullable timestamp, not a status
+
+- Context: the tracker needs to hide entries without deleting them.
+- Options: a sixth status `archived`; a `shelf` value; a nullable `entries.archived_at`.
+- Choice: `archived_at` (migration 0007). A status would erase "what was I doing with it", and the shelf is games-only. The list hides archived rows by default; `status=archived` swaps to them.
+- Consequence: sync (pull, push) leaves it alone, so the extension and Codex neither see nor change it; pull responses carry an `archived` boolean they ignore. Account export includes the entries as before.
+- Revisit when: the extension or Codex should show the archive.
+
+## 2026-12-21 The popup looks anime up on MyAnimeList by title
+
+- Context: synced anime has no MAL id, so the popup said "No extra details".
+- Options: store the id at sync time; match by exact normalised title when the popup opens.
+- Choice: `getMetadata` calls `matchMal` (exact title, year-narrowed, ambiguous = no match) and reads the id from the hit. Manga is not matched: MAL's search used here lists anime only. Movies and series already fall back to a TMDB title search.
+- Consequence: one extra MAL search per uncached anime popup; a MAL outage reads as "no details", never an error.
+- Revisit when: manga needs details (add a manga search) or ids are stored on the entry.

@@ -1,3 +1,4 @@
+import type { ARCHIVED_FILTER } from "@/constants/log/statuses";
 import type { Entry } from "@/types/log/entry";
 import type { EntryPatchInput } from "@/types/log/entry-input";
 import type { CanonicalStatus } from "@/types/log/status";
@@ -7,8 +8,8 @@ export type SortKey = "updated" | "title" | "year" | "rating";
 
 export interface LibraryFilters {
   kind: MediaKind;
-  /** "" is every status. */
-  status: CanonicalStatus | "";
+  /** "" is every live entry; "archived" lists the archive instead. */
+  status: CanonicalStatus | typeof ARCHIVED_FILTER | "";
   /** Applied (debounced) search text, "" for none. */
   q: string;
 }
@@ -43,6 +44,7 @@ export type LocalPatch = Pick<
   | "storefront"
   | "startedAt"
   | "completedAt"
+  | "archived"
 >;
 
 export type LibraryView = "cards" | "table";

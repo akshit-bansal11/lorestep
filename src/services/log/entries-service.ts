@@ -1,7 +1,8 @@
-import { and, desc, eq, gt, isNull, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 
 import { PG_CHECK_VIOLATION, PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
 import { ENTRY_LIMITS } from "@/constants/log/entries";
+import { ARCHIVED_FILTER } from "@/constants/log/statuses";
 import { db } from "@/lib/db/client";
 import { pgConstraint, pgErrorCode } from "@/lib/db/pg-error-code";
 import { entries, games } from "@/lib/db/schema";
@@ -53,7 +54,11 @@ const iso = (value: Date | null | undefined) => value?.toISOString() ?? null;
 export async function listEntries(userId: string, query: EntryListQuery): Promise<EntryPage> {
   const where: SQL[] = [eq(entries.userId, userId), isNull(entries.deletedAt)];
   if (query.kind !== undefined) where.push(eq(entries.kind, query.kind));
-  if (query.status !== undefined) where.push(eq(entries.status, query.status));
+  // Live entries by default; the "archived" filter swaps to the archive. Never mixed.
+  where.push(query.status === ARCHIVED_FILTER ? isNotNull(entries.archivedAt) : isNull(entries.archivedAt));
+  if (query.status !== undefined && query.status !== ARCHIVED_FILTER) {
+    where.push(eq(entries.status, query.status));
+  }
   if (query.q !== undefined) {
     const norm = normTitle(query.q);
     where.push(
@@ -139,7 +144,7 @@ export async function updateEntry(
   id: string,
   patch: EntryPatch,
 ): Promise<Entry | null> {
-  const { title, status, ext, ...rest } = patch;
+  const { title, status, ext, archived, ...rest } = patch;
   const now = new Date();
   const set = {
     // Before `rest`, so a date the caller sends in the same patch wins.
@@ -151,6 +156,7 @@ export async function updateEntry(
     ...(title === undefined ? {} : { title, titleNorm: normTitle(title) }),
     ...(status === undefined ? {} : { status, statusAt: now }),
     ...(ext === undefined ? {} : { extSource: ext?.source ?? null, extId: ext?.id ?? null }),
+    ...(archived === undefined ? {} : { archivedAt: archived ? now : null }),
     updatedAt: now,
   };
   try {

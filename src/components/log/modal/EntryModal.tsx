@@ -1,6 +1,7 @@
 "use client";
 
 import ModalDialog from "@/components/log/ModalDialog";
+import EntryArchiveButton from "@/components/log/modal/EntryArchiveButton";
 import EntryDeleteButton from "@/components/log/modal/EntryDeleteButton";
 import EntryFields from "@/components/log/modal/EntryFields";
 import EntryModalHeader from "@/components/log/modal/EntryModalHeader";
@@ -25,6 +26,11 @@ export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryMo
     onClose();
   }
 
+  function handleArchive(target: Entry) {
+    onSave(target, { archived: !target.archived });
+    onClose();
+  }
+
   return (
     <ModalDialog
       initialFocus="heading"
@@ -40,6 +46,7 @@ export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryMo
           <EntryFields entry={entry} onSave={onSave} />
           <footer className="flex gap-2 border-line border-t pt-4">
             <EntryDeleteButton entry={entry} onDelete={handleDelete} />
+            <EntryArchiveButton entry={entry} onToggle={handleArchive} />
           </footer>
         </div>
       )}

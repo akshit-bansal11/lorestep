@@ -173,7 +173,11 @@ export function useLibrary() {
     } else {
       saves.inFlight.delete(entry.id);
     }
-    setLoaded((prev) => mapItems(prev, (list) => replaceEntry(list, settled)));
+    // Archiving or restoring moves the entry to the other list (live or archive): it leaves this one.
+    const leaves = result.ok && patch.archived !== undefined;
+    setLoaded((prev) =>
+      mapItems(prev, (list) => (leaves ? removeEntry(list, entry.id) : replaceEntry(list, settled))),
+    );
     return result.ok ? { ok: true, data: settled } : result;
   }, []);
 

@@ -11,6 +11,7 @@ const PATCH_FIELDS = [
   "storefront",
   "startedAt",
   "completedAt",
+  "archived",
 ] as const satisfies readonly (keyof LocalPatch)[];
 
 /** Dates the server fills in itself when a status changes (`updateEntry`). */

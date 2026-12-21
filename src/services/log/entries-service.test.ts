@@ -93,6 +93,29 @@ describe("entries service", () => {
     expect(params).toContain(USER_B);
   });
 
+  it("hides archived entries by default", async () => {
+    await listEntries(USER_B, { limit: 50 });
+
+    expect(lastWhere().sql).toContain('"entries"."archived_at" is null');
+  });
+
+  it("lists only archived entries for the archived filter, whatever their status", async () => {
+    await listEntries(USER_B, { limit: 50, status: "archived" });
+
+    const { sql } = lastWhere();
+    expect(sql).toContain('"entries"."archived_at" is not null');
+    expect(sql).not.toContain('"entries"."status" =');
+  });
+
+  it("filters live entries by status", async () => {
+    await listEntries(USER_B, { limit: 50, status: "completed" });
+
+    const { sql, params } = lastWhere();
+    expect(sql).toContain('"entries"."archived_at" is null');
+    expect(sql).toContain('"entries"."status" = $');
+    expect(params).toContain("completed");
+  });
+
   it("refuses a cursor it did not mint", async () => {
     await expect(listEntries(USER_B, { limit: 50, cursor: "bm9wZQ" })).rejects.toMatchObject({
       status: 400,

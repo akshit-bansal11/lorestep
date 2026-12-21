@@ -80,4 +80,14 @@ describe("/api/v1/entries/:id", () => {
     expect((await PATCH(request("PATCH", '{"rating":11}'), context())).status).toBe(400);
     expect(updateEntry).not.toHaveBeenCalled();
   });
+
+  it("passes archived on to the service and rejects a non-boolean", async () => {
+    updateEntry.mockResolvedValueOnce({ id: ID });
+
+    expect((await PATCH(request("PATCH", '{"archived":true}'), context())).status).toBe(200);
+    expect(updateEntry).toHaveBeenCalledWith("user-b", ID, { archived: true });
+
+    expect((await PATCH(request("PATCH", '{"archived":"yes"}'), context())).status).toBe(400);
+    expect(updateEntry).toHaveBeenCalledTimes(1);
+  });
 });

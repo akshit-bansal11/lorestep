@@ -66,4 +66,28 @@ describe("EntryModal", () => {
     expect(onDelete).not.toHaveBeenCalled();
     expect(screen.queryByRole("heading", { name: "Delete Dune?" })).toBeNull();
   });
+
+  it("archives a live entry and closes", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+    const entry = testEntry();
+    render(<EntryModal entry={entry} onClose={onClose} onDelete={vi.fn()} onSave={onSave} />);
+
+    await user.click(screen.getByRole("button", { name: "Archive" }));
+
+    expect(onSave).toHaveBeenCalledWith(entry, { archived: true });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers Unarchive for an archived entry", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const entry = testEntry({ archived: true });
+    render(<EntryModal entry={entry} onClose={vi.fn()} onDelete={vi.fn()} onSave={onSave} />);
+
+    await user.click(screen.getByRole("button", { name: "Unarchive" }));
+
+    expect(onSave).toHaveBeenCalledWith(entry, { archived: false });
+  });
 });

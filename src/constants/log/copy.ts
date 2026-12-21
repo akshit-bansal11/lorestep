@@ -8,6 +8,7 @@ export const LIBRARY_COPY = {
   searchPlaceholder: "Search by title",
   statusFilter: "Filter by status",
   allStatuses: "All statuses",
+  archivedFilter: "Archived",
   sortLabel: "Sort by",
   viewGroup: "Layout",
   kindGroup: "Media type",
@@ -79,6 +80,10 @@ export const LIBRARY_COPY = {
       count: "{label} must be a whole number from 0 to 100000.",
     },
   },
+  archived: {
+    done: "Archived {title}. Find it under the Archived filter.",
+    undone: "Unarchived {title}.",
+  },
   remove: {
     done: "Deleted {title}. Undo for {sec} seconds.",
     undo: "Undo",
@@ -114,6 +119,8 @@ export const LIBRARY_COPY = {
     deleteTitle: "Delete {title}?",
     deleteBody: "It leaves your tracker.",
     cancel: "Cancel",
+    archive: "Archive",
+    unarchive: "Unarchive",
     notFound: "That entry could not be found.",
   },
 } as const;

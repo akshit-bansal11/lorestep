@@ -136,3 +136,6 @@ export const PLOTLINE_VERBS: Record<
   manga: { in_progress: "reading", planned: "plan_to_read" },
   game: { in_progress: "playing", planned: "plan_to_play" },
 };
+
+/** The library's status filter value that lists archived entries instead of live ones. */
+export const ARCHIVED_FILTER = "archived";

@@ -13,7 +13,7 @@ import { APP_TITLE_CLASS, PAGE_CLASS } from "@/constants/canon/ui";
 import { LOG_CONTROL_CLASS, LOG_PRIMARY_CLASS } from "@/constants/log/classes";
 import { KIND_NAMES, LIBRARY_COPY } from "@/constants/log/copy";
 import { SORT_CHOICES, SORT_DEFAULT_LABEL, UNDO_WINDOW_SEC } from "@/constants/log/library";
-import { CANONICAL_STATUSES } from "@/constants/log/statuses";
+import { ARCHIVED_FILTER, CANONICAL_STATUSES } from "@/constants/log/statuses";
 import { useLibrary } from "@/hooks/log/use-library";
 import { useOnline } from "@/hooks/log/use-online";
 import { useOpenParam } from "@/hooks/log/use-open-param";
@@ -29,11 +29,13 @@ import {
 } from "@/utils/log/library-view-store";
 import { isMediaKind } from "@/utils/log/media-kind";
 import { pick } from "@/utils/log/pick";
+import { savedText } from "@/utils/log/saved-text";
 import { patchedFields } from "@/utils/log/settle-entry";
 import { showToast } from "@/utils/log/toast-store";
 
 const copy = LIBRARY_COPY;
 const SORT_IDS = SORT_CHOICES.map((option) => option.id);
+const STATUS_FILTERS = [...CANONICAL_STATUSES, ARCHIVED_FILTER] as const;
 
 /** The signed-in media log: filters, the list, the entry modal and the add dialog. */
 export default function LibraryApp() {
@@ -119,7 +121,7 @@ export default function LibraryApp() {
       }
       showToast({
         key: ok ? "cell-save" : `cell-save-failed-${entry.id}-${patchedFields(patch).join(",")}`,
-        text: (ok ? copy.editor.saved : copy.cells.saveFailed).replace("{title}", entry.title),
+        text: ok ? savedText(patch, entry.title) : copy.cells.saveFailed.replace("{title}", entry.title),
         tone: ok ? "success" : "error",
       });
     },
@@ -189,7 +191,7 @@ export default function LibraryApp() {
         <StatusSelect
           kind={filters.kind}
           label={copy.statusFilter}
-          onChange={(value) => setStatus(pick(CANONICAL_STATUSES, value) ?? "")}
+          onChange={(value) => setStatus(pick(STATUS_FILTERS, value) ?? "")}
           placeholder={copy.allStatuses}
           value={filters.status}
         />

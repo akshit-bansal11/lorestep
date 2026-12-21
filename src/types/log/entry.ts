@@ -40,6 +40,8 @@ export interface Entry {
   statusAt: string | null;
   startedAt: string | null;
   completedAt: string | null;
+  /** Hidden from the library list; the "Archived" filter shows it. */
+  archived: boolean;
   createdAt: string;
   updatedAt: string;
 }

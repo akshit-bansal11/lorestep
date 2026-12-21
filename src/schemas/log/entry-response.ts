@@ -24,6 +24,7 @@ export const entryResponseSchema: z.ZodType<Entry> = z.object({
   statusAt: z.string().nullable(),
   startedAt: z.string().nullable(),
   completedAt: z.string().nullable(),
+  archived: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
