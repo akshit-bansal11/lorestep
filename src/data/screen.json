@@ -2825,20 +2825,6 @@
         "note": "Placed before Agents of S.H.I.E.L.D., whose pilot follows up on Extremis."
       },
       {
-        "id": "marker-aos-s1-ep-1-7-before-thor-the-dark-world",
-        "order": 11,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S1 Ep 1–7 · before Thor: The Dark World",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-1-ep-1-7",
         "order": 12,
         "group": "mcu-infinity",
@@ -2850,7 +2836,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "Before Thor: The Dark World"
       },
       {
         "id": "thor-the-dark-world",
@@ -2867,20 +2853,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s1-ep-8-16-london-aftermath-then-the-hydra-setup",
-        "order": 14,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S1 Ep 8–16 · London aftermath, then the HYDRA setup",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-1-ep-8-16",
         "order": 15,
         "group": "mcu-infinity",
@@ -2892,7 +2864,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "London aftermath, then the HYDRA setup"
       },
       {
         "id": "captain-america-the-winter-soldier",
@@ -2909,20 +2881,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s1-ep-17-22-the-day-of-the-hydra-reveal-and-after",
-        "order": 17,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S1 Ep 17–22 · the day of the HYDRA reveal, and after",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-1-ep-17-22",
         "order": 18,
         "group": "mcu-infinity",
@@ -2934,7 +2892,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "The day of the HYDRA reveal, and after"
       },
       {
         "id": "guardians-of-the-galaxy",
@@ -3007,20 +2965,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s2-ep-11-19-leads-straight-into-age-of-ultron",
-        "order": 24,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S2 Ep 11–19 · leads straight into Age of Ultron",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-2-ep-11-19",
         "order": 25,
         "group": "mcu-infinity",
@@ -3032,7 +2976,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "Leads straight into Age of Ultron"
       },
       {
         "id": "avengers-age-of-ultron",
@@ -3147,20 +3091,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s3-ep-11-19-the-sokovia-accords-take-shape",
-        "order": 34,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S3 Ep 11–19 · the Sokovia Accords take shape",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-3-ep-11-19",
         "order": 35,
         "group": "mcu-infinity",
@@ -3172,7 +3102,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "The Sokovia Accords take shape"
       },
       {
         "id": "captain-america-civil-war",
@@ -3371,20 +3301,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s5-ep-1-10-a-jump-to-the-future",
-        "order": 50,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S5 Ep 1–10 · a jump to the future",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-5-ep-1-10",
         "order": 51,
         "group": "mcu-infinity",
@@ -3396,7 +3312,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "A jump to the future"
       },
       {
         "id": "thor-ragnarok",
@@ -3511,20 +3427,6 @@
         "note": ""
       },
       {
-        "id": "marker-aos-s5-ep-19-22-alongside-infinity-war",
-        "order": 60,
-        "group": "mcu-infinity",
-        "kind": "marker",
-        "name": "AoS S5 Ep 19–22 · alongside Infinity War",
-        "type": null,
-        "year": null,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": ""
-      },
-      {
         "id": "agents-of-s-h-i-e-l-d-season-5-ep-19-22",
         "order": 61,
         "group": "mcu-infinity",
@@ -3536,7 +3438,7 @@
         "seasons": null,
         "episodes": null,
         "tag": "abc",
-        "note": ""
+        "note": "Alongside Infinity War"
       },
       {
         "id": "avengers-infinity-war",
