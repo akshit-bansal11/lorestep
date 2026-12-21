@@ -22,3 +22,4 @@ export const UNDO_LABEL = "Undo";
 export function hiddenNotice(title: string): string {
   return `Hidden "${title}". Find it under Hidden.`;
 }
+export const CHANGE_RATING_LABEL = "Change rating";
