@@ -1,4 +1,4 @@
-import { RECOMMENDED_CHIP_ID } from "@/constants/canon/screen-views";
+import { RECOMMENDED_CHIP_ID, RECOMMENDED_SECTIONS } from "@/constants/canon/screen-views";
 import type { ScreenEntry, ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip } from "@/types/canon/screen-view";
 import type { TimelineBlock } from "@/types/canon/timeline";
@@ -36,20 +36,38 @@ export function isMixed(chip: ScreenChip): boolean {
   return chip.continuities === null || chip.continuities.length > 1;
 }
 
-function recommendedBlocks(entries: readonly ScreenEntry[]): TimelineBlock[] {
+function recommendedMain(franchiseId: string, main: readonly ScreenEntry[]): TimelineBlock[] {
+  const sections = RECOMMENDED_SECTIONS[franchiseId];
+  if (sections === undefined) {
+    const rows = toScreenRows(main, { label: true, impact: true });
+    return [{ id: "recommended", title: null, blurb: "", collapsed: false, restart: false, rows }];
+  }
+  return sections
+    .map((section) => {
+      const inSection = main
+        .filter((entry) => section.continuities.includes(entry.continuity))
+        .sort(
+          (left, right) =>
+            section.continuities.indexOf(left.continuity) -
+              section.continuities.indexOf(right.continuity) || left.storyOrder - right.storyOrder,
+        );
+      return {
+        id: `recommended-${section.id}`,
+        title: section.label,
+        blurb: "",
+        collapsed: false,
+        restart: true,
+        rows: toScreenRows(inSection, { impact: true }),
+      };
+    })
+    .filter((block) => block.rows.length > 0);
+}
+
+function recommendedBlocks(franchiseId: string, entries: readonly ScreenEntry[]): TimelineBlock[] {
   const options = { label: true, impact: true };
   const main = byOrder(entries).filter((entry) => entry.recommended === true);
   const optional = byOrder(entries).filter((entry) => entry.recommended === false);
-  const blocks: TimelineBlock[] = [
-    {
-      id: "recommended",
-      title: null,
-      blurb: "",
-      collapsed: false,
-      restart: false,
-      rows: toScreenRows(main, options),
-    },
-  ];
+  const blocks = recommendedMain(franchiseId, main);
   if (optional.length > 0) {
     blocks.push({
       id: "optional",
@@ -91,7 +109,7 @@ export function buildScreenView(
   if (chip.id === RECOMMENDED_CHIP_ID) {
     // Nothing judged yet: an empty list lets the page say so instead of showing a made-up order.
     return franchise.entries.some((entry) => entry.recommended !== null)
-      ? recommendedBlocks(franchise.entries)
+      ? recommendedBlocks(franchise.id, franchise.entries)
       : [];
   }
 

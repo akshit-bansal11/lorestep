@@ -33,3 +33,19 @@ export const VIEW_PARAM = "view";
 
 /** Query parameter that turns a mixed list into one section per continuity. */
 export const GROUP_PARAM = "group";
+
+/**
+ * A franchise whose Recommended list is several connected stories, not one line: DC. One section
+ * per universe, in the release order of each universe's first title, rows by continuity then
+ * story order. A franchise absent here gets one flat list in story order (Marvel).
+ */
+export const RECOMMENDED_SECTIONS: Readonly<
+  Record<string, readonly { id: string; label: string; continuities: readonly string[] }[]>
+> = {
+  dc: [
+    { id: "dcau", label: "DCAU", continuities: ["dcau"] },
+    { id: "arrowverse", label: "Arrowverse", continuities: ["arrowverse"] },
+    { id: "dcamu", label: "DC Animated Movies", continuities: ["dcamu"] },
+    { id: "dcu", label: "DCU, with DCEU carry-overs", continuities: ["dceu", "dcu"] },
+  ],
+};

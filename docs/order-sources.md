@@ -8,20 +8,21 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - Marvel: Avengers: Secret Wars, Black Panther 3, Shang-Chi 2, Nova and a few others have no researched date or status; they keep their old place with recommended unset.
 - DC: Recommended is a proposal for the owner to review, not a final call. Unreleased undated DCU projects are not listed.
 - DC: in ALL, continuities are listed one after another (DCEU, DCU, then the film lines, then animation, then Arrowverse); no source orders different universes against each other.
+- DC Recommended: kept only titles that connect to each other, grouped by universe (DCAU, Arrowverse, DC Animated Movies, DCU with two DCEU carry-overs). Dropped from the research list as not part of the connected story: Superman & Lois Season 2 (a different Earth from Earth-Prime) and the Black Lightning Book of Resistance Chapter Four tie-in (the research calls it optional). Both now show under Optional.
 - DCAU: Superman TAS episode ranges 1-41 and 42-54 follow Wikipedia's count; dcanimated.com disagrees about where World's Finest ends.
 
 ## Rows
 
-- dc / arrowverse: Arrow (Season 1, Ep 1-23): https://arrowverse.info/, https://en.wikipedia.org/wiki/Arrowverse
-- dc / arrowverse: Arrow (Season 2, Ep 1-23): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
+- dc / arrowverse: Arrow (Season 1): https://arrowverse.info/, https://en.wikipedia.org/wiki/Arrowverse
+- dc / arrowverse: Arrow (Season 2): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: The Flash (Season 1, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://arrowverse.info/
 - dc / arrowverse: Arrow (Season 3, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://arrowverse.info/
 - dc / arrowverse: The Flash vs. Arrow (The Flash) (Season 1, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse, https://arrowverse.info/
 - dc / arrowverse: The Brave and the Bold (Arrow) (Season 3, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
 - dc / arrowverse: The Flash (Season 1, Ep 9-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://arrowverse.info/
 - dc / arrowverse: Arrow (Season 3, Ep 9-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://arrowverse.info/
-- dc / arrowverse: Constantine (Season 1, Ep 1-13): https://en.wikipedia.org/wiki/Constantine_(TV_series), https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Vixen (Season 1, Ep 1-6): https://en.wikipedia.org/wiki/Vixen_(TV_series), https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Constantine (Season 1): https://en.wikipedia.org/wiki/Constantine_(TV_series), https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Vixen (Season 1): https://en.wikipedia.org/wiki/Vixen_(TV_series), https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: The Flash (Season 2, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: Arrow (Season 4, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://en.wikipedia.org/wiki/Constantine_(TV_series)
 - dc / arrowverse: Legends of Today (The Flash) (Season 2, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
@@ -32,8 +33,8 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / arrowverse: World's Finest (Supergirl) (Season 1, Ep 18): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
 - dc / arrowverse: The Flash (Season 2, Ep 18-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Supergirl (Season 1, Ep 19-20): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: DC's Legends of Tomorrow (Season 1, Ep 1-16): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Vixen (Season 2, Ep 1-6): https://en.wikipedia.org/wiki/Vixen_(TV_series), https://arrowverse.info/
+- dc / arrowverse: DC's Legends of Tomorrow (Season 1): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Vixen (Season 2): https://en.wikipedia.org/wiki/Vixen_(TV_series), https://arrowverse.info/
 - dc / arrowverse: The Flash (Season 3, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: Arrow (Season 5, Ep 1-7): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: DC's Legends of Tomorrow (Season 2, Ep 1-6): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
@@ -58,13 +59,13 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / arrowverse: Crisis on Earth-X, Part 2 (Arrow) (Season 6, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
 - dc / arrowverse: Crisis on Earth-X, Part 3 (The Flash) (Season 4, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
 - dc / arrowverse: Crisis on Earth-X, Part 4 (Legends of Tomorrow) (Season 3, Ep 8): https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://en.wikipedia.org/wiki/Arrowverse
-- dc / arrowverse: Freedom Fighters: The Ray (Season 1, Ep 1-6): https://arrowverse.info/, https://en.wikipedia.org/wiki/Arrowverse, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: Freedom Fighters: The Ray (Season 1): https://arrowverse.info/, https://en.wikipedia.org/wiki/Arrowverse, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
 - dc / arrowverse: Supergirl (Season 3, Ep 9-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: The Flash (Season 4, Ep 9-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: DC's Legends of Tomorrow (Season 3, Ep 9-18): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Arrow (Season 6, Ep 9-23): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: Black Lightning (Season 1, Ep 1-13): https://en.wikipedia.org/wiki/Arrowverse, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
-- dc / arrowverse: Freedom Fighters: The Ray (Season 2, Ep 1-6): https://arrowverse.info/, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: Black Lightning (Season 1): https://en.wikipedia.org/wiki/Arrowverse, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: Freedom Fighters: The Ray (Season 2): https://arrowverse.info/, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
 - dc / arrowverse: The Flash (Season 5, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: Supergirl (Season 4, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Arrow (Season 7, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
@@ -74,8 +75,8 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / arrowverse: The Flash (Season 5, Ep 10-22): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Supergirl (Season 4, Ep 10-22): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Arrow (Season 7, Ep 10-22): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: Black Lightning (Season 2, Ep 1-16): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: DC's Legends of Tomorrow (Season 4, Ep 1-16): https://thedirect.com/article/arrowverse-shows-watch-order-chronological, https://en.wikipedia.org/wiki/Constantine_(TV_series), https://arrowverse.info/
+- dc / arrowverse: Black Lightning (Season 2): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
+- dc / arrowverse: DC's Legends of Tomorrow (Season 4): https://thedirect.com/article/arrowverse-shows-watch-order-chronological, https://en.wikipedia.org/wiki/Constantine_(TV_series), https://arrowverse.info/
 - dc / arrowverse: Supergirl (Season 5, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Batwoman (Season 1, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: The Flash (Season 6, Ep 1-8): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
@@ -91,27 +92,27 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / arrowverse: Supergirl (Season 5, Ep 10-19): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: Batwoman (Season 1, Ep 10-20): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: The Flash (Season 6, Ep 10-19): https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: DC's Legends of Tomorrow (Season 5, Ep 1-14): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: DC's Legends of Tomorrow (Season 5): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
 - dc / arrowverse: Black Lightning (Season 3, Ep 10-16): https://arrowverse.info/, https://en.wikipedia.org/wiki/Crisis_on_Infinite_Earths_(Arrowverse)
-- dc / arrowverse: Stargirl (Season 1, Ep 1-13): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://en.wikipedia.org/wiki/Crisis_on_Infinite_Earths_(Arrowverse), https://arrowverse.info/
-- dc / arrowverse: Batwoman (Season 2, Ep 1-18): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Black Lightning (Season 4, Ep 1-13): https://arrowverse.info/, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
-- dc / arrowverse: The Flash (Season 7, Ep 1-18): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Supergirl (Season 6, Ep 1-20): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: DC's Legends of Tomorrow (Season 6, Ep 1-15): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Superman & Lois (Season 1, Ep 1-15): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: Stargirl (Season 2, Ep 1-13): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://arrowverse.info/
-- dc / arrowverse: The Flash (Armageddon) (Season 8, Ep 1-5): https://en.wikipedia.org/wiki/Arrowverse, https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://arrowverse.info/
+- dc / arrowverse: Stargirl (Season 1): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://en.wikipedia.org/wiki/Crisis_on_Infinite_Earths_(Arrowverse), https://arrowverse.info/
+- dc / arrowverse: Batwoman (Season 2): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Black Lightning (Season 4): https://arrowverse.info/, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: The Flash (Season 7): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Supergirl (Season 6): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: DC's Legends of Tomorrow (Season 6): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Superman & Lois (Season 1): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
+- dc / arrowverse: Stargirl (Season 2): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://arrowverse.info/
+- dc / arrowverse: The Flash (Armageddon) (Season 8): https://en.wikipedia.org/wiki/Arrowverse, https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/, https://arrowverse.info/
 - dc / arrowverse: The Flash (Season 8, Ep 6-20): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: DC's Legends of Tomorrow (Season 7, Ep 1-13): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Batwoman (Season 3, Ep 1-13): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
-- dc / arrowverse: Superman & Lois (Season 2, Ep 1-15): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
-- dc / arrowverse: Stargirl (Season 3, Ep 1-13): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://arrowverse.info/
+- dc / arrowverse: DC's Legends of Tomorrow (Season 7): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Batwoman (Season 3): https://arrowverse.info/, https://thedirect.com/article/arrowverse-shows-watch-order-chronological
+- dc / arrowverse: Superman & Lois (Season 2): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: Stargirl (Season 3): https://en.wikipedia.org/wiki/Stargirl_(TV_series), https://arrowverse.info/
 - dc / arrowverse: The Flash (Season 9, Ep 1-8): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
 - dc / arrowverse: The Flash: It's My Party and I'll Die If I Want To (Season 9, Ep 9): https://en.wikipedia.org/wiki/Arrowverse, https://www.themarysue.com/heres-a-detailed-guide-to-watching-the-arrowverse-crossovers-in-order/
 - dc / arrowverse: The Flash (Season 9, Ep 10-13): https://arrowverse.info/, https://www.thepopverse.com/arrowverse-watch-order-arrow-flash-legends-of-tomorrow-black-lighning-batwoman-supergirl-chronology-cw-crisis
-- dc / arrowverse: Superman & Lois (Season 3, Ep 1-13): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
-- dc / arrowverse: Superman & Lois (Season 4, Ep 1-10): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://arrowverse.info/
+- dc / arrowverse: Superman & Lois (Season 3): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://www.slashfilm.com/1655514/arrowverse-shows-correct-order-watch-including-the-crossover-events/
+- dc / arrowverse: Superman & Lois (Season 4): https://en.wikipedia.org/wiki/Superman_%26_Lois, https://arrowverse.info/
 - dc / burton-schumacher: Batman: https://en.wikipedia.org/wiki/Batman_(1989_film), https://en.wikipedia.org/wiki/Batman_in_film
 - dc / burton-schumacher: Batman Returns: https://en.wikipedia.org/wiki/Batman_Returns, https://en.wikipedia.org/wiki/Batman_in_film
 - dc / burton-schumacher: Batman Forever: https://en.wikipedia.org/wiki/Batman_Forever, https://en.wikipedia.org/wiki/Batman_in_film
@@ -170,26 +171,26 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / dcamu: Wonder Woman: Bloodlines: https://en.wikipedia.org/wiki/DC_Animated_Movie_Universe, https://dcanimated.com/dc-animated-movie-universe-viewing-order/
 - dc / dcamu: Justice League Dark: Apokolips War: https://en.wikipedia.org/wiki/DC_Animated_Movie_Universe, https://thedirect.com/article/dc-animated-movie-watch-order
 - dc / dcamu: Constantine: The House of Mystery: https://en.wikipedia.org/wiki/DC_Animated_Movie_Universe, https://dcanimated.com/dc-animated-movie-universe-viewing-order/
-- dc / dcau: Batman: The Animated Series: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/, https://en.wikipedia.org/wiki/DC_Animated_Universe
+- dc / dcau: Batman: The Animated Series (Ep 1-31): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/, https://en.wikipedia.org/wiki/DC_Animated_Universe
 - dc / dcau: Batman: Mask of the Phantasm: https://dcanimated.com/dcau/, https://screenrant.com/dc-animated-universe-timmverse-timeline-watch-order-guide/, https://en.wikipedia.org/wiki/DC_Animated_Universe
-- dc / dcau: Batman: The Animated Series: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
+- dc / dcau: Batman: The Animated Series (Ep 32-85): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
 - dc / dcau: Batman & Mr. Freeze: SubZero: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/DC_Animated_Universe
-- dc / dcau: Superman: The Animated Series: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/, https://en.wikipedia.org/wiki/List_of_Superman:_The_Animated_Series_episodes
+- dc / dcau: Superman: The Animated Series (Ep 1-41): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/, https://en.wikipedia.org/wiki/List_of_Superman:_The_Animated_Series_episodes
 - dc / dcau: The New Batman Adventures: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/DC_Animated_Universe
 - dc / dcau: Gotham Girls: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/DC_Animated_Universe
 - dc / dcau: Batman: Mystery of the Batwoman: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
-- dc / dcau: Superman: The Animated Series: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Superman:_The_Animated_Series_episodes
-- dc / dcau: Static Shock: https://dcanimated.com/dcau/, https://www.slashfilm.com/1749108/dc-animated-universe-shows-correct-order-watch, https://en.wikipedia.org/wiki/List_of_Static_Shock_episodes
-- dc / dcau: Justice League: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
-- dc / dcau: Static Shock: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Static_Shock_episodes
-- dc / dcau: Justice League: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
-- dc / dcau: Justice League Unlimited: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Justice_League_Unlimited_episodes
-- dc / dcau: Justice League Unlimited: https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Justice_League_Unlimited_episodes
+- dc / dcau: Superman: The Animated Series (Ep 42-54): https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Superman:_The_Animated_Series_episodes
+- dc / dcau: Static Shock (Ep 1-33): https://dcanimated.com/dcau/, https://www.slashfilm.com/1749108/dc-animated-universe-shows-correct-order-watch, https://en.wikipedia.org/wiki/List_of_Static_Shock_episodes
+- dc / dcau: Justice League (Ep 1-49): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
+- dc / dcau: Static Shock (Ep 34-52): https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Static_Shock_episodes
+- dc / dcau: Justice League (Ep 50-52): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
+- dc / dcau: Justice League Unlimited (Ep 1-25): https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Justice_League_Unlimited_episodes
+- dc / dcau: Justice League Unlimited (Ep 27-39): https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Justice_League_Unlimited_episodes
 - dc / dcau: Batman and Harley Quinn: https://comicbook.com/dc/news/batman-and-harley-quinn-dc-animated-universe-continuity, https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/DC_Animated_Universe
 - dc / dcau: Justice League vs. the Fatal Five: https://en.wikipedia.org/wiki/DC_Animated_Universe, https://bleedingcool.com/tv/justice-league-vs-the-fatal-five-ep-bruce-timm-talks-the-killing-joke-jlu-canon-more-interview, https://www.cbr.com/justice-league-vs-fatal-five-timm-verse/
-- dc / dcau: Batman Beyond: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
+- dc / dcau: Batman Beyond (Ep 1-28): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
 - dc / dcau: The Zeta Project: https://www.slashfilm.com/1749108/dc-animated-universe-shows-correct-order-watch, https://en.wikipedia.org/wiki/DC_Animated_Universe, https://dcanimated.com/dcau/
-- dc / dcau: Batman Beyond: https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
+- dc / dcau: Batman Beyond (Ep 29-52): https://dcanimated.com/dcau/, https://www.documentarytube.com/blog/dc-animated-universe-complete-watch-order-and-timeline/
 - dc / dcau: Batman Beyond: Return of the Joker: https://dcanimated.com/dcau/, https://www.thepopverse.com/tv-dc-animated-universe-dcau-batman-the-animated-series-superman-the-animated-series-batman-beyond-how-to-watch-release-order-chronological-order/
 - dc / dcau: Justice League Unlimited (Season 2, Ep 26): https://www.slashfilm.com/1749108/dc-animated-universe-shows-correct-order-watch, https://dcanimated.com/dcau/, https://en.wikipedia.org/wiki/List_of_Justice_League_Unlimited_episodes
 - dc / dceu: Wonder Woman: https://en.wikipedia.org/wiki/Wonder_Woman_(2017_film), https://en.wikipedia.org/wiki/DC_Universe_(franchise)
@@ -230,8 +231,8 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - dc / the-batman: The Batman: https://en.wikipedia.org/wiki/The_Batman_Part_II, https://en.wikipedia.org/wiki/Batman_in_film
 - dc / the-batman: The Penguin: https://en.wikipedia.org/wiki/The_Penguin_(TV_series)
 - dc / the-batman: The Batman Part II: https://en.wikipedia.org/wiki/The_Batman_Part_II
-- marvel / abc: Agent Carter (Season 1, Ep 1-8): https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
-- marvel / abc: Agent Carter (Season 2, Ep 1-10): https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
+- marvel / abc: Agent Carter (Season 1): https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
+- marvel / abc: Agent Carter (Season 2): https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 1, Ep 1–7): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline, https://mcuguide.com/series/agents-of-shield
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 1, Ep 8-11): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 1, Ep 12-16): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
@@ -245,7 +246,7 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 3, Ep 19): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 3, Ep 20): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 3, Ep 21-22): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
-- marvel / abc: Inhumans (Season 1, Ep 1-8): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline, https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598
+- marvel / abc: Inhumans: https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline, https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 4, Ep 1-13): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 4, Ep 14-16): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / abc: Agents of S.H.I.E.L.D. (Season 4, Ep 17-22): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
@@ -264,10 +265,10 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / fox: X-Men: The Last Stand: https://en.wikipedia.org/wiki/X-Men_(film_series), https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
 - marvel / fox: X-Men Origins: Wolverine: https://en.wikipedia.org/wiki/X-Men_(film_series)
 - marvel / fox: The Wolverine: https://en.wikipedia.org/wiki/X-Men_(film_series)
-- marvel / fox: Logan: https://en.wikipedia.org/wiki/X-Men_(film_series)
 - marvel / fox: Deadpool: https://en.wikipedia.org/wiki/X-Men_(film_series)
 - marvel / fox: Deadpool 2: https://en.wikipedia.org/wiki/X-Men_(film_series)
 - marvel / fox: The New Mutants: https://en.wikipedia.org/wiki/X-Men_(film_series)
+- marvel / fox: Logan: https://en.wikipedia.org/wiki/X-Men_(film_series)
 - marvel / hulu: Cloak & Dagger (Season 1): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline, https://screenrant.com/marvel-tv-superheroes-not-mcu-canon/
 - marvel / hulu: Runaways (Season 1): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline, https://screenrant.com/marvel-tv-superheroes-not-mcu-canon/
 - marvel / hulu: Runaways (Season 2, Ep 1): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
@@ -277,29 +278,28 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / hulu: Runaways (Season 2, Ep 5-13): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / hulu: Runaways (Season 3): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / hulu: Helstrom (Season 1): https://en.wikipedia.org/wiki/Helstrom_(TV_series)
-- marvel / marvel-other: What If…? (Season 1, Ep 1-9): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / marvel-other: Marvel Zombies (Season 1, Ep 1-4): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / marvel-other: What If…? (Season 2, Ep 1-9): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus
-- marvel / marvel-other: What If…? (Season 3, Ep 1-8): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus
-- marvel / marvel-other: The Fantastic Four: First Steps: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
-- marvel / marvel-other: Your Friendly Neighborhood Spider-Man (Season 1, Ep 1-10): https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / marvel-other: X-Men '97 (Season 1, Ep 1-10): https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
-- marvel / marvel-other: X-Men '97 (Season 2): https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
-- marvel / marvel-other: M.O.D.O.K. (Season 1, Ep 1-10): https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Hit-Monkey: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Your Friendly Neighborhood Spider-Man (Season 1): https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / marvel-other: What If…? (Season 1): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / marvel-other: Marvel Zombies: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / marvel-other: What If…? (Season 2): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus
+- marvel / marvel-other: What If…? (Season 3): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus
 - marvel / marvel-other: Blade: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Blade II: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Blade: Trinity: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Hulk: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Daredevil: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Elektra: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Blade: Trinity: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: The Punisher: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Punisher: War Zone: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Elektra: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Fantastic Four: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Ghost Rider: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Fantastic Four: Rise of the Silver Surfer: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Punisher: War Zone: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Ghost Rider: Spirit of Vengeance: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / marvel-other: Fantastic Four: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Fantastic Four: Rise of the Silver Surfer: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / marvel-other: Fantastic Four: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: M.O.D.O.K.: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: Hit-Monkey: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / marvel-other: X-Men '97 (Season 1): https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
+- marvel / marvel-other: X-Men '97 (Season 2): https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
 - marvel / mcu: Eyes of Wakanda: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Captain America: The First Avenger: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Marvel One-Shot: Agent Carter: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
@@ -331,36 +331,37 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / mcu: Ant-Man and the Wasp: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / mcu: Avengers: Infinity War: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / mcu: Avengers: Endgame: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Loki (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Loki (Season 1): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: WandaVision: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Shang-Chi and the Legend of the Ten Rings: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: The Falcon and the Winter Soldier (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: The Falcon and the Winter Soldier: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Spider-Man: Far From Home: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Eternals: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Spider-Man: No Way Home: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Doctor Strange in the Multiverse of Madness: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Hawkeye (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Moon Knight (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Hawkeye: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Moon Knight: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Black Panther: Wakanda Forever: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Echo (Season 1, Ep 1-5): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: She-Hulk: Attorney at Law (Season 1, Ep 1-9): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598
-- marvel / mcu: Ms. Marvel (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Echo: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: She-Hulk: Attorney at Law: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://gizmodo.com/agents-of-shield-agent-carter-mcu-canon-marvel-2000556598
+- marvel / mcu: Ms. Marvel: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Thor: Love and Thunder: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Ironheart (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Ironheart: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Werewolf by Night: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: The Guardians of the Galaxy Holiday Special: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Ant-Man and the Wasp: Quantumania: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Guardians of the Galaxy Vol. 3: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Secret Invasion (Season 1, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Secret Invasion: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: The Marvels: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Loki (Season 2, Ep 1-6): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Loki (Season 2): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Deadpool & Wolverine: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
-- marvel / mcu: Agatha All Along (Season 1, Ep 1-9): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Daredevil: Born Again (Season 1, Ep 1-9): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Agatha All Along: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Daredevil: Born Again (Season 1): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Captain America: Brave New World: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Thunderbolts*: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
-- marvel / mcu: Wonder Man (Season 1, Ep 1-8): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
-- marvel / mcu: Daredevil: Born Again (Season 2, Ep 1-8): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://bleedingcool.com/tv/luke-cage-mike-colter-on-his-time-warp-daredevil-born-again-return
+- marvel / mcu: The Fantastic Four: First Steps: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/
+- marvel / mcu: Wonder Man: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
+- marvel / mcu: Daredevil: Born Again (Season 2): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://bleedingcool.com/tv/luke-cage-mike-colter-on-his-time-warp-daredevil-born-again-return
 - marvel / mcu: The Punisher: One Last Kill: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
 - marvel / mcu: Spider-Man: Brand New Day: https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline, https://thewrap.com/creative-content/movies/marvel-movies-in-order-how-to-watch
 - marvel / mcu: VisionQuest: https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline
@@ -387,15 +388,15 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / netflix: The Punisher (Season 2, Ep 5-13): https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / netflix: Jessica Jones (Season 3): https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus, https://marvelcinematicuniverse.fandom.com/wiki/Chronological_Order/Viewing_Timeline
 - marvel / sony: Spider-Man: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
+- marvel / sony: Madame Web: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
 - marvel / sony: Spider-Man 2: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: Spider-Man 3: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: The Amazing Spider-Man: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: The Amazing Spider-Man 2: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / sony: Madame Web: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
 - marvel / sony: Venom: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
+- marvel / sony: Spider-Man: Into the Spider-Verse: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: Venom: Let There Be Carnage: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
 - marvel / sony: Morbius: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
+- marvel / sony: Spider-Man: Across the Spider-Verse: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: Kraven the Hunter: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
 - marvel / sony: Venom: The Last Dance: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
-- marvel / sony: Spider-Man: Into the Spider-Verse: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
-- marvel / sony: Spider-Man: Across the Spider-Verse: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics

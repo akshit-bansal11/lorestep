@@ -119,3 +119,31 @@ describe("buildScreenView", () => {
     expect(buildScreenView(franchise, dc, false)).toEqual([]);
   });
 });
+
+describe("buildScreenView recommended for DC", () => {
+  const dc: ScreenFranchise = {
+    ...franchise,
+    id: "dc",
+    entries: [
+      entry("dcu-1", 0, { continuity: "dcu", storyOrder: 1, recommended: true }),
+      entry("dceu-1", 1, { continuity: "dceu", storyOrder: 1, recommended: true }),
+      entry("arrow-1", 2, { continuity: "arrowverse", storyOrder: 1, recommended: true }),
+      entry("dcau-2", 3, { continuity: "dcau", storyOrder: 2, recommended: true }),
+      entry("dcau-1", 4, { continuity: "dcau", storyOrder: 1, recommended: true }),
+      entry("skip", 5, { continuity: "dcau", storyOrder: 3, recommended: false }),
+    ],
+  };
+
+  it("lists universes in release order with story order inside each, DCEU carry-overs before DCU", () => {
+    const blocks = buildScreenView(dc, resolveChip(SCREEN_CHIPS.dc ?? [], null), false);
+
+    expect(blocks.map((block) => block.title)).toEqual([
+      "DCAU",
+      "Arrowverse",
+      "DCU, with DCEU carry-overs",
+      "Optional",
+    ]);
+    expect(blocks[0]?.rows.map((row) => row.id)).toEqual(["dcau-1", "dcau-2"]);
+    expect(blocks[2]?.rows.map((row) => row.id)).toEqual(["dceu-1", "dcu-1"]);
+  });
+});

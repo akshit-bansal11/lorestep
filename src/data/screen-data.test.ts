@@ -49,3 +49,25 @@ describe("screen.json", () => {
     }
   });
 });
+
+describe("combined orders", () => {
+  it("puts The Fantastic Four: First Steps in the MCU, before Avengers: Doomsday", () => {
+    const marvel = screen.find((franchise) => franchise.id === "marvel");
+    const names = marvel?.entries.map((entry) => entry.name) ?? [];
+    const steps = marvel?.entries.find((entry) => entry.name === "The Fantastic Four: First Steps");
+
+    expect(steps?.continuity).toBe("mcu");
+    expect(names.indexOf("The Fantastic Four: First Steps")).toBeLessThan(
+      names.indexOf("Avengers: Doomsday"),
+    );
+  });
+
+  it("gives every recommended DC row a universe section to appear in", () => {
+    const dc = screen.find((franchise) => franchise.id === "dc");
+    const shown = new Set(["dcau", "arrowverse", "dcamu", "dceu", "dcu"]);
+
+    for (const entry of dc?.entries ?? []) {
+      if (entry.recommended === true) expect(shown.has(entry.continuity)).toBe(true);
+    }
+  });
+});
