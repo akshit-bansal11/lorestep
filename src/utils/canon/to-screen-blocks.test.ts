@@ -16,6 +16,10 @@ function makeEntry(overrides: Partial<ScreenEntry> = {}): ScreenEntry {
     episodes: null,
     tag: null,
     note: "",
+    continuity: "mcu",
+    storyOrder: 1,
+    recommended: null,
+    impact: null,
     ...overrides,
   };
 }

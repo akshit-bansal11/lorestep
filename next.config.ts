@@ -27,6 +27,19 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The four old chronologies became one page each (PLAN-F); the chip rides in ?view=.
+  async redirects() {
+    return [
+      { source: "/screen/mcu", destination: "/screen/marvel?view=mcu", permanent: true },
+      {
+        source: "/screen/marvel-chronology",
+        destination: "/screen/marvel?view=complete",
+        permanent: true,
+      },
+      { source: "/screen/dceu", destination: "/screen/dc?view=dceu", permanent: true },
+      { source: "/screen/dcu", destination: "/screen/dc?view=dcu", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "image.tmdb.org" },

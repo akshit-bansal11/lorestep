@@ -1,12 +1,25 @@
+import { CONTINUITY_LABEL } from "@/constants/canon/continuity-label";
 import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
 import { kindForScreenType } from "@/utils/canon/screen-kind";
 
-function buildScreenBits(entry: ScreenEntry): TimelineBit[] {
+export interface ScreenRowOptions {
+  /** Tag each row with its continuity, for lists that mix several. */
+  label?: boolean;
+  /** Show the row's impact line in place of its note, where it has one. */
+  impact?: boolean;
+}
+
+export function continuityLabel(id: string): string {
+  return CONTINUITY_LABEL[id] ?? id;
+}
+
+function buildScreenBits(entry: ScreenEntry, label: boolean): TimelineBit[] {
   // Keyed by field, not by text: a film set in the year it came out would
   // otherwise render two identical bits under one key. That case shows once.
   const bits: TimelineBit[] = [];
+  if (label) bits.push(["continuity", continuityLabel(entry.continuity)]);
   if (entry.type !== null) bits.push(["type", TYPE_LABEL[entry.type]]);
   if (entry.year !== null) bits.push(["year", String(entry.year)]);
   if (entry.chronologicalYear !== null && entry.chronologicalYear !== String(entry.year)) {
@@ -18,7 +31,7 @@ function buildScreenBits(entry: ScreenEntry): TimelineBit[] {
   return bits;
 }
 
-function toScreenRow(entry: ScreenEntry): TimelineRow {
+function toScreenRow(entry: ScreenEntry, options: ScreenRowOptions): TimelineRow {
   if (entry.kind === "marker") {
     return {
       id: entry.id,
@@ -34,8 +47,8 @@ function toScreenRow(entry: ScreenEntry): TimelineRow {
     id: entry.id,
     kind: "title",
     title: entry.name,
-    bits: buildScreenBits(entry),
-    note: entry.note,
+    bits: buildScreenBits(entry, options.label === true),
+    note: options.impact === true && entry.impact !== null ? entry.impact : entry.note,
     log: {
       title: entry.name,
       year: entry.year,
@@ -45,8 +58,19 @@ function toScreenRow(entry: ScreenEntry): TimelineRow {
   };
 }
 
+/** Rows for a plain run of entries, already in the order to show them. */
+export function toScreenRows(
+  entries: readonly ScreenEntry[],
+  options: ScreenRowOptions = {},
+): TimelineRow[] {
+  return entries.map((entry) => toScreenRow(entry, options));
+}
+
 /** Converts a screen watch-order franchise into generic timeline blocks. */
-export function toScreenBlocks(franchise: ScreenFranchise): TimelineBlock[] {
+export function toScreenBlocks(
+  franchise: ScreenFranchise,
+  options: ScreenRowOptions = {},
+): TimelineBlock[] {
   const ordered = [...franchise.entries].sort((left, right) => left.order - right.order);
 
   // Ungrouped chronologies (the MCU watch order is one flat run) get a single
@@ -67,7 +91,7 @@ export function toScreenBlocks(franchise: ScreenFranchise): TimelineBlock[] {
       blurb: group?.blurb ?? "",
       collapsed: side,
       restart: side,
-      rows: entries.map(toScreenRow),
+      rows: toScreenRows(entries, options),
     };
   });
 }

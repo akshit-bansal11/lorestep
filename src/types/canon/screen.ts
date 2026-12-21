@@ -36,6 +36,17 @@ export interface ScreenEntry {
   /** Source-specific continuity label, e.g. Marvel's "fox" / "sony" / "pre". */
   tag: string | null;
   note: string;
+  /** The universe this row belongs to ("mcu", "netflix", "dceu", "arrowverse"...); the filter chips select by it. */
+  continuity: string;
+  /** Position within its continuity, from 1. */
+  storyOrder: number;
+  /** On the main story line (true), skippable (false), or not yet judged (null). */
+  recommended: boolean | null;
+  /** One line on why the row is in, or why it is optional. */
+  impact: string | null;
+  /** Set when a season is split over several rows; `episodeRange` then names this row's share, e.g. "1-4". */
+  season?: number;
+  episodeRange?: string;
 }
 
 export interface ScreenFranchise {

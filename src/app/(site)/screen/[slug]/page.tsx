@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import ScreenOrder from "@/components/screen/ScreenOrder";
 import ScreenTimeline from "@/components/screen/ScreenTimeline";
+import Timeline from "@/components/timeline/Timeline";
+import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import {
   CONTROL_CLASS,
   NUM_CLASS,
@@ -11,6 +15,7 @@ import {
 } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
+import { buildScreenView, resolveChip } from "@/utils/canon/screen-view";
 import { cn } from "@/utils/cn";
 import { screenCardInfo } from "@/utils/titles/card-info";
 
@@ -49,6 +54,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const franchise = await findFranchise(slug);
   if (franchise === null) notFound();
 
+  const chips = SCREEN_CHIPS[franchise.id];
   const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
   const markers = franchise.entries.length - titles;
   const cards = await toRowCards(
@@ -86,7 +92,21 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         )}
       </header>
 
-      <ScreenTimeline cards={cards} franchise={franchise} />
+      {chips === undefined ? (
+        <ScreenTimeline cards={cards} franchise={franchise} />
+      ) : (
+        // useSearchParams needs a boundary to prerender; the fallback is the default view.
+        <Suspense
+          fallback={
+            <Timeline
+              blocks={buildScreenView(franchise, resolveChip(chips, null), false)}
+              cards={cards}
+            />
+          }
+        >
+          <ScreenOrder cards={cards} chips={chips} franchise={franchise} />
+        </Suspense>
+      )}
     </main>
   );
 }
