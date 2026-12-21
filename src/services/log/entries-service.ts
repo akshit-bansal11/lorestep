@@ -50,7 +50,11 @@ function rethrowAsClientError(error: unknown): never {
 
 /** 409 `archived`: the title is not missing, it is hidden in the archive. */
 const archivedError = () =>
-  new HttpError(409, "archived", "It's in your archive. Open it from the Archived filter to unarchive it.");
+  new HttpError(
+    409,
+    "archived",
+    "It's in your archive. Open it from the Archived filter to unarchive it.",
+  );
 
 /** Whether one of the caller's archived entries holds the game or external id a write collided on. */
 async function archivedHolds(
@@ -315,7 +319,8 @@ export async function restoreEntry(userId: string, id: string): Promise<Entry | 
         .select({ source: entries.extSource, extId: entries.extId, gameId: entries.gameId })
         .from(entries)
         .where(tombstone);
-      const ext = held?.source != null && held.extId != null ? { source: held.source, id: held.extId } : null;
+      const ext =
+        held?.source != null && held.extId != null ? { source: held.source, id: held.extId } : null;
       if (await archivedHolds(userId, ext, held?.gameId)) throw archivedError();
     }
     rethrowAsClientError(error);
