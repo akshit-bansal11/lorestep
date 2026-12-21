@@ -324,3 +324,8 @@ pre {
     animation: none;
   }
 }
+
+/* Keeps the layout still when a modal hides the page scrollbar. */
+html {
+  scrollbar-gutter: stable;
+}

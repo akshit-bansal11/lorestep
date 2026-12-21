@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import PeopleGrid from "@/components/log/modal/PeopleGrid";
+import PeopleList from "@/components/people/PeopleList";
 import { TITLE_CLASS } from "@/constants/canon/ui";
 import { LOG_SECONDARY_CLASS } from "@/constants/log/classes";
 import { LIBRARY_COPY } from "@/constants/log/copy";
@@ -94,7 +94,7 @@ function MetadataReady({ data }: MetadataReadyProps) {
       {people.length > 0 && (
         <div className="flex flex-col gap-2">
           <h4 className={SECTION_LABEL_CLASS}>{copy.castAndTeam}</h4>
-          <PeopleGrid people={people} />
+          <PeopleList people={people} />
         </div>
       )}
     </div>

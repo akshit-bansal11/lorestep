@@ -1,8 +1,10 @@
 "use client";
 
-import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { TITLE_CLASS } from "@/constants/canon/ui";
+import { LIBRARY_COPY } from "@/constants/log/copy";
 import { cn } from "@/utils/cn";
+import { lockScroll } from "@/utils/ui/scroll-lock";
 
 interface ModalDialogProps {
   open: boolean;
@@ -51,34 +53,65 @@ export default function ModalDialog({
     }
   }, [open, initialFocus]);
 
+  useEffect(() => (open ? lockScroll() : undefined), [open]);
+
+  // Esc, the X and a backdrop click share one path, so an unsaved-draft guard covers all three.
+  function requestClose() {
+    if (onCancel?.() === true) return;
+    dialog.current?.close();
+  }
+
   return (
     <dialog
       aria-labelledby={headingId}
       className={cn(
-        "max-h-dvh overflow-y-auto bg-surface p-0 text-ink backdrop:bg-[var(--tone-veil)]",
+        "overflow-y-auto overscroll-contain bg-surface p-0 text-ink backdrop:bg-[var(--tone-veil)]",
         variant === "drawer"
-          ? "m-0 mr-0 ml-auto h-dvh w-full max-w-md"
+          ? "m-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-md"
           : cn(
-              "m-auto w-[calc(100%-2rem)] rounded-overlay shadow-[var(--tone-cast)]",
+              "m-auto max-h-[90dvh] w-[calc(100%-2rem)] rounded-overlay shadow-[var(--tone-cast)]",
               variant === "wide" ? "max-w-2xl" : "max-w-lg",
             ),
       )}
       onCancel={(event) => {
         if (onCancel?.() === true) event.preventDefault();
       }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) requestClose();
+      }}
       onClose={onClose}
       ref={dialog}
     >
       {open && (
-        <div className="flex flex-col gap-4 p-5">
+        <div className="relative flex flex-col gap-4 p-5">
           <h2
-            className={cn(TITLE_CLASS, "text-[22px] text-ink")}
+            className={cn(TITLE_CLASS, "pr-10 text-[22px] text-ink")}
             id={headingId}
             ref={heading}
             tabIndex={-1}
           >
             {title}
           </h2>
+          <button
+            aria-label={LIBRARY_COPY.modal.close}
+            className="absolute top-4 right-4 inline-flex size-9 items-center justify-center rounded-control text-muted transition-colors duration-(--dur-2) hover:bg-raise hover:text-ink motion-reduce:transition-none"
+            onClick={requestClose}
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              className="size-4"
+              fill="none"
+              focusable="false"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
           {children}
         </div>
       )}

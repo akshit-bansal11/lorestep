@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import PeopleList from "@/components/people/PeopleList";
 import TitlePoster from "@/components/titles/TitlePoster";
 import { NUM_CLASS } from "@/constants/canon/ui";
 import { useTitleDetails } from "@/hooks/titles/use-title-details";
@@ -56,27 +56,7 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
           <h3 className="text-[14px] text-faint">
             {info.ref?.source === "igdb" ? "Studios" : "Cast"}
           </h3>
-          <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
-            {details.cast.map((person) => (
-              <li className="flex flex-col gap-1" key={`${person.name}/${person.role}`}>
-                {person.image === null ? (
-                  <span aria-hidden="true" className="aspect-[2/3] rounded-control bg-raise" />
-                ) : (
-                  <span className="relative block aspect-[2/3] overflow-hidden rounded-control bg-raise">
-                    <Image
-                      alt={person.name}
-                      className="object-cover"
-                      fill
-                      sizes="120px"
-                      src={person.image}
-                    />
-                  </span>
-                )}
-                <span className="text-[14px] text-ink leading-tight">{person.name}</span>
-                <span className="text-[12px] text-faint leading-tight">{person.role}</span>
-              </li>
-            ))}
-          </ul>
+          <PeopleList people={details.cast} />
         </section>
       )}
     </div>

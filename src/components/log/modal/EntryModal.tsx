@@ -45,7 +45,6 @@ export default function EntryModal({ entry, onClose, onSave, onDelete, onTotal }
           <EntryModalHeader
             entry={entry}
             metadata={metadata}
-            onClose={onClose}
             onSave={onSave}
             onTotal={onTotal}
           />
