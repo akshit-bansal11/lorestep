@@ -3,7 +3,7 @@ import { RATING_LABEL } from "@/constants/browse-copy";
 import { parseRating, ratingOptions } from "@/lib/library/rating";
 import type { RatingSelectProps } from "@/types/library/game-actions";
 
-export default function RatingSelect({ game, onChange }: RatingSelectProps) {
+export default function RatingSelect({ game, onChange, onClose }: RatingSelectProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -14,6 +14,10 @@ export default function RatingSelect({ game, onChange }: RatingSelectProps) {
           className="select"
           value={game.rating === null ? "" : String(game.rating)}
           disabled={pending}
+          onBlur={onClose}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") onClose?.();
+          }}
           onChange={async (event) => {
             setPending(true);
             setError((await onChange(game.id, parseRating(event.target.value))) ?? "");

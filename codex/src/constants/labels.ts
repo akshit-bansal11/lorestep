@@ -16,7 +16,7 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
 export const VIEW_LABELS: Record<"all" | "installed" | "hidden", string> = {
   all: "All",
   installed: "Installed",
-  hidden: "Hidden",
+  hidden: "Archived",
 };
 
 export const PLAY_LABEL = "Play";

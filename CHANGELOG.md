@@ -6,6 +6,7 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **Codex fields are read-only until clicked.** Rating shows as stars (half steps) and folders as labels; clicking opens the editor. "Hide" is now "Archive" in the copy; stored names are unchanged.
 - **`/games/[slug]` static timeline pages** built on a shared `Timeline` component, with per-row game editions kept as a native `<details>` disclosure (`Editions (n)`).
 - **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library; saving closes it and shows a toast bottom right.
 - **Duplicate check on submit** via `POST /api/v1/entries/duplicates` (rate limit key `entriesCheck`, 30/min/user), wired into both the timeline log dialog and the tracker add dialog with "Open it", "Add anyway" and (for unlinked matching games) "Link it to this game".

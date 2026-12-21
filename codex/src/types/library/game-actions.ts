@@ -12,6 +12,7 @@ export interface FolderChecklistProps {
 export interface RatingSelectProps {
   game: Game;
   onChange: (id: number, rating: number | null) => Promise<string | null>;
+  onClose?: () => void;
 }
 
 export interface HideButtonProps {
@@ -46,4 +47,14 @@ export interface CoverActionsProps {
   game: Game;
   onChange: (id: number) => Promise<string | null>;
   onReset: (id: number) => Promise<string | null>;
+}
+
+export interface RatingStarsProps {
+  rating: number | null;
+}
+
+export interface FolderLabelsProps {
+  game: Game;
+  folders: Folder[];
+  memberships: Membership[];
 }
