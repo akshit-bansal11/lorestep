@@ -13,7 +13,7 @@ const OVERFLOW_MARGIN = 200;
  * is precisely why the unit suite stayed green through it.
  */
 test("a chronology taller than the viewport scrolls", async ({ page }) => {
-  await page.goto("/screen/mcu");
+  await page.goto("/screen/marvel?view=complete");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   // Assert the page really does overflow first. Without this the scroll assertion below would
@@ -28,7 +28,47 @@ test("a chronology taller than the viewport scrolls", async ({ page }) => {
 });
 
 test("a screen timeline hides log buttons when signed out", async ({ page }) => {
-  await page.goto("/screen/mcu");
+  await page.goto("/screen/marvel?view=complete");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: /to your library/ })).toHaveCount(0);
+});
+
+test.describe("combined orders", () => {
+  test("a chip puts the view in the URL and the back button undoes it", async ({ page }) => {
+    await page.goto("/screen/marvel");
+    await expect(page.getByRole("radio", { name: /^Recommended/ })).toBeChecked();
+
+    await page.getByRole("radio", { name: /^MCU/ }).check({ force: true });
+    await expect(page).toHaveURL(/\?view=mcu$/);
+    await expect(page.getByRole("radio", { name: /^MCU/ })).toBeChecked();
+
+    await page.goBack();
+    await expect(page.getByRole("radio", { name: /^Recommended/ })).toBeChecked();
+  });
+
+  test("the chip row is keyboard operable", async ({ page }) => {
+    await page.goto("/screen/dc");
+    await page.getByRole("radio", { name: /^Recommended/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(/\?view=dceu$/);
+  });
+
+  test("a mixed view offers the continuity grouping switch", async ({ page }) => {
+    await page.goto("/screen/dc?view=all");
+    const toggle = page.getByRole("checkbox", { name: "Group by continuity" });
+    await toggle.check();
+    await expect(page).toHaveURL(/group=continuity/);
+  });
+
+  for (const [from, to] of [
+    ["/screen/mcu", "/screen/marvel?view=mcu"],
+    ["/screen/marvel-chronology", "/screen/marvel?view=complete"],
+    ["/screen/dceu", "/screen/dc?view=dceu"],
+    ["/screen/dcu", "/screen/dc?view=dcu"],
+  ] as const) {
+    test(`${from} redirects to ${to}`, async ({ page }) => {
+      await page.goto(from);
+      expect(`${new URL(page.url()).pathname}${new URL(page.url()).search}`).toBe(to);
+    });
+  }
 });
