@@ -1,237 +1,5 @@
 {
   "screen": {
-    "mcu/eyes-of-wakanda": {
-      "id": 241388,
-      "kind": "tv"
-    },
-    "mcu/captain-america-the-first-avenger": {
-      "id": 1771,
-      "kind": "movie"
-    },
-    "mcu/captain-marvel": {
-      "id": 299537,
-      "kind": "movie"
-    },
-    "mcu/iron-man": {
-      "id": 1726,
-      "kind": "movie"
-    },
-    "mcu/iron-man-2": {
-      "id": 10138,
-      "kind": "movie"
-    },
-    "mcu/the-incredible-hulk": {
-      "id": 1724,
-      "kind": "movie"
-    },
-    "mcu/thor": {
-      "id": 10195,
-      "kind": "movie"
-    },
-    "mcu/the-avengers": {
-      "id": 24428,
-      "kind": "movie"
-    },
-    "mcu/thor-the-dark-world": {
-      "id": 76338,
-      "kind": "movie"
-    },
-    "mcu/iron-man-3": {
-      "id": 68721,
-      "kind": "movie"
-    },
-    "mcu/captain-america-the-winter-soldier": {
-      "id": 100402,
-      "kind": "movie"
-    },
-    "mcu/guardians-of-the-galaxy": {
-      "id": 118340,
-      "kind": "movie"
-    },
-    "mcu/guardians-of-the-galaxy-vol-2": {
-      "id": 283995,
-      "kind": "movie"
-    },
-    "mcu/avengers-age-of-ultron": {
-      "id": 99861,
-      "kind": "movie"
-    },
-    "mcu/ant-man": {
-      "id": 102899,
-      "kind": "movie"
-    },
-    "mcu/captain-america-civil-war": {
-      "id": 271110,
-      "kind": "movie"
-    },
-    "mcu/black-widow": {
-      "id": 497698,
-      "kind": "movie"
-    },
-    "mcu/black-panther": {
-      "id": 284054,
-      "kind": "movie"
-    },
-    "mcu/spider-man-homecoming": {
-      "id": 315635,
-      "kind": "movie"
-    },
-    "mcu/doctor-strange": {
-      "id": 284052,
-      "kind": "movie"
-    },
-    "mcu/thor-ragnarok": {
-      "id": 284053,
-      "kind": "movie"
-    },
-    "mcu/ant-man-and-the-wasp": {
-      "id": 363088,
-      "kind": "movie"
-    },
-    "mcu/avengers-infinity-war": {
-      "id": 299536,
-      "kind": "movie"
-    },
-    "mcu/avengers-endgame": {
-      "id": 299534,
-      "kind": "movie"
-    },
-    "mcu/wandavision": {
-      "id": 85271,
-      "kind": "tv"
-    },
-    "mcu/deadpool-and-wolverine": {
-      "id": 533535,
-      "kind": "movie"
-    },
-    "mcu/shang-chi-and-the-legend-of-the-ten-rings": {
-      "id": 566525,
-      "kind": "movie"
-    },
-    "mcu/the-falcon-and-the-winter-soldier": {
-      "id": 88396,
-      "kind": "tv"
-    },
-    "mcu/spider-man-far-from-home": {
-      "id": 429617,
-      "kind": "movie"
-    },
-    "mcu/eternals": {
-      "id": 524434,
-      "kind": "movie"
-    },
-    "mcu/spider-man-no-way-home": {
-      "id": 634649,
-      "kind": "movie"
-    },
-    "mcu/doctor-strange-in-the-multiverse-of-madness": {
-      "id": 453395,
-      "kind": "movie"
-    },
-    "mcu/hawkeye": {
-      "id": 88329,
-      "kind": "tv"
-    },
-    "mcu/moon-knight": {
-      "id": 92749,
-      "kind": "tv"
-    },
-    "mcu/black-panther-wakanda-forever": {
-      "id": 505642,
-      "kind": "movie"
-    },
-    "mcu/echo": {
-      "id": 122226,
-      "kind": "tv"
-    },
-    "mcu/she-hulk-attorney-at-law": {
-      "id": 92783,
-      "kind": "tv"
-    },
-    "mcu/ms-marvel": {
-      "id": 92782,
-      "kind": "tv"
-    },
-    "mcu/thor-love-and-thunder": {
-      "id": 616037,
-      "kind": "movie"
-    },
-    "mcu/ironheart": {
-      "id": 114471,
-      "kind": "tv"
-    },
-    "mcu/werewolf-by-night": {
-      "id": 894205,
-      "kind": "movie"
-    },
-    "mcu/the-guardians-of-the-galaxy-holiday-special": {
-      "id": 774752,
-      "kind": "movie"
-    },
-    "mcu/ant-man-and-the-wasp-quantumania": {
-      "id": 640146,
-      "kind": "movie"
-    },
-    "mcu/guardians-of-the-galaxy-vol-3": {
-      "id": 447365,
-      "kind": "movie"
-    },
-    "mcu/secret-invasion": {
-      "id": 114472,
-      "kind": "tv"
-    },
-    "mcu/the-marvels": {
-      "id": 609681,
-      "kind": "movie"
-    },
-    "mcu/agatha-all-along": {
-      "id": 138501,
-      "kind": "tv"
-    },
-    "mcu/captain-america-brave-new-world": {
-      "id": 822119,
-      "kind": "movie"
-    },
-    "mcu/thunderbolts": {
-      "id": 986056,
-      "kind": "movie"
-    },
-    "mcu/wonder-man": {
-      "id": 198178,
-      "kind": "tv"
-    },
-    "mcu/the-punisher-one-last-kill": {
-      "id": 1439930,
-      "kind": "movie"
-    },
-    "mcu/spider-man-brand-new-day": {
-      "id": 969681,
-      "kind": "movie"
-    },
-    "mcu/visionquest": {
-      "id": 213375,
-      "kind": "tv"
-    },
-    "mcu/avengers-doomsday": {
-      "id": 1003596,
-      "kind": "movie"
-    },
-    "mcu/avengers-secret-wars": {
-      "id": 1003598,
-      "kind": "movie"
-    },
-    "mcu/black-panther-3": {
-      "id": 1386618,
-      "kind": "movie"
-    },
-    "mcu/nova": {
-      "id": 3562,
-      "kind": "tv"
-    },
-    "mcu/marvel-zombies": {
-      "id": 138505,
-      "kind": "tv"
-    },
     "star-wars/the-acolyte": {
       "id": 114479,
       "kind": "tv"
@@ -312,115 +80,115 @@
       "id": 289324,
       "kind": "tv"
     },
-    "dceu/wonder-woman": {
+    "dc/wonder-woman": {
       "id": 297762,
       "kind": "movie"
     },
-    "dceu/wonder-woman-1984": {
+    "dc/wonder-woman-1984": {
       "id": 464052,
       "kind": "movie"
     },
-    "dceu/man-of-steel": {
+    "dc/man-of-steel": {
       "id": 49521,
       "kind": "movie"
     },
-    "dceu/batman-v-superman-dawn-of-justice": {
+    "dc/batman-v-superman-dawn-of-justice": {
       "id": 209112,
       "kind": "movie"
     },
-    "dceu/suicide-squad": {
+    "dc/suicide-squad": {
       "id": 297761,
       "kind": "movie"
     },
-    "dceu/justice-league": {
+    "dc/justice-league": {
       "id": 141052,
       "kind": "movie"
     },
-    "dceu/aquaman": {
+    "dc/aquaman": {
       "id": 297802,
       "kind": "movie"
     },
-    "dceu/shazam": {
+    "dc/shazam": {
       "id": 287947,
       "kind": "movie"
     },
-    "dceu/birds-of-prey": {
+    "dc/birds-of-prey": {
       "id": 1125037,
       "kind": "movie"
     },
-    "dceu/the-suicide-squad": {
+    "dc/the-suicide-squad": {
       "id": 436969,
       "kind": "movie"
     },
-    "dceu/black-adam": {
+    "dc/black-adam": {
       "id": 436270,
       "kind": "movie"
     },
-    "dceu/shazam-fury-of-the-gods": {
+    "dc/shazam-fury-of-the-gods": {
       "id": 594767,
       "kind": "movie"
     },
-    "dceu/the-flash": {
+    "dc/the-flash": {
       "id": 298618,
       "kind": "movie"
     },
-    "dceu/blue-beetle": {
+    "dc/blue-beetle": {
       "id": 565770,
       "kind": "movie"
     },
-    "dceu/aquaman-and-the-lost-kingdom": {
+    "dc/aquaman-and-the-lost-kingdom": {
       "id": 572802,
       "kind": "movie"
     },
-    "dceu/zack-snyders-justice-league": {
+    "dc/zack-snyders-justice-league": {
       "id": 791373,
       "kind": "movie"
     },
-    "dcu/lanterns": {
+    "dc/lanterns": {
       "id": 95350,
       "kind": "tv"
     },
-    "dcu/clayface": {
+    "dc/clayface": {
       "id": 1400940,
       "kind": "movie"
     },
-    "dcu/creature-commandos": {
+    "dc/creature-commandos": {
       "id": 219543,
       "kind": "tv"
     },
-    "dcu/superman": {
+    "dc/superman": {
       "id": 1061474,
       "kind": "movie"
     },
-    "dcu/supergirl": {
+    "dc/supergirl": {
       "id": 1081003,
       "kind": "movie"
     },
-    "dcu/man-of-tomorrow": {
+    "dc/man-of-tomorrow": {
       "id": 1523140,
       "kind": "movie"
     },
-    "dcu/joker": {
+    "dc/joker": {
       "id": 475557,
       "kind": "movie"
     },
-    "dcu/joker-folie-deux": {
+    "dc/joker-folie-deux": {
       "id": 889737,
       "kind": "movie"
     },
-    "dcu/the-batman": {
+    "dc/the-batman": {
       "id": 414906,
       "kind": "movie"
     },
-    "dcu/the-penguin": {
+    "dc/the-penguin": {
       "id": 194764,
       "kind": "tv"
     },
-    "dcu/the-batman-part-ii": {
+    "dc/the-batman-part-ii": {
       "id": 806704,
       "kind": "movie"
     },
-    "dcu/dynamic-duo": {
+    "dc/dynamic-duo": {
       "id": 1364797,
       "kind": "movie"
     },
@@ -444,383 +212,383 @@
       "id": 1788372,
       "kind": "movie"
     },
-    "marvel-chronology/eyes-of-wakanda": {
+    "marvel/eyes-of-wakanda": {
       "id": 241388,
       "kind": "tv"
     },
-    "marvel-chronology/captain-america-the-first-avenger": {
+    "marvel/captain-america-the-first-avenger": {
       "id": 1771,
       "kind": "movie"
     },
-    "marvel-chronology/captain-marvel": {
+    "marvel/captain-marvel": {
       "id": 299537,
       "kind": "movie"
     },
-    "marvel-chronology/iron-man": {
+    "marvel/iron-man": {
       "id": 1726,
       "kind": "movie"
     },
-    "marvel-chronology/iron-man-2": {
+    "marvel/iron-man-2": {
       "id": 10138,
       "kind": "movie"
     },
-    "marvel-chronology/the-incredible-hulk": {
+    "marvel/the-incredible-hulk": {
       "id": 1724,
       "kind": "movie"
     },
-    "marvel-chronology/thor": {
+    "marvel/thor": {
       "id": 10195,
       "kind": "movie"
     },
-    "marvel-chronology/the-avengers": {
+    "marvel/the-avengers": {
       "id": 24428,
       "kind": "movie"
     },
-    "marvel-chronology/iron-man-3": {
+    "marvel/iron-man-3": {
       "id": 68721,
       "kind": "movie"
     },
-    "marvel-chronology/thor-the-dark-world": {
+    "marvel/thor-the-dark-world": {
       "id": 76338,
       "kind": "movie"
     },
-    "marvel-chronology/captain-america-the-winter-soldier": {
+    "marvel/captain-america-the-winter-soldier": {
       "id": 100402,
       "kind": "movie"
     },
-    "marvel-chronology/guardians-of-the-galaxy": {
+    "marvel/guardians-of-the-galaxy": {
       "id": 118340,
       "kind": "movie"
     },
-    "marvel-chronology/guardians-of-the-galaxy-vol-2": {
+    "marvel/guardians-of-the-galaxy-vol-2": {
       "id": 283995,
       "kind": "movie"
     },
-    "marvel-chronology/avengers-age-of-ultron": {
+    "marvel/avengers-age-of-ultron": {
       "id": 99861,
       "kind": "movie"
     },
-    "marvel-chronology/ant-man": {
+    "marvel/ant-man": {
       "id": 102899,
       "kind": "movie"
     },
-    "marvel-chronology/captain-america-civil-war": {
+    "marvel/captain-america-civil-war": {
       "id": 271110,
       "kind": "movie"
     },
-    "marvel-chronology/black-widow": {
+    "marvel/black-widow": {
       "id": 497698,
       "kind": "movie"
     },
-    "marvel-chronology/black-panther": {
+    "marvel/black-panther": {
       "id": 284054,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-homecoming": {
+    "marvel/spider-man-homecoming": {
       "id": 315635,
       "kind": "movie"
     },
-    "marvel-chronology/doctor-strange": {
+    "marvel/doctor-strange": {
       "id": 284052,
       "kind": "movie"
     },
-    "marvel-chronology/thor-ragnarok": {
+    "marvel/thor-ragnarok": {
       "id": 284053,
       "kind": "movie"
     },
-    "marvel-chronology/ant-man-and-the-wasp": {
+    "marvel/ant-man-and-the-wasp": {
       "id": 363088,
       "kind": "movie"
     },
-    "marvel-chronology/avengers-infinity-war": {
+    "marvel/avengers-infinity-war": {
       "id": 299536,
       "kind": "movie"
     },
-    "marvel-chronology/avengers-endgame": {
+    "marvel/avengers-endgame": {
       "id": 299534,
       "kind": "movie"
     },
-    "marvel-chronology/wandavision": {
+    "marvel/wandavision": {
       "id": 85271,
       "kind": "tv"
     },
-    "marvel-chronology/deadpool-and-wolverine": {
+    "marvel/deadpool-and-wolverine": {
       "id": 533535,
       "kind": "movie"
     },
-    "marvel-chronology/shang-chi-and-the-legend-of-the-ten-rings": {
+    "marvel/shang-chi-and-the-legend-of-the-ten-rings": {
       "id": 566525,
       "kind": "movie"
     },
-    "marvel-chronology/the-falcon-and-the-winter-soldier": {
+    "marvel/the-falcon-and-the-winter-soldier": {
       "id": 88396,
       "kind": "tv"
     },
-    "marvel-chronology/spider-man-far-from-home": {
+    "marvel/spider-man-far-from-home": {
       "id": 429617,
       "kind": "movie"
     },
-    "marvel-chronology/eternals": {
+    "marvel/eternals": {
       "id": 524434,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-no-way-home": {
+    "marvel/spider-man-no-way-home": {
       "id": 634649,
       "kind": "movie"
     },
-    "marvel-chronology/doctor-strange-in-the-multiverse-of-madness": {
+    "marvel/doctor-strange-in-the-multiverse-of-madness": {
       "id": 453395,
       "kind": "movie"
     },
-    "marvel-chronology/hawkeye": {
+    "marvel/hawkeye": {
       "id": 88329,
       "kind": "tv"
     },
-    "marvel-chronology/moon-knight": {
+    "marvel/moon-knight": {
       "id": 92749,
       "kind": "tv"
     },
-    "marvel-chronology/black-panther-wakanda-forever": {
+    "marvel/black-panther-wakanda-forever": {
       "id": 505642,
       "kind": "movie"
     },
-    "marvel-chronology/echo": {
+    "marvel/echo": {
       "id": 122226,
       "kind": "tv"
     },
-    "marvel-chronology/she-hulk-attorney-at-law": {
+    "marvel/she-hulk-attorney-at-law": {
       "id": 92783,
       "kind": "tv"
     },
-    "marvel-chronology/ms-marvel": {
+    "marvel/ms-marvel": {
       "id": 92782,
       "kind": "tv"
     },
-    "marvel-chronology/thor-love-and-thunder": {
+    "marvel/thor-love-and-thunder": {
       "id": 616037,
       "kind": "movie"
     },
-    "marvel-chronology/ironheart": {
+    "marvel/ironheart": {
       "id": 114471,
       "kind": "tv"
     },
-    "marvel-chronology/werewolf-by-night": {
+    "marvel/werewolf-by-night": {
       "id": 894205,
       "kind": "movie"
     },
-    "marvel-chronology/the-guardians-of-the-galaxy-holiday-special": {
+    "marvel/the-guardians-of-the-galaxy-holiday-special": {
       "id": 774752,
       "kind": "movie"
     },
-    "marvel-chronology/ant-man-and-the-wasp-quantumania": {
+    "marvel/ant-man-and-the-wasp-quantumania": {
       "id": 640146,
       "kind": "movie"
     },
-    "marvel-chronology/guardians-of-the-galaxy-vol-3": {
+    "marvel/guardians-of-the-galaxy-vol-3": {
       "id": 447365,
       "kind": "movie"
     },
-    "marvel-chronology/secret-invasion": {
+    "marvel/secret-invasion": {
       "id": 114472,
       "kind": "tv"
     },
-    "marvel-chronology/the-marvels": {
+    "marvel/the-marvels": {
       "id": 609681,
       "kind": "movie"
     },
-    "marvel-chronology/agatha-all-along": {
+    "marvel/agatha-all-along": {
       "id": 138501,
       "kind": "tv"
     },
-    "marvel-chronology/captain-america-brave-new-world": {
+    "marvel/captain-america-brave-new-world": {
       "id": 822119,
       "kind": "movie"
     },
-    "marvel-chronology/thunderbolts": {
+    "marvel/thunderbolts": {
       "id": 986056,
       "kind": "movie"
     },
-    "marvel-chronology/wonder-man": {
+    "marvel/wonder-man": {
       "id": 198178,
       "kind": "tv"
     },
-    "marvel-chronology/the-punisher-one-last-kill": {
+    "marvel/the-punisher-one-last-kill": {
       "id": 1439930,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-brand-new-day": {
+    "marvel/spider-man-brand-new-day": {
       "id": 969681,
       "kind": "movie"
     },
-    "marvel-chronology/visionquest": {
+    "marvel/visionquest": {
       "id": 213375,
       "kind": "tv"
     },
-    "marvel-chronology/avengers-doomsday": {
+    "marvel/avengers-doomsday": {
       "id": 1003596,
       "kind": "movie"
     },
-    "marvel-chronology/avengers-secret-wars": {
+    "marvel/avengers-secret-wars": {
       "id": 1003598,
       "kind": "movie"
     },
-    "marvel-chronology/black-panther-3": {
+    "marvel/black-panther-3": {
       "id": 1386618,
       "kind": "movie"
     },
-    "marvel-chronology/nova": {
+    "marvel/nova": {
       "id": 3562,
       "kind": "tv"
     },
-    "marvel-chronology/x-men-first-class": {
+    "marvel/x-men-first-class": {
       "id": 49538,
       "kind": "movie"
     },
-    "marvel-chronology/x-men-origins-wolverine": {
+    "marvel/x-men-origins-wolverine": {
       "id": 2080,
       "kind": "movie"
     },
-    "marvel-chronology/x-men": {
+    "marvel/x-men": {
       "id": 36657,
       "kind": "movie"
     },
-    "marvel-chronology/x-men-the-last-stand": {
+    "marvel/x-men-the-last-stand": {
       "id": 36668,
       "kind": "movie"
     },
-    "marvel-chronology/the-wolverine": {
+    "marvel/the-wolverine": {
       "id": 76170,
       "kind": "movie"
     },
-    "marvel-chronology/x-men-days-of-future-past": {
+    "marvel/x-men-days-of-future-past": {
       "id": 127585,
       "kind": "movie"
     },
-    "marvel-chronology/x-men-apocalypse": {
+    "marvel/x-men-apocalypse": {
       "id": 246655,
       "kind": "movie"
     },
-    "marvel-chronology/dark-phoenix": {
+    "marvel/dark-phoenix": {
       "id": 320288,
       "kind": "movie"
     },
-    "marvel-chronology/deadpool": {
+    "marvel/deadpool": {
       "id": 293660,
       "kind": "movie"
     },
-    "marvel-chronology/deadpool-2": {
+    "marvel/deadpool-2": {
       "id": 383498,
       "kind": "movie"
     },
-    "marvel-chronology/the-new-mutants": {
+    "marvel/the-new-mutants": {
       "id": 340102,
       "kind": "movie"
     },
-    "marvel-chronology/logan": {
+    "marvel/logan": {
       "id": 263115,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man": {
+    "marvel/spider-man": {
       "id": 557,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-2": {
+    "marvel/spider-man-2": {
       "id": 558,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-3": {
+    "marvel/spider-man-3": {
       "id": 559,
       "kind": "movie"
     },
-    "marvel-chronology/the-amazing-spider-man": {
+    "marvel/the-amazing-spider-man": {
       "id": 1930,
       "kind": "movie"
     },
-    "marvel-chronology/the-amazing-spider-man-2": {
+    "marvel/the-amazing-spider-man-2": {
       "id": 102382,
       "kind": "movie"
     },
-    "marvel-chronology/madame-web": {
+    "marvel/madame-web": {
       "id": 634492,
       "kind": "movie"
     },
-    "marvel-chronology/venom": {
+    "marvel/venom": {
       "id": 335983,
       "kind": "movie"
     },
-    "marvel-chronology/venom-let-there-be-carnage": {
+    "marvel/venom-let-there-be-carnage": {
       "id": 580489,
       "kind": "movie"
     },
-    "marvel-chronology/morbius": {
+    "marvel/morbius": {
       "id": 526896,
       "kind": "movie"
     },
-    "marvel-chronology/kraven-the-hunter": {
+    "marvel/kraven-the-hunter": {
       "id": 539972,
       "kind": "movie"
     },
-    "marvel-chronology/venom-the-last-dance": {
+    "marvel/venom-the-last-dance": {
       "id": 912649,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-into-the-spider-verse": {
+    "marvel/spider-man-into-the-spider-verse": {
       "id": 324857,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-across-the-spider-verse": {
+    "marvel/spider-man-across-the-spider-verse": {
       "id": 569094,
       "kind": "movie"
     },
-    "marvel-chronology/spider-man-beyond-the-spider-verse": {
+    "marvel/spider-man-beyond-the-spider-verse": {
       "id": 911916,
       "kind": "movie"
     },
-    "marvel-chronology/blade": {
+    "marvel/blade": {
       "id": 36647,
       "kind": "movie"
     },
-    "marvel-chronology/blade-ii": {
+    "marvel/blade-ii": {
       "id": 36586,
       "kind": "movie"
     },
-    "marvel-chronology/blade-trinity": {
+    "marvel/blade-trinity": {
       "id": 36648,
       "kind": "movie"
     },
-    "marvel-chronology/hulk": {
+    "marvel/hulk": {
       "id": 1927,
       "kind": "movie"
     },
-    "marvel-chronology/daredevil": {
+    "marvel/daredevil": {
       "id": 9480,
       "kind": "movie"
     },
-    "marvel-chronology/the-punisher": {
+    "marvel/the-punisher": {
       "id": 7220,
       "kind": "movie"
     },
-    "marvel-chronology/punisher-war-zone": {
+    "marvel/punisher-war-zone": {
       "id": 13056,
       "kind": "movie"
     },
-    "marvel-chronology/ghost-rider": {
+    "marvel/ghost-rider": {
       "id": 1250,
       "kind": "movie"
     },
-    "marvel-chronology/ghost-rider-spirit-of-vengeance": {
+    "marvel/ghost-rider-spirit-of-vengeance": {
       "id": 71676,
       "kind": "movie"
     },
-    "marvel-chronology/fantastic-four": {
+    "marvel/fantastic-four": {
       "id": 9738,
       "kind": "movie"
     },
-    "marvel-chronology/fantastic-four-rise-of-the-silver-surfer": {
+    "marvel/fantastic-four-rise-of-the-silver-surfer": {
       "id": 1979,
       "kind": "movie"
     },
-    "marvel-chronology/marvel-zombies": {
+    "marvel/marvel-zombies": {
       "id": 138505,
       "kind": "tv"
     },
@@ -1164,111 +932,23 @@
       "id": 157747,
       "kind": "tv"
     },
-    "mcu/loki-season-1": {
-      "id": 84958,
-      "kind": "tv"
-    },
-    "mcu/loki-season-2": {
-      "id": 84958,
-      "kind": "tv"
-    },
-    "mcu/daredevil-born-again-season-1": {
-      "id": 202555,
-      "kind": "tv"
-    },
-    "mcu/daredevil-born-again-season-2": {
-      "id": 202555,
-      "kind": "tv"
-    },
-    "mcu/daredevil-born-again-season-3": {
-      "id": 202555,
-      "kind": "tv"
-    },
-    "mcu/daredevil-season-1": {
-      "id": 61889,
-      "kind": "tv"
-    },
-    "mcu/jessica-jones-season-1": {
-      "id": 38472,
-      "kind": "tv"
-    },
-    "mcu/daredevil-season-2": {
-      "id": 61889,
-      "kind": "tv"
-    },
-    "mcu/luke-cage-season-1": {
-      "id": 62126,
-      "kind": "tv"
-    },
-    "mcu/iron-fist-season-1": {
-      "id": 62127,
-      "kind": "tv"
-    },
-    "mcu/the-defenders": {
-      "id": 62285,
-      "kind": "tv"
-    },
-    "mcu/the-punisher-season-1": {
-      "id": 67178,
-      "kind": "tv"
-    },
-    "mcu/jessica-jones-season-2": {
-      "id": 38472,
-      "kind": "tv"
-    },
-    "mcu/luke-cage-season-2": {
-      "id": 62126,
-      "kind": "tv"
-    },
-    "mcu/iron-fist-season-2": {
-      "id": 62127,
-      "kind": "tv"
-    },
-    "mcu/daredevil-season-3": {
-      "id": 61889,
-      "kind": "tv"
-    },
-    "mcu/the-punisher-season-2": {
-      "id": 67178,
-      "kind": "tv"
-    },
-    "mcu/jessica-jones-season-3": {
-      "id": 38472,
-      "kind": "tv"
-    },
-    "mcu/the-fantastic-four-first-steps": {
-      "id": 617126,
-      "kind": "movie"
-    },
-    "mcu/x-men-97-season-1": {
-      "id": 138502,
-      "kind": "tv"
-    },
-    "mcu/x-men-97-season-2": {
-      "id": 138502,
-      "kind": "tv"
-    },
-    "mcu/your-friendly-neighborhood-spider-man-season-1": {
-      "id": 138503,
-      "kind": "tv"
-    },
-    "mcu/m-o-d-o-k": {
+    "marvel/m-o-d-o-k": {
       "id": 111312,
       "kind": "tv"
     },
-    "mcu/hit-monkey": {
+    "marvel/hit-monkey": {
       "id": 133903,
       "kind": "tv"
     },
-    "mcu/your-friendly-neighborhood-spider-man-season-2": {
+    "marvel/your-friendly-neighborhood-spider-man-season-2": {
       "id": 138503,
       "kind": "tv"
     },
-    "mcu/x-men-97-season-3": {
+    "marvel/x-men-97-season-3": {
       "id": 138502,
       "kind": "tv"
     },
-    "mcu/marvel-zombies-season-2": {
+    "marvel/marvel-zombies-season-2": {
       "id": 138505,
       "kind": "tv"
     },
@@ -1384,175 +1064,175 @@
       "id": 1361,
       "kind": "movie"
     },
-    "marvel-chronology/agent-carter-season-1": {
+    "marvel/agent-carter-season-1": {
       "id": 61550,
       "kind": "tv"
     },
-    "marvel-chronology/agent-carter-season-2": {
+    "marvel/agent-carter-season-2": {
       "id": 61550,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-1-7": {
+    "marvel/agents-of-s-h-i-e-l-d-season-1-ep-1-7": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-8-16": {
+    "marvel/agents-of-s-h-i-e-l-d-season-1-ep-8-16": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-17-22": {
+    "marvel/agents-of-s-h-i-e-l-d-season-1-ep-17-22": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-1-10": {
+    "marvel/agents-of-s-h-i-e-l-d-season-2-ep-1-10": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-season-1": {
+    "marvel/daredevil-season-1": {
       "id": 61889,
       "kind": "tv"
     },
-    "marvel-chronology/jessica-jones-season-1": {
+    "marvel/jessica-jones-season-1": {
       "id": 38472,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-11-19": {
+    "marvel/agents-of-s-h-i-e-l-d-season-2-ep-11-19": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-20-22": {
+    "marvel/agents-of-s-h-i-e-l-d-season-2-ep-20-22": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-season-2": {
+    "marvel/daredevil-season-2": {
       "id": 61889,
       "kind": "tv"
     },
-    "marvel-chronology/luke-cage-season-1": {
+    "marvel/luke-cage-season-1": {
       "id": 62126,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-1-10": {
+    "marvel/agents-of-s-h-i-e-l-d-season-3-ep-1-10": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/iron-fist-season-1": {
+    "marvel/iron-fist-season-1": {
       "id": 62127,
       "kind": "tv"
     },
-    "marvel-chronology/the-defenders": {
+    "marvel/the-defenders": {
       "id": 62285,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-11-19": {
+    "marvel/agents-of-s-h-i-e-l-d-season-3-ep-11-19": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-20-22": {
+    "marvel/agents-of-s-h-i-e-l-d-season-3-ep-20-22": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/the-punisher-season-1": {
+    "marvel/the-punisher-season-1": {
       "id": 67178,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-4": {
+    "marvel/agents-of-s-h-i-e-l-d-season-4": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/inhumans": {
+    "marvel/inhumans": {
       "id": 68716,
       "kind": "tv"
     },
-    "marvel-chronology/jessica-jones-season-2": {
+    "marvel/jessica-jones-season-2": {
       "id": 38472,
       "kind": "tv"
     },
-    "marvel-chronology/luke-cage-season-2": {
+    "marvel/luke-cage-season-2": {
       "id": 62126,
       "kind": "tv"
     },
-    "marvel-chronology/iron-fist-season-2": {
+    "marvel/iron-fist-season-2": {
       "id": 62127,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-season-3": {
+    "marvel/daredevil-season-3": {
       "id": 61889,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-1-10": {
+    "marvel/agents-of-s-h-i-e-l-d-season-5-ep-1-10": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/cloak-and-dagger-season-1": {
+    "marvel/cloak-and-dagger-season-1": {
       "id": 66190,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-11-18": {
+    "marvel/agents-of-s-h-i-e-l-d-season-5-ep-11-18": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/the-punisher-season-2": {
+    "marvel/the-punisher-season-2": {
       "id": 67178,
       "kind": "tv"
     },
-    "marvel-chronology/jessica-jones-season-3": {
+    "marvel/jessica-jones-season-3": {
       "id": 38472,
       "kind": "tv"
     },
-    "marvel-chronology/cloak-and-dagger-season-2": {
+    "marvel/cloak-and-dagger-season-2": {
       "id": 66190,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-19-22": {
+    "marvel/agents-of-s-h-i-e-l-d-season-5-ep-19-22": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-6": {
+    "marvel/agents-of-s-h-i-e-l-d-season-6": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/agents-of-s-h-i-e-l-d-season-7": {
+    "marvel/agents-of-s-h-i-e-l-d-season-7": {
       "id": 1403,
       "kind": "tv"
     },
-    "marvel-chronology/loki-season-1": {
+    "marvel/loki-season-1": {
       "id": 84958,
       "kind": "tv"
     },
-    "marvel-chronology/loki-season-2": {
+    "marvel/loki-season-2": {
       "id": 84958,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-born-again-season-1": {
+    "marvel/daredevil-born-again-season-1": {
       "id": 202555,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-born-again-season-2": {
+    "marvel/daredevil-born-again-season-2": {
       "id": 202555,
       "kind": "tv"
     },
-    "marvel-chronology/daredevil-born-again-season-3": {
+    "marvel/daredevil-born-again-season-3": {
       "id": 202555,
       "kind": "tv"
     },
-    "marvel-chronology/fantastic-four-2015": {
+    "marvel/fantastic-four-2015": {
       "id": 166424,
       "kind": "movie"
     },
-    "marvel-chronology/the-fantastic-four-first-steps": {
+    "marvel/the-fantastic-four-first-steps": {
       "id": 617126,
       "kind": "movie"
     },
-    "marvel-chronology/x-men-97-season-1": {
+    "marvel/x-men-97-season-1": {
       "id": 138502,
       "kind": "tv"
     },
-    "marvel-chronology/x-men-97-season-2": {
+    "marvel/x-men-97-season-2": {
       "id": 138502,
       "kind": "tv"
     },
-    "marvel-chronology/your-friendly-neighborhood-spider-man-season-1": {
+    "marvel/your-friendly-neighborhood-spider-man-season-1": {
       "id": 138503,
       "kind": "tv"
     },
@@ -1584,51 +1264,39 @@
       "id": 841,
       "kind": "movie"
     },
-    "mcu/what-if-season-1": {
-      "id": 91363,
-      "kind": "tv"
-    },
-    "mcu/what-if-season-2": {
-      "id": 91363,
-      "kind": "tv"
-    },
-    "mcu/what-if-season-3": {
-      "id": 91363,
-      "kind": "tv"
-    },
-    "dceu/peacemaker-season-1": {
+    "dc/peacemaker-season-1": {
       "id": 110492,
       "kind": "tv"
     },
-    "dcu/peacemaker-season-2": {
+    "dc/peacemaker-season-2": {
       "id": 110492,
       "kind": "tv"
     },
-    "marvel-chronology/runaways-season-1": {
+    "marvel/runaways-season-1": {
       "id": 67466,
       "kind": "tv"
     },
-    "marvel-chronology/runaways-season-2": {
+    "marvel/runaways-season-2": {
       "id": 67466,
       "kind": "tv"
     },
-    "marvel-chronology/runaways-season-3": {
+    "marvel/runaways-season-3": {
       "id": 67466,
       "kind": "tv"
     },
-    "marvel-chronology/elektra": {
+    "marvel/elektra": {
       "id": 9947,
       "kind": "movie"
     },
-    "marvel-chronology/what-if-season-1": {
+    "marvel/what-if-season-1": {
       "id": 91363,
       "kind": "tv"
     },
-    "marvel-chronology/what-if-season-2": {
+    "marvel/what-if-season-2": {
       "id": 91363,
       "kind": "tv"
     },
-    "marvel-chronology/what-if-season-3": {
+    "marvel/what-if-season-3": {
       "id": 91363,
       "kind": "tv"
     },

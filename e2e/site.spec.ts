@@ -6,7 +6,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa"];
 // The home page and the screen routes read the database at build time, like the games view;
 // /about and /docs do not. The home page is here because its empty Books card once failed
 // contrast with no spec to notice.
-for (const path of ["/", "/screen", "/screen/mcu", "/about", "/docs", "/extension"]) {
+for (const path of ["/", "/screen", "/screen/marvel", "/about", "/docs", "/extension"]) {
   test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

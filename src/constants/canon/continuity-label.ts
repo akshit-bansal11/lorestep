@@ -1,0 +1,22 @@
+/** Short label for the continuity tag on a row in a mixed view. Unknown ids fall back to the id. */
+export const CONTINUITY_LABEL: Readonly<Record<string, string>> = {
+  mcu: "MCU",
+  netflix: "Netflix",
+  abc: "ABC",
+  hulu: "Hulu",
+  freeform: "Freeform",
+  sony: "Sony",
+  fox: "Fox",
+  "marvel-other": "Other Marvel",
+  dceu: "DCEU",
+  dcu: "DCU",
+  dcau: "DCAU",
+  dcamu: "DC Animated Movies",
+  arrowverse: "Arrowverse",
+  nolan: "Nolan",
+  "burton-schumacher": "Burton and Schumacher",
+  reeve: "Reeve",
+  "the-batman": "The Batman",
+  "dc-film-other": "Other DC films",
+  "dc-tv-other": "Other DC TV",
+};

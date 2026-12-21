@@ -971,3 +971,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `git.deploymentEnabled` in vercel.json: `{ "**": false, "main": true }`. Preview deployments off for every other branch.
 - Consequence: no PR preview URLs. Production deploys from main only.
 - Revisit when: PR previews are needed again.
+
+## 2026-12-21 One Marvel and one DC order, filtered by chips
+
+- Context: `mcu`, `marvel-chronology`, `dceu` and `dcu` were four separate pages; the owner wants one Marvel and one DC order with filters, a Recommended default, and episode splits.
+- Options: keep four franchises and add chips that link across; one franchise per studio universe with a `continuity` field per row.
+- Choice: franchises `marvel` and `dc`; every row has `continuity`, `storyOrder` (position within its continuity), `recommended` (true, false, or null for not judged) and `impact`; a split season is several rows with `season` and `episodeRange`. Chips are a constant map in `src/constants/canon/screen-views.ts`, the chip is kept in `?view=`. `marvel` is the old chronology; the 84 MCU watch-order rows that duplicated it were dropped (their poster ids moved), and the 5 that it lacked were kept. Complete Marvel and ALL are one story-order list with a continuity label per row; `?group=continuity` switches to sections.
+- Consequence: the old URLs redirect permanently. Nothing is shown as Recommended until the research import runs. The `order` field is the one story order across continuities; the importer places new rows by year, which needs a human pass.
+- Revisit when: the research data lands and the placement by year disagrees with the sources.

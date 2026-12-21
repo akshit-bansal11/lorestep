@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import orderIds from "@/data/order-ids.json";
+import screen from "@/data/screen.json";
+
+describe("screen.json", () => {
+  it("has exactly one marvel and one dc franchise and none of the retired ones", () => {
+    const ids = screen.map((franchise) => franchise.id);
+
+    expect(ids.filter((id) => id === "marvel")).toHaveLength(1);
+    expect(ids.filter((id) => id === "dc")).toHaveLength(1);
+    for (const retired of ["mcu", "marvel-chronology", "dceu", "dcu"]) {
+      expect(ids).not.toContain(retired);
+    }
+  });
+
+  it("gives every entry a unique id, a continuity, a counted story order and a clean order", () => {
+    for (const franchise of screen) {
+      const ids = new Set<string>();
+      const perContinuity = new Map<string, number>();
+      franchise.entries.forEach((entry, index) => {
+        expect(ids.has(entry.id), `${franchise.id}/${entry.id} is duplicated`).toBe(false);
+        ids.add(entry.id);
+        expect(entry.order).toBe(index);
+        expect(entry.continuity).not.toBe("");
+        const seen = (perContinuity.get(entry.continuity) ?? 0) + 1;
+        perContinuity.set(entry.continuity, seen);
+        expect(entry.storyOrder, `${franchise.id}/${entry.id}`).toBe(seen);
+        expect([true, false, null]).toContain(entry.recommended);
+      });
+    }
+  });
+
+  it("only uses a group that the franchise declares", () => {
+    for (const franchise of screen) {
+      const groups = new Set(franchise.groups.map((group) => group.id));
+      for (const entry of franchise.entries) {
+        if (entry.group !== null) expect(groups.has(entry.group)).toBe(true);
+      }
+    }
+  });
+
+  it("keeps every poster id pointing at an entry that exists", () => {
+    const keys = new Set(
+      screen.flatMap((franchise) => franchise.entries.map((e) => `${franchise.id}/${e.id}`)),
+    );
+
+    for (const key of Object.keys(orderIds.screen)) {
+      expect(keys.has(key), `${key} has no entry`).toBe(true);
+    }
+  });
+});

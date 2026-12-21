@@ -6,7 +6,7 @@ const CONTENT_PAGES = [
   "/",
   "/games",
   "/screen",
-  "/screen/mcu",
+  "/screen/marvel",
   "/about",
   "/docs",
   "/extension",

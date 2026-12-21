@@ -33,8 +33,7 @@ const REVIEW = path("../docs/order-id-review.md");
 const PREFIXES = {
   "star-wars": ["Star Wars"],
   "lord-of-the-rings": ["The Lord of the Rings", "The Hobbit"],
-  mcu: ["Marvel's"],
-  "marvel-chronology": ["Marvel's"],
+  marvel: ["Marvel's"],
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
