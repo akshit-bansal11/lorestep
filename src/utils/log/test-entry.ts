@@ -21,6 +21,8 @@ export function testEntry(overrides: Partial<Entry> = {}): Entry {
     statusAt: null,
     startedAt: null,
     completedAt: null,
+    archived: false,
+    progressTotal: null,
     createdAt: "2026-11-01T10:00:00.000Z",
     updatedAt: "2026-11-01T10:00:00.000Z",
     ...overrides,

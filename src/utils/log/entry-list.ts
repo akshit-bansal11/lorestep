@@ -1,3 +1,4 @@
+import { ARCHIVED_FILTER } from "@/constants/log/statuses";
 import type { Entry } from "@/types/log/entry";
 import type { LibraryFilters, LocalPatch, SortKey } from "@/types/log/library";
 
@@ -29,11 +30,16 @@ export function sortEntries(entries: readonly Entry[], key: SortKey): Entry[] {
   }
 }
 
+const matchesQuery = (entry: Entry, q: string) =>
+  q === "" || entry.title.toLowerCase().includes(q.toLowerCase());
+
 /** Whether a freshly saved entry belongs in the list the filters describe. */
 export function matchesFilters(entry: Entry, filters: LibraryFilters): boolean {
   if (entry.kind !== filters.kind) return false;
+  if (filters.status === ARCHIVED_FILTER) return entry.archived && matchesQuery(entry, filters.q);
+  if (entry.archived) return false;
   if (filters.status !== "" && entry.status !== filters.status) return false;
-  return filters.q === "" || entry.title.toLowerCase().includes(filters.q.toLowerCase());
+  return matchesQuery(entry, filters.q);
 }
 
 export function insertEntry(entries: readonly Entry[], entry: Entry): Entry[] {

@@ -4,6 +4,8 @@ export type EnrichKind = (typeof ENRICH_KINDS)[number];
 
 /** What one provider says about an exactly matching title. */
 export interface EnrichHit {
+  /** The provider's own id when the search result carried one (MyAnimeList). */
+  id?: string;
   year: number | null;
   image: string | null;
   /** TMDB: Animation from JP, KR or CN. MyAnimeList: always, it lists only anime. */
@@ -27,6 +29,7 @@ export interface TmdbMatchItem {
 /** The fields enrichment reads from a MyAnimeList `/v2/anime` search result. */
 export interface MalMatchItem {
   node: {
+    id?: number;
     title?: string;
     alternative_titles?: { en?: string; synonyms?: string[] };
     main_picture?: { medium?: string; large?: string };

@@ -13,3 +13,7 @@ export const SELECT_CONTENT_CLASS =
 
 export const SELECT_ITEM_CLASS =
   "relative flex h-9 cursor-default select-none items-center rounded-[6px] pr-8 pl-3 font-sans text-[14px] font-medium text-ink outline-none data-[highlighted]:bg-accent-soft data-[disabled]:opacity-50";
+
+/** A trigger with no box or chevron: the value itself (a badge, a number) is what gets clicked. */
+export const SELECT_BARE_TRIGGER_CLASS =
+  "inline-flex min-h-8 items-center rounded-full transition-opacity duration-[160ms] hover:opacity-80 disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none";

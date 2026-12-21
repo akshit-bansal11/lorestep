@@ -22,7 +22,19 @@ describe("ProgressEditCell", () => {
     render(<ProgressEditCell entry={entry} onSave={vi.fn()} />);
 
     const trigger = screen.getByRole("button", { name: "Progress of Dune" });
-    expect(trigger.textContent).toBe("E3");
+    expect(trigger.textContent).toBe("3");
+  });
+
+  it("shows 3/12 when the total is known", () => {
+    const entry = testEntry({
+      kind: "anime",
+      status: "in_progress",
+      progress: { episodes: 3 },
+      progressTotal: 12,
+    });
+    render(<ProgressEditCell entry={entry} onSave={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Progress of Dune" }).textContent).toBe("3/12");
   });
 
   describe.skipIf(!hasPopover)("when Popover API is available", () => {

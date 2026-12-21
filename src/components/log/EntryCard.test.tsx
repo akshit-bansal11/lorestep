@@ -22,7 +22,7 @@ describe("EntryCard", () => {
     render(<EntryCard entry={entry} onOpen={vi.fn()} onSave={vi.fn()} />);
 
     const progress = screen.getByRole("button", { name: "Progress of Dune" });
-    expect(progress.textContent).toBe("E3");
+    expect(progress.textContent).toBe("3");
   });
 
   it("calls onOpen when clicking the title", async () => {

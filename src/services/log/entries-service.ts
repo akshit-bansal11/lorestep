@@ -1,7 +1,8 @@
-import { and, desc, eq, gt, isNull, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 
 import { PG_CHECK_VIOLATION, PG_UNIQUE_VIOLATION } from "@/constants/db/pg";
 import { ENTRY_LIMITS } from "@/constants/log/entries";
+import { ARCHIVED_FILTER } from "@/constants/log/statuses";
 import { db } from "@/lib/db/client";
 import { pgConstraint, pgErrorCode } from "@/lib/db/pg-error-code";
 import { entries, games } from "@/lib/db/schema";
@@ -47,13 +48,53 @@ function rethrowAsClientError(error: unknown): never {
   throw error;
 }
 
+/** 409 `archived`: the title is not missing, it is hidden in the archive. */
+const archivedError = () =>
+  new HttpError(
+    409,
+    "archived",
+    "It's in your archive. Open it from the Archived filter to unarchive it.",
+  );
+
+/** Whether one of the caller's archived entries holds the game or external id a write collided on. */
+async function archivedHolds(
+  userId: string,
+  ext: { source: string; id: string } | null | undefined,
+  gameId: string | null | undefined,
+): Promise<boolean> {
+  const holder = or(
+    gameId == null ? undefined : eq(entries.gameId, gameId),
+    ext == null ? undefined : and(eq(entries.extSource, ext.source), eq(entries.extId, ext.id)),
+  );
+  if (holder === undefined) return false;
+  const [row] = await db()
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        eq(entries.userId, userId),
+        isNull(entries.deletedAt),
+        isNotNull(entries.archivedAt),
+        holder,
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 const iso = (value: Date | null | undefined) => value?.toISOString() ?? null;
 
 /** Newest-updated first, keyset-paginated on `(updated_at, id)` (the `entries_sync_idx` order). */
 export async function listEntries(userId: string, query: EntryListQuery): Promise<EntryPage> {
   const where: SQL[] = [eq(entries.userId, userId), isNull(entries.deletedAt)];
   if (query.kind !== undefined) where.push(eq(entries.kind, query.kind));
-  if (query.status !== undefined) where.push(eq(entries.status, query.status));
+  // Live entries by default; the "archived" filter swaps to the archive. Never mixed.
+  where.push(
+    query.status === ARCHIVED_FILTER ? isNotNull(entries.archivedAt) : isNull(entries.archivedAt),
+  );
+  if (query.status !== undefined && query.status !== ARCHIVED_FILTER) {
+    where.push(eq(entries.status, query.status));
+  }
   if (query.q !== undefined) {
     const norm = normTitle(query.q);
     where.push(
@@ -123,6 +164,12 @@ export async function createEntry(userId: string, input: EntryCreate): Promise<E
       RETURNING id`);
     id = result.rows[0]?.id;
   } catch (error) {
+    if (
+      pgErrorCode(error) === PG_UNIQUE_VIOLATION &&
+      (await archivedHolds(userId, input.ext, input.gameId))
+    ) {
+      throw archivedError();
+    }
     rethrowAsClientError(error);
   }
   if (id === undefined) {
@@ -139,7 +186,7 @@ export async function updateEntry(
   id: string,
   patch: EntryPatch,
 ): Promise<Entry | null> {
-  const { title, status, ext, ...rest } = patch;
+  const { title, status, ext, archived, ...rest } = patch;
   const now = new Date();
   const set = {
     // Before `rest`, so a date the caller sends in the same patch wins.
@@ -151,6 +198,7 @@ export async function updateEntry(
     ...(title === undefined ? {} : { title, titleNorm: normTitle(title) }),
     ...(status === undefined ? {} : { status, statusAt: now }),
     ...(ext === undefined ? {} : { extSource: ext?.source ?? null, extId: ext?.id ?? null }),
+    ...(archived === undefined ? {} : { archivedAt: archived ? now : null }),
     updatedAt: now,
   };
   try {
@@ -266,6 +314,15 @@ export async function restoreEntry(userId: string, id: string): Promise<Entry | 
     }
   } catch (error) {
     if (error instanceof HttpError) throw error;
+    if (pgErrorCode(error) === PG_UNIQUE_VIOLATION) {
+      const [held] = await db()
+        .select({ source: entries.extSource, extId: entries.extId, gameId: entries.gameId })
+        .from(entries)
+        .where(tombstone);
+      const ext =
+        held?.source != null && held.extId != null ? { source: held.source, id: held.extId } : null;
+      if (await archivedHolds(userId, ext, held?.gameId)) throw archivedError();
+    }
     rethrowAsClientError(error);
   }
   return getEntry(userId, id);

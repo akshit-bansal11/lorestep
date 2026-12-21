@@ -8,7 +8,12 @@ import {
   YEAR_MAX,
   YEAR_MIN,
 } from "@/constants/log/entries";
-import { CANONICAL_STATUSES, LIBRARY_STATUSES, SHELVES } from "@/constants/log/statuses";
+import {
+  ARCHIVED_FILTER,
+  CANONICAL_STATUSES,
+  LIBRARY_STATUSES,
+  SHELVES,
+} from "@/constants/log/statuses";
 import { MEDIA_KINDS } from "@/constants/metadata/metadata";
 import { httpsUrl } from "@/schemas/https-url";
 import { isValidOption } from "@/utils/canon/entry-options";
@@ -78,10 +83,16 @@ export const entryCreateSchema = entryFields
   });
 
 /**
- * Body of PATCH /api/v1/entries/:id. The kind is fixed at create; a game field on another kind is
- * refused by the `entries_shelf_game_only` CHECK and answered 400.
+ * Body of PATCH /api/v1/entries/:id. `archived` hides or restores the entry. The kind is fixed at
+ * create; a game field on another kind is refused by the `entries_shelf_game_only` CHECK (400).
  */
-export const entryPatchSchema = entryFields.omit({ kind: true }).partial();
+export const entryPatchSchema = entryFields
+  .omit({ kind: true })
+  .partial()
+  .extend({
+    archived: z.boolean().optional(),
+    progressTotal: z.number().int().min(1).max(ENTRY_LIMITS.progressValue).nullable().optional(),
+  });
 
 /** Body of PUT /api/v1/entries/game/:gameId: the games table's three fields, replaced whole. */
 export const gameEntrySchema = z.strictObject({
@@ -93,7 +104,7 @@ export const gameEntrySchema = z.strictObject({
 /** Query of GET /api/v1/entries. `limit` is clamped to 1..100, never rejected. */
 export const entryListQuerySchema = z.object({
   kind: z.enum(MEDIA_KINDS).optional(),
-  status: z.enum(CANONICAL_STATUSES).optional(),
+  status: z.enum([...CANONICAL_STATUSES, ARCHIVED_FILTER]).optional(),
   q: z.string().trim().min(1).max(ENTRY_LIMITS.query).optional(),
   cursor: z.string().min(1).max(ENTRY_LIMITS.cursor).optional(),
   limit: z.coerce

@@ -104,7 +104,13 @@ export function findDuplicates(
   for (const entry of existing) {
     const reason = matchEntry(candidate, candidateNorm, altNorms, canAdopt, entry);
     if (reason !== null) {
-      matches.push({ id: entry.id, title: entry.title, kind: entry.kind, reason });
+      matches.push({
+        id: entry.id,
+        title: entry.title,
+        kind: entry.kind,
+        reason,
+        ...(entry.archived === true ? { archived: true } : {}),
+      });
     }
   }
 

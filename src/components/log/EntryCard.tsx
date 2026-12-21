@@ -42,11 +42,9 @@ export default function EntryCard({ entry, onOpen, onSave }: EntryCardProps) {
       {entry.year !== null && (
         <span className={cn(NUM_CLASS, "text-[11px] text-muted")}>{entry.year}</span>
       )}
-      <StatusEditCell entry={entry} onSave={onSave} size="sm" />
+      <StatusEditCell entry={entry} onSave={onSave} />
       <RatingEditCell entry={entry} onSave={onSave} size="sm" />
-      {entry.status !== "completed" ? (
-        <ProgressEditCell entry={entry} onSave={onSave} size="sm" />
-      ) : null}
+      {entry.status !== "completed" ? <ProgressEditCell entry={entry} onSave={onSave} /> : null}
     </article>
   );
 }
