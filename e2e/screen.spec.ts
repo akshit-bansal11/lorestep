@@ -38,7 +38,7 @@ test.describe("combined orders", () => {
     await page.goto("/screen/marvel");
     await expect(page.getByRole("radio", { name: /^Recommended/ })).toBeChecked();
 
-    await page.getByRole("radio", { name: /^MCU/ }).check({ force: true });
+    await page.getByRole("radio", { name: /^MCU/ }).click({ force: true });
     await expect(page).toHaveURL(/\?view=mcu$/);
     await expect(page.getByRole("radio", { name: /^MCU/ })).toBeChecked();
 
@@ -56,7 +56,7 @@ test.describe("combined orders", () => {
   test("a mixed view offers the continuity grouping switch", async ({ page }) => {
     await page.goto("/screen/dc?view=all");
     const toggle = page.getByRole("checkbox", { name: "Group by continuity" });
-    await toggle.check();
+    await toggle.click();
     await expect(page).toHaveURL(/group=continuity/);
   });
 

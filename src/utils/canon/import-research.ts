@@ -185,7 +185,7 @@ export function importResearch(
     };
     if (row.season !== null) entry.season = row.season;
     if (row.episodes !== null) entry.episodeRange = row.episodes;
-    (fresh[franchise.id] ??= []).push(entry);
+    fresh[franchise.id] = [...(fresh[franchise.id] ?? []), entry];
     result.added += 1;
   }
 
