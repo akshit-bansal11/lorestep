@@ -45,10 +45,25 @@ describe("EntryModal", () => {
 
     await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(onDelete).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("Delete Dune?");
+    expect(screen.getByRole("heading", { name: "Delete Dune?" })).toBeTruthy();
+    expect(screen.getByText("It leaves your tracker.")).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await user.click(screen.getAllByRole("button", { name: "Delete" }).at(-1) ?? document.body);
     expect(onDelete).toHaveBeenCalledWith(entry);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the entry when the confirmation is cancelled", async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+    render(
+      <EntryModal entry={testEntry()} onClose={vi.fn()} onDelete={onDelete} onSave={vi.fn()} />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.queryByRole("heading", { name: "Delete Dune?" })).toBeNull();
   });
 });

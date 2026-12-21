@@ -38,7 +38,7 @@ export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryMo
           <EntryModalHeader entry={entry} metadata={metadata} onClose={onClose} onSave={onSave} />
           <MetadataPanel state={metadata} />
           <EntryFields entry={entry} onSave={onSave} />
-          <footer className="border-line border-t pt-4">
+          <footer className="flex gap-2 border-line border-t pt-4">
             <EntryDeleteButton entry={entry} onDelete={handleDelete} />
           </footer>
         </div>

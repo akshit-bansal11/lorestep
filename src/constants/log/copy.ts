@@ -111,9 +111,9 @@ export const LIBRARY_COPY = {
     castAndTeam: "Cast & team",
     close: "Close",
     deleteAction: "Delete",
-    deleteConfirm: "Delete {title}? This can be undone for {sec} seconds.",
-    confirmDelete: "Confirm",
-    keep: "Keep",
+    deleteTitle: "Delete {title}?",
+    deleteBody: "It leaves your tracker.",
+    cancel: "Cancel",
     notFound: "That entry could not be found.",
   },
 } as const;

@@ -110,7 +110,9 @@ test.describe("the signed-in library", () => {
     await page.getByRole("button", { name: "Edit Dune" }).click();
     const modal = page.getByRole("dialog", { name: "Dune" });
     await modal.getByRole("button", { name: "Delete" }).click();
-    await modal.getByRole("button", { name: "Confirm" }).click();
+    const confirm = page.getByRole("dialog", { name: "Delete Dune?" });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole("button", { name: "Delete" }).click();
     await expect(
       notifications(page).getByRole("status").filter({ hasText: "Deleted Dune" }),
     ).toBeVisible();
