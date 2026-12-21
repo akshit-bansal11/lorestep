@@ -4,11 +4,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
-- Migrations `db/migrations/0007_entry_archive.sql` (`entries.archived_at`) and
-  `0008_entry_progress_total.sql` (`entries.progress_total`) must be applied BEFORE
-  the merge of `feat/site-tracker-polish`: run "Migrate production" from that branch first. The new
-  code selects the columns, so a deploy first fails every entries read. Additive and nullable, so the
-  old code keeps working after them. Closes when 0007 and 0008 are on production.
+- Watch-order posters and title cards: add GitHub secrets `TMDB_BEARER_TOKEN`, `IGDB_CLIENT_ID`,
+  `IGDB_CLIENT_SECRET`; run the "Match order ids" workflow; download the `order-ids` artifact, commit
+  `src/data/order-ids.json`, and settle the titles in `docs/order-id-review.md`. Until then every poster
+  is a placeholder (games with an enrichment id excepted). Closes when `order-ids.json` is committed.
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
 - Migration `db/migrations/0006_game_links.sql` must be applied BEFORE the merge to main, not with the

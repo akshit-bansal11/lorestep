@@ -7,17 +7,19 @@ import Timeline from "@/components/timeline/Timeline";
 import { usePrices } from "@/hooks/canon/use-prices";
 import { PRICES_MAX_GAMES } from "@/schemas/canon/prices";
 import type { Franchise, Game } from "@/types/canon/canon";
+import type { TitleRowCard } from "@/types/titles/title";
 import { toGameBlocks } from "@/utils/canon/to-game-blocks";
 
 interface GameTimelineProps {
   franchise: Franchise;
+  cards?: Readonly<Record<string, TitleRowCard>>;
 }
 
 function byOrder(left: Game, right: Game): number {
   return left.order - right.order;
 }
 
-export default function GameTimeline({ franchise }: GameTimelineProps) {
+export default function GameTimeline({ franchise, cards }: GameTimelineProps) {
   const blocks = useMemo(() => toGameBlocks(franchise), [franchise]);
   const autoGames = useMemo(
     () => [...franchise.games].sort(byOrder).slice(0, PRICES_MAX_GAMES),
@@ -35,6 +37,7 @@ export default function GameTimeline({ franchise }: GameTimelineProps) {
       ) : null}
       <Timeline
         blocks={blocks}
+        cards={cards}
         renderDetail={(row) => {
           const game = byId.get(row.id);
           if (game === undefined) return null;

@@ -46,4 +46,6 @@ export const RATE_LIMITS = {
   /** Per user, Codex game info and prices: each call fans out to IGDB, Steam and ITAD. */
   codexInfo: { limit: 60, windowSec: 60 },
   codexPrices: { limit: 30, windowSec: 60 },
+  /** Per client IP: public `/api/titles`, each cache miss spends one TMDB or IGDB call. */
+  titles: { limit: 60, windowSec: 60 },
 };

@@ -3,13 +3,16 @@ import ToastRegion from "@/components/log/ToastRegion";
 import TimelineGroupHeader from "@/components/timeline/TimelineGroupHeader";
 import TimelineRow from "@/components/timeline/TimelineRow";
 import type { TimelineBlock, TimelineRow as TimelineRowData } from "@/types/canon/timeline";
+import type { TitleRowCard } from "@/types/titles/title";
 
 interface TimelineProps {
   blocks: readonly TimelineBlock[];
   renderDetail?: (row: TimelineRowData) => ReactNode;
+  /** Title cards and posters by row id. Without them a row is plain text, as before. */
+  cards?: Readonly<Record<string, TitleRowCard>>;
 }
 
-export default function Timeline({ blocks, renderDetail }: TimelineProps) {
+export default function Timeline({ blocks, renderDetail, cards }: TimelineProps) {
   // Stop numbers, computed before render: a dropdown or standalone storyline is not part of the
   // previous run, so its stops count from one; placement markers take no number.
   const positions = new Map<string, number>();
@@ -32,6 +35,7 @@ export default function Timeline({ blocks, renderDetail }: TimelineProps) {
             {block.rows.map((row) => {
               return (
                 <TimelineRow
+                  card={cards?.[row.id]}
                   detail={row.kind === "title" ? renderDetail?.(row) : undefined}
                   key={row.id}
                   position={positions.get(`${block.id}/${row.id}`) ?? 0}
