@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { classifyMatch, type MatchCandidate, normalizeTitle } from "@/utils/titles/match-title";
+import {
+  classifyMatch,
+  cleanTitle,
+  type MatchCandidate,
+  normalizeTitle,
+  subtitleOf,
+} from "@/utils/titles/match-title";
 
 const movie = (id: number, title: string, year: number | null, alt: string[] = []) =>
   ({ id, kind: "movie", title, altTitles: alt, year }) satisfies MatchCandidate;
@@ -67,5 +73,71 @@ describe("classifyMatch", () => {
   it("returns none when nothing resembles the title", () => {
     expect(classifyMatch(target, [movie(1, "Casablanca", 1942)]).status).toBe("none");
     expect(classifyMatch(target, []).status).toBe("none");
+  });
+});
+
+describe("cleanTitle and subtitleOf", () => {
+  it("strips a season, part or year suffix and notes a series", () => {
+    expect(cleanTitle("Loki (Season 2)")).toEqual({ name: "Loki", series: true, year: null });
+    expect(cleanTitle("The Clone Wars (Series)")).toMatchObject({ name: "The Clone Wars", series: true });
+    expect(cleanTitle("Star Wars: Clone Wars (2003)")).toEqual({
+      name: "Star Wars: Clone Wars",
+      series: false,
+      year: 2003,
+    });
+    expect(cleanTitle("Iron Man")).toEqual({ name: "Iron Man", series: false, year: null });
+  });
+
+  it("returns a subtitle only when it can stand alone", () => {
+    expect(subtitleOf("Episode IV: A New Hope")).toBe("A New Hope");
+    expect(subtitleOf("Thor: Ragnarok")).toBeNull();
+  });
+});
+
+describe("classifyMatch, failure classes from the first run", () => {
+  it("lets a season row match the show that began earlier, but not a 1961 namesake", () => {
+    const loki = { name: "Loki", year: 2023, kind: "tv", span: 15 } as const;
+    expect(classifyMatch(loki, [show(1, "Loki", 2021)])).toMatchObject({ status: "match" });
+    const defenders = { name: "The Defenders", year: 2017, kind: "tv", span: 15 } as const;
+    expect(classifyMatch(defenders, [show(2, "The Defenders", 1961)]).status).not.toBe("match");
+  });
+
+  it("matches a subtitle against the full franchise title", () => {
+    const target = { name: "Episode IV: A New Hope", year: 1977, kind: "movie" } as const;
+    const result = classifyMatch(target, [movie(1, "Star Wars: Episode IV - A New Hope", 1977)]);
+    expect(result).toMatchObject({ status: "match", candidate: { id: 1 } });
+  });
+
+  it("matches a title contained in a longer one, never one that adds a number", () => {
+    const towers = { name: "The Two Towers", year: 2002, kind: "movie" } as const;
+    expect(
+      classifyMatch(towers, [movie(1, "The Lord of the Rings: The Two Towers", 2002)]).status,
+    ).toBe("match");
+    const thor = { name: "Thor", year: 2011, kind: "movie" } as const;
+    expect(classifyMatch(thor, [movie(1, "Thor 2", 2011)]).status).toBe("none");
+    expect(classifyMatch({ name: "Inhumans", year: 2017, kind: "tv" }, [show(3, "Marvel's Inhumans", 2017)]).status).toBe("match");
+  });
+
+  it("reads digits, number words and roman numerals alike", () => {
+    expect(normalizeTitle("The Fantastic Four: First Steps")).toBe(
+      normalizeTitle("The Fantastic 4: First Steps"),
+    );
+    expect(normalizeTitle("Alan Wake II")).toBe(normalizeTitle("Alan Wake 2"));
+  });
+
+  it("prefers the main release when a remaster and a port share the name", () => {
+    const target = { name: "Final Fantasy VII", year: 1997, kind: "game" } as const;
+    const game = (id: number, priority: number) => ({
+      id,
+      kind: "game",
+      title: "Final Fantasy VII",
+      altTitles: [],
+      year: 1998,
+      priority,
+    }) satisfies MatchCandidate;
+    expect(classifyMatch(target, [game(1, 2), game(2, 0), game(3, 1)])).toMatchObject({
+      status: "match",
+      candidate: { id: 2 },
+    });
   });
 });
