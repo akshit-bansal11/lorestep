@@ -948,3 +948,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: the separate file, written once by `scripts/match-order-ids.mjs` (manual workflow `match-order-ids.yml`, artifact only). Games also fall back to `sources.igdbId` already stored by enrichment.
 - Consequence: no schema change and no re-seed, so the code merges before the data run. A title with no id shows a placeholder poster and a card without synopsis or cast. IGDB has no in-universe year field (`storyline` and `summary` only), so games show no story year.
 - Revisit when: the catalog is rebuilt from the JSON anyway, or IGDB adds a timeline field.
+
+## 2026-12-21 Vercel deploys production from main only
+
+- Context: owner asked for production deploys only, no preview deployments.
+- Options: Ignored Build Step script in the Vercel dashboard (not in the repo); `git.deploymentEnabled` in vercel.json.
+- Choice: `git.deploymentEnabled` in vercel.json: `{ "**": false, "main": true }`. Preview deployments off for every other branch.
+- Consequence: no PR preview URLs. Production deploys from main only.
+- Revisit when: PR previews are needed again.
