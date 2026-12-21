@@ -99,9 +99,9 @@ describe("/api/v1/entries/:id", () => {
     expect(updateEntry).toHaveBeenCalledTimes(2);
 
     for (const bad of ["0", "-3", "1.5", "100001", '"12"']) {
-      expect(
-        (await PATCH(request("PATCH", `{"progressTotal":${bad}}`), context())).status,
-      ).toBe(400);
+      expect((await PATCH(request("PATCH", `{"progressTotal":${bad}}`), context())).status).toBe(
+        400,
+      );
     }
     expect(updateEntry).toHaveBeenCalledTimes(2);
   });

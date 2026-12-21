@@ -23,11 +23,7 @@ interface ProgressEditCellProps {
 const EMPTY_ERRORS: DraftErrors = {};
 
 /** Inline progress trigger with a native top-layer popover editing the kind's counters. */
-export default function ProgressEditCell({
-  entry,
-  onSave,
-  className,
-}: ProgressEditCellProps) {
+export default function ProgressEditCell({ entry, onSave, className }: ProgressEditCellProps) {
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

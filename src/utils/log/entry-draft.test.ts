@@ -34,14 +34,14 @@ describe("validateDraft", () => {
   });
 });
 
-  it("caps episodes at the known total, and not before it is known", () => {
-    const known = { ...series, progressTotal: 12 };
-    expect(validateDraft(known, { ...draftFromEntry(known), episodes: "12" })).toEqual({});
-    expect(validateDraft(known, { ...draftFromEntry(known), episodes: "13" }).episodes).toBe(
-      "Episode must be a whole number from 0 to 12.",
-    );
-    expect(validateDraft(series, { ...draftFromEntry(series), episodes: "500" })).toEqual({});
-  });
+it("caps episodes at the known total, and not before it is known", () => {
+  const known = { ...series, progressTotal: 12 };
+  expect(validateDraft(known, { ...draftFromEntry(known), episodes: "12" })).toEqual({});
+  expect(validateDraft(known, { ...draftFromEntry(known), episodes: "13" }).episodes).toBe(
+    "Episode must be a whole number from 0 to 12.",
+  );
+  expect(validateDraft(series, { ...draftFromEntry(series), episodes: "500" })).toEqual({});
+});
 
 describe("patchFromDraft", () => {
   it("is empty when nothing changed", () => {
