@@ -136,7 +136,8 @@ async function resolve(target, searches) {
   for (const search of searches) {
     for (const item of await search()) {
       const key = `${item.kind}:${item.id}`;
-      if ((pool.get(key)?.priority ?? Number.POSITIVE_INFINITY) > item.priority) pool.set(key, item);
+      if ((pool.get(key)?.priority ?? Number.POSITIVE_INFINITY) > item.priority)
+        pool.set(key, item);
     }
     const result = classifyMatch(target, [...pool.values()]);
     if (result.status === "match") return result;
