@@ -98,7 +98,12 @@ test.describe("the signed-in library", () => {
     // Started date: edit in place, saved on Enter.
     await page.getByRole("button", { name: "Started of Dune" }).click();
     await page.getByLabel("Started of Dune").fill("2026-12-18");
+    // Wait for the PATCH itself: the cell shows the date at once, and a reload would abort the save.
+    const dateSaved = page.waitForResponse(
+      (response) => response.request().method() === "PATCH" && response.url().includes("/api/v1/entries/"),
+    );
     await page.keyboard.press("Enter");
+    await dateSaved;
     await expect(page.getByRole("button", { name: "Started of Dune" })).not.toHaveText("—");
 
     // The edits are on the server, not just in the page.
