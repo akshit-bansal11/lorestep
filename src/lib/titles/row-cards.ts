@@ -9,7 +9,11 @@ const isRef = (ref: TitleRef | null): ref is TitleRef => ref !== null;
 export async function toRowCards(
   infos: Readonly<Record<string, TitleCardInfo>>,
 ): Promise<Record<string, TitleRowCard>> {
-  const posters = await getPosters(Object.values(infos).map((info) => info.ref).filter(isRef));
+  const posters = await getPosters(
+    Object.values(infos)
+      .map((info) => info.ref)
+      .filter(isRef),
+  );
   return Object.fromEntries(
     Object.entries(infos).map(([id, info]) => [
       id,

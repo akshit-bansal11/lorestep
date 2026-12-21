@@ -16,7 +16,10 @@ describe("classifyMatch", () => {
   const target = { name: "Iron Man", year: 2008, kind: "movie" } as const;
 
   it("matches an identical name within a year", () => {
-    const result = classifyMatch(target, [movie(1, "Iron Man", 2008), movie(2, "Iron Man 2", 2010)]);
+    const result = classifyMatch(target, [
+      movie(1, "Iron Man", 2008),
+      movie(2, "Iron Man 2", 2010),
+    ]);
     expect(result).toMatchObject({ status: "match", candidate: { id: 1 } });
   });
 
@@ -54,9 +57,10 @@ describe("classifyMatch", () => {
   });
 
   it("reviews a close name but never matches it", () => {
-    const result = classifyMatch({ name: "Spider-Man Into the Spider-Verse", year: 2018, kind: "movie" }, [
-      movie(1, "Spider-Man: Into the Spider-Verse 2", 2018),
-    ]);
+    const result = classifyMatch(
+      { name: "Spider-Man Into the Spider-Verse", year: 2018, kind: "movie" },
+      [movie(1, "Spider-Man: Into the Spider-Verse 2", 2018)],
+    );
     expect(result.status).toBe("review");
   });
 

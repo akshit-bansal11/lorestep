@@ -15,5 +15,11 @@ export function screenCardInfo(franchiseId: string, entry: ScreenEntry): TitleCa
 
 /** IGDB has no in-universe year, so a game's story year stays empty rather than guessed. */
 export function gameCardInfo(game: Game): TitleCardInfo {
-  return { title: game.title, year: game.year, storyYear: null, note: game.note, ref: gameRef(game) };
+  return {
+    title: game.title,
+    year: game.year,
+    storyYear: null,
+    note: game.note,
+    ref: gameRef(game),
+  };
 }

@@ -53,7 +53,9 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
 
       {details === null || details.cast.length === 0 ? null : (
         <section aria-label="Cast" className="flex flex-col gap-2">
-          <h3 className="text-[14px] text-faint">{info.ref?.source === "igdb" ? "Studios" : "Cast"}</h3>
+          <h3 className="text-[14px] text-faint">
+            {info.ref?.source === "igdb" ? "Studios" : "Cast"}
+          </h3>
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4">
             {details.cast.map((person) => (
               <li className="flex flex-col gap-1" key={`${person.name}/${person.role}`}>
