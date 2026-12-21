@@ -1,4 +1,1711 @@
 {
-  "screen": {},
-  "games": {}
+  "screen": {
+    "mcu/eyes-of-wakanda": {
+      "id": 241388,
+      "kind": "tv"
+    },
+    "mcu/captain-america-the-first-avenger": {
+      "id": 1771,
+      "kind": "movie"
+    },
+    "mcu/captain-marvel": {
+      "id": 299537,
+      "kind": "movie"
+    },
+    "mcu/iron-man": {
+      "id": 1726,
+      "kind": "movie"
+    },
+    "mcu/iron-man-2": {
+      "id": 10138,
+      "kind": "movie"
+    },
+    "mcu/the-incredible-hulk": {
+      "id": 1724,
+      "kind": "movie"
+    },
+    "mcu/thor": {
+      "id": 10195,
+      "kind": "movie"
+    },
+    "mcu/the-avengers": {
+      "id": 24428,
+      "kind": "movie"
+    },
+    "mcu/thor-the-dark-world": {
+      "id": 76338,
+      "kind": "movie"
+    },
+    "mcu/iron-man-3": {
+      "id": 68721,
+      "kind": "movie"
+    },
+    "mcu/captain-america-the-winter-soldier": {
+      "id": 100402,
+      "kind": "movie"
+    },
+    "mcu/guardians-of-the-galaxy": {
+      "id": 118340,
+      "kind": "movie"
+    },
+    "mcu/guardians-of-the-galaxy-vol-2": {
+      "id": 283995,
+      "kind": "movie"
+    },
+    "mcu/avengers-age-of-ultron": {
+      "id": 99861,
+      "kind": "movie"
+    },
+    "mcu/ant-man": {
+      "id": 102899,
+      "kind": "movie"
+    },
+    "mcu/captain-america-civil-war": {
+      "id": 271110,
+      "kind": "movie"
+    },
+    "mcu/black-widow": {
+      "id": 497698,
+      "kind": "movie"
+    },
+    "mcu/black-panther": {
+      "id": 284054,
+      "kind": "movie"
+    },
+    "mcu/spider-man-homecoming": {
+      "id": 315635,
+      "kind": "movie"
+    },
+    "mcu/doctor-strange": {
+      "id": 284052,
+      "kind": "movie"
+    },
+    "mcu/thor-ragnarok": {
+      "id": 284053,
+      "kind": "movie"
+    },
+    "mcu/ant-man-and-the-wasp": {
+      "id": 363088,
+      "kind": "movie"
+    },
+    "mcu/avengers-infinity-war": {
+      "id": 299536,
+      "kind": "movie"
+    },
+    "mcu/avengers-endgame": {
+      "id": 299534,
+      "kind": "movie"
+    },
+    "mcu/wandavision": {
+      "id": 85271,
+      "kind": "tv"
+    },
+    "mcu/deadpool-and-wolverine": {
+      "id": 533535,
+      "kind": "movie"
+    },
+    "mcu/shang-chi-and-the-legend-of-the-ten-rings": {
+      "id": 566525,
+      "kind": "movie"
+    },
+    "mcu/the-falcon-and-the-winter-soldier": {
+      "id": 88396,
+      "kind": "tv"
+    },
+    "mcu/spider-man-far-from-home": {
+      "id": 429617,
+      "kind": "movie"
+    },
+    "mcu/eternals": {
+      "id": 524434,
+      "kind": "movie"
+    },
+    "mcu/spider-man-no-way-home": {
+      "id": 634649,
+      "kind": "movie"
+    },
+    "mcu/doctor-strange-in-the-multiverse-of-madness": {
+      "id": 453395,
+      "kind": "movie"
+    },
+    "mcu/hawkeye": {
+      "id": 88329,
+      "kind": "tv"
+    },
+    "mcu/moon-knight": {
+      "id": 92749,
+      "kind": "tv"
+    },
+    "mcu/black-panther-wakanda-forever": {
+      "id": 505642,
+      "kind": "movie"
+    },
+    "mcu/echo": {
+      "id": 122226,
+      "kind": "tv"
+    },
+    "mcu/she-hulk-attorney-at-law": {
+      "id": 92783,
+      "kind": "tv"
+    },
+    "mcu/ms-marvel": {
+      "id": 92782,
+      "kind": "tv"
+    },
+    "mcu/thor-love-and-thunder": {
+      "id": 616037,
+      "kind": "movie"
+    },
+    "mcu/ironheart": {
+      "id": 114471,
+      "kind": "tv"
+    },
+    "mcu/werewolf-by-night": {
+      "id": 894205,
+      "kind": "movie"
+    },
+    "mcu/the-guardians-of-the-galaxy-holiday-special": {
+      "id": 774752,
+      "kind": "movie"
+    },
+    "mcu/ant-man-and-the-wasp-quantumania": {
+      "id": 640146,
+      "kind": "movie"
+    },
+    "mcu/guardians-of-the-galaxy-vol-3": {
+      "id": 447365,
+      "kind": "movie"
+    },
+    "mcu/secret-invasion": {
+      "id": 114472,
+      "kind": "tv"
+    },
+    "mcu/the-marvels": {
+      "id": 609681,
+      "kind": "movie"
+    },
+    "mcu/agatha-all-along": {
+      "id": 138501,
+      "kind": "tv"
+    },
+    "mcu/captain-america-brave-new-world": {
+      "id": 822119,
+      "kind": "movie"
+    },
+    "mcu/thunderbolts": {
+      "id": 986056,
+      "kind": "movie"
+    },
+    "mcu/wonder-man": {
+      "id": 198178,
+      "kind": "tv"
+    },
+    "mcu/the-punisher-one-last-kill": {
+      "id": 1439930,
+      "kind": "movie"
+    },
+    "mcu/spider-man-brand-new-day": {
+      "id": 969681,
+      "kind": "movie"
+    },
+    "mcu/visionquest": {
+      "id": 213375,
+      "kind": "tv"
+    },
+    "mcu/avengers-doomsday": {
+      "id": 1003596,
+      "kind": "movie"
+    },
+    "mcu/avengers-secret-wars": {
+      "id": 1003598,
+      "kind": "movie"
+    },
+    "mcu/black-panther-3": {
+      "id": 1386618,
+      "kind": "movie"
+    },
+    "mcu/nova": {
+      "id": 3562,
+      "kind": "tv"
+    },
+    "mcu/marvel-zombies": {
+      "id": 138505,
+      "kind": "tv"
+    },
+    "star-wars/the-acolyte": {
+      "id": 114479,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-young-jedi-adventures": {
+      "id": 202998,
+      "kind": "tv"
+    },
+    "star-wars/tales-of-the-underworld": {
+      "id": 1616765,
+      "kind": "movie"
+    },
+    "star-wars/solo-a-star-wars-story": {
+      "id": 348350,
+      "kind": "movie"
+    },
+    "star-wars/obi-wan-kenobi": {
+      "id": 92830,
+      "kind": "tv"
+    },
+    "star-wars/andor": {
+      "id": 83867,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-rebels": {
+      "id": 60554,
+      "kind": "tv"
+    },
+    "star-wars/rogue-one-a-star-wars-story": {
+      "id": 330459,
+      "kind": "movie"
+    },
+    "star-wars/the-mandalorian": {
+      "id": 82856,
+      "kind": "tv"
+    },
+    "star-wars/the-book-of-boba-fett": {
+      "id": 115036,
+      "kind": "tv"
+    },
+    "star-wars/ahsoka": {
+      "id": 114461,
+      "kind": "tv"
+    },
+    "star-wars/the-mandalorian-and-grogu": {
+      "id": 1228710,
+      "kind": "movie"
+    },
+    "star-wars/star-wars-resistance": {
+      "id": 79093,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-starfighter": {
+      "id": 1417668,
+      "kind": "movie"
+    },
+    "star-wars/the-star-wars-holiday-special": {
+      "id": 74849,
+      "kind": "movie"
+    },
+    "star-wars/ewoks-the-battle-for-endor": {
+      "id": 10372,
+      "kind": "movie"
+    },
+    "star-wars/star-wars-droids": {
+      "id": 25,
+      "kind": "tv"
+    },
+    "star-wars/ewoks": {
+      "id": 3478,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-visions": {
+      "id": 114478,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-visions-presents-the-ninth-jedi": {
+      "id": 289324,
+      "kind": "tv"
+    },
+    "dceu/wonder-woman": {
+      "id": 297762,
+      "kind": "movie"
+    },
+    "dceu/wonder-woman-1984": {
+      "id": 464052,
+      "kind": "movie"
+    },
+    "dceu/man-of-steel": {
+      "id": 49521,
+      "kind": "movie"
+    },
+    "dceu/batman-v-superman-dawn-of-justice": {
+      "id": 209112,
+      "kind": "movie"
+    },
+    "dceu/suicide-squad": {
+      "id": 297761,
+      "kind": "movie"
+    },
+    "dceu/justice-league": {
+      "id": 141052,
+      "kind": "movie"
+    },
+    "dceu/aquaman": {
+      "id": 297802,
+      "kind": "movie"
+    },
+    "dceu/shazam": {
+      "id": 287947,
+      "kind": "movie"
+    },
+    "dceu/birds-of-prey": {
+      "id": 1125037,
+      "kind": "movie"
+    },
+    "dceu/the-suicide-squad": {
+      "id": 436969,
+      "kind": "movie"
+    },
+    "dceu/black-adam": {
+      "id": 436270,
+      "kind": "movie"
+    },
+    "dceu/shazam-fury-of-the-gods": {
+      "id": 594767,
+      "kind": "movie"
+    },
+    "dceu/the-flash": {
+      "id": 298618,
+      "kind": "movie"
+    },
+    "dceu/blue-beetle": {
+      "id": 565770,
+      "kind": "movie"
+    },
+    "dceu/aquaman-and-the-lost-kingdom": {
+      "id": 572802,
+      "kind": "movie"
+    },
+    "dceu/zack-snyders-justice-league": {
+      "id": 791373,
+      "kind": "movie"
+    },
+    "dcu/lanterns": {
+      "id": 95350,
+      "kind": "tv"
+    },
+    "dcu/clayface": {
+      "id": 1400940,
+      "kind": "movie"
+    },
+    "dcu/creature-commandos": {
+      "id": 219543,
+      "kind": "tv"
+    },
+    "dcu/superman": {
+      "id": 1061474,
+      "kind": "movie"
+    },
+    "dcu/supergirl": {
+      "id": 1081003,
+      "kind": "movie"
+    },
+    "dcu/man-of-tomorrow": {
+      "id": 1523140,
+      "kind": "movie"
+    },
+    "dcu/joker": {
+      "id": 475557,
+      "kind": "movie"
+    },
+    "dcu/joker-folie-deux": {
+      "id": 889737,
+      "kind": "movie"
+    },
+    "dcu/the-batman": {
+      "id": 414906,
+      "kind": "movie"
+    },
+    "dcu/the-penguin": {
+      "id": 194764,
+      "kind": "tv"
+    },
+    "dcu/the-batman-part-ii": {
+      "id": 806704,
+      "kind": "movie"
+    },
+    "dcu/dynamic-duo": {
+      "id": 1364797,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-hobbit-an-unexpected-journey": {
+      "id": 49051,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-hobbit-the-desolation-of-smaug": {
+      "id": 57158,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-hobbit-the-battle-of-the-five-armies": {
+      "id": 122917,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-lord-of-the-rings-the-hunt-for-gollum": {
+      "id": 1090869,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-return-of-the-king": {
+      "id": 1788372,
+      "kind": "movie"
+    },
+    "marvel-chronology/eyes-of-wakanda": {
+      "id": 241388,
+      "kind": "tv"
+    },
+    "marvel-chronology/captain-america-the-first-avenger": {
+      "id": 1771,
+      "kind": "movie"
+    },
+    "marvel-chronology/captain-marvel": {
+      "id": 299537,
+      "kind": "movie"
+    },
+    "marvel-chronology/iron-man": {
+      "id": 1726,
+      "kind": "movie"
+    },
+    "marvel-chronology/iron-man-2": {
+      "id": 10138,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-incredible-hulk": {
+      "id": 1724,
+      "kind": "movie"
+    },
+    "marvel-chronology/thor": {
+      "id": 10195,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-avengers": {
+      "id": 24428,
+      "kind": "movie"
+    },
+    "marvel-chronology/iron-man-3": {
+      "id": 68721,
+      "kind": "movie"
+    },
+    "marvel-chronology/thor-the-dark-world": {
+      "id": 76338,
+      "kind": "movie"
+    },
+    "marvel-chronology/captain-america-the-winter-soldier": {
+      "id": 100402,
+      "kind": "movie"
+    },
+    "marvel-chronology/guardians-of-the-galaxy": {
+      "id": 118340,
+      "kind": "movie"
+    },
+    "marvel-chronology/guardians-of-the-galaxy-vol-2": {
+      "id": 283995,
+      "kind": "movie"
+    },
+    "marvel-chronology/avengers-age-of-ultron": {
+      "id": 99861,
+      "kind": "movie"
+    },
+    "marvel-chronology/ant-man": {
+      "id": 102899,
+      "kind": "movie"
+    },
+    "marvel-chronology/captain-america-civil-war": {
+      "id": 271110,
+      "kind": "movie"
+    },
+    "marvel-chronology/black-widow": {
+      "id": 497698,
+      "kind": "movie"
+    },
+    "marvel-chronology/black-panther": {
+      "id": 284054,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-homecoming": {
+      "id": 315635,
+      "kind": "movie"
+    },
+    "marvel-chronology/doctor-strange": {
+      "id": 284052,
+      "kind": "movie"
+    },
+    "marvel-chronology/thor-ragnarok": {
+      "id": 284053,
+      "kind": "movie"
+    },
+    "marvel-chronology/ant-man-and-the-wasp": {
+      "id": 363088,
+      "kind": "movie"
+    },
+    "marvel-chronology/avengers-infinity-war": {
+      "id": 299536,
+      "kind": "movie"
+    },
+    "marvel-chronology/avengers-endgame": {
+      "id": 299534,
+      "kind": "movie"
+    },
+    "marvel-chronology/wandavision": {
+      "id": 85271,
+      "kind": "tv"
+    },
+    "marvel-chronology/deadpool-and-wolverine": {
+      "id": 533535,
+      "kind": "movie"
+    },
+    "marvel-chronology/shang-chi-and-the-legend-of-the-ten-rings": {
+      "id": 566525,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-falcon-and-the-winter-soldier": {
+      "id": 88396,
+      "kind": "tv"
+    },
+    "marvel-chronology/spider-man-far-from-home": {
+      "id": 429617,
+      "kind": "movie"
+    },
+    "marvel-chronology/eternals": {
+      "id": 524434,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-no-way-home": {
+      "id": 634649,
+      "kind": "movie"
+    },
+    "marvel-chronology/doctor-strange-in-the-multiverse-of-madness": {
+      "id": 453395,
+      "kind": "movie"
+    },
+    "marvel-chronology/hawkeye": {
+      "id": 88329,
+      "kind": "tv"
+    },
+    "marvel-chronology/moon-knight": {
+      "id": 92749,
+      "kind": "tv"
+    },
+    "marvel-chronology/black-panther-wakanda-forever": {
+      "id": 505642,
+      "kind": "movie"
+    },
+    "marvel-chronology/echo": {
+      "id": 122226,
+      "kind": "tv"
+    },
+    "marvel-chronology/she-hulk-attorney-at-law": {
+      "id": 92783,
+      "kind": "tv"
+    },
+    "marvel-chronology/ms-marvel": {
+      "id": 92782,
+      "kind": "tv"
+    },
+    "marvel-chronology/thor-love-and-thunder": {
+      "id": 616037,
+      "kind": "movie"
+    },
+    "marvel-chronology/ironheart": {
+      "id": 114471,
+      "kind": "tv"
+    },
+    "marvel-chronology/werewolf-by-night": {
+      "id": 894205,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-guardians-of-the-galaxy-holiday-special": {
+      "id": 774752,
+      "kind": "movie"
+    },
+    "marvel-chronology/ant-man-and-the-wasp-quantumania": {
+      "id": 640146,
+      "kind": "movie"
+    },
+    "marvel-chronology/guardians-of-the-galaxy-vol-3": {
+      "id": 447365,
+      "kind": "movie"
+    },
+    "marvel-chronology/secret-invasion": {
+      "id": 114472,
+      "kind": "tv"
+    },
+    "marvel-chronology/the-marvels": {
+      "id": 609681,
+      "kind": "movie"
+    },
+    "marvel-chronology/agatha-all-along": {
+      "id": 138501,
+      "kind": "tv"
+    },
+    "marvel-chronology/captain-america-brave-new-world": {
+      "id": 822119,
+      "kind": "movie"
+    },
+    "marvel-chronology/thunderbolts": {
+      "id": 986056,
+      "kind": "movie"
+    },
+    "marvel-chronology/wonder-man": {
+      "id": 198178,
+      "kind": "tv"
+    },
+    "marvel-chronology/the-punisher-one-last-kill": {
+      "id": 1439930,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-brand-new-day": {
+      "id": 969681,
+      "kind": "movie"
+    },
+    "marvel-chronology/visionquest": {
+      "id": 213375,
+      "kind": "tv"
+    },
+    "marvel-chronology/avengers-doomsday": {
+      "id": 1003596,
+      "kind": "movie"
+    },
+    "marvel-chronology/avengers-secret-wars": {
+      "id": 1003598,
+      "kind": "movie"
+    },
+    "marvel-chronology/black-panther-3": {
+      "id": 1386618,
+      "kind": "movie"
+    },
+    "marvel-chronology/nova": {
+      "id": 3562,
+      "kind": "tv"
+    },
+    "marvel-chronology/x-men-first-class": {
+      "id": 49538,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men-origins-wolverine": {
+      "id": 2080,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men": {
+      "id": 36657,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men-the-last-stand": {
+      "id": 36668,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-wolverine": {
+      "id": 76170,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men-days-of-future-past": {
+      "id": 127585,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men-apocalypse": {
+      "id": 246655,
+      "kind": "movie"
+    },
+    "marvel-chronology/dark-phoenix": {
+      "id": 320288,
+      "kind": "movie"
+    },
+    "marvel-chronology/deadpool": {
+      "id": 293660,
+      "kind": "movie"
+    },
+    "marvel-chronology/deadpool-2": {
+      "id": 383498,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-new-mutants": {
+      "id": 340102,
+      "kind": "movie"
+    },
+    "marvel-chronology/logan": {
+      "id": 263115,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man": {
+      "id": 557,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-2": {
+      "id": 558,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-3": {
+      "id": 559,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-amazing-spider-man": {
+      "id": 1930,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-amazing-spider-man-2": {
+      "id": 102382,
+      "kind": "movie"
+    },
+    "marvel-chronology/madame-web": {
+      "id": 634492,
+      "kind": "movie"
+    },
+    "marvel-chronology/venom": {
+      "id": 335983,
+      "kind": "movie"
+    },
+    "marvel-chronology/venom-let-there-be-carnage": {
+      "id": 580489,
+      "kind": "movie"
+    },
+    "marvel-chronology/morbius": {
+      "id": 526896,
+      "kind": "movie"
+    },
+    "marvel-chronology/kraven-the-hunter": {
+      "id": 539972,
+      "kind": "movie"
+    },
+    "marvel-chronology/venom-the-last-dance": {
+      "id": 912649,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-into-the-spider-verse": {
+      "id": 324857,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-across-the-spider-verse": {
+      "id": 569094,
+      "kind": "movie"
+    },
+    "marvel-chronology/spider-man-beyond-the-spider-verse": {
+      "id": 911916,
+      "kind": "movie"
+    },
+    "marvel-chronology/blade": {
+      "id": 36647,
+      "kind": "movie"
+    },
+    "marvel-chronology/blade-ii": {
+      "id": 36586,
+      "kind": "movie"
+    },
+    "marvel-chronology/blade-trinity": {
+      "id": 36648,
+      "kind": "movie"
+    },
+    "marvel-chronology/hulk": {
+      "id": 1927,
+      "kind": "movie"
+    },
+    "marvel-chronology/daredevil": {
+      "id": 9480,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-punisher": {
+      "id": 7220,
+      "kind": "movie"
+    },
+    "marvel-chronology/punisher-war-zone": {
+      "id": 13056,
+      "kind": "movie"
+    },
+    "marvel-chronology/ghost-rider": {
+      "id": 1250,
+      "kind": "movie"
+    },
+    "marvel-chronology/ghost-rider-spirit-of-vengeance": {
+      "id": 71676,
+      "kind": "movie"
+    },
+    "marvel-chronology/fantastic-four": {
+      "id": 9738,
+      "kind": "movie"
+    },
+    "marvel-chronology/fantastic-four-rise-of-the-silver-surfer": {
+      "id": 1979,
+      "kind": "movie"
+    },
+    "marvel-chronology/marvel-zombies": {
+      "id": 138505,
+      "kind": "tv"
+    },
+    "monsterverse/kong-skull-island": {
+      "id": 293167,
+      "kind": "movie"
+    },
+    "monsterverse/godzilla": {
+      "id": 124905,
+      "kind": "movie"
+    },
+    "monsterverse/godzilla-king-of-the-monsters": {
+      "id": 373571,
+      "kind": "movie"
+    },
+    "monsterverse/godzilla-vs-kong": {
+      "id": 399566,
+      "kind": "movie"
+    },
+    "monsterverse/godzilla-x-kong-the-new-empire": {
+      "id": 823464,
+      "kind": "movie"
+    },
+    "monsterverse/godzilla-x-kong-supernova": {
+      "id": 1288438,
+      "kind": "movie"
+    },
+    "john-wick/john-wick": {
+      "id": 245891,
+      "kind": "movie"
+    },
+    "john-wick/john-wick-chapter-2": {
+      "id": 324552,
+      "kind": "movie"
+    },
+    "john-wick/john-wick-chapter-3-parabellum": {
+      "id": 458156,
+      "kind": "movie"
+    },
+    "john-wick/ballerina": {
+      "id": 541671,
+      "kind": "movie"
+    },
+    "john-wick/john-wick-chapter-4": {
+      "id": 603692,
+      "kind": "movie"
+    },
+    "john-wick/john-wick-chapter-5": {
+      "id": 1457759,
+      "kind": "movie"
+    },
+    "john-wick/the-continental-from-the-world-of-john-wick": {
+      "id": 72710,
+      "kind": "tv"
+    },
+    "mission-impossible/mission-impossible": {
+      "id": 954,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-iii": {
+      "id": 956,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-ghost-protocol": {
+      "id": 56292,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-rogue-nation": {
+      "id": 177677,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-fallout": {
+      "id": 353081,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-dead-reckoning-part-one": {
+      "id": 575264,
+      "kind": "movie"
+    },
+    "mission-impossible/mission-impossible-the-final-reckoning": {
+      "id": 575265,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/rise-of-the-planet-of-the-apes": {
+      "id": 61791,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/dawn-of-the-planet-of-the-apes": {
+      "id": 119450,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/war-for-the-planet-of-the-apes": {
+      "id": 281338,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/kingdom-of-the-planet-of-the-apes": {
+      "id": 653346,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/planet-of-the-apes": {
+      "id": 871,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/beneath-the-planet-of-the-apes": {
+      "id": 1685,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/escape-from-the-planet-of-the-apes": {
+      "id": 1687,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/conquest-of-the-planet-of-the-apes": {
+      "id": 1688,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/battle-for-the-planet-of-the-apes": {
+      "id": 1705,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/return-to-the-planet-of-the-apes": {
+      "id": 12443,
+      "kind": "tv"
+    },
+    "planet-of-the-apes/untitled-planet-of-the-apes-film": {
+      "id": 1689608,
+      "kind": "movie"
+    },
+    "dune/dune": {
+      "id": 438631,
+      "kind": "movie"
+    },
+    "dune/dune-part-two": {
+      "id": 693134,
+      "kind": "movie"
+    },
+    "dune/dune-part-three": {
+      "id": 1170608,
+      "kind": "movie"
+    },
+    "dune/frank-herbert-s-dune": {
+      "id": 19566,
+      "kind": "tv"
+    },
+    "dune/frank-herbert-s-children-of-dune": {
+      "id": 9156,
+      "kind": "tv"
+    },
+    "wizarding-world/fantastic-beasts-and-where-to-find-them": {
+      "id": 259316,
+      "kind": "movie"
+    },
+    "wizarding-world/fantastic-beasts-the-crimes-of-grindelwald": {
+      "id": 338952,
+      "kind": "movie"
+    },
+    "wizarding-world/fantastic-beasts-the-secrets-of-dumbledore": {
+      "id": 338953,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-chamber-of-secrets": {
+      "id": 672,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-prisoner-of-azkaban": {
+      "id": 673,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-goblet-of-fire": {
+      "id": 674,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-order-of-the-phoenix": {
+      "id": 675,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-half-blood-prince": {
+      "id": 767,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-deathly-hallows-part-1": {
+      "id": 12444,
+      "kind": "movie"
+    },
+    "wizarding-world/harry-potter-and-the-deathly-hallows-part-2": {
+      "id": 12445,
+      "kind": "movie"
+    },
+    "pirates-of-the-caribbean/pirates-of-the-caribbean-the-curse-of-the-black-pearl": {
+      "id": 22,
+      "kind": "movie"
+    },
+    "pirates-of-the-caribbean/pirates-of-the-caribbean-dead-man-s-chest": {
+      "id": 58,
+      "kind": "movie"
+    },
+    "pirates-of-the-caribbean/pirates-of-the-caribbean-at-world-s-end": {
+      "id": 285,
+      "kind": "movie"
+    },
+    "pirates-of-the-caribbean/pirates-of-the-caribbean-on-stranger-tides": {
+      "id": 1865,
+      "kind": "movie"
+    },
+    "pirates-of-the-caribbean/pirates-of-the-caribbean-dead-men-tell-no-tales": {
+      "id": 166426,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games-the-ballad-of-songbirds-and-snakes": {
+      "id": 695721,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games-sunrise-on-the-reaping": {
+      "id": 1300968,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games": {
+      "id": 70160,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games-catching-fire": {
+      "id": 101299,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games-mockingjay-part-1": {
+      "id": 131631,
+      "kind": "movie"
+    },
+    "hunger-games/the-hunger-games-mockingjay-part-2": {
+      "id": 131634,
+      "kind": "movie"
+    },
+    "the-matrix/the-matrix": {
+      "id": 603,
+      "kind": "movie"
+    },
+    "the-matrix/the-matrix-reloaded": {
+      "id": 604,
+      "kind": "movie"
+    },
+    "the-matrix/the-matrix-revolutions": {
+      "id": 605,
+      "kind": "movie"
+    },
+    "the-matrix/the-matrix-resurrections": {
+      "id": 624860,
+      "kind": "movie"
+    },
+    "predator/predator-killer-of-killers": {
+      "id": 1376434,
+      "kind": "movie"
+    },
+    "predator/predator": {
+      "id": 106,
+      "kind": "movie"
+    },
+    "predator/predator-2": {
+      "id": 169,
+      "kind": "movie"
+    },
+    "predator/predators": {
+      "id": 34851,
+      "kind": "movie"
+    },
+    "predator/the-predator": {
+      "id": 346910,
+      "kind": "movie"
+    },
+    "predator/predator-badlands": {
+      "id": 1242898,
+      "kind": "movie"
+    },
+    "predator/avp-alien-vs-predator": {
+      "id": 395,
+      "kind": "movie"
+    },
+    "predator/aliens-vs-predator-requiem": {
+      "id": 440,
+      "kind": "movie"
+    },
+    "transformers/transformers-one": {
+      "id": 698687,
+      "kind": "movie"
+    },
+    "transformers/bumblebee": {
+      "id": 424783,
+      "kind": "movie"
+    },
+    "transformers/transformers-rise-of-the-beasts": {
+      "id": 667538,
+      "kind": "movie"
+    },
+    "transformers/transformers": {
+      "id": 1858,
+      "kind": "movie"
+    },
+    "transformers/transformers-revenge-of-the-fallen": {
+      "id": 8373,
+      "kind": "movie"
+    },
+    "transformers/transformers-dark-of-the-moon": {
+      "id": 38356,
+      "kind": "movie"
+    },
+    "transformers/transformers-age-of-extinction": {
+      "id": 91314,
+      "kind": "movie"
+    },
+    "transformers/transformers-the-last-knight": {
+      "id": 335988,
+      "kind": "movie"
+    },
+    "transformers/the-transformers-the-movie": {
+      "id": 1857,
+      "kind": "movie"
+    },
+    "transformers/the-transformers": {
+      "id": 4269,
+      "kind": "tv"
+    },
+    "transformers/beast-wars-transformers": {
+      "id": 958,
+      "kind": "tv"
+    },
+    "transformers/transformers-animated": {
+      "id": 10548,
+      "kind": "tv"
+    },
+    "transformers/transformers-prime": {
+      "id": 32910,
+      "kind": "tv"
+    },
+    "transformers/transformers-robots-in-disguise": {
+      "id": 63090,
+      "kind": "tv"
+    },
+    "transformers/transformers-cyberverse": {
+      "id": 83002,
+      "kind": "tv"
+    },
+    "transformers/transformers-earthspark": {
+      "id": 157747,
+      "kind": "tv"
+    }
+  },
+  "games": {
+    "ace-attorney-the-great-ace-attorney-adventures": 76244,
+    "ace-attorney-the-great-ace-attorney-2-resolve": 146081,
+    "ace-attorney-investigations-miles-edgeworth": 1430,
+    "ace-attorney-apollo-justice-ace-attorney": 1429,
+    "ace-attorney-dual-destinies": 1432,
+    "ace-attorney-spirit-of-justice": 12077,
+    "remedy-alan-wake": 1062,
+    "remedy-alan-wakes-american-nightmare": 2602,
+    "remedy-control": 136604,
+    "amnesia-the-dark-descent": 111,
+    "amnesia-a-machine-for-pigs": 1882,
+    "amnesia-the-bunker": 228258,
+    "amnesia-rebirth": 131785,
+    "atelier-atelier-rorona": 7275,
+    "atelier-atelier-totori": 7276,
+    "atelier-atelier-meruru": 7277,
+    "atelier-atelier-lulua": 111330,
+    "atelier-atelier-ayesha": 7278,
+    "atelier-atelier-escha-and-logy": 7279,
+    "atelier-atelier-shallie": 11513,
+    "atelier-atelier-sophie": 12633,
+    "atelier-atelier-firis": 25921,
+    "atelier-atelier-lydie-and-suelle": 36814,
+    "atelier-atelier-sophie-2": 172822,
+    "atelier-atelier-ryza": 119061,
+    "atelier-atelier-ryza-2": 136414,
+    "atelier-atelier-ryza-3": 217558,
+    "baldurs-gate-baldurs-gate": 5,
+    "baldurs-gate-baldurs-gate-ii-shadows-of-amn": 6,
+    "baldurs-gate-baldurs-gate-3": 119171,
+    "bayonetta-bayonetta-origins-cereza-and-the-lost-demon": 228528,
+    "bayonetta-bayonetta": 2136,
+    "bayonetta-bayonetta-2": 2135,
+    "bayonetta-bayonetta-3": 76888,
+    "bioshock-bioshock-infinite": 538,
+    "bioshock-bioshock": 20,
+    "bioshock-bioshock-2": 21,
+    "borderlands-borderlands": 498,
+    "borderlands-the-pre-sequel": 6032,
+    "borderlands-borderlands-2": 1011,
+    "borderlands-tales-from-the-borderlands": 6707,
+    "borderlands-borderlands-3": 19164,
+    "borderlands-tiny-tinas-wonderlands": 152061,
+    "borderlands-new-tales-from-the-borderlands": 214139,
+    "borderlands-borderlands-4": 314246,
+    "castlevania-castlevania-lament-of-innocence": 1135,
+    "castlevania-castlevania-iii-draculas-curse": 1119,
+    "castlevania-castlevania": 323636,
+    "castlevania-castlevania-rondo-of-blood": 1139,
+    "castlevania-castlevania-symphony-of-the-night": 1128,
+    "castlevania-castlevania-order-of-ecclesia": 1141,
+    "castlevania-castlevania-bloodlines": 1127,
+    "castlevania-castlevania-portrait-of-ruin": 1138,
+    "castlevania-castlevania-aria-of-sorrow": 1134,
+    "castlevania-castlevania-dawn-of-sorrow": 1136,
+    "chrono-chrono-trigger": 1802,
+    "chrono-chrono-cross": 1804,
+    "command-and-conquer-red-alert": 295,
+    "command-and-conquer-red-alert-2": 245,
+    "command-and-conquer-red-alert-3": 959,
+    "command-and-conquer-tiberian-dawn": 647,
+    "command-and-conquer-tiberian-sun": 340,
+    "command-and-conquer-tiberian-twilight": 670,
+    "crysis-crysis": 296,
+    "crysis-crysis-warhead": 336,
+    "crysis-crysis-2": 471,
+    "crysis-crysis-3": 1268,
+    "danganronpa-trigger-happy-havoc": 7842,
+    "danganronpa-goodbye-despair": 9694,
+    "danganronpa-ultra-despair-girls": 9708,
+    "danganronpa-v3-killing-harmony": 12579,
+    "dark-souls-dark-souls": 2155,
+    "dark-souls-dark-souls-ii": 2368,
+    "dark-souls-dark-souls-iii": 11133,
+    "darksiders-genesis": 119244,
+    "darksiders-darksiders": 1270,
+    "darksiders-darksiders-ii": 1269,
+    "darksiders-darksiders-iii": 28380,
+    "dead-island-dead-island": 536,
+    "dead-island-dead-island-riptide": 1833,
+    "dead-island-dead-island-2": 7329,
+    "dead-rising-dead-rising": 4797,
+    "dead-rising-dead-rising-2": 496,
+    "dead-rising-dead-rising-3": 3199,
+    "dead-space-dead-space-extraction": 985,
+    "dead-space-dead-space": 37,
+    "dead-space-dead-space-2": 38,
+    "dead-space-dead-space-3": 1216,
+    "death-stranding-death-stranding": 19564,
+    "death-stranding-death-stranding-2": 228530,
+    "destiny-destiny": 1939,
+    "destiny-destiny-2": 25657,
+    "deus-ex-human-revolution": 43,
+    "deus-ex-the-fall": 5591,
+    "deus-ex-mankind-divided": 9498,
+    "deus-ex-deus-ex": 41,
+    "deus-ex-invisible-war": 42,
+    "devil-may-cry-devil-may-cry-3-dantes-awakening": 136,
+    "devil-may-cry-devil-may-cry": 134,
+    "devil-may-cry-devil-may-cry-2": 135,
+    "devil-may-cry-devil-may-cry-4": 112,
+    "devil-may-cry-devil-may-cry-5": 76253,
+    "diablo-diablo": 247342,
+    "diablo-diablo-ii": 126,
+    "diablo-diablo-immortal": 111651,
+    "diablo-diablo-iii": 120,
+    "diablo-diablo-iv": 125165,
+    "dino-crisis-dino-crisis": 3027,
+    "dino-crisis-dino-crisis-2": 4132,
+    "dino-crisis-dino-crisis-3": 5813,
+    "dishonored-dishonored": 533,
+    "dishonored-the-knife-of-dunwall": 14568,
+    "dishonored-the-brigmore-witches": 14569,
+    "dishonored-dishonored-2": 11118,
+    "dishonored-death-of-the-outsider": 37030,
+    "divinity-divinity-original-sin": 5082,
+    "divinity-divinity-original-sin-2": 11800,
+    "divinity-divine-divinity": 671,
+    "divinity-divinity-ii": 6358,
+    "doom-doom-ii": 312,
+    "doom-final-doom": 8191,
+    "doom-doom-64": 3471,
+    "doom-doom-the-dark-ages": 302704,
+    "doom-doom-2016": 7351,
+    "doom-doom-eternal": 103298,
+    "dragon-age-dragon-age-origins": 76,
+    "dragon-age-dragon-age-ii": 78,
+    "dragon-age-dragon-age-inquisition": 1887,
+    "dragon-age-dragon-age-the-veilguard": 30208,
+    "dragon-quest-dragon-quest-xi": 11667,
+    "dragon-quest-dragon-quest-v": 205595,
+    "dragon-quest-dragon-quest-viii": 1819,
+    "dragon-quest-dragon-quest-ix": 1820,
+    "dying-light-dying-light": 3042,
+    "dying-light-dying-light-the-following": 15445,
+    "dying-light-dying-light-2-stay-human": 102584,
+    "fear-fear": 517,
+    "fear-fear-2-project-origin": 520,
+    "fear-fear-3": 514,
+    "fallout-fallout": 13,
+    "fallout-fallout-tactics": 17,
+    "fallout-fallout-2": 14,
+    "fallout-fallout-new-vegas": 16,
+    "fallout-fallout-76": 103020,
+    "fallout-fallout-3": 15,
+    "fallout-fallout-4": 9630,
+    "far-cry-primal": 13182,
+    "far-cry-blood-dragon": 2001,
+    "far-cry-far-cry-3": 529,
+    "far-cry-far-cry-5": 28552,
+    "fatal-frame-fatal-frame": 5106,
+    "fatal-frame-fatal-frame-ii-crimson-butterfly": 5105,
+    "fatal-frame-fatal-frame-iii-the-tormented": 5107,
+    "fatal-frame-fatal-frame-maiden-of-black-water": 51149,
+    "final-fantasy-final-fantasy-iv": 16587,
+    "final-fantasy-final-fantasy-iv-the-after-years": 388,
+    "final-fantasy-final-fantasy-xii": 398,
+    "final-fantasy-final-fantasy-xii-revenant-wings": 392,
+    "final-fantasy-final-fantasy-tactics": 428,
+    "final-fantasy-final-fantasy-x": 418,
+    "final-fantasy-final-fantasy-x-2": 413,
+    "final-fantasy-final-fantasy-xiii": 389,
+    "final-fantasy-final-fantasy-xiii-2": 384,
+    "final-fantasy-lightning-returns-final-fantasy-xiii": 2449,
+    "ff7-crisis-core-final-fantasy-vii": 2407,
+    "ff7-final-fantasy-vii-remake": 11169,
+    "ff7-final-fantasy-vii-rebirth": 133236,
+    "ff7-dirge-of-cerberus-final-fantasy-vii": 18068,
+    "fire-emblem-shadow-dragon": 1444,
+    "fire-emblem-genealogy-of-the-holy-war": 1436,
+    "fire-emblem-thracia-776": 1437,
+    "fire-emblem-path-of-radiance": 1441,
+    "fire-emblem-radiant-dawn": 1442,
+    "fire-emblem-three-houses": 26845,
+    "fire-emblem-three-hopes": 191396,
+    "fnaf-freddy-fazbears-pizzeria-simulator": 76725,
+    "fnaf-help-wanted": 115304,
+    "fnaf-security-breach": 138933,
+    "front-mission-front-mission-4": 1503,
+    "front-mission-front-mission-2": 1500,
+    "front-mission-front-mission-3": 1502,
+    "front-mission-front-mission-5": 1506,
+    "gears-gears-of-war-judgment": 1319,
+    "gears-gears-tactics": 103291,
+    "gears-gears-of-war": 547,
+    "gears-gears-of-war-2": 548,
+    "gears-gears-of-war-3": 492,
+    "gears-gears-of-war-4": 11186,
+    "gears-gears-5": 103292,
+    "ghost-of-tsushima-ghost-of-tsushima": 75235,
+    "ghost-of-tsushima-ghost-of-yotei": 317627,
+    "golden-sun-golden-sun": 1172,
+    "golden-sun-golden-sun-the-lost-age": 1173,
+    "golden-sun-golden-sun-dark-dawn": 1174,
+    "gothic-gothic": 2261,
+    "gothic-gothic-ii": 2262,
+    "gothic-gothic-3": 2263,
+    "gta-vice-city-stories": 3262,
+    "gta-vice-city": 733,
+    "gta-san-andreas": 732,
+    "gta-liberty-city-stories": 3263,
+    "gta-gta-iii": 730,
+    "gta-gta-iv": 731,
+    "gta-episodes-from-liberty-city": 7003,
+    "gta-gta-v": 1020,
+    "gta-gta-vi": 52189,
+    "hades-hades": 113112,
+    "hades-hades-ii": 228525,
+    "hitman-hitman-codename-47": 1050,
+    "hitman-hitman-2-silent-assassin": 748,
+    "hitman-hitman-contracts": 1049,
+    "hitman-hitman-blood-money": 1048,
+    "hitman-hitman-absolution": 530,
+    "hitman-hitman-2016": 11157,
+    "hitman-hitman-2-2018": 103210,
+    "hitman-hitman-3": 134595,
+    "hollow-knight-hollow-knight": 14593,
+    "hollow-knight-silksong": 115289,
+    "infamous-infamous": 523,
+    "infamous-infamous-2": 515,
+    "infamous-festival-of-blood": 7850,
+    "infamous-first-light": 7328,
+    "infamous-second-son": 1941,
+    "jak-the-precursor-legacy": 1528,
+    "jak-jak-ii": 1529,
+    "jak-jak-3": 1530,
+    "jak-jak-x-combat-racing": 1532,
+    "judgment-judgment": 109274,
+    "killzone-killzone": 1865,
+    "killzone-liberation": 1868,
+    "killzone-mercenary": 1869,
+    "killzone-killzone-2": 1866,
+    "killzone-killzone-3": 1867,
+    "killzone-shadow-fall": 1937,
+    "kingdom-come-kingdom-come-deliverance": 4843,
+    "kingdom-come-kingdom-come-deliverance-ii": 298526,
+    "kingdom-hearts-kingdom-hearts-birth-by-sleep": 1224,
+    "kingdom-hearts-kingdom-hearts-chain-of-memories": 1220,
+    "kingdom-hearts-kingdom-hearts-358-2-days": 1223,
+    "kingdom-hearts-kingdom-hearts-ii": 1221,
+    "kingdom-hearts-kingdom-hearts-re-coded": 1225,
+    "kingdom-hearts-kingdom-hearts-dream-drop-distance": 1226,
+    "kingdom-hearts-kingdom-hearts-0-2-birth-by-sleep-a-fragmentary-passage": 26676,
+    "kingdom-hearts-kingdom-hearts-iii": 2933,
+    "life-is-strange-before-the-storm": 29004,
+    "life-is-strange-life-is-strange": 7599,
+    "life-is-strange-life-is-strange-2": 62151,
+    "life-is-strange-true-colors": 144765,
+    "life-is-strange-double-exposure": 305158,
+    "little-nightmares-little-nightmares-ii": 121760,
+    "little-nightmares-little-nightmares": 9174,
+    "little-nightmares-little-nightmares-iii": 262529,
+    "lost-planet-lost-planet-3": 1916,
+    "lost-planet-lost-planet-extreme-condition": 1913,
+    "lost-planet-lost-planet-2": 1915,
+    "mafia-the-old-country": 314276,
+    "mafia-mafia": 39,
+    "mafia-mafia-ii": 40,
+    "mafia-mafia-iii": 11492,
+    "spider-man-marvels-spider-man": 19565,
+    "spider-man-marvels-spider-man-miles-morales": 134581,
+    "spider-man-marvels-spider-man-2": 127044,
+    "mass-effect-mass-effect": 73,
+    "mass-effect-mass-effect-3": 75,
+    "mega-man-mega-man": 1714,
+    "mega-man-mega-man-2": 1715,
+    "mega-man-mega-man-3": 1716,
+    "mega-man-mega-man-11": 76723,
+    "mega-man-mega-man-x": 1741,
+    "mega-man-mega-man-x4": 1744,
+    "mega-man-mega-man-x5": 1745,
+    "mega-man-mega-man-x8": 1748,
+    "mega-man-mega-man-zero": 1775,
+    "mega-man-mega-man-zero-2": 1776,
+    "mega-man-mega-man-zero-3": 1777,
+    "mega-man-mega-man-zero-4": 1778,
+    "mega-man-mega-man-zx": 1779,
+    "mega-man-mega-man-zx-advent": 1780,
+    "mega-man-the-misadventures-of-tron-bonne": 1753,
+    "mega-man-mega-man-legends": 1752,
+    "mega-man-mega-man-legends-2": 1754,
+    "metal-gear-metal-gear-solid-3-snake-eater": 379,
+    "metal-gear-metal-gear-solid-portable-ops": 381,
+    "metal-gear-metal-gear-solid-peace-walker": 382,
+    "metal-gear-metal-gear-solid-v-ground-zeroes": 5328,
+    "metal-gear-metal-gear-solid-v-the-phantom-pain": 1985,
+    "metal-gear-metal-gear-2-solid-snake": 377,
+    "metal-gear-metal-gear-solid": 375,
+    "metal-gear-metal-gear-solid-2-sons-of-liberty": 376,
+    "metal-gear-metal-gear-solid-4-guns-of-the-patriots": 380,
+    "metal-gear-metal-gear-rising-revengeance": 378,
+    "metro-metro-2033": 495,
+    "metro-metro-last-light": 539,
+    "metro-metro-exodus": 37016,
+    "metroid-metroid": 342602,
+    "metroid-metroid-prime": 1105,
+    "metroid-metroid-prime-hunters": 1110,
+    "metroid-metroid-prime-3-corruption": 1111,
+    "metroid-metroid-prime-4-beyond": 37136,
+    "metroid-metroid-ii-return-of-samus": 1102,
+    "metroid-super-metroid": 1103,
+    "metroid-metroid-other-m": 1113,
+    "metroid-metroid-fusion": 1104,
+    "metroid-metroid-dread": 15698,
+    "mortal-kombat-mortal-kombat-4": 1622,
+    "mortal-kombat-mortal-kombat-deception": 1613,
+    "mortal-kombat-mortal-kombat-armageddon": 1616,
+    "mortal-kombat-mortal-kombat-x": 7292,
+    "mortal-kombat-mortal-kombat-11": 112916,
+    "mount-and-blade-mount-and-blade-ii-bannerlord": 9608,
+    "mount-and-blade-mount-and-blade": 2021,
+    "mount-and-blade-mount-and-blade-warband": 2025,
+    "nier-drakengard-3": 8576,
+    "nier-drakengard": 11635,
+    "nier-drakengard-2": 11663,
+    "nier-nier-replicant": 80468,
+    "ninja-gaiden-ninja-gaiden-ii": 6782,
+    "ninja-gaiden-ninja-gaiden-3-razors-edge": 5317,
+    "ninja-gaiden-ninja-gaiden-4": 329130,
+    "onimusha-onimusha-warlords": 5845,
+    "onimusha-onimusha-2-samurais-destiny": 11757,
+    "onimusha-onimusha-3-demon-siege": 11758,
+    "onimusha-onimusha-dawn-of-dreams": 11759,
+    "ori-and-the-blind-forest": 7344,
+    "ori-and-the-will-of-the-wisps": 37001,
+    "outlast-the-outlast-trials": 127165,
+    "outlast-outlast": 1910,
+    "outlast-outlast-whistleblower": 9223,
+    "outlast-outlast-2": 14390,
+    "persona-persona-2-innocent-sin": 11453,
+    "persona-persona-2-eternal-punishment": 11454,
+    "persona-persona-3": 9577,
+    "persona-persona-4": 9600,
+    "persona-persona-5": 9927,
+    "pikmin-pikmin": 2239,
+    "pikmin-pikmin-3": 2241,
+    "pikmin-pikmin-4": 59843,
+    "pillars-of-eternity-pillars-of-eternity": 1593,
+    "pillars-of-eternity-pillars-of-eternity-ii-deadfire": 26951,
+    "portal-portal": 71,
+    "portal-portal-2": 72,
+    "prince-of-persia-the-lost-crown": 252476,
+    "ratchet-and-clank-ratchet-and-clank": 1289,
+    "ratchet-and-clank-going-commando": 1770,
+    "ratchet-and-clank-up-your-arsenal": 1773,
+    "ratchet-and-clank-deadlocked": 1790,
+    "ratchet-and-clank-tools-of-destruction": 1792,
+    "ratchet-and-clank-quest-for-booty": 1794,
+    "ratchet-and-clank-a-crack-in-time": 1795,
+    "ratchet-and-clank-into-the-nexus": 2589,
+    "ratchet-and-clank-rift-apart": 134582,
+    "re-resident-evil-0": 970,
+    "resistance-fall-of-man": 1278,
+    "resistance-retribution": 22885,
+    "resistance-resistance-2": 3205,
+    "resistance-resistance-3": 3206,
+    "risen-risen": 2444,
+    "risen-risen-2-dark-waters": 3802,
+    "risen-risen-3-titan-lords": 6142,
+    "stalker-clear-sky": 4840,
+    "stalker-shadow-of-chernobyl": 320,
+    "stalker-call-of-pripyat": 7605,
+    "stalker-stalker-2-heart-of-chornobyl": 101440,
+    "saints-row-the-third": 873,
+    "saints-row-saints-row-iv": 1981,
+    "saints-row-gat-out-of-hell": 7708,
+    "saints-row-saints-row-2022": 165346,
+    "steins-gate-chaos-head-noah": 43953,
+    "steins-gate-steins-gate": 7194,
+    "steins-gate-steins-gate-0": 11394,
+    "steins-gate-chaos-child": 11393,
+    "steins-gate-robotics-notes-elite": 7162,
+    "shenmue-shenmue": 1217,
+    "shenmue-shenmue-ii": 1218,
+    "shenmue-shenmue-iii": 11542,
+    "smt-shin-megami-tensei-ii": 23879,
+    "smt-shin-megami-tensei-iii-nocturne": 336392,
+    "smt-shin-megami-tensei-iv": 6886,
+    "smt-shin-megami-tensei-iv-apocalypse": 19329,
+    "smt-shin-megami-tensei-v": 26775,
+    "smt-digital-devil-saga": 18227,
+    "smt-digital-devil-saga-2": 18229,
+    "smt-devil-summoner-2-raidou-kuzunoha-vs-king-abaddon": 21192,
+    "silent-hill-silent-hill-f": 222343,
+    "silent-hill-silent-hill-origins": 484,
+    "silent-hill-silent-hill-2": 481,
+    "silent-hill-silent-hill-3": 482,
+    "silent-hill-silent-hill-4-the-room": 483,
+    "silent-hill-silent-hill-homecoming": 485,
+    "silent-hill-silent-hill-downpour": 487,
+    "sly-cooper-thievius-raccoonus": 1798,
+    "sly-cooper-band-of-thieves": 1799,
+    "sly-cooper-honor-among-thieves": 1800,
+    "sly-cooper-thieves-in-time": 1801,
+    "sonic-sonic-cd": 5452,
+    "sonic-sonic-3-and-knuckles": 11219,
+    "sonic-sonic-mania": 21062,
+    "sonic-sonic-adventure": 7860,
+    "sonic-sonic-adventure-2": 7858,
+    "sonic-sonic-heroes": 4156,
+    "sonic-shadow-the-hedgehog": 4105,
+    "sonic-sonic-forces": 21063,
+    "sonic-sonic-frontiers": 150010,
+    "splatoon-splatoon": 7335,
+    "splatoon-splatoon-2": 26761,
+    "splatoon-splatoon-3": 143613,
+    "splinter-cell-splinter-cell": 910,
+    "splinter-cell-splinter-cell-conviction": 562,
+    "splinter-cell-splinter-cell-blacklist": 1305,
+    "star-wars-jedi-fallen-order": 74701,
+    "star-wars-jedi-survivor": 201156,
+    "kotor-knights-of-the-old-republic": 116,
+    "kotor-knights-of-the-old-republic-ii-the-sith-lords": 118,
+    "starcraft-starcraft": 230,
+    "starcraft-brood-war": 456,
+    "starcraft-wings-of-liberty": 239,
+    "starcraft-heart-of-the-swarm": 457,
+    "starcraft-legacy-of-the-void": 458,
+    "starcraft-nova-covert-ops": 14524,
+    "suikoden-suikoden-iv": 1449,
+    "suikoden-suikoden-v": 1456,
+    "suikoden-suikoden": 1447,
+    "suikoden-suikoden-ii": 1454,
+    "suikoden-suikoden-iii": 1448,
+    "tales-of-tales-of-symphonia": 1204,
+    "tales-of-tales-of-symphonia-dawn-of-the-new-world": 5210,
+    "tales-of-tales-of-xillia": 1212,
+    "tales-of-tales-of-xillia-2": 1213,
+    "tekken-tekken": 1242,
+    "tekken-tekken-2": 1243,
+    "tekken-tekken-3": 1244,
+    "tekken-tekken-4": 1245,
+    "tekken-tekken-5": 393526,
+    "tekken-tekken-6": 1247,
+    "tekken-tekken-7": 394038,
+    "tekken-tekken-8": 217590,
+    "elder-scrolls-the-elder-scrolls-online": 1081,
+    "elder-scrolls-arena": 52,
+    "elder-scrolls-daggerfall": 53,
+    "elder-scrolls-morrowind": 56,
+    "elder-scrolls-oblivion": 59,
+    "elder-scrolls-skyrim": 472,
+    "the-evil-within-the-evil-within": 4786,
+    "the-evil-within-the-evil-within-2": 36813,
+    "trails-trails-in-the-sky-fc": 8986,
+    "trails-trails-in-the-sky-sc": 16665,
+    "trails-trails-in-the-sky-the-3rd": 28101,
+    "trails-trails-of-cold-steel": 13557,
+    "trails-trails-of-cold-steel-ii": 13558,
+    "trails-trails-of-cold-steel-iii": 26564,
+    "trails-trails-of-cold-steel-iv": 78115,
+    "trails-trails-into-reverie": 136673,
+    "trails-trails-through-daybreak": 141833,
+    "trails-trails-through-daybreak-ii": 185864,
+    "zelda-skyward-sword": 534,
+    "zelda-the-minish-cap": 1035,
+    "zelda-four-swords": 163572,
+    "zelda-ocarina-of-time": 1029,
+    "zelda-majoras-mask": 1030,
+    "zelda-four-swords-adventures": 1034,
+    "zelda-the-wind-waker": 1033,
+    "zelda-phantom-hourglass": 1037,
+    "zelda-spirit-tracks": 1038,
+    "zelda-a-link-to-the-past": 1026,
+    "zelda-oracle-of-seasons": 1032,
+    "zelda-oracle-of-ages": 1041,
+    "zelda-links-awakening": 1028,
+    "zelda-a-link-between-worlds": 2909,
+    "zelda-the-legend-of-zelda": 1022,
+    "zelda-zelda-ii-the-adventure-of-link": 1025,
+    "zelda-breath-of-the-wild": 7346,
+    "zelda-tears-of-the-kingdom": 119388,
+    "zelda-echoes-of-wisdom": 306149,
+    "witcher-the-witcher": 80,
+    "witcher-the-witcher-2-assassins-of-kings": 478,
+    "witcher-the-witcher-3-wild-hunt": 1942,
+    "thief-thief-the-dark-project": 2,
+    "thief-thief-ii-the-metal-age": 1,
+    "thief-thief-deadly-shadows": 3,
+    "thief-thief-2014": 4,
+    "titanfall-titanfall": 2115,
+    "titanfall-titanfall-2": 17447,
+    "the-division-the-division-2": 90099,
+    "tomb-raider-tomb-raider": 912,
+    "tomb-raider-tomb-raider-ii": 1156,
+    "tomb-raider-the-last-revelation": 1158,
+    "tomb-raider-chronicles": 1160,
+    "tomb-raider-tomb-raider-2013": 1164,
+    "tomb-raider-rise-of-the-tomb-raider": 7323,
+    "tomb-raider-shadow-of-the-tomb-raider": 37777,
+    "valkyria-chronicles-valkyria-chronicles": 7477,
+    "valkyria-chronicles-valkyria-chronicles-4": 75848,
+    "valkyria-chronicles-valkyria-chronicles-3": 14675,
+    "valkyria-chronicles-valkyria-chronicles-2": 14674,
+    "warcraft-warcraft-orcs-and-humans": 129,
+    "warcraft-warcraft-ii": 130,
+    "warcraft-warcraft-iii": 132,
+    "warcraft-world-of-warcraft": 123,
+    "wasteland-wasteland": 3100,
+    "wasteland-wasteland-2": 3101,
+    "wasteland-wasteland-3": 24863,
+    "watch-dogs-watch-dogs": 1121,
+    "watch-dogs-watch-dogs-2": 19441,
+    "wolfenstein-wolfenstein-3d": 262516,
+    "wolfenstein-return-to-castle-wolfenstein": 281,
+    "wolfenstein-wolfenstein-2009": 569,
+    "wolfenstein-the-old-blood": 9192,
+    "wolfenstein-the-new-order": 2031,
+    "wolfenstein-the-new-colossus": 36952,
+    "wolfenstein-youngblood": 103301,
+    "xcom-xcom-enemy-unknown": 1318,
+    "xcom-xcom-chimera-squad": 132139,
+    "xenoblade-xenoblade-chronicles": 2364,
+    "xenoblade-xenoblade-chronicles-x": 2366,
+    "xenoblade-torna-the-golden-country": 103340,
+    "xenoblade-xenoblade-chronicles-2": 26766,
+    "xenoblade-xenoblade-chronicles-3": 191411,
+    "xenoblade-future-redeemed": 236669,
+    "xenosaga-xenosaga-episode-i": 1227,
+    "xenosaga-xenosaga-episode-ii": 1228,
+    "xenosaga-xenosaga-episode-iii": 1229,
+    "yakuza-yakuza-0": 11397,
+    "yakuza-yakuza-kiwami": 12595,
+    "yakuza-yakuza-kiwami-2": 55090,
+    "yakuza-yakuza-3": 2061,
+    "yakuza-yakuza-4": 2062,
+    "yakuza-yakuza-5": 2063,
+    "yakuza-yakuza-6-the-song-of-life": 12527,
+    "yakuza-like-a-dragon-gaiden-the-man-who-erased-his-name": 217624,
+    "yakuza-yakuza-like-a-dragon": 36550,
+    "ys-ys-origin": 10949,
+    "ys-ys-x-nordics": 229176,
+    "ys-ys-memories-of-celceta": 15457,
+    "ys-ys-the-oath-in-felghana": 15455,
+    "ys-ys-viii-lacrimosa-of-dana": 27304,
+    "ys-ys-vi-the-ark-of-napishtim": 15454,
+    "ys-ys-seven": 10948,
+    "ys-ys-ix-monstrum-nox": 113431,
+    "zero-escape-999": 9543,
+    "zero-escape-zero-time-dilemma": 11549,
+    "zero-escape-virtues-last-reward": 6614
+  }
 }
