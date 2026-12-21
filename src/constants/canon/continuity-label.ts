@@ -12,6 +12,7 @@ export const CONTINUITY_LABEL: Readonly<Record<string, string>> = {
   dcu: "DCU",
   dcau: "DCAU",
   dcamu: "DC Animated Movies",
+  "dc-animated-other": "Other DC animation",
   arrowverse: "Arrowverse",
   nolan: "Nolan",
   "burton-schumacher": "Burton and Schumacher",

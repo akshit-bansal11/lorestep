@@ -4,7 +4,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
-- Reseed after the "one Marvel, one DC" merge (`feat/combined-orders`): run "Migrate production" (seed) once it merges. Until then `/screen/marvel` and `/screen/dc` 404 on production and the old URLs redirect to them. Then run "Match order ids" for the new rows. Recommended stays empty until `scripts/import-order-research.mjs` runs on the research files (R1 to R4). Closes when production serves `/screen/marvel`.
+- Reseed after the "one Marvel, one DC" merge (`feat/combined-orders`): run "Migrate production" (seed) once it merges. Until then `/screen/marvel` and `/screen/dc` 404 on production and the old URLs redirect to them. Then run "Match order ids" for the new rows. The production build job fails until then, because it reads the production database (`MUST_BE_PRERENDERED` in `scripts/check-static.mjs`): reseed production BEFORE merging, then re-run CI. Closes when production serves `/screen/marvel`.
 - Watch-order provider ids: 37 titles are still unmatched (remasters whose year differs, ambiguous names,
   untitled films); list in `docs/order-id-review.md`. Add each id to `src/data/order-ids.json` by hand,
   or leave the placeholder poster. Season rows show the series poster, not the season poster. Closes

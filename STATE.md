@@ -1,7 +1,7 @@
 # State
 
 Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
-- Marvel and DC are one order each (`/screen/marvel`, `/screen/dc`) with filter chips in `?view=`; rows carry `continuity`, `recommended`, `impact`. Old chronology URLs redirect. Needs a reseed after merge; Recommended is empty until research is imported (`OPEN_ITEMS.md`).
+- Marvel and DC are one order each (`/screen/marvel`, `/screen/dc`) with filter chips in `?view=`; rows carry `continuity`, `recommended`, `impact`. Old chronology URLs redirect. Research is imported (`docs/order-sources.md`); needs a reseed before merge (`OPEN_ITEMS.md`).
 
 - Merged: PR #31 on 2026-12-21 (watch-order timelines, tracker editing, duplicate check, Codex sync API, Codex M0 to M8). Migration 0006 is applied to production. `CODEX_OAUTH_CLIENT_ID` is set in Vercel. PR #34 (Codex read-only fields, stars, Archive copy) and PR #37 (Vercel deploys production from `main` only) are merged. PR #36 (tracker badges, 5 half-step stars, "3/12" progress with `entries.progress_total`, popup redesign with title fallback for anime and manga, delete confirm dialog, archive with "Archived" filter, duplicate check on submit) is merged; migrations 0007 and 0008 were applied to production 2026-12-21.
 - Unverified: Codex sign-in end to end; a sync round trip; the six M7 store readers on a real PC; the NSIS installer.
