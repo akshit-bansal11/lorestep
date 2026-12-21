@@ -24,6 +24,7 @@ export const ENTRY_COLUMNS = {
   startedAt: entries.startedAt,
   completedAt: entries.completedAt,
   archivedAt: entries.archivedAt,
+  progressTotal: entries.progressTotal,
   createdAt: entries.createdAt,
   updatedAt: entries.updatedAt,
 };
@@ -54,6 +55,7 @@ export function toEntry(row: EntryRow): Entry {
     startedAt: row.startedAt?.toISOString() ?? null,
     completedAt: row.completedAt?.toISOString() ?? null,
     archived: row.archivedAt != null,
+    progressTotal: row.progressTotal,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

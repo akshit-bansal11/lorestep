@@ -4,10 +4,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
-- Migration `db/migrations/0007_entry_archive.sql` (`entries.archived_at`) must be applied BEFORE
+- Migrations `db/migrations/0007_entry_archive.sql` (`entries.archived_at`) and
+  `0008_entry_progress_total.sql` (`entries.progress_total`) must be applied BEFORE
   the merge of `feat/site-tracker-polish`: run "Migrate production" from that branch first. The new
-  code selects the column, so a deploy first fails every entries read. Additive and nullable, so the
-  old code keeps working after it. Closes when 0007 is on production.
+  code selects the columns, so a deploy first fails every entries read. Additive and nullable, so the
+  old code keeps working after them. Closes when 0007 and 0008 are on production.
 - `EXTENSION_OAUTH_CLIENT_ID` in Vercel (value `QHsrHeWAKSsEaVpDisiAwJBAdMXtMNvX`, public). Closes when a
   production sync call from the extension returns 200.
 - Migration `db/migrations/0006_game_links.sql` must be applied BEFORE the merge to main, not with the

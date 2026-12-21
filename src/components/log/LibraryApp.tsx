@@ -130,6 +130,13 @@ export default function LibraryApp() {
     [update],
   );
 
+  const saveTotal = useCallback(
+    (entry: Entry, total: number) => {
+      void update(entry, { progressTotal: total });
+    },
+    [update],
+  );
+
   async function deleteEntry(entry: Entry) {
     const result = await remove(entry);
     if (!result.ok) {
@@ -238,6 +245,7 @@ export default function LibraryApp() {
         entry={activeEntry}
         onClose={closeModal}
         onDelete={deleteEntry}
+        onTotal={saveTotal}
         onSave={saveCell}
       />
       <SearchAddDialog

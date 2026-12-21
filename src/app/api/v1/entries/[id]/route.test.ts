@@ -90,4 +90,19 @@ describe("/api/v1/entries/:id", () => {
     expect((await PATCH(request("PATCH", '{"archived":"yes"}'), context())).status).toBe(400);
     expect(updateEntry).toHaveBeenCalledTimes(1);
   });
+
+  it("accepts a positive whole progressTotal or null and refuses anything else", async () => {
+    updateEntry.mockResolvedValue({ id: ID });
+
+    expect((await PATCH(request("PATCH", '{"progressTotal":12}'), context())).status).toBe(200);
+    expect((await PATCH(request("PATCH", '{"progressTotal":null}'), context())).status).toBe(200);
+    expect(updateEntry).toHaveBeenCalledTimes(2);
+
+    for (const bad of ["0", "-3", "1.5", "100001", '"12"']) {
+      expect(
+        (await PATCH(request("PATCH", `{"progressTotal":${bad}}`), context())).status,
+      ).toBe(400);
+    }
+    expect(updateEntry).toHaveBeenCalledTimes(2);
+  });
 });

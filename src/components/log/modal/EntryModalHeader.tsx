@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import ProgressEditCell from "@/components/log/cells/ProgressEditCell";
 import RatingEditCell from "@/components/log/cells/RatingEditCell";
 import StatusEditCell from "@/components/log/cells/StatusEditCell";
@@ -16,6 +17,8 @@ interface EntryModalHeaderProps {
   entry: Entry;
   metadata: EntryMetadataState;
   onSave: (entry: Entry, patch: LocalPatch) => void;
+  /** Stores a total the metadata lookup found; silent, it is not the user's edit. */
+  onTotal: (entry: Entry, total: number) => void;
   onClose: () => void;
 }
 
@@ -39,11 +42,17 @@ export default function EntryModalHeader({
   entry,
   metadata,
   onSave,
+  onTotal,
   onClose,
 }: EntryModalHeaderProps) {
   const media = isMediaKind(entry.kind) ? entry.kind : null;
   const data = metadata.status === "ready" ? metadata.data : null;
-  const total = media === null ? null : progressTotal(media, data);
+  const found = media === null ? null : progressTotal(media, data);
+  const total = entry.progressTotal ?? found;
+
+  useEffect(() => {
+    if (found !== null && found !== entry.progressTotal) onTotal(entry, found);
+  }, [entry, found, onTotal]);
   const meta = [
     entry.year === null ? "" : String(entry.year),
     media === null ? entry.kind : KIND_NAMES[media],
@@ -66,7 +75,7 @@ export default function EntryModalHeader({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <StatusEditCell entry={entry} onSave={onSave} />
             <RatingEditCell entry={entry} onSave={onSave} size="md" />
-            <ProgressEditCell entry={entry} onSave={onSave} total={total} />
+            <ProgressEditCell entry={entry} onSave={onSave} />
           </div>
           <Chips items={data?.genres ?? []} label={copy.genres} />
           <Chips items={data?.themes ?? []} label={copy.themes} />

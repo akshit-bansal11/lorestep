@@ -78,6 +78,7 @@ export const LIBRARY_COPY = {
     errors: {
       rating: "Rating must be a whole number from 1 to 10.",
       count: "{label} must be a whole number from 0 to 100000.",
+      countCapped: "{label} must be a whole number from 0 to {max}.",
     },
   },
   archived: {

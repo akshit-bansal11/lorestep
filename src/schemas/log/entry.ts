@@ -89,7 +89,10 @@ export const entryCreateSchema = entryFields
 export const entryPatchSchema = entryFields
   .omit({ kind: true })
   .partial()
-  .extend({ archived: z.boolean().optional() });
+  .extend({
+    archived: z.boolean().optional(),
+    progressTotal: z.number().int().min(1).max(ENTRY_LIMITS.progressValue).nullable().optional(),
+  });
 
 /** Body of PUT /api/v1/entries/game/:gameId: the games table's three fields, replaced whole. */
 export const gameEntrySchema = z.strictObject({

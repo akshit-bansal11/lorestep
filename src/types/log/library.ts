@@ -45,6 +45,7 @@ export type LocalPatch = Pick<
   | "startedAt"
   | "completedAt"
   | "archived"
+  | "progressTotal"
 >;
 
 export type LibraryView = "cards" | "table";

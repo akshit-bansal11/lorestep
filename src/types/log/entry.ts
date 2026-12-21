@@ -42,6 +42,8 @@ export interface Entry {
   completedAt: string | null;
   /** Hidden from the library list; the "Archived" filter shows it. */
   archived: boolean;
+  /** Episodes (series, anime) or chapters (manga) in the title, when known. */
+  progressTotal: number | null;
   createdAt: string;
   updatedAt: string;
 }

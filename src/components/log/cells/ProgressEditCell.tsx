@@ -17,8 +17,6 @@ import { showToast } from "@/utils/log/toast-store";
 interface ProgressEditCellProps {
   entry: Entry;
   onSave: (entry: Entry, patch: LocalPatch) => void;
-  /** The title's episode or chapter count, when the metadata knows it: "3" becomes "3/12". */
-  total?: number | null;
   className?: string;
 }
 
@@ -28,7 +26,6 @@ const EMPTY_ERRORS: DraftErrors = {};
 export default function ProgressEditCell({
   entry,
   onSave,
-  total = null,
   className,
 }: ProgressEditCellProps) {
   const panelId = useId();
@@ -110,7 +107,7 @@ export default function ProgressEditCell({
   const kind = isMediaKind(entry.kind) ? entry.kind : null;
   const fields = kind === null ? [] : PROGRESS_FIELDS[kind];
 
-  const text = kind === null ? "" : formatProgressCount(kind, entry.progress, total);
+  const text = kind === null ? "" : formatProgressCount(kind, entry.progress, entry.progressTotal);
 
   if (kind === null || fields.length === 0) {
     return (

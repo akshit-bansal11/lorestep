@@ -15,10 +15,11 @@ interface EntryModalProps {
   onClose: () => void;
   onSave: (entry: Entry, patch: LocalPatch) => void;
   onDelete: (entry: Entry) => void;
+  onTotal: (entry: Entry, total: number) => void;
 }
 
 /** Centred modal for one entry: cover and click-to-edit values, details, your log, confirmed delete. */
-export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryModalProps) {
+export default function EntryModal({ entry, onClose, onSave, onDelete, onTotal }: EntryModalProps) {
   const metadata = useEntryMetadata(entry);
 
   function handleDelete(target: Entry) {
@@ -41,7 +42,13 @@ export default function EntryModal({ entry, onClose, onSave, onDelete }: EntryMo
     >
       {entry !== null && (
         <div className="flex flex-col gap-5" key={entry.id}>
-          <EntryModalHeader entry={entry} metadata={metadata} onClose={onClose} onSave={onSave} />
+          <EntryModalHeader
+            entry={entry}
+            metadata={metadata}
+            onClose={onClose}
+            onSave={onSave}
+            onTotal={onTotal}
+          />
           <MetadataPanel state={metadata} />
           <EntryFields entry={entry} onSave={onSave} />
           <footer className="flex gap-2 border-line border-t pt-4">

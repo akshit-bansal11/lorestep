@@ -226,6 +226,8 @@ export const entries = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }),
     /** @classification personal */
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** @classification neither — episode or chapter count, NULL unknown (migration 0008). */
+    progressTotal: integer("progress_total"),
     /** @classification personal — when the user archived it; NULL is live (migration 0007). */
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     /** @classification neither — metadata lookup attempted, hit or miss (migration 0003). */
@@ -247,6 +249,7 @@ export const entries = pgTable(
     check("entries_rating_range", sql`${table.rating} BETWEEN 1 AND 10`),
     check("entries_notes_length", sql`char_length(${table.notes}) <= 4000`),
     check("entries_progress_object", sql`jsonb_typeof(${table.progress}) = 'object'`),
+    check("entries_progress_total_check", sql`${table.progressTotal} BETWEEN 1 AND 100000`),
     check("entries_repeat_count_check", sql`${table.repeatCount} >= 0`),
     check("entries_ext_source_check", sql`${table.extSource} IN (${EXT_SOURCES_SQL})`),
     check("entries_ext_pair", sql`(${table.extSource} IS NULL) = (${table.extId} IS NULL)`),
