@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CustomGameActions from "@/components/custom/CustomGameActions";
 import CustomGameDialog from "@/components/custom/CustomGameDialog";
 import RemoveGameDialog from "@/components/custom/RemoveGameDialog";
-import FolderChecklist from "@/components/folders/FolderChecklist";
+import FolderField from "@/components/folders/FolderField";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
 import AboutSection from "@/components/library/AboutSection";
@@ -388,7 +388,7 @@ export default function App({ account }: AppProps) {
                   onRemove={customGames.openRemove}
                 />
               )}
-              <FolderChecklist
+              <FolderField
                 key={selectedGame.id}
                 game={selectedGame}
                 folders={browse.folders}

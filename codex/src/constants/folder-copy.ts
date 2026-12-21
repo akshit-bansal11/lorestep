@@ -36,3 +36,6 @@ export function deleteBody(subfolders: number, games: number): string {
         : `${games} games stay in your library.`;
   return `${folderPart} ${gamePart}`;
 }
+export const NO_FOLDERS_LABEL = "No folders";
+export const EDIT_FOLDERS = "Edit folders";
+export const DONE_FOLDERS = "Done";
