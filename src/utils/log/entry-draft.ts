@@ -42,7 +42,7 @@ export function validateDraft(entry: Entry, draft: EntryDraft): DraftErrors {
     // The counter the total counts (episodes, chapters) stops at it once it is known.
     const capped =
       entry.progressTotal !== null && (field.key === "episodes" || field.key === "chapters");
-    let max = COUNT_MAX;
+    let max: number = COUNT_MAX;
     if (field.key === "playMinutes") max = ENTRY_LIMITS.playMinutes;
     else if (capped) max = Math.min(COUNT_MAX, entry.progressTotal ?? COUNT_MAX);
     if (value.trim() !== "" && !isWhole(value, 0, max)) {
