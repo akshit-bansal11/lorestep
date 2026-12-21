@@ -152,7 +152,8 @@ for (const franchise of screen) {
     if (entry.kind !== "title" || ids.screen[key] !== undefined) continue;
 
     const cleaned = cleanTitle(entry.name);
-    const kind = cleaned.series || entry.type === "tv" ? "tv" : entry.type === "movie" ? "movie" : null;
+    const kind =
+      cleaned.series || entry.type === "tv" ? "tv" : entry.type === "movie" ? "movie" : null;
     const kinds = kind === null ? ["movie", "tv"] : [kind];
     const prefixed = (PREFIXES[franchise.id] ?? []).map((prefix) => `${prefix} ${cleaned.name}`);
     const subtitle = subtitleOf(cleaned.name);
@@ -164,14 +165,18 @@ for (const franchise of screen) {
       // A season row belongs to a show that began up to this many years earlier.
       span: cleaned.series ? 15 : 0,
     };
-    const queries = [...new Set([cleaned.name, ...prefixed, ...(subtitle === null ? [] : [subtitle])])];
+    const queries = [
+      ...new Set([cleaned.name, ...prefixed, ...(subtitle === null ? [] : [subtitle])]),
+    ];
     const result = await resolve(target, [
       ...queries.map((query) => () => tmdbSearch(query, kinds)),
       ...queries.slice(0, 2).map((query) => () => tmdbSearch(query, ["multi"])),
     ]);
     if (result.status === "match") {
       ids.screen[key] = { id: result.candidate.id, kind: result.candidate.kind };
-      console.log(`screen ok  ${entry.name} (${entry.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`);
+      console.log(
+        `screen ok  ${entry.name} (${entry.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`,
+      );
       matched += 1;
     } else {
       note(`Screen: ${franchise.title}`, entry.name, entry.year, result);
@@ -192,7 +197,9 @@ for (const franchise of franchises) {
     ]);
     if (result.status === "match") {
       ids.games[game.id] = result.candidate.id;
-      console.log(`game ok    ${game.title} (${game.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`);
+      console.log(
+        `game ok    ${game.title} (${game.year}) -> ${result.candidate.title} (${result.candidate.year}) ${result.reason}`,
+      );
       matched += 1;
     } else {
       note(`Games: ${franchise.name}`, game.title, game.year, result);

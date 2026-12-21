@@ -218,7 +218,11 @@ export function classifyMatch(
   if (within.length > 0) {
     const one = within.length === 1 ? within[0] : pickOne(within);
     if (one !== null && one !== undefined) {
-      return { status: "match", candidate: one.candidate, reason: "title contained in a longer one" };
+      return {
+        status: "match",
+        candidate: one.candidate,
+        reason: "title contained in a longer one",
+      };
     }
     return {
       status: "review",

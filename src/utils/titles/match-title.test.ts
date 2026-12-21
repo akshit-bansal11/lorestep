@@ -79,7 +79,10 @@ describe("classifyMatch", () => {
 describe("cleanTitle and subtitleOf", () => {
   it("strips a season, part or year suffix and notes a series", () => {
     expect(cleanTitle("Loki (Season 2)")).toEqual({ name: "Loki", series: true, year: null });
-    expect(cleanTitle("The Clone Wars (Series)")).toMatchObject({ name: "The Clone Wars", series: true });
+    expect(cleanTitle("The Clone Wars (Series)")).toMatchObject({
+      name: "The Clone Wars",
+      series: true,
+    });
     expect(cleanTitle("Star Wars: Clone Wars (2003)")).toEqual({
       name: "Star Wars: Clone Wars",
       series: false,
@@ -115,7 +118,11 @@ describe("classifyMatch, failure classes from the first run", () => {
     ).toBe("match");
     const thor = { name: "Thor", year: 2011, kind: "movie" } as const;
     expect(classifyMatch(thor, [movie(1, "Thor 2", 2011)]).status).toBe("none");
-    expect(classifyMatch({ name: "Inhumans", year: 2017, kind: "tv" }, [show(3, "Marvel's Inhumans", 2017)]).status).toBe("match");
+    expect(
+      classifyMatch({ name: "Inhumans", year: 2017, kind: "tv" }, [
+        show(3, "Marvel's Inhumans", 2017),
+      ]).status,
+    ).toBe("match");
   });
 
   it("reads digits, number words and roman numerals alike", () => {
@@ -127,14 +134,15 @@ describe("classifyMatch, failure classes from the first run", () => {
 
   it("prefers the main release when a remaster and a port share the name", () => {
     const target = { name: "Final Fantasy VII", year: 1997, kind: "game" } as const;
-    const game = (id: number, priority: number) => ({
-      id,
-      kind: "game",
-      title: "Final Fantasy VII",
-      altTitles: [],
-      year: 1998,
-      priority,
-    }) satisfies MatchCandidate;
+    const game = (id: number, priority: number) =>
+      ({
+        id,
+        kind: "game",
+        title: "Final Fantasy VII",
+        altTitles: [],
+        year: 1998,
+        priority,
+      }) satisfies MatchCandidate;
     expect(classifyMatch(target, [game(1, 2), game(2, 0), game(3, 1)])).toMatchObject({
       status: "match",
       candidate: { id: 2 },
