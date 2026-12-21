@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CustomGameActions from "@/components/custom/CustomGameActions";
 import CustomGameDialog from "@/components/custom/CustomGameDialog";
 import RemoveGameDialog from "@/components/custom/RemoveGameDialog";
-import FolderChecklist from "@/components/folders/FolderChecklist";
+import FolderField from "@/components/folders/FolderField";
 import FolderNameForm from "@/components/folders/FolderNameForm";
 import FolderToolbar from "@/components/folders/FolderToolbar";
 import AboutSection from "@/components/library/AboutSection";
@@ -19,7 +19,7 @@ import InstallButton from "@/components/library/InstallButton";
 import LayoutToggle from "@/components/library/LayoutToggle";
 import NavRail from "@/components/library/NavRail";
 import PriceSection from "@/components/library/PriceSection";
-import RatingSelect from "@/components/library/RatingSelect";
+import RatingField from "@/components/library/RatingField";
 import RunCheckSection from "@/components/library/RunCheckSection";
 import SearchBox from "@/components/library/SearchBox";
 import SortSelect from "@/components/library/SortSelect";
@@ -365,7 +365,7 @@ export default function App({ account }: AppProps) {
               onClose={closeDetails}
             >
               <div className="pane-row">
-                <RatingSelect game={selectedGame} onChange={setRating} />
+                <RatingField key={selectedGame.id} game={selectedGame} onChange={setRating} />
                 <HideButton game={selectedGame} onToggle={toggleHidden} />
                 {isHandoffPlatform(selectedGame.platform) && (
                   <InstallButton
@@ -388,7 +388,7 @@ export default function App({ account }: AppProps) {
                   onRemove={customGames.openRemove}
                 />
               )}
-              <FolderChecklist
+              <FolderField
                 key={selectedGame.id}
                 game={selectedGame}
                 folders={browse.folders}

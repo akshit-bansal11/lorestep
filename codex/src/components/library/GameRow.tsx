@@ -1,7 +1,7 @@
+import RatingStars from "@/components/library/RatingStars";
 import { PLATFORM_LABELS } from "@/constants/labels";
 import { INSTALLED_LABEL, NOT_INSTALLED_LABEL } from "@/constants/library-copy";
 import { formatSize } from "@/lib/library/format-size";
-import { formatRating } from "@/lib/library/rating";
 import { tileId } from "@/lib/library/tile-id";
 import type { GameRowProps } from "@/types/library/table";
 
@@ -32,7 +32,9 @@ export default function GameRow({
         </button>
       </td>
       <td className="col-platform">{PLATFORM_LABELS[game.platform]}</td>
-      <td className="col-rating">{formatRating(game.rating)}</td>
+      <td className="col-rating">
+        <RatingStars rating={game.rating} />
+      </td>
       <td className="col-size">{formatSize(game.sizeBytes)}</td>
       <td className="col-installed">{installed ? INSTALLED_LABEL : NOT_INSTALLED_LABEL}</td>
     </tr>
