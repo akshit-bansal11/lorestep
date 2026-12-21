@@ -1,0 +1,43 @@
+name: Match order ids
+
+# Matches watch-order titles to TMDB and IGDB ids once (scripts/match-order-ids.mjs). Manual only.
+# It never pushes: the updated data files and the review list come back as an artifact for a
+# person to review and commit, then re-seed the catalog (Migrate production, seed on).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: match-order-ids
+  cancel-in-progress: false
+
+jobs:
+  match:
+    name: Match titles to provider ids
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26.15.1
+
+      - run: node scripts/match-order-ids.mjs
+        env:
+          TMDB_BEARER_TOKEN: ${{ secrets.TMDB_BEARER_TOKEN }}
+          IGDB_CLIENT_ID: ${{ secrets.IGDB_CLIENT_ID }}
+          IGDB_CLIENT_SECRET: ${{ secrets.IGDB_CLIENT_SECRET }}
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: order-ids
+          path: |
+            src/data/screen.json
+            src/data/franchises.json
+            docs/order-id-review.md
+          if-no-files-found: error
