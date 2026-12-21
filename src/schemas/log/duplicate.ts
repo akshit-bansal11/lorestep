@@ -27,6 +27,7 @@ export const duplicateResponseSchema = z.object({
       title: z.string(),
       kind: z.enum(MEDIA_KINDS),
       reason: z.enum(DUPLICATE_REASONS),
+      archived: z.boolean().optional(),
     }),
   ),
 });

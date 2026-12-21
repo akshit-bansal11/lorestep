@@ -131,6 +131,23 @@ describe("entries service", () => {
     await expect(created).rejects.toMatchObject({ status: 409, code: "duplicate" });
   });
 
+  it("answers 409 archived when the colliding entry is in the archive", async () => {
+    state.execute = () => Promise.reject(Object.assign(new Error("dup"), { code: "23505" }));
+    state.selectRows = [{ id: ID }];
+
+    await expect(
+      createEntry(USER_B, { kind: "game", title: "Hades", gameId: "hades" }),
+    ).rejects.toMatchObject({ status: 409, code: "archived" });
+  });
+
+  it("keeps 409 duplicate when no archived entry holds the id", async () => {
+    state.execute = () => Promise.reject(Object.assign(new Error("dup"), { code: "23505" }));
+
+    await expect(
+      createEntry(USER_B, { kind: "game", title: "Hades", gameId: "hades" }),
+    ).rejects.toMatchObject({ status: 409, code: "duplicate" });
+  });
+
   it("answers 409 limit when the capped insert returns no row", async () => {
     await expect(createEntry(USER_B, { kind: "movie", title: "Dune" })).rejects.toMatchObject({
       status: 409,

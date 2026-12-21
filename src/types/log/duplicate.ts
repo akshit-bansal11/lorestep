@@ -20,6 +20,7 @@ export interface ExistingEntry {
   extSource: ExtSource | null;
   extId: string | null;
   gameId: string | null;
+  archived?: boolean;
 }
 
 export interface DuplicateMatch {
@@ -27,4 +28,6 @@ export interface DuplicateMatch {
   title: string;
   kind: MediaKind;
   reason: DuplicateReason;
+  /** Set only when the match is hidden in the archive. */
+  archived?: boolean;
 }

@@ -42,8 +42,10 @@ export default function DuplicateNotice({
   if (first === undefined) return null;
 
   const extra = matches.length - 1;
-  const headingTemplate =
-    first.reason === "adoptable" ? DUPLICATE_COPY.warnAdoptable : DUPLICATE_COPY.warn;
+  const archived = first.archived === true;
+  let headingTemplate: string = DUPLICATE_COPY.warn;
+  if (archived) headingTemplate = DUPLICATE_COPY.warnArchived;
+  else if (first.reason === "adoptable") headingTemplate = DUPLICATE_COPY.warnAdoptable;
   const heading = headingTemplate.replace("{title}", first.title);
 
   return (
@@ -57,7 +59,7 @@ export default function DuplicateNotice({
       </div>
       <div className="flex flex-wrap gap-2">
         <button className={LOG_PRIMARY_CLASS} onClick={() => onOpen(first)} type="button">
-          {DUPLICATE_COPY.open}
+          {archived ? DUPLICATE_COPY.openArchived : DUPLICATE_COPY.open}
         </button>
         {first.reason === "adoptable" && onLink !== undefined && (
           <button className={LOG_SECONDARY_CLASS} onClick={() => onLink(first)} type="button">
