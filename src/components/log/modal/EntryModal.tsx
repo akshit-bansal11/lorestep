@@ -42,13 +42,7 @@ export default function EntryModal({ entry, onClose, onSave, onDelete, onTotal }
     >
       {entry !== null && (
         <div className="flex flex-col gap-5" key={entry.id}>
-          <EntryModalHeader
-            entry={entry}
-            metadata={metadata}
-            onClose={onClose}
-            onSave={onSave}
-            onTotal={onTotal}
-          />
+          <EntryModalHeader entry={entry} metadata={metadata} onSave={onSave} onTotal={onTotal} />
           <MetadataPanel state={metadata} />
           <EntryFields entry={entry} onSave={onSave} />
           <footer className="flex gap-2 border-line border-t pt-4">

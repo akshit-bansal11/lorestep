@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import type { MetadataPerson } from "@/types/metadata/person";
 
-interface PeopleGridProps {
+interface PeopleListProps {
   people: readonly MetadataPerson[];
 }
 
@@ -13,8 +13,8 @@ function initialsOf(name: string): string {
   return `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`.toUpperCase();
 }
 
-/** Responsive grid of cast, crew, characters, voice actors or companies with portraits/initials. */
-export default function PeopleGrid({ people }: PeopleGridProps) {
+/** Compact list of cast, crew, characters, voice actors or companies with portraits/initials. */
+export default function PeopleList({ people }: PeopleListProps) {
   const seen = new Map<string, number>();
   const keyed = people.map((person) => {
     const base = `${person.name}|${person.role}`;
@@ -23,18 +23,18 @@ export default function PeopleGrid({ people }: PeopleGridProps) {
     return { person, key: `${base}|${count}` };
   });
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-2 p-0 sm:grid-cols-2">
       {keyed.map(({ person, key }) => (
         <li className="flex min-w-0 items-center gap-2.5" key={key}>
           {person.image !== null ? (
-            <span className="relative block size-12 shrink-0 overflow-hidden rounded-full bg-raise">
+            <span className="relative block size-10 shrink-0 overflow-hidden rounded-full bg-raise">
               <Image
                 alt=""
                 className="object-cover"
                 fill
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                sizes="48px"
+                sizes="40px"
                 src={person.image}
                 unoptimized
               />
@@ -42,7 +42,7 @@ export default function PeopleGrid({ people }: PeopleGridProps) {
           ) : (
             <span
               aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-raise font-semibold text-[13px] text-muted"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-raise font-semibold text-[13px] text-muted"
             >
               {initialsOf(person.name)}
             </span>

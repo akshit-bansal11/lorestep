@@ -19,7 +19,6 @@ interface EntryModalHeaderProps {
   onSave: (entry: Entry, patch: LocalPatch) => void;
   /** Stores a total the metadata lookup found; silent, it is not the user's edit. */
   onTotal: (entry: Entry, total: number) => void;
-  onClose: () => void;
 }
 
 const copy = LIBRARY_COPY.modal;
@@ -43,7 +42,6 @@ export default function EntryModalHeader({
   metadata,
   onSave,
   onTotal,
-  onClose,
 }: EntryModalHeaderProps) {
   const media = isMediaKind(entry.kind) ? entry.kind : null;
   const data = metadata.status === "ready" ? metadata.data : null;
@@ -81,26 +79,6 @@ export default function EntryModalHeader({
           <Chips items={data?.themes ?? []} label={copy.themes} />
         </div>
       </div>
-      <button
-        aria-label={copy.close}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-muted transition-colors duration-(--dur-2) hover:bg-raise hover:text-ink motion-reduce:transition-none"
-        onClick={onClose}
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          className="size-4"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
     </div>
   );
 }
