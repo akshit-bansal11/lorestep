@@ -17,10 +17,14 @@ const cache = createTtlCache<MetadataResult>();
  * exactly. Null when there is no match, the match is ambiguous or MAL cannot be searched; a MAL
  * outage reads as "no details" here, never as a failed popup.
  */
-async function findMalId(title: string | undefined, year: number | null): Promise<string | null> {
+async function findMalId(
+  kind: "anime" | "manga",
+  title: string | undefined,
+  year: number | null,
+): Promise<string | null> {
   if (title === undefined) return null;
   try {
-    return (await matchMal(title, normTitle(title), year))?.id ?? null;
+    return (await matchMal(title, normTitle(title), year, kind))?.id ?? null;
   } catch (error) {
     if (error instanceof LookupError) return null;
     throw error;
@@ -41,9 +45,7 @@ async function fetchMetadata({
     return mergeMetadata(tmdb, omdb);
   }
   if (type === "game") return fetchIgdbMetadata(id ?? null, title ?? null);
-  // MAL's search lists anime only, so a manga without an id has nothing to look up by title.
-  const malId =
-    id ?? (type === "anime" ? await findMalId(title, year ? Number(year) : null) : null);
+  const malId = id ?? (await findMalId(type, title, year ? Number(year) : null));
   return malId === null ? null : fetchMalMetadata(malId, type);
 }
 

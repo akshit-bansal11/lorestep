@@ -23,7 +23,7 @@ describe("getMetadata for anime and manga", () => {
 
     const result = await getMetadata({ type: "anime", title: "Sakamoto Days One", year: "2025" });
 
-    expect(matchMal).toHaveBeenCalledWith("Sakamoto Days One", "sakamoto days one", 2025);
+    expect(matchMal).toHaveBeenCalledWith("Sakamoto Days One", "sakamoto days one", 2025, "anime");
     expect(fetchMalMetadata).toHaveBeenCalledWith("38", "anime");
     expect(result.data).toEqual({ title: "Sakamoto Days" });
   });
@@ -54,10 +54,14 @@ describe("getMetadata for anime and manga", () => {
     expect(result.data).toBeNull();
   });
 
-  it("does not search anime for a manga title", async () => {
+  it("looks a manga up on the manga endpoint", async () => {
+    vi.mocked(matchMal).mockResolvedValue({ ...hit, id: "99" });
+    vi.mocked(fetchMalMetadata).mockResolvedValue({ title: "Five" });
+
     const result = await getMetadata({ type: "manga", title: "Title Five" });
 
-    expect(matchMal).not.toHaveBeenCalled();
-    expect(result.data).toBeNull();
+    expect(matchMal).toHaveBeenCalledWith("Title Five", "title five", null, "manga");
+    expect(fetchMalMetadata).toHaveBeenCalledWith("99", "manga");
+    expect(result.data).toEqual({ title: "Five" });
   });
 });

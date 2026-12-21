@@ -953,6 +953,6 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 
 - Context: synced anime has no MAL id, so the popup said "No extra details".
 - Options: store the id at sync time; match by exact normalised title when the popup opens.
-- Choice: `getMetadata` calls `matchMal` (exact title, year-narrowed, ambiguous = no match) and reads the id from the hit. Manga is not matched: MAL's search used here lists anime only. Movies and series already fall back to a TMDB title search.
+- Choice: `getMetadata` calls `matchMal` (exact title, year-narrowed, ambiguous = no match) and reads the id from the hit. Movies and series already fall back to a TMDB title search.
 - Consequence: one extra MAL search per uncached anime popup; a MAL outage reads as "no details", never an error.
 - Revisit when: manga needs details (add a manga search) or ids are stored on the entry.
