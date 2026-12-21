@@ -7,7 +7,9 @@ const ids: OrderIds = orderIds;
 /** The TMDB ref matched for a watch-order entry, or null until the match run has covered it. */
 export function screenRef(franchiseId: string, entryId: string): TitleRef | null {
   const hit = ids.screen[`${franchiseId}/${entryId}`];
-  return hit === undefined ? null : { source: "tmdb", kind: hit.kind, id: hit.id };
+  return hit === undefined
+    ? null
+    : { source: "tmdb", kind: hit.kind === "tv" ? "tv" : "movie", id: hit.id };
 }
 
 /** The IGDB ref for a game: the matched id, else the one enrichment stored, else null. */

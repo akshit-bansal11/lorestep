@@ -24,7 +24,8 @@ export interface TitleDetails {
 /** Provider ids matched once by scripts/match-order-ids.mjs. Absent means not matched. */
 export interface OrderIds {
   /** Keyed by `franchiseId/entryId`. */
-  screen: Record<string, { id: number; kind: "movie" | "tv" }>;
+  /** `kind` is "movie" or "tv"; typed as string because a JSON import widens it. */
+  screen: Record<string, { id: number; kind: string }>;
   /** Keyed by game id. */
   games: Record<string, number>;
 }
