@@ -9,7 +9,7 @@ interface AvatarProps {
   user: SessionUser;
 }
 
-/** The account's picture when it has one and it loads, else the initials on the accent wash. */
+/** The account's picture when it has one and it loads, else the initials on a solid accent disc. */
 export default function Avatar({ user }: AvatarProps) {
   const [broken, setBroken] = useState(false);
 
@@ -31,7 +31,7 @@ export default function Avatar({ user }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-5 items-center justify-center rounded-full border border-accent-line bg-accent-soft font-medium text-[9px] text-ink"
+      className="inline-flex size-5 items-center justify-center rounded-full bg-accent font-medium text-[9px] text-accent-ink"
     >
       {initials(user.name, user.email)}
     </span>

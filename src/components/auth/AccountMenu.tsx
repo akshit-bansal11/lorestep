@@ -86,7 +86,7 @@ export default function AccountMenu() {
         aria-controls="account-menu"
         aria-expanded={open}
         aria-label={copy.open}
-        className={cn(CONTROL_CLASS, "inline-flex items-center gap-1.5 pr-2 pl-1")}
+        className="inline-flex items-center gap-1.5 rounded-full py-0.5 pr-1 pl-0.5"
         onClick={() => setOpen((value) => !value)}
         ref={trigger}
         type="button"
