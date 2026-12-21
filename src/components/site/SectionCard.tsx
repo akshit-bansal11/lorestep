@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PosterCollage from "@/components/titles/PosterCollage";
 import { CARD_CLASS, NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import { cn } from "@/utils/cn";
 
@@ -12,6 +13,8 @@ interface SectionCardProps {
   /** A section with no dataset is still listed, but must not look clickable-
    *  and-rewarding. It renders flat, unlinked, and says so. */
   empty?: boolean;
+  /** Up to four poster URLs from the franchise's titles. Absent or empty adds nothing. */
+  posters?: readonly string[];
 }
 
 export default function SectionCard({
@@ -20,9 +23,11 @@ export default function SectionCard({
   blurb,
   facts,
   empty = false,
+  posters = [],
 }: SectionCardProps) {
   const body = (
     <>
+      <PosterCollage posters={posters} />
       <span className="flex items-baseline gap-2">
         <span className={cn(TITLE_CLASS, "flex-1 text-[24px] text-ink")}>{title}</span>
         {empty ? null : (

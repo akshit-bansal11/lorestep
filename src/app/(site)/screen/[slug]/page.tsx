@@ -10,7 +10,9 @@ import {
   PROSE_CLASS,
 } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
+import { toRowCards } from "@/lib/titles/row-cards";
 import { cn } from "@/utils/cn";
+import { screenCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
 
@@ -49,6 +51,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
   const markers = franchise.entries.length - titles;
+  const cards = await toRowCards(
+    Object.fromEntries(
+      franchise.entries
+        .filter((entry) => entry.kind === "title")
+        .map((entry) => [entry.id, screenCardInfo(franchise.id, entry)]),
+    ),
+  );
 
   return (
     <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
@@ -77,7 +86,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         )}
       </header>
 
-      <ScreenTimeline franchise={franchise} />
+      <ScreenTimeline cards={cards} franchise={franchise} />
     </main>
   );
 }

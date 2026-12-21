@@ -11,8 +11,10 @@ import {
   PROSE_CLASS,
 } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
+import { toRowCards } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { gameCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
 
@@ -49,6 +51,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (franchise === null) notFound();
 
   const storylines = franchise.arcs?.length ?? 0;
+  const cards = await toRowCards(
+    Object.fromEntries(franchise.games.map((game) => [game.id, gameCardInfo(game)])),
+  );
 
   return (
     <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
@@ -71,7 +76,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <GamesPalette franchises={toPaletteIndex(franchises)} />
       </header>
 
-      <GameTimeline franchise={franchise} />
+      <GameTimeline cards={cards} franchise={franchise} />
     </main>
   );
 }

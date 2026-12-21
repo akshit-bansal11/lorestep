@@ -1,17 +1,22 @@
 import type { ReactNode } from "react";
 import LogRowButton from "@/components/log/LogRowButton";
 import TimelineMeta from "@/components/timeline/TimelineMeta";
+import TitleCardButton from "@/components/titles/TitleCardButton";
+import TitlePoster from "@/components/titles/TitlePoster";
 import { NUM_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import type { TimelineRow as TimelineRowData } from "@/types/canon/timeline";
+import type { TitleRowCard } from "@/types/titles/title";
 import { cn } from "@/utils/cn";
 
 interface TimelineRowProps {
   row: TimelineRowData;
   position: number;
   detail?: ReactNode;
+  /** The title card and poster for this row; absent leaves the row as plain text. */
+  card?: TitleRowCard;
 }
 
-export default function TimelineRow({ row, position, detail }: TimelineRowProps) {
+export default function TimelineRow({ row, position, detail, card }: TimelineRowProps) {
   // A marker is not a thing to watch — it explains where a run of episodes sits
   // against the films around it. Rendering it as another numbered title would
   // claim it is watchable and throw the count off.
@@ -43,6 +48,14 @@ export default function TimelineRow({ row, position, detail }: TimelineRowProps)
       >
         {position}
       </span>
+      {card === undefined ? null : (
+        <TitlePoster
+          alt={`Poster for ${row.title}`}
+          className="w-9"
+          sizes="36px"
+          src={card.poster}
+        />
+      )}
       {/* Title and details on the left, the note beside them from lg up, so a
           wide screen spreads each row across instead of leaving it empty. */}
       <span
@@ -54,7 +67,11 @@ export default function TimelineRow({ row, position, detail }: TimelineRowProps)
         )}
       >
         <span className="flex flex-col gap-1">
-          <span className="text-[16px] text-ink leading-tight">{row.title}</span>
+          {card === undefined ? (
+            <span className="text-[16px] text-ink leading-tight">{row.title}</span>
+          ) : (
+            <TitleCardButton card={card} />
+          )}
           <TimelineMeta bits={row.bits} />
         </span>
         {row.note === "" ? null : (

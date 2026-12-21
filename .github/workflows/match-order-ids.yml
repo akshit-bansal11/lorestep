@@ -1,8 +1,8 @@
 name: Match order ids
 
 # Matches watch-order titles to TMDB and IGDB ids once (scripts/match-order-ids.mjs). Manual only.
-# It never pushes: the updated data files and the review list come back as an artifact for a
-# person to review and commit, then re-seed the catalog (Migrate production, seed on).
+# It never pushes: the updated id file and the review list come back as an artifact for a
+# person to review and commit.
 on:
   workflow_dispatch:
 
@@ -37,7 +37,6 @@ jobs:
         with:
           name: order-ids
           path: |
-            src/data/screen.json
-            src/data/franchises.json
+            src/data/order-ids.json
             docs/order-id-review.md
           if-no-files-found: error

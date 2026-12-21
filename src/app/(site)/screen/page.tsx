@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
+import { toCollages } from "@/lib/titles/row-cards";
 import { cn } from "@/utils/cn";
+import { screenRef } from "@/utils/titles/order-refs";
 
 export const revalidate = 3600;
 
@@ -17,6 +19,13 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const franchises = await listScreen();
+  const collages = await toCollages(
+    franchises.map((franchise) =>
+      franchise.entries
+        .filter((entry) => entry.kind === "title")
+        .map((entry) => screenRef(franchise.id, entry.id)),
+    ),
+  );
 
   return (
     <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
@@ -29,7 +38,7 @@ export default async function Page() {
       </header>
 
       <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {franchises.map((franchise) => {
+        {franchises.map((franchise, index) => {
           const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
           const facts = [`${titles} titles`];
           if (franchise.groups.length > 0) facts.push(`${franchise.groups.length} blocks`);
@@ -40,6 +49,7 @@ export default async function Page() {
                 blurb={franchise.description}
                 facts={facts}
                 href={`/screen/${franchise.id}`}
+                posters={collages[index]}
                 title={franchise.title}
               />
             </li>
