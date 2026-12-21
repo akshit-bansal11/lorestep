@@ -14,6 +14,8 @@ export const ENTRY_LIMITS = {
   cursor: 200,
   repeatCount: 999,
   progressValue: 100_000,
+  /** Steam reports play time uncapped, in minutes. */
+  playMinutes: 10_000_000,
   pageDefault: 50,
   pageMax: 100,
   /** PLAN.md section 5: every JSON body. */

@@ -1,0 +1,168 @@
+.detail-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--pane-w);
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-left: thin solid var(--color-border);
+}
+
+.pane-hero {
+  position: relative;
+  flex: none;
+  height: var(--hero-h);
+  overflow: hidden;
+  background: var(--color-surface-selected);
+}
+
+.pane-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A cover standing in for missing hero art is blurred so it reads as backdrop, never dimmed. */
+.pane-hero-image[data-blurred="true"] {
+  filter: blur(var(--blur-hero));
+  transform: scale(1.15);
+}
+
+/*
+ * Scrim into the pane surface. A deliberate gradient (DES-19): one hue family, eased stops
+ * (DES-D18, DES-D60), so the hero fades under the title instead of ending on a hard edge.
+ */
+.pane-hero::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-surface) 8%, transparent) 35%,
+    color-mix(in srgb, var(--color-surface) 30%, transparent) 55%,
+    color-mix(in srgb, var(--color-surface) 65%, transparent) 75%,
+    color-mix(in srgb, var(--color-surface) 90%, transparent) 90%,
+    var(--color-surface) 100%
+  );
+}
+
+.pane-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-raised);
+}
+
+.pane-close:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.pane-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+.pane-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-top: calc(var(--space-6) * -2);
+}
+
+.pane-cover {
+  flex: none;
+  width: var(--pane-cover-w);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--color-surface-selected);
+  border-radius: var(--radius-card);
+  outline: 1px solid var(--color-cover-edge);
+  outline-offset: -1px;
+  box-shadow: var(--shadow-overlay);
+}
+
+.pane-title {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.pane-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.store-chip {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text);
+  border: thin solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.pane-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pane-play {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.pane-reason {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pane-heading {
+  padding: 0;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text);
+}
+
+.pane-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pane-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pane-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

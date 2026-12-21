@@ -1,7 +1,9 @@
+import { PEOPLE_MAX } from "@/constants/metadata/metadata";
 import { safeFetchJson } from "@/lib/http/safe-fetch";
 import { namesOf, round1 } from "@/lib/providers/format";
 import { getIgdbAccess, igdbHeaders } from "@/lib/providers/igdb-auth";
 import type { MetadataResult } from "@/types/metadata/metadata";
+import type { MetadataPerson } from "@/types/metadata/person";
 
 export interface IgdbGameDetails {
   name?: string;
@@ -9,21 +11,26 @@ export interface IgdbGameDetails {
   first_release_date?: number;
   cover?: { url?: string };
   genres?: Array<{ name?: string }>;
+  themes?: Array<{ name?: string }>;
   aggregated_rating?: number;
   rating?: number;
   involved_companies?: Array<{
-    company?: { name?: string };
+    company?: { name?: string; logo?: { url?: string } };
     developer?: boolean;
     publisher?: boolean;
   }>;
 }
 
 const FIELDS =
-  "name,summary,first_release_date,cover.url,genres.name,aggregated_rating,rating,involved_companies.company.name,involved_companies.developer,involved_companies.publisher";
+  "name,summary,first_release_date,cover.url,genres.name,themes.name,aggregated_rating,rating,involved_companies.company.name,involved_companies.company.logo.url,involved_companies.developer,involved_companies.publisher";
+
+const igdbImageUrl = (url: string | undefined, size: string) =>
+  url ? `${url.startsWith("//") ? "https:" : ""}${url}`.replace("t_thumb", size) : null;
 
 /** IGDB covers arrive as protocol-relative thumbnails. */
-export const coverUrl = (url?: string) =>
-  url ? `${url.startsWith("//") ? "https:" : ""}${url}`.replace("t_thumb", "t_cover_big") : null;
+export const coverUrl = (url?: string) => igdbImageUrl(url, "t_cover_big");
+
+const logoUrl = (url?: string) => igdbImageUrl(url, "t_logo_med");
 
 /** IGDB rates 0-100; the app shows 0-10. */
 export const igdbRating = (value?: number) =>
@@ -36,6 +43,16 @@ export const igdbText = (value: string) => value.replace(/["\\]/g, "").trim();
 export function mapIgdbGame(data: IgdbGameDetails): MetadataResult {
   const company = (role: "developer" | "publisher") =>
     data.involved_companies?.find((entry) => entry[role])?.company?.name ?? null;
+  const genres = namesOf(data.genres);
+  const themes = namesOf(data.themes);
+  const people: MetadataPerson[] = (data.involved_companies ?? [])
+    .flatMap((entry) => {
+      const name = entry.company?.name?.trim();
+      if (!name) return [];
+      const role = entry.developer ? "Developer" : entry.publisher ? "Publisher" : "Company";
+      return [{ name, role, image: logoUrl(entry.company?.logo?.url) }];
+    })
+    .slice(0, PEOPLE_MAX);
 
   return {
     title: data.name || "",
@@ -47,8 +64,11 @@ export function mapIgdbGame(data: IgdbGameDetails): MetadataResult {
     type: "game",
     image: coverUrl(data.cover?.url),
     rating: igdbRating(data.aggregated_rating ?? data.rating),
-    genresThemes: namesOf(data.genres),
+    genresThemes: [...new Set([...genres, ...themes])],
+    genres,
+    themes,
     cast: [],
+    people,
     director: company("developer"),
     producer: company("publisher"),
   };

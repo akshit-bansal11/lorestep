@@ -30,6 +30,8 @@ export const PLATFORM_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 export const SYNC_LIMITS = {
   /** Marks per push (PLAN.md section 5) and the push body cap. */
   pushMax: 200,
+  /** Store keys per `games/info` or `games/prices` call. */
+  gameKeysMax: 50,
   pushBytes: 256 * 1024,
   pullDefault: 200,
   pullMax: 500,

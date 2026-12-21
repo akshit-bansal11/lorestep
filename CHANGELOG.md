@@ -6,6 +6,19 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **`/games/[slug]` static timeline pages** built on a shared `Timeline` component, with per-row game editions kept as a native `<details>` disclosure (`Editions (n)`).
+- **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library; saving closes it and shows a toast bottom right.
+- **Duplicate check on submit** via `POST /api/v1/entries/duplicates` (rate limit key `entriesCheck`, 30/min/user), wired into both the timeline log dialog and the tracker add dialog with "Open it", "Add anyway" and (for unlinked matching games) "Link it to this game".
+- **`ci-neon-database` concurrency group** on the CI `e2e` job so branches do not race while reseeding the shared Neon CI branch.
+- **Lorestep Codex, in development.** Reads installed games from Steam, Epic and GOG, keeps them in a local library, shows them as a searchable grid and starts them through each store. Folders, smart views, favorites, hiding, ratings and a table view organise the library. Nothing is released. Spec: `docs/CODEX.md`.
+- **Codex install and uninstall.** Steam, Epic and GOG games hand off to the store's own dialog. Other stores and your own games have no such button.
+- **Codex play sessions and playtime.** Sessions come from process tracking and show total and today's playtime.
+- **Codex own games.** Add your own `.exe` or `.msi` as a custom game, with a custom cover stored under `%LOCALAPPDATA%\Lorestep Codex\covers`.
+- **Codex run check.** A "will it run" verdict compares this PC's memory, video memory, storage and Windows version with the game's requirements. There is no 0 to 10 score yet.
+- **Codex game info, prices and account value**, cached locally, from the Lorestep site and IsThereAnyDeal.
+- **Codex sign-in and sync.** OAuth 2.1 with PKCE against Neon Auth on loopback ports 47821 to 47830, the refresh token in Windows Credential Manager, and the library opening offline when a stored session exists. A sync engine pushes marks and pulls changes.
+- **Codex providers for Ubisoft Connect, EA app, Battle.net, Xbox, Amazon Games and itch.io.** Unverified on a real device.
+- **Codex release workflow.** `.github/workflows/codex-release.yml` builds an unsigned NSIS installer on a `codex-v*` tag. Windows SmartScreen warns on it.
 - **A logo.** Two staircases locked into one square: an L stepping down left to right for the story so far, and an accent step for what comes next. It is the favicon, sits in the header and the README, and leads the social preview card that link previews now show.
 - **A header on every page**, with the logo, the sections, the current one marked.
 - **Issue forms** for a wrong or missing entry, a bug and a feature, and a pull request template. Blank issues are off, and security reports are pointed to a private advisory.
@@ -14,17 +27,19 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Changed
 
+- **`/games` moved into the `(site)` layout** as a static franchise index with the shared header and footer, a trimmed command-palette index and `ImportBanner`; URLs moved from `/games#/<id>` to `/games/<id>`.
+- **Production watch orders seeded 2026-12-18** via the Migrate production workflow (run 50311853834), so `/screen` lists 17 chronologies.
+- **`ScreenTimeline` now wraps the shared `Timeline` component** through `toScreenBlocks`, matching the games timeline adapter (`toGameBlocks`).
+- **The tracker edits in place.** Status, rating, progress, started and completed dates change straight from the table or a card and save at once, with a toast at the bottom right. Clicking a title opens a modal with the cover, year, genres, themes and cast and team with photos; the side panel and the list view are gone.
 - **Every screen chronology is rebuilt in true in-universe order and brought up to date through December 2026.** Films and series only: Marvel One-Shots, I Am Groot and Forces of Destiny shorts are gone, and so are unreleased and unannounced placeholders. New: Maul: Shadow Lord, Tales of the Underworld, The Mandalorian and Grogu, Wonder Man, Daredevil: Born Again Season 2, The Punisher: One Last Kill, Spider-Man: Brand New Day, VisionQuest, X-Men '97 Season 2, Marvel Zombies, Supergirl, Lanterns, Clayface and The Rings of Power Season 3. The full Marvel chronology now runs each studio's continuity in its own order, with release and in-universe years in their own fields.
 - **Dark only.** The site and Lorestep for Chrome 0.9.0 use Plotline's palette, with Big Shoulders Display, Gloock and Hanken Grotesk, and the light/dark switch is gone. The home page is rebuilt, and `/extension` is new.
 - **The site lives at lorestep.akshitbansal.dev.** Its canonical address, sitemap, `robots.txt` and link-preview card all name it, and is-it-canon.vercel.app redirects to it, path for path, whenever that host is attached to the project.
 - **Every page uses the width of the screen**, up to 1760px, rather than a 768px column. Wide screens fill with columns and grids instead of longer lines: the home page's headline sits beside its numbers, About flows into two or three columns, Docs gets a sticky contents sidebar with its sections in two columns, a chronology's notes sit beside their titles, and card grids grow to three, four or five across. Type steps up on large screens.
-- **A warm palette with one accent colour**. The accent marks what is active, current or a link, and the focus ring is drawn in it.
 - **A new home page**: a headline and the two ways in, the dataset's counts up front, the three sections, and a three-step "how it works".
 - **Chronologies read as a timeline**: a rail through numbered stops that light up on hover, with placement notes set in from it.
 
 ### Fixed
 
-- The games table no longer collapses to its first 60 rows when one status far down is edited, and the palette scroll no longer re-fires on later remounts.
 - The command palette, shortcuts list, game detail and mobile franchise list are real modal dialogs (focus kept inside, background inert, focus returned), and the palette is a labelled combobox with a visible focus ring.
 - A skip link and `id="main"` on every page; the active franchise is marked with `aria-current`; the "Every game" view has a heading.
 - Clearing all tracked games names the count and offers Undo; a failed CSV copy and price errors are announced.
@@ -35,6 +50,10 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 - Entrance stagger on data rows is gone, and the longest motion is 400ms.
 - The empty Books card on the home page faded its text to 60% opacity, below WCAG AA contrast. It is drawn with a dashed border instead.
 - On a phone, the games toolbar's filters could not wrap and pushed the whole page sideways.
+
+### Removed
+
+- **Games logging table UI** (`CanonApp`, filters, sorting, CSV export, hash views and local tracking controls). `ImportBanner` and `PUT /api/v1/entries/game/:gameId` stay for importing old browser marks and sync.
 
 ### Security
 

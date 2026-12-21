@@ -15,6 +15,7 @@ import { isValidOption } from "@/utils/canon/entry-options";
 import { cleanTitle } from "@/utils/log/norm-title";
 
 const count = z.number().int().min(0).max(ENTRY_LIMITS.progressValue).optional();
+const playMinutes = z.number().int().min(0).max(ENTRY_LIMITS.playMinutes).optional();
 
 /** `entries.progress` (jsonb): read and written whole. */
 export const progressSchema = z.strictObject({
@@ -22,7 +23,7 @@ export const progressSchema = z.strictObject({
   seasons: count,
   chapters: count,
   volumes: count,
-  playMinutes: count,
+  playMinutes,
 });
 
 /** Device and storefront ids come from the same option lists as the games table. */

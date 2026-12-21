@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -49,7 +49,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       # Biome from the root lockfile; extension/biome.json extends the root config
@@ -72,6 +72,60 @@ jobs:
         with:
           name: lorestep-for-chrome-${{ github.sha }}
           path: lorestep-for-chrome.zip
+          retention-days: 14
+
+  codex:
+    name: Lorestep Codex (codex/)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: codex
+    env:
+      # No debug info: tests do not need it, and it is most of the compile time and cache size on Windows.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: codex
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26.15.1
+          cache: npm
+          cache-dependency-path: codex/package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      # High-severity known vulnerabilities fail the gate (CI-13), as in the check job.
+      - run: npm audit --audit-level=high
+
+      # Biome, tsc and vite build, then rustfmt, clippy and the tests: the one command.
+      - run: npm run check
+
+      # What `tauri build --no-bundle` does, without the Tauri CLI: the `custom-protocol` feature
+      # embeds codex/dist. No installer and no signing in M0 (M8).
+      - name: Build the unsigned app
+        run: cargo build --release --locked -p codex-app
+        env:
+          # The public OAuth client id; empty until provisioned, which builds a sign-in-off app.
+          CODEX_OAUTH_CLIENT_ID: ${{ vars.CODEX_OAUTH_CLIENT_ID }}
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lorestep-codex-${{ github.sha }}
+          path: codex/target/release/lorestep-codex.exe
+          if-no-files-found: error
           retention-days: 14
 
   build:
@@ -103,7 +157,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -135,6 +189,11 @@ jobs:
   e2e:
     name: Browser tests
     timeout-minutes: 30
+    # Every branch's e2e job reseeds the one shared Neon CI branch (seed-db.mjs drops and
+    # recreates the catalog tables), so two at once race and fail with 42P01. One at a time.
+    concurrency:
+      group: ci-neon-database
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     # Playwright builds and starts the app itself (see playwright.config.ts), and
     # the content pages read the database at build time. The auth tests will sign
@@ -169,7 +228,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: steps.db.outputs.ready == 'true'
         with:
-          node-version: 24
+          node-version: 26.15.1
           cache: npm
 
       - run: npm ci
@@ -191,6 +250,12 @@ jobs:
       # The script directly, not `npm run data:seed`: that passes
       # --env-file=.env.local, and Node exits when the file is missing.
       - run: node scripts/seed-db.mjs
+        if: steps.db.outputs.ready == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_CI }}
+
+      # The sync SQL on real Postgres; every other unit test mocks the database and skips this file.
+      - run: npx vitest run --project unit src/services/sync/push-games.db.test.ts
         if: steps.db.outputs.ready == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_CI }}
@@ -229,7 +294,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     if: always()
-    needs: [check, extension, build, dependency-review, e2e]
+    needs: [check, extension, codex, build, dependency-review, e2e]
     steps:
       - name: Fail if any job failed or was cancelled
         env:

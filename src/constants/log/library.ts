@@ -67,7 +67,6 @@ export const LIBRARY_VIEWS: readonly { id: LibraryView; label: string; path: str
     label: "Cards",
     path: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   },
-  { id: "list", label: "List", path: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" },
   { id: "table", label: "Table", path: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14" },
 ];
 

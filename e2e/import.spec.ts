@@ -1,9 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-import { gotoClean, openFranchise } from "./helpers";
-
-const TITLE = "Half-Life: Alyx";
-
-const statusSelect = (page: Page) => page.getByLabel(`Status — ${TITLE}`, { exact: true });
+import { expect, test } from "@playwright/test";
+import { ENTRIES_KEY } from "./helpers";
 
 test.describe("importing this browser's marks", () => {
   test.skip(
@@ -12,9 +8,10 @@ test.describe("importing this browser's marks", () => {
   );
 
   test("sign up, import, then the marks come back from the account alone", async ({ page }) => {
-    await gotoClean(page);
-    await openFranchise(page, /^Half-Life/);
-    await statusSelect(page).selectOption("completed");
+    await page.goto("/games");
+    await page.evaluate((key) => {
+      localStorage.setItem(key, JSON.stringify({ "hl-half-life-alyx": { status: "completed" } }));
+    }, ENTRIES_KEY);
 
     const hydrated = page.waitForResponse("**/api/v1/auth-providers");
     await page.goto("/sign-up");
@@ -41,7 +38,13 @@ test.describe("importing this browser's marks", () => {
     // Nothing left in this browser: whatever shows now was read back from the account.
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    await openFranchise(page, /^Half-Life/);
-    await expect(statusSelect(page)).toHaveValue("completed");
+    await expect
+      .poll(async () => {
+        const raw = await page.evaluate((key) => localStorage.getItem(key), ENTRIES_KEY);
+        if (raw === null) return null;
+        const parsed: unknown = JSON.parse(raw);
+        return parsed;
+      })
+      .toEqual({ "hl-half-life-alyx": { status: "completed" } });
   });
 });

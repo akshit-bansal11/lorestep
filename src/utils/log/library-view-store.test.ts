@@ -25,11 +25,16 @@ describe("library view store", () => {
     expect(getLibraryViewSnapshot()).toBe("table");
   });
 
+  it("maps a stored list view to cards", () => {
+    localStorage.setItem(LIBRARY_VIEW_STORAGE_KEY, "list");
+    expect(getLibraryViewSnapshot()).toBe("cards");
+  });
+
   it("persists a choice and notifies subscribers", () => {
     const listener = vi.fn();
     const off = subscribeLibraryView(listener);
-    setLibraryView("list");
-    expect(getLibraryViewSnapshot()).toBe("list");
+    setLibraryView("cards");
+    expect(getLibraryViewSnapshot()).toBe("cards");
     expect(listener).toHaveBeenCalledTimes(1);
     off();
   });

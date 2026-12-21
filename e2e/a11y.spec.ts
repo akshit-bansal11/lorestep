@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { gotoClean } from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa"];
 
@@ -24,10 +23,10 @@ async function scan(page: Page): Promise<{ id: string; targets: string[] }[]> {
   }));
 }
 
-test.beforeEach(async ({ page }) => {
-  await gotoClean(page);
-});
-
-test("the games view has no WCAG A/AA violations", async ({ page }) => {
-  expect(await scan(page)).toEqual([]);
-});
+for (const path of ["/games", "/games/witcher"]) {
+  test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await scan(page)).toEqual([]);
+  });
+}

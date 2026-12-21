@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+test("the games index lists franchise cards and links to a timeline", async ({ page }) => {
+  await page.goto("/games");
+  await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
+
+  const cards = page.locator("main ul li a");
+  expect(await cards.count()).toBeGreaterThan(1);
+
+  const witcherLink = page.locator('main a[href="/games/witcher"]');
+  await expect(witcherLink).toBeVisible();
+  await witcherLink.click();
+
+  await expect(page).toHaveURL(/\/games\/witcher$/);
+  await expect(page.getByRole("heading", { level: 1, name: "The Witcher" })).toBeVisible();
+});
+
+test("a game timeline shows numbered rows with ids and hides log buttons when signed out", async ({
+  page,
+}) => {
+  await page.goto("/games/witcher");
+  await expect(page.getByRole("heading", { level: 1, name: "The Witcher" })).toBeVisible();
+
+  const firstRow = page.locator("main ol li#witcher-the-witcher");
+  await expect(firstRow).toBeVisible();
+  await expect(firstRow).toContainText("1");
+  await expect(firstRow).toContainText("The Witcher");
+
+  await expect(page.getByRole("button", { name: /to your library/ })).toHaveCount(0);
+});
+
+test("Ctrl+K jumps to a franchise from the palette", async ({ page }) => {
+  await page.goto("/games");
+  const combobox = page.getByRole("combobox", { name: "Search franchises and games" });
+
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("Control+k");
+        return combobox.count();
+      },
+      { timeout: 10_000 },
+    )
+    .toBe(1);
+
+  await combobox.fill("witcher");
+  await expect(page.getByRole("option", { name: /The Witcher/ }).first()).toBeVisible();
+  await combobox.press("Enter");
+
+  await expect(page).toHaveURL(/\/games\/witcher$/);
+  await expect(page.getByRole("heading", { level: 1, name: "The Witcher" })).toBeVisible();
+});
