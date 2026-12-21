@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRating, parseRating, ratingOptions } from "./rating";
-
-describe("formatRating", () => {
-  it("formats null and half-star values", () => {
-    expect(formatRating(null)).toBe("");
-    expect(formatRating(1)).toBe("0.5");
-    expect(formatRating(2)).toBe("1");
-    expect(formatRating(7)).toBe("3.5");
-    expect(formatRating(10)).toBe("5");
-  });
-});
+import { parseRating, ratingAriaLabel, ratingOptions, starFills } from "./rating";
 
 describe("ratingOptions", () => {
   it("returns 11 options starting with Not rated and singular 1 star", () => {
@@ -42,5 +32,24 @@ describe("parseRating", () => {
     { raw: "x", expected: null },
   ])("parses $raw to $expected", ({ raw, expected }) => {
     expect(parseRating(raw)).toBe(expected);
+  });
+});
+
+describe("starFills", () => {
+  const fills = (rating: number | null) => starFills(rating).map((star) => star.fill);
+  it("shows five empty stars when not rated", () => {
+    expect(fills(null)).toEqual(["empty", "empty", "empty", "empty", "empty"]);
+  });
+  it("fills whole and half stars from the 10-point scale", () => {
+    expect(fills(7)).toEqual(["full", "full", "full", "half", "empty"]);
+    expect(fills(10)).toEqual(["full", "full", "full", "full", "full"]);
+    expect(fills(1)).toEqual(["half", "empty", "empty", "empty", "empty"]);
+  });
+});
+
+describe("ratingAriaLabel", () => {
+  it("names the rating or says it is not rated", () => {
+    expect(ratingAriaLabel(7)).toBe("Rated 7 of 10");
+    expect(ratingAriaLabel(null)).toBe("Not rated");
   });
 });

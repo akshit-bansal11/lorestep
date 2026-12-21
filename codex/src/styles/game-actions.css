@@ -74,3 +74,49 @@
   box-shadow: var(--shadow-overlay);
   transform: translateX(-50%);
 }
+
+/* Read-only stars: filled in the accent colour, a half star is clipped at the middle. */
+.stars {
+  display: inline-flex;
+  gap: var(--space-1);
+  line-height: 1;
+}
+
+.star {
+  color: var(--color-border);
+}
+
+.star[data-fill="full"] {
+  color: var(--color-accent);
+}
+
+.star[data-fill="half"] {
+  color: transparent;
+  background: linear-gradient(90deg, var(--color-accent) 50%, var(--color-border) 50%);
+  background-clip: text;
+}
+
+.stars-button {
+  align-self: flex-start;
+  padding: var(--space-1);
+  background: none;
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.folder-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-label {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-control);
+}
