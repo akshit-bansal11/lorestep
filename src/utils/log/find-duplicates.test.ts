@@ -92,6 +92,16 @@ describe("findDuplicates", () => {
     ]);
   });
 
+  it("marks a match that is hidden in the archive", () => {
+    const matches = findDuplicates(makeCandidate(), [
+      makeEntry({ id: "live", title: "Dune" }),
+      makeEntry({ id: "hidden", title: "Dune", archived: true }),
+    ]);
+
+    expect(matches.find((match) => match.id === "hidden")?.archived).toBe(true);
+    expect(matches.find((match) => match.id === "live")?.archived).toBeUndefined();
+  });
+
   it("picks the highest-priority rule when an entry matches multiple rules", () => {
     const candidate = makeCandidate({
       kind: "movie",

@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import {
+  SELECT_BARE_TRIGGER_CLASS,
   SELECT_CONTENT_CLASS,
   SELECT_ITEM_CLASS,
   SELECT_SIZE_CLASS,
@@ -27,6 +28,8 @@ const SelectContext = createContext<SelectContextValue | null>(null);
 
 interface SelectTriggerProps extends ComponentProps<typeof SelectPrimitive.Trigger> {
   size?: "md" | "sm";
+  /** No box, no chevron: the children are the whole control. */
+  bare?: boolean;
 }
 
 export function Select({ onOpenChange, ...props }: ComponentProps<typeof SelectPrimitive.Root>) {
@@ -58,6 +61,7 @@ export function Select({ onOpenChange, ...props }: ComponentProps<typeof SelectP
 
 export function SelectTrigger({
   size = "md",
+  bare = false,
   className,
   children,
   ref,
@@ -87,26 +91,31 @@ export function SelectTrigger({
 
   return (
     <SelectPrimitive.Trigger
-      className={cn(SELECT_TRIGGER_CLASS, SELECT_SIZE_CLASS[size], className)}
+      className={cn(
+        bare ? SELECT_BARE_TRIGGER_CLASS : [SELECT_TRIGGER_CLASS, SELECT_SIZE_CLASS[size]],
+        className,
+      )}
       ref={handleRef}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon asChild>
-        <svg
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </SelectPrimitive.Icon>
+      {bare ? null : (
+        <SelectPrimitive.Icon asChild>
+          <svg
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </SelectPrimitive.Icon>
+      )}
     </SelectPrimitive.Trigger>
   );
 }

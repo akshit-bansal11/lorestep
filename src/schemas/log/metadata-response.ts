@@ -7,6 +7,8 @@ export const metadataResponseSchema = z.object({
     year: z.string().optional(),
     image: z.string().nullable().optional(),
     description: z.string().optional(),
+    episodeCount: z.number().nullable().optional(),
+    chapterCount: z.number().nullable().optional(),
     genres: z.array(z.string()).optional(),
     themes: z.array(z.string()).optional(),
     people: z

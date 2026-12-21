@@ -26,3 +26,10 @@ export const LOG_TH_CLASS =
 
 export const LOG_TEXTAREA_CLASS =
   "min-h-28 w-full rounded-control border border-edge bg-surface px-3 py-2 text-[13px] text-ink placeholder:text-faint transition-colors duration-[160ms] hover:bg-raise focus-visible:border-accent disabled:opacity-40 motion-reduce:transition-none";
+
+/** A genre or theme tag in the entry popup. */
+export const LOG_CHIP_CLASS = "rounded-full bg-raise px-2.5 py-1 text-[12px] text-ink";
+
+/** A square icon-only button next to a wide one (the popup's Archive beside Delete). */
+export const LOG_ICON_BUTTON_CLASS =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors duration-(--dur-2) hover:bg-raise hover:text-ink motion-reduce:transition-none";

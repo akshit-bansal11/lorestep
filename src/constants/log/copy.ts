@@ -8,6 +8,7 @@ export const LIBRARY_COPY = {
   searchPlaceholder: "Search by title",
   statusFilter: "Filter by status",
   allStatuses: "All statuses",
+  archivedFilter: "Archived",
   sortLabel: "Sort by",
   viewGroup: "Layout",
   kindGroup: "Media type",
@@ -77,7 +78,12 @@ export const LIBRARY_COPY = {
     errors: {
       rating: "Rating must be a whole number from 1 to 10.",
       count: "{label} must be a whole number from 0 to 100000.",
+      countCapped: "{label} must be a whole number from 0 to {max}.",
     },
+  },
+  archived: {
+    done: "Archived {title}. Find it under the Archived filter.",
+    undone: "Unarchived {title}.",
   },
   remove: {
     done: "Deleted {title}. Undo for {sec} seconds.",
@@ -101,7 +107,8 @@ export const LIBRARY_COPY = {
     results: "Search results",
   },
   modal: {
-    details: "Details",
+    details: "Synopsis",
+    yourLog: "Your log",
     loadingDetails: "Loading details…",
     tryAgain: "Try again",
     noDetails: "No extra details found for this title.",
@@ -110,9 +117,11 @@ export const LIBRARY_COPY = {
     castAndTeam: "Cast & team",
     close: "Close",
     deleteAction: "Delete",
-    deleteConfirm: "Delete {title}? This can be undone for {sec} seconds.",
-    confirmDelete: "Confirm",
-    keep: "Keep",
+    deleteTitle: "Delete {title}?",
+    deleteBody: "It leaves your tracker.",
+    cancel: "Cancel",
+    archive: "Archive",
+    unarchive: "Unarchive",
     notFound: "That entry could not be found.",
   },
 } as const;
@@ -123,6 +132,15 @@ export const KIND_NAMES: Record<MediaKind, string> = {
   anime: "anime",
   manga: "manga",
   game: "games",
+};
+
+/** The unit after a title's total in the popup header. */
+export const TOTAL_UNITS: Record<MediaKind, string> = {
+  movie: "",
+  series: "eps",
+  anime: "eps",
+  manga: "ch",
+  game: "",
 };
 
 const BASE_STATUS_LABELS = {

@@ -10,7 +10,7 @@ import { findDuplicates } from "@/utils/log/find-duplicates";
 import { isMediaKind } from "@/utils/log/media-kind";
 
 /**
- * The caller's own live entries that look like `input`. Reads only `userId`'s rows (the per-user
+ * The caller's own live entries (archived ones included, marked) that look like `input`. Reads only `userId`'s rows (the per-user
  * cap of 5000 bounds the load). A failing provider lookup only drops the alt-title rule.
  */
 export async function findDuplicatesFor(
@@ -27,6 +27,7 @@ export async function findDuplicatesFor(
         extSource: entries.extSource,
         extId: entries.extId,
         gameId: entries.gameId,
+        archivedAt: entries.archivedAt,
       })
       .from(entries)
       .where(and(eq(entries.userId, userId), isNull(entries.deletedAt))),
@@ -43,6 +44,7 @@ export async function findDuplicatesFor(
             extSource: EXT_SOURCES.find((source) => source === row.extSource) ?? null,
             extId: row.extId,
             gameId: row.gameId,
+            archived: row.archivedAt != null,
           },
         ]
       : [],

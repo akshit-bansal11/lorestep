@@ -98,6 +98,29 @@ describe("useLibrary", () => {
     expect(view.result.current.items.find((e) => e.id === "a")?.status).toBe("completed");
   });
 
+  it("drops an entry from the list once it is archived", async () => {
+    const view = await loaded();
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: true, data: { ...dune, archived: true } });
+
+    await act(async () => {
+      await view.result.current.update(dune, { archived: true });
+    });
+
+    expect(titles(view)).toEqual(["Heat"]);
+  });
+
+  it("keeps an entry listed when archiving it fails", async () => {
+    const view = await loaded();
+    vi.mocked(patchEntry).mockResolvedValueOnce({ ok: false, failure: offline });
+
+    await act(async () => {
+      await view.result.current.update(dune, { archived: true });
+    });
+
+    expect(titles(view)).toEqual(["Dune", "Heat"]);
+    expect(view.result.current.items.find((e) => e.id === "a")?.archived).toBe(false);
+  });
+
   it("returns the server's entry when a date update succeeds", async () => {
     const view = await loaded();
     const updated = { ...dune, startedAt: "2026-12-18T12:00:00.000Z" };

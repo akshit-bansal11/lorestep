@@ -1,8 +1,9 @@
 "use client";
 
 import OptionSelect from "@/components/canon/OptionSelect";
-import { STATUS_LABELS } from "@/constants/log/copy";
+import { LIBRARY_COPY, STATUS_LABELS } from "@/constants/log/copy";
 import { STATUS_ORDER } from "@/constants/log/library";
+import { ARCHIVED_FILTER } from "@/constants/log/statuses";
 import type { MediaKind } from "@/types/metadata/metadata";
 
 interface StatusSelectProps {
@@ -15,7 +16,7 @@ interface StatusSelectProps {
   className?: string;
 }
 
-/** The kind's status choices ("Watching" for a movie, "Reading" for manga) on the shared select. */
+/** The kind's status choices ("Watching" for a movie, "Reading" for manga), then Archived, on the shared select. */
 export default function StatusSelect({
   kind,
   value,
@@ -29,7 +30,10 @@ export default function StatusSelect({
       className={className}
       label={label}
       onChange={onChange}
-      options={STATUS_ORDER.map((id) => ({ id, label: STATUS_LABELS[kind][id] ?? id }))}
+      options={[
+        ...STATUS_ORDER.map((id) => ({ id, label: STATUS_LABELS[kind][id] ?? id })),
+        { id: ARCHIVED_FILTER, label: LIBRARY_COPY.archivedFilter },
+      ]}
       placeholder={placeholder}
       value={value}
     />

@@ -54,6 +54,14 @@ describe("matchesFilters", () => {
     expect(matchesFilters(dune, { ...base, status: "planned" })).toBe(false);
   });
 
+  it("keeps archived entries out of the live list and nothing else out of the archive", () => {
+    const archived = testEntry({ id: "z", archived: true });
+    expect(matchesFilters(archived, base)).toBe(false);
+    expect(matchesFilters(archived, { ...base, status: "completed" })).toBe(false);
+    expect(matchesFilters(archived, { ...base, status: "archived" })).toBe(true);
+    expect(matchesFilters(dune, { ...base, status: "archived" })).toBe(false);
+  });
+
   it("matches the search text anywhere in the title, ignoring case", () => {
     expect(matchesFilters(dune, { ...base, q: "UN" })).toBe(true);
     expect(matchesFilters(dune, { ...base, q: "arr" })).toBe(false);

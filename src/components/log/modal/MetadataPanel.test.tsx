@@ -32,7 +32,7 @@ describe("MetadataPanel", () => {
     expect(screen.getByText("No extra details found for this title.")).toBeTruthy();
   });
 
-  it("lists genres, themes and people separately, with initials when no photo", () => {
+  it("shows the synopsis and the cast with initials when there is no photo", () => {
     render(
       <MetadataPanel
         state={state({
@@ -46,10 +46,7 @@ describe("MetadataPanel", () => {
         })}
       />,
     );
-    expect(screen.getByRole("heading", { name: "Genres" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Themes" })).toBeTruthy();
-    expect(screen.getByText("Sci-Fi")).toBeTruthy();
-    expect(screen.getByText("Politics")).toBeTruthy();
+    expect(screen.getByText("A desert planet.")).toBeTruthy();
     expect(screen.getByText("Timothee Chalamet")).toBeTruthy();
     expect(screen.getByText("TC")).toBeTruthy();
   });

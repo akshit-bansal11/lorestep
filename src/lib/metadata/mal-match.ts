@@ -15,7 +15,7 @@ import { pickUniqueHit } from "@/utils/metadata/pick-unique-hit";
 const cache = createTtlCache<EnrichHit | null>();
 
 /**
- * The one MyAnimeList anime whose main, English or alternative title normalises exactly to
+ * The one MyAnimeList anime (or manga, for `kind`) whose main, English or alternative title normalises exactly to
  * `titleNorm` (and whose year is `year`, when the entry has one). Null on no match, an ambiguous
  * match, no `MAL_CLIENT_ID` or a title MAL cannot search. Throws `LookupError` when MAL fails; the
  * request is not retried.
@@ -24,10 +24,11 @@ export async function matchMal(
   title: string,
   titleNorm: string,
   year: number | null,
+  kind: "anime" | "manga" = "anime",
 ): Promise<EnrichHit | null> {
   const clientId = process.env.MAL_CLIENT_ID;
   if (!clientId || titleNorm === "" || title.length < MAL_QUERY_MIN) return null;
-  const key = `${titleNorm}|${year ?? ""}`;
+  const key = `${kind}|${titleNorm}|${year ?? ""}`;
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
 
@@ -37,7 +38,7 @@ export async function matchMal(
     fields: "alternative_titles,main_picture,start_date",
   });
   const res = await safeFetchJson<{ data?: MalMatchItem[] }>(
-    `https://api.myanimelist.net/v2/anime?${params}`,
+    `https://api.myanimelist.net/v2/${kind}?${params}`,
     { headers: { "X-MAL-CLIENT-ID": clientId } },
     ENRICH_FETCH_RETRIES,
   );
