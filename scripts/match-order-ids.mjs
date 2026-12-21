@@ -59,8 +59,10 @@ const tmdb = (route, params) =>
     headers: { Authorization: `Bearer ${bearer}` },
   });
 
-const toCandidate = (item, kind) => ({
+const toCandidate = (item, kind, rank) => ({
   id: item.id,
+  // TMDB lists the best-known record first, so among namesakes the earlier result wins.
+  priority: rank,
   kind,
   title: item.title ?? item.name ?? "",
   altTitles: [item.original_title ?? item.original_name ?? ""].filter(Boolean),
@@ -72,10 +74,10 @@ async function tmdbSearch(query, kinds) {
   for (const kind of kinds) {
     const route = kind === "multi" ? "/search/multi" : `/search/${kind}`;
     const data = await tmdb(route, { query, include_adult: "false" });
-    for (const item of (data.results ?? []).slice(0, 10)) {
+    (data.results ?? []).slice(0, 10).forEach((item, rank) => {
       const itemKind = kind === "multi" ? item.media_type : kind;
-      if (itemKind === "movie" || itemKind === "tv") found.push(toCandidate(item, itemKind));
-    }
+      if (itemKind === "movie" || itemKind === "tv") found.push(toCandidate(item, itemKind, rank));
+    });
     await sleep(60);
   }
   return found;
@@ -109,7 +111,7 @@ async function igdbQuery(where) {
       Authorization: `Bearer ${igdbToken}`,
       "Content-Type": "text/plain",
     },
-    body: `${where} fields name,first_release_date,alternative_names.name,game_type,version_parent;`,
+    body: `${where} fields name,first_release_date,alternative_names.name,game_type,version_parent,total_rating_count;`,
   });
   await sleep(280);
   return data.map((item) => ({
@@ -121,7 +123,7 @@ async function igdbQuery(where) {
       typeof item.first_release_date === "number"
         ? new Date(item.first_release_date * 1000).getUTCFullYear()
         : null,
-    priority: gamePriority(item),
+    priority: gamePriority(item) * 1000 + (999 - Math.min(item.total_rating_count ?? 0, 999)),
   }));
 }
 
@@ -129,11 +131,14 @@ const quoted = (name) => name.replace(/["\\]/g, " ").trim();
 
 /** Tries each query in turn, stopping at the first sure match; keeps the best answer otherwise. */
 async function resolve(target, searches) {
-  const pool = [];
-  let best = classifyMatch(target, pool);
+  const pool = new Map();
+  let best = classifyMatch(target, []);
   for (const search of searches) {
-    pool.push(...(await search()));
-    const result = classifyMatch(target, pool);
+    for (const item of await search()) {
+      const key = `${item.kind}:${item.id}`;
+      if ((pool.get(key)?.priority ?? Number.POSITIVE_INFINITY) > item.priority) pool.set(key, item);
+    }
+    const result = classifyMatch(target, [...pool.values()]);
     if (result.status === "match") return result;
     if (best.status === "none" || result.status === "review") best = result;
   }

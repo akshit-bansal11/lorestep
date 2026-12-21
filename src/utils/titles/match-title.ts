@@ -24,7 +24,7 @@ export interface MatchCandidate {
   /** Original or alternative titles the provider lists. */
   altTitles: readonly string[];
   year: number | null;
-  /** Lower wins a tie: the main release over a remaster, port or edition. Default 0. */
+  /** Lower wins a tie: the main release over a remaster, port or edition (games), the earlier search result (TMDB). Default 0. */
   priority?: number;
 }
 

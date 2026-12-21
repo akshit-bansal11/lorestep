@@ -1163,6 +1163,426 @@
     "transformers/transformers-earthspark": {
       "id": 157747,
       "kind": "tv"
+    },
+    "mcu/loki-season-1": {
+      "id": 84958,
+      "kind": "tv"
+    },
+    "mcu/loki-season-2": {
+      "id": 84958,
+      "kind": "tv"
+    },
+    "mcu/daredevil-born-again-season-1": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "mcu/daredevil-born-again-season-2": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "mcu/daredevil-born-again-season-3": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "mcu/daredevil-season-1": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "mcu/jessica-jones-season-1": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "mcu/daredevil-season-2": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "mcu/luke-cage-season-1": {
+      "id": 62126,
+      "kind": "tv"
+    },
+    "mcu/iron-fist-season-1": {
+      "id": 62127,
+      "kind": "tv"
+    },
+    "mcu/the-defenders": {
+      "id": 62285,
+      "kind": "tv"
+    },
+    "mcu/the-punisher-season-1": {
+      "id": 67178,
+      "kind": "tv"
+    },
+    "mcu/jessica-jones-season-2": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "mcu/luke-cage-season-2": {
+      "id": 62126,
+      "kind": "tv"
+    },
+    "mcu/iron-fist-season-2": {
+      "id": 62127,
+      "kind": "tv"
+    },
+    "mcu/daredevil-season-3": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "mcu/the-punisher-season-2": {
+      "id": 67178,
+      "kind": "tv"
+    },
+    "mcu/jessica-jones-season-3": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "mcu/the-fantastic-four-first-steps": {
+      "id": 617126,
+      "kind": "movie"
+    },
+    "mcu/x-men-97-season-1": {
+      "id": 138502,
+      "kind": "tv"
+    },
+    "mcu/x-men-97-season-2": {
+      "id": 138502,
+      "kind": "tv"
+    },
+    "mcu/your-friendly-neighborhood-spider-man-season-1": {
+      "id": 138503,
+      "kind": "tv"
+    },
+    "mcu/m-o-d-o-k": {
+      "id": 111312,
+      "kind": "tv"
+    },
+    "mcu/hit-monkey": {
+      "id": 133903,
+      "kind": "tv"
+    },
+    "mcu/your-friendly-neighborhood-spider-man-season-2": {
+      "id": 138503,
+      "kind": "tv"
+    },
+    "mcu/x-men-97-season-3": {
+      "id": 138502,
+      "kind": "tv"
+    },
+    "mcu/marvel-zombies-season-2": {
+      "id": 138505,
+      "kind": "tv"
+    },
+    "star-wars/episode-i-the-phantom-menace": {
+      "id": 1893,
+      "kind": "movie"
+    },
+    "star-wars/episode-ii-attack-of-the-clones": {
+      "id": 1894,
+      "kind": "movie"
+    },
+    "star-wars/episode-iii-revenge-of-the-sith": {
+      "id": 1895,
+      "kind": "movie"
+    },
+    "star-wars/episode-v-the-empire-strikes-back": {
+      "id": 1891,
+      "kind": "movie"
+    },
+    "star-wars/episode-vi-return-of-the-jedi": {
+      "id": 1892,
+      "kind": "movie"
+    },
+    "star-wars/episode-vii-the-force-awakens": {
+      "id": 140607,
+      "kind": "movie"
+    },
+    "star-wars/episode-viii-the-last-jedi": {
+      "id": 181808,
+      "kind": "movie"
+    },
+    "star-wars/episode-ix-the-rise-of-skywalker": {
+      "id": 181812,
+      "kind": "movie"
+    },
+    "star-wars/the-clone-wars-series": {
+      "id": 4194,
+      "kind": "tv"
+    },
+    "star-wars/tales-of-the-jedi": {
+      "id": 203085,
+      "kind": "tv"
+    },
+    "star-wars/tales-of-the-empire": {
+      "id": 251091,
+      "kind": "tv"
+    },
+    "star-wars/the-bad-batch": {
+      "id": 105971,
+      "kind": "tv"
+    },
+    "star-wars/maul-shadow-lord": {
+      "id": 289219,
+      "kind": "tv"
+    },
+    "star-wars/maul-shadow-lord-season-2": {
+      "id": 289219,
+      "kind": "tv"
+    },
+    "star-wars/ahsoka-season-2": {
+      "id": 114461,
+      "kind": "tv"
+    },
+    "star-wars/skeleton-crew": {
+      "id": 202879,
+      "kind": "tv"
+    },
+    "star-wars/star-wars-clone-wars-2003": {
+      "id": 3122,
+      "kind": "tv"
+    },
+    "star-wars/caravan-of-courage-an-ewok-adventure": {
+      "id": 1884,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-fellowship-of-the-ring": {
+      "id": 120,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-two-towers": {
+      "id": 121,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-rings-of-power-season-1": {
+      "id": 84773,
+      "kind": "tv"
+    },
+    "lord-of-the-rings/the-rings-of-power-season-2": {
+      "id": 84773,
+      "kind": "tv"
+    },
+    "lord-of-the-rings/the-rings-of-power-season-3": {
+      "id": 84773,
+      "kind": "tv"
+    },
+    "lord-of-the-rings/the-rings-of-power-season-4": {
+      "id": 84773,
+      "kind": "tv"
+    },
+    "lord-of-the-rings/the-war-of-the-rohirrim": {
+      "id": 839033,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-hobbit-1977": {
+      "id": 1362,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-lord-of-the-rings-1978": {
+      "id": 123,
+      "kind": "movie"
+    },
+    "lord-of-the-rings/the-return-of-the-king-1980": {
+      "id": 1361,
+      "kind": "movie"
+    },
+    "marvel-chronology/agent-carter-season-1": {
+      "id": 61550,
+      "kind": "tv"
+    },
+    "marvel-chronology/agent-carter-season-2": {
+      "id": 61550,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-1-7": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-8-16": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-1-ep-17-22": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-1-10": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-season-1": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "marvel-chronology/jessica-jones-season-1": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-11-19": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-2-ep-20-22": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-season-2": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "marvel-chronology/luke-cage-season-1": {
+      "id": 62126,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-1-10": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/iron-fist-season-1": {
+      "id": 62127,
+      "kind": "tv"
+    },
+    "marvel-chronology/the-defenders": {
+      "id": 62285,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-11-19": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-3-ep-20-22": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/the-punisher-season-1": {
+      "id": 67178,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-4": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/inhumans": {
+      "id": 68716,
+      "kind": "tv"
+    },
+    "marvel-chronology/jessica-jones-season-2": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "marvel-chronology/luke-cage-season-2": {
+      "id": 62126,
+      "kind": "tv"
+    },
+    "marvel-chronology/iron-fist-season-2": {
+      "id": 62127,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-season-3": {
+      "id": 61889,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-1-10": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/cloak-and-dagger-season-1": {
+      "id": 66190,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-11-18": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/the-punisher-season-2": {
+      "id": 67178,
+      "kind": "tv"
+    },
+    "marvel-chronology/jessica-jones-season-3": {
+      "id": 38472,
+      "kind": "tv"
+    },
+    "marvel-chronology/cloak-and-dagger-season-2": {
+      "id": 66190,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-5-ep-19-22": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-6": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/agents-of-s-h-i-e-l-d-season-7": {
+      "id": 1403,
+      "kind": "tv"
+    },
+    "marvel-chronology/loki-season-1": {
+      "id": 84958,
+      "kind": "tv"
+    },
+    "marvel-chronology/loki-season-2": {
+      "id": 84958,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-born-again-season-1": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-born-again-season-2": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "marvel-chronology/daredevil-born-again-season-3": {
+      "id": 202555,
+      "kind": "tv"
+    },
+    "marvel-chronology/fantastic-four-2015": {
+      "id": 166424,
+      "kind": "movie"
+    },
+    "marvel-chronology/the-fantastic-four-first-steps": {
+      "id": 617126,
+      "kind": "movie"
+    },
+    "marvel-chronology/x-men-97-season-1": {
+      "id": 138502,
+      "kind": "tv"
+    },
+    "marvel-chronology/x-men-97-season-2": {
+      "id": 138502,
+      "kind": "tv"
+    },
+    "marvel-chronology/your-friendly-neighborhood-spider-man-season-1": {
+      "id": 138503,
+      "kind": "tv"
+    },
+    "monsterverse/monarch-legacy-of-monsters-season-1": {
+      "id": 202411,
+      "kind": "tv"
+    },
+    "monsterverse/monarch-legacy-of-monsters-season-2": {
+      "id": 202411,
+      "kind": "tv"
+    },
+    "mission-impossible/mission-impossible-2": {
+      "id": 955,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/planet-of-the-apes-2001": {
+      "id": 869,
+      "kind": "movie"
+    },
+    "dune/dune-prophecy-season-1": {
+      "id": 90228,
+      "kind": "tv"
+    },
+    "dune/dune-prophecy-season-2": {
+      "id": 90228,
+      "kind": "tv"
+    },
+    "dune/dune-1984": {
+      "id": 841,
+      "kind": "movie"
     }
   },
   "games": {
@@ -1706,6 +2126,56 @@
     "ys-ys-ix-monstrum-nox": 113431,
     "zero-escape-999": 9543,
     "zero-escape-zero-time-dilemma": 11549,
-    "zero-escape-virtues-last-reward": 6614
+    "zero-escape-virtues-last-reward": 6614,
+    "remedy-alan-wake-2": 185246,
+    "chrono-radical-dreamers": 1803,
+    "command-and-conquer-tiberium-wars": 321,
+    "dead-rising-dead-rising-4": 19521,
+    "doom-doom": 673,
+    "far-cry-far-cry-4": 6801,
+    "far-cry-new-dawn": 113111,
+    "far-cry-far-cry-6": 126290,
+    "ff7-final-fantasy-vii": 393025,
+    "fnaf-five-nights-at-freddys-2": 9195,
+    "fnaf-sister-location": 19320,
+    "front-mission-front-mission-1st": 1498,
+    "gow-god-of-war-ragnarok-valhalla": 279623,
+    "judgment-lost-judgment": 146851,
+    "kingdom-hearts-kingdom-hearts-union-x": 27737,
+    "kingdom-hearts-kingdom-hearts": 393742,
+    "mass-effect-mass-effect-2": 74,
+    "mass-effect-mass-effect-andromeda": 7349,
+    "metal-gear-metal-gear": 374,
+    "mortal-kombat-mortal-kombat-1992": 1618,
+    "mortal-kombat-mortal-kombat-3": 1620,
+    "mortal-kombat-mortal-kombat-deadly-alliance": 1612,
+    "mortal-kombat-mortal-kombat-1": 239392,
+    "nier-nier-automata": 11208,
+    "ninja-gaiden-ninja-gaiden": 5972,
+    "pikmin-pikmin-2": 2240,
+    "prince-of-persia-the-sands-of-time": 836,
+    "prince-of-persia-the-forgotten-sands": 2468,
+    "prince-of-persia-warrior-within": 837,
+    "prince-of-persia-the-two-thrones": 2437,
+    "saints-row-saints-row": 825,
+    "smt-shin-megami-tensei": 21074,
+    "smt-devil-summoner-raidou-kuzunoha-vs-the-soulless-army": 20640,
+    "silent-hill-silent-hill": 480,
+    "sonic-sonic-unleashed": 5169,
+    "sonic-sonic-colors": 2267,
+    "sonic-sonic-generations": 506,
+    "splinter-cell-splinter-cell-pandora-tomorrow": 874,
+    "splinter-cell-splinter-cell-chaos-theory": 911,
+    "splinter-cell-splinter-cell-double-agent": 7469,
+    "zelda-twilight-princess": 1036,
+    "the-division-the-division": 2114,
+    "tomb-raider-tomb-raider-iii": 1157,
+    "tomb-raider-tomb-raider-anniversary": 1162,
+    "tomb-raider-tomb-raider-legend": 1161,
+    "tomb-raider-tomb-raider-underworld": 1163,
+    "watch-dogs-legion": 100413,
+    "xcom-xcom-2": 10919,
+    "yakuza-like-a-dragon-infinite-wealth": 217623,
+    "ys-ys-ii": 15449
   }
 }
