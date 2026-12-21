@@ -55,7 +55,7 @@ export default function ModalDialog({
 
   useEffect(() => (open ? lockScroll() : undefined), [open]);
 
-  // Esc, the X and a backdrop click share one path, so an unsaved-draft guard covers all three.
+  // Esc, the X and a backdrop press (keyboard users have Esc) share one path, so an unsaved-draft guard covers all three.
   function requestClose() {
     if (onCancel?.() === true) return;
     dialog.current?.close();
@@ -76,7 +76,7 @@ export default function ModalDialog({
       onCancel={(event) => {
         if (onCancel?.() === true) event.preventDefault();
       }}
-      onClick={(event) => {
+      onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}
       onClose={onClose}
