@@ -121,7 +121,9 @@ export default function LibraryApp() {
       }
       showToast({
         key: ok ? "cell-save" : `cell-save-failed-${entry.id}-${patchedFields(patch).join(",")}`,
-        text: ok ? savedText(patch, entry.title) : copy.cells.saveFailed.replace("{title}", entry.title),
+        text: ok
+          ? savedText(patch, entry.title)
+          : copy.cells.saveFailed.replace("{title}", entry.title),
         tone: ok ? "success" : "error",
       });
     },

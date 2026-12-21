@@ -42,7 +42,8 @@ async function fetchMetadata({
   }
   if (type === "game") return fetchIgdbMetadata(id ?? null, title ?? null);
   // MAL's search lists anime only, so a manga without an id has nothing to look up by title.
-  const malId = id ?? (type === "anime" ? await findMalId(title, year ? Number(year) : null) : null);
+  const malId =
+    id ?? (type === "anime" ? await findMalId(title, year ? Number(year) : null) : null);
   return malId === null ? null : fetchMalMetadata(malId, type);
 }
 

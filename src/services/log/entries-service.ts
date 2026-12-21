@@ -55,7 +55,9 @@ export async function listEntries(userId: string, query: EntryListQuery): Promis
   const where: SQL[] = [eq(entries.userId, userId), isNull(entries.deletedAt)];
   if (query.kind !== undefined) where.push(eq(entries.kind, query.kind));
   // Live entries by default; the "archived" filter swaps to the archive. Never mixed.
-  where.push(query.status === ARCHIVED_FILTER ? isNotNull(entries.archivedAt) : isNull(entries.archivedAt));
+  where.push(
+    query.status === ARCHIVED_FILTER ? isNotNull(entries.archivedAt) : isNull(entries.archivedAt),
+  );
   if (query.status !== undefined && query.status !== ARCHIVED_FILTER) {
     where.push(eq(entries.status, query.status));
   }

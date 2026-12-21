@@ -176,7 +176,9 @@ export function useLibrary() {
     // Archiving or restoring moves the entry to the other list (live or archive): it leaves this one.
     const leaves = result.ok && patch.archived !== undefined;
     setLoaded((prev) =>
-      mapItems(prev, (list) => (leaves ? removeEntry(list, entry.id) : replaceEntry(list, settled))),
+      mapItems(prev, (list) =>
+        leaves ? removeEntry(list, entry.id) : replaceEntry(list, settled),
+      ),
     );
     return result.ok ? { ok: true, data: settled } : result;
   }, []);

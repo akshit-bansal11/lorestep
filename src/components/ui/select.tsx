@@ -101,20 +101,20 @@ export function SelectTrigger({
       {children}
       {bare ? null : (
         <SelectPrimitive.Icon asChild>
-        <svg
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted"
-          fill="none"
-          focusable="false"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </SelectPrimitive.Icon>
+          <svg
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted"
+            fill="none"
+            focusable="false"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </SelectPrimitive.Icon>
       )}
     </SelectPrimitive.Trigger>
   );

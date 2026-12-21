@@ -44,9 +44,7 @@ export default function EntryCard({ entry, onOpen, onSave }: EntryCardProps) {
       )}
       <StatusEditCell entry={entry} onSave={onSave} />
       <RatingEditCell entry={entry} onSave={onSave} size="sm" />
-      {entry.status !== "completed" ? (
-        <ProgressEditCell entry={entry} onSave={onSave} />
-      ) : null}
+      {entry.status !== "completed" ? <ProgressEditCell entry={entry} onSave={onSave} /> : null}
     </article>
   );
 }

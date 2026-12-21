@@ -79,7 +79,9 @@ export default function RatingStars({
   const shown = hover ?? value;
 
   return (
-    <fieldset className={cn("m-0 inline-flex min-w-0 items-center gap-0.5 border-0 p-0", className)}>
+    <fieldset
+      className={cn("m-0 inline-flex min-w-0 items-center gap-0.5 border-0 p-0", className)}
+    >
       <legend className="sr-only">{label}</legend>
       {STARS.map((star) => (
         <span className="relative inline-flex" key={star}>

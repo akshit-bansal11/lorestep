@@ -52,72 +52,72 @@ export default function EntryFields({ entry, onSave }: EntryFieldsProps) {
         {copy.modal.yourLog}
       </h3>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className={LOG_LABEL_CLASS}>
-        <span aria-hidden="true">{copy.columns.started}</span>
-        <DateEditCell
-          entry={entry}
-          field="startedAt"
-          label={copy.columns.started}
-          onSave={onSave}
-          size="md"
-        />
+        <div className={LOG_LABEL_CLASS}>
+          <span aria-hidden="true">{copy.columns.started}</span>
+          <DateEditCell
+            entry={entry}
+            field="startedAt"
+            label={copy.columns.started}
+            onSave={onSave}
+            size="md"
+          />
+        </div>
+
+        <div className={LOG_LABEL_CLASS}>
+          <span aria-hidden="true">{copy.columns.completed}</span>
+          <DateEditCell
+            entry={entry}
+            field="completedAt"
+            label={copy.columns.completed}
+            onSave={onSave}
+            size="md"
+          />
+        </div>
+
+        {entry.kind === "game" && (
+          <>
+            <div className={LOG_LABEL_CLASS}>
+              <span aria-hidden="true">{copy.editor.shelf}</span>
+              <OptionSelect
+                className="w-full"
+                label={copy.editor.shelf}
+                onChange={handleShelfChange}
+                options={SHELF_OPTIONS}
+                placeholder={copy.editor.noShelf}
+                value={entry.shelf ?? ""}
+              />
+            </div>
+
+            <div className={LOG_LABEL_CLASS}>
+              <span aria-hidden="true">{copy.editor.device}</span>
+              <OptionSelect
+                className="w-full"
+                label={copy.editor.device}
+                onChange={handleDeviceChange}
+                options={DEVICES}
+                placeholder={copy.editor.noDevice}
+                value={entry.device ?? ""}
+              />
+            </div>
+
+            <div className={LOG_LABEL_CLASS}>
+              <span aria-hidden="true">{copy.editor.storefront}</span>
+              <OptionSelect
+                className="w-full"
+                label={copy.editor.storefront}
+                onChange={handleStorefrontChange}
+                options={STOREFRONTS}
+                placeholder={copy.editor.noStorefront}
+                value={entry.storefront ?? ""}
+              />
+            </div>
+          </>
+        )}
+
+        <div className="sm:col-span-2">
+          <NotesField entry={entry} key={entry.id} onSave={onSave} />
+        </div>
       </div>
-
-      <div className={LOG_LABEL_CLASS}>
-        <span aria-hidden="true">{copy.columns.completed}</span>
-        <DateEditCell
-          entry={entry}
-          field="completedAt"
-          label={copy.columns.completed}
-          onSave={onSave}
-          size="md"
-        />
-      </div>
-
-      {entry.kind === "game" && (
-        <>
-          <div className={LOG_LABEL_CLASS}>
-            <span aria-hidden="true">{copy.editor.shelf}</span>
-            <OptionSelect
-              className="w-full"
-              label={copy.editor.shelf}
-              onChange={handleShelfChange}
-              options={SHELF_OPTIONS}
-              placeholder={copy.editor.noShelf}
-              value={entry.shelf ?? ""}
-            />
-          </div>
-
-          <div className={LOG_LABEL_CLASS}>
-            <span aria-hidden="true">{copy.editor.device}</span>
-            <OptionSelect
-              className="w-full"
-              label={copy.editor.device}
-              onChange={handleDeviceChange}
-              options={DEVICES}
-              placeholder={copy.editor.noDevice}
-              value={entry.device ?? ""}
-            />
-          </div>
-
-          <div className={LOG_LABEL_CLASS}>
-            <span aria-hidden="true">{copy.editor.storefront}</span>
-            <OptionSelect
-              className="w-full"
-              label={copy.editor.storefront}
-              onChange={handleStorefrontChange}
-              options={STOREFRONTS}
-              placeholder={copy.editor.noStorefront}
-              value={entry.storefront ?? ""}
-            />
-          </div>
-        </>
-      )}
-
-      <div className="sm:col-span-2">
-        <NotesField entry={entry} key={entry.id} onSave={onSave} />
-      </div>
-    </div>
     </section>
   );
 }
