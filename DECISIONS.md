@@ -956,3 +956,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `getMetadata` calls `matchMal` (exact title, year-narrowed, ambiguous = no match) and reads the id from the hit. Movies and series already fall back to a TMDB title search.
 - Consequence: one extra MAL search per uncached anime popup; a MAL outage reads as "no details", never an error.
 - Revisit when: manga needs details (add a manga search) or ids are stored on the entry.
+
+## 2026-12-21 Vercel deploys production from main only
+
+- Context: owner asked for production deploys only, no preview deployments.
+- Options: Ignored Build Step script in the Vercel dashboard (not in the repo); `git.deploymentEnabled` in vercel.json.
+- Choice: `git.deploymentEnabled` in vercel.json: `{ "**": false, "main": true }`. Preview deployments off for every other branch.
+- Consequence: no PR preview URLs. Production deploys from main only.
+- Revisit when: PR previews are needed again.
