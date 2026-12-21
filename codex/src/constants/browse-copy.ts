@@ -15,11 +15,11 @@ export const COLUMN_LABELS: Record<SortColumn, string> = {
 
 export const RATING_LABEL = "Your rating";
 export const NOT_RATED = "Not rated";
-export const HIDE_LABEL = "Hide";
-export const UNHIDE_LABEL = "Unhide";
+export const HIDE_LABEL = "Archive";
+export const UNHIDE_LABEL = "Unarchive";
 export const UNDO_LABEL = "Undo";
 
 export function hiddenNotice(title: string): string {
-  return `Hidden "${title}". Find it under Hidden.`;
+  return `Archived "${title}". Find it under Archived.`;
 }
 export const CHANGE_RATING_LABEL = "Change rating";
