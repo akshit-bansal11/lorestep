@@ -23,16 +23,19 @@ export default function DeletedList({ onRestore }: RecentlyDeletedProps) {
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState("");
 
-  const load = useCallback(async () => {
-    setError("");
-    const result = await fetchDeletedEntries();
+  const show = useCallback((result: Awaited<ReturnType<typeof fetchDeletedEntries>>) => {
     if (result.ok) setItems(result.data);
     else setError(failureMessage(result.failure));
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void fetchDeletedEntries().then(show);
+  }, [show]);
+
+  function retry() {
+    setError("");
+    void fetchDeletedEntries().then(show);
+  }
 
   async function restore(entry: DeletedEntry) {
     setBusy(entry.id);
@@ -57,7 +60,7 @@ export default function DeletedList({ onRestore }: RecentlyDeletedProps) {
       <div role="alert">
         {error !== "" && <p className="text-danger">{error}</p>}
         {error !== "" && items === null && (
-          <button className={LOG_CONTROL_CLASS} onClick={load} type="button">
+          <button className={LOG_CONTROL_CLASS} onClick={retry} type="button">
             {LIBRARY_COPY.retry}
           </button>
         )}
