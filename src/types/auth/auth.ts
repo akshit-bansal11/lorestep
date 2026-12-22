@@ -51,6 +51,9 @@ export interface AuthRouteContext {
 
 export type AuthRouteHandler = (request: Request, context: AuthRouteContext) => Promise<Response>;
 
+/** Why the owner's inbox refused a signed-in user, as logged. */
+export type AdminDenialReason = "unset" | "unverified" | "no_match";
+
 /** The two session fields `isAdmin` decides on. */
 export interface AdminCandidate {
   email?: string | null;

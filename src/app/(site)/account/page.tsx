@@ -14,7 +14,7 @@ import { APP_TITLE_CLASS, PAGE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/
 import { INBOX_COPY } from "@/constants/requests/copy";
 import { isAdmin } from "@/lib/auth/admin";
 import { pageSession } from "@/lib/auth/page-session";
-import { listDeviceSessions } from "@/services/account/sessions";
+import { readDeviceList } from "@/services/account/sessions";
 import { cn } from "@/utils/cn";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  */
 export default async function Page() {
   const { user, session } = await pageSession("/account");
-  const devices = await listDeviceSessions();
+  const deviceList = await readDeviceList();
 
   return (
     <main
@@ -38,7 +38,7 @@ export default async function Page() {
     >
       <h1 className={APP_TITLE_CLASS}>{ACCOUNT_COPY.title}</h1>
       <ProfileCard user={{ name: user.name, email: user.email, image: user.image ?? null }} />
-      <DevicesList currentId={session.id} devices={devices} />
+      <DevicesList currentId={session.id} list={deviceList} />
       {isAdmin(user) ? (
         <section className={ACCOUNT_SECTION_CLASS}>
           <h2 className={ACCOUNT_HEADING_CLASS}>

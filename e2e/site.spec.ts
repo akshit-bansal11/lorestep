@@ -106,3 +106,30 @@ test("an unknown address answers 404 with ways back", async ({ page }) => {
   const ways = page.getByRole("navigation", { name: "Ways out" });
   await expect(ways.getByRole("link")).toHaveText(["Home", "Movies & Series", "Games"]);
 });
+
+// A `notFound()` thrown inside the (site) layout once drew a second header, footer and skip link.
+for (const path of [
+  "/nope",
+  "/games/nope",
+  "/screen/nope",
+  "/lists/not-a-uuid",
+  "/account/requests",
+]) {
+  test(`${path} is not found inside one site frame`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Not found" })).toBeVisible();
+
+    await expect(page.getByRole("banner")).toHaveCount(1);
+    await expect(page.getByRole("contentinfo")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Skip to content" })).toHaveCount(1);
+  });
+}
+
+// Not /lists/:id or the inbox: there the thrown 404 keeps the page's own metadata.
+for (const path of ["/nope", "/games/nope", "/screen/nope"]) {
+  test(`${path} is titled Not found`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page).toHaveTitle("Not found — Lorestep");
+  });
+}

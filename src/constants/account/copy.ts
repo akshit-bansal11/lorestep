@@ -14,6 +14,9 @@ export const ACCOUNT_COPY = {
     signOutLabel: "Sign out {device}",
     signingOut: "Signing out…",
     none: "No other devices are signed in.",
+    notFresh:
+      "You signed in a while ago. Sign out and sign in again to see and manage your devices.",
+    unavailable: "The device list did not load. Try again later.",
   },
   export: {
     title: "Export your data",

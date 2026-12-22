@@ -57,6 +57,31 @@ describe("/account/requests", () => {
   });
 
   it.each([
+    ["unset", "", OWNER],
+    ["unverified", OWNER.email, { ...OWNER, emailVerified: false }],
+    ["no_match", OWNER.email, { ...OWNER, email: "visitor@example.com" }],
+  ])("logs only the reason %s for a refused signed-in user", async (reason, admins, user) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("ADMIN_EMAILS", admins);
+    optionalSession.mockResolvedValue({ user });
+
+    await expect(open()).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(warn.mock.calls).toEqual([["Inbox denied", { reason }]]);
+    warn.mockRestore();
+  });
+
+  it("logs nothing for a signed-out visitor", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    optionalSession.mockResolvedValue(null);
+
+    await expect(open()).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it.each([
     ["signed out", null],
     ["a non-admin", { user: { ...OWNER, email: "visitor@example.com" } }],
     ["an unverified email", { user: { ...OWNER, emailVerified: false } }],

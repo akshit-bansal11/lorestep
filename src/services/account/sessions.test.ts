@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HttpError } from "@/lib/http/http-error";
-import { listDeviceSessions, revokeDeviceSession } from "@/services/account/sessions";
+import {
+  listDeviceSessions,
+  readDeviceList,
+  revokeDeviceSession,
+} from "@/services/account/sessions";
 
 const { listSessions, revokeSession } = vi.hoisted(() => ({
   listSessions: vi.fn(),
@@ -16,6 +20,11 @@ const OLD = {
   userAgent: "Firefox",
   createdAt: "2026-11-01T00:00:00.000Z",
   expiresAt: "2026-12-01T00:00:00.000Z",
+};
+/** What `@neon/auth` 0.8.2 returns for Better Auth's 403 `SESSION_NOT_FRESH`. */
+const NOT_FRESH = {
+  data: null,
+  error: { status: 403, code: "feature_not_supported", message: "Session is not fresh" },
 };
 const NEW = {
   id: "s2",
@@ -63,5 +72,57 @@ describe("account sessions", () => {
     const error = await listDeviceSessions().catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(HttpError);
     expect(error).toMatchObject({ status: 503, code: "auth_unavailable" });
+  });
+
+  it("reads a session that is not fresh as its own state, never as an empty list", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    listSessions.mockResolvedValueOnce(NOT_FRESH);
+
+    await expect(readDeviceList()).resolves.toEqual({ state: "not_fresh" });
+
+    expect(warn.mock.calls).toEqual([
+      ["Neon Auth list-sessions failed", { status: 403, code: "feature_not_supported" }],
+    ]);
+    warn.mockRestore();
+  });
+
+  it.each([
+    ["an error result", { data: null, error: { status: 500, message: "down" } }],
+    ["another 403", { data: null, error: { status: 403, message: "Invalid origin" } }],
+  ])("reads %s as unavailable", async (_name, result) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    listSessions.mockResolvedValueOnce(result);
+
+    await expect(readDeviceList()).resolves.toEqual({ state: "unavailable" });
+    warn.mockRestore();
+  });
+
+  it("reads a throwing call as unavailable", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    listSessions.mockRejectedValueOnce(new Error("socket"));
+
+    await expect(readDeviceList()).resolves.toEqual({ state: "unavailable" });
+    warn.mockRestore();
+  });
+
+  it("reads a good answer as the loaded list", async () => {
+    await expect(readDeviceList()).resolves.toMatchObject({
+      state: "loaded",
+      devices: [{ id: "s2" }, { id: "s1" }],
+    });
+  });
+
+  it("refuses to revoke from a session that is not fresh with a 403 that says what to do", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    listSessions.mockResolvedValueOnce(NOT_FRESH);
+
+    await expect(revokeDeviceSession("s1")).rejects.toMatchObject({
+      status: 403,
+      code: "session_not_fresh",
+      message: expect.stringContaining("sign in again"),
+    });
+
+    expect(revokeSession).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

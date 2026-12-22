@@ -6,7 +6,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 - Screen rows: `src/data/order-stories.json` lacks some rows (the test reports how many); `note` and `impact` (data and DB) are unused by the UI. The catalog needs a reseed after the order change is merged.
 - Request form: apply `db/migrations/0009_inbox_requests.sql` ("Migrate production") BEFORE merging, or account erase and export fail on production. It is additive. Closes when 0009 is on production.
-- Request inbox: set `ADMIN_EMAILS` in Vercel (Production), then redeploy; until then nobody can open `/account/requests`. The account needs a verified email. Closes when the inbox opens for the owner.
+- Request inbox: set `ADMIN_EMAILS` in Vercel (Production), then redeploy; until then nobody can open `/account/requests`. The account needs a verified email. A refused signed-in user logs `Inbox denied` with `unset`, `unverified` or `no_match` (Vercel runtime logs). The site offers no way to verify an email+password account. Closes when the inbox opens for the owner.
 - Requests are kept until the sender deletes their account: no retention period or delete button yet. Closes when the owner picks one or accepts this.
 - Stored poster URLs (`src/data/order-posters.json`): rerun "Match order ids" and commit its output at
   least every 6 months. TMDB's caching limit is UNKNOWN, needs confirmation: its API terms page answered
@@ -84,6 +84,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   read the cookie through `next/headers`), and Date fields arriving as strings over the proxy.
   Unit tests mock `neonAuth()`. Closes when the e2e (sign-up, sessions list, revoke, erase)
   passes on the CI branch and a real extension token passes `requireBearerUser`.
+
+- The not-fresh session answer is read from `@neon/auth` 0.8.2 and `better-auth` source (403, "Session is not
+  fresh"), UNVERIFIED against production. Closes when an account signed in for over a day sees the
+  sign-in-again notice on `/account`; if it sees "did not load", read `Neon Auth list-sessions failed` in
+  the logs.
 
 - The `/api/auth/*` path allowlist (`AUTH_PROXY_PATHS`, docs/ROUTE-REGISTER.md) was derived by
   reading `@neon/auth` 0.8.2's client and every `authClient` call in `src/`. UNVERIFIED live:

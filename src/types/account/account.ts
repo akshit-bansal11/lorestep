@@ -8,6 +8,12 @@ export interface DeviceSession {
   expiresAt: string;
 }
 
+/** What the account page knows about the caller's sessions. */
+export type DeviceList =
+  | { state: "loaded"; devices: DeviceSession[] }
+  | { state: "not_fresh" }
+  | { state: "unavailable" };
+
 /** The profile as Neon Auth's session reports it; `neon_auth` is never read (PLAN.md N-10). */
 export interface ExportProfile {
   id: string;
