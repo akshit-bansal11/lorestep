@@ -13,6 +13,7 @@ import { DEMO_NOTE_FRANCHISE_ID } from "@/constants/home/order-demo";
 import { listFranchises, listScreen, sectionCounts } from "@/lib/db/queries";
 import { buildDemo } from "@/utils/home/order-demo";
 import { reelNames } from "@/utils/home/reel-names";
+import { pageMetadata } from "@/utils/site/page-metadata";
 
 export const revalidate = 3600;
 
@@ -20,11 +21,7 @@ const TITLE = "Lorestep — story order for connected franchises";
 const DESCRIPTION =
   "What to play, watch and read, in in-universe order rather than release order. Games, movies and series, and books.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default async function Page() {
   const [counts, franchises, screen] = await Promise.all([

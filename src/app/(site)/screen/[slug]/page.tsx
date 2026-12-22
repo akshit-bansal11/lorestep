@@ -15,6 +15,9 @@ import { listScreen } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
 import { screenStories } from "@/lib/titles/row-stories";
 import { cn } from "@/utils/cn";
+import { screenDescription } from "@/utils/site/franchise-description";
+import { pageMetadata } from "@/utils/site/page-metadata";
+
 import { screenCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
@@ -40,11 +43,9 @@ export async function generateMetadata({
   const franchise = await findFranchise(slug);
   if (franchise === null) return { title: "Not found — Lorestep" };
 
-  return {
-    title: `${franchise.title} — Lorestep`,
-    description: franchise.description,
-    openGraph: { title: `${franchise.title} — Lorestep`, description: franchise.description },
-  };
+  const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
+  return pageMetadata(`${franchise.title} — Lorestep`, screenDescription(franchise.title, titles));
+
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

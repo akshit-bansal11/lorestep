@@ -7,6 +7,7 @@ import { listFranchises } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 import { gameRef } from "@/utils/titles/order-refs";
 
 /**
@@ -21,11 +22,7 @@ const TITLE = "Games — Lorestep";
 const DESCRIPTION =
   "Connected game franchises sorted by in-universe chronology rather than release order.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default async function Page() {
   const franchises = await listFranchises();

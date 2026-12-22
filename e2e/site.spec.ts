@@ -82,3 +82,13 @@ test("the home page has exactly one Sign in link", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(1);
 });
+
+for (const path of ["/", "/screen", "/screen/marvel", "/games", "/games/witcher"]) {
+  test(`${path} names a share image that loads`, async ({ page, request }) => {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    // Absolute on the production origin; fetch the same path from the server under test.
+    const response = await request.get(new URL(image ?? "").pathname);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  });
+}

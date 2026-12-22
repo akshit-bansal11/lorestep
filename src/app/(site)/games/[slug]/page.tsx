@@ -14,6 +14,9 @@ import { listFranchises } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { gamesDescription } from "@/utils/site/franchise-description";
+import { pageMetadata } from "@/utils/site/page-metadata";
+
 import { gameCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
@@ -37,11 +40,11 @@ export async function generateMetadata({
   const franchise = await findFranchise(slug);
   if (franchise === null) return { title: "Not found — Lorestep" };
 
-  return {
-    title: `${franchise.name} — Lorestep`,
-    description: franchise.scope,
-    openGraph: { title: `${franchise.name} — Lorestep`, description: franchise.scope },
-  };
+  return pageMetadata(
+    `${franchise.name} — Lorestep`,
+    gamesDescription(franchise.name, franchise.games.length),
+  );
+
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

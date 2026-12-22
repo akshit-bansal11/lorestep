@@ -13,16 +13,13 @@ import { DOCS_SECTIONS } from "@/constants/docs/sections";
 import { HOME_WAYS } from "@/constants/home/copy";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 
 const TITLE = "Docs — Lorestep";
 const DESCRIPTION =
   "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default function Page() {
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { sectionCounts } from "@/lib/db/queries";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 
 export const revalidate = 3600;
 
@@ -9,9 +10,7 @@ const TITLE = "Books — Lorestep";
 const DESCRIPTION = "Reading orders for connected book series. Not yet written.";
 
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
+  ...pageMetadata(TITLE, DESCRIPTION),
   // Nothing to read here yet, so it stays out of search results and the sitemap.
   robots: { index: false, follow: true },
 };

@@ -4,6 +4,7 @@ import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui"
 import { listScreen } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 import { screenRef } from "@/utils/titles/order-refs";
 
 export const revalidate = 3600;
@@ -11,11 +12,7 @@ export const revalidate = 3600;
 const TITLE = "Movies & Series — Lorestep";
 const DESCRIPTION = "Watch orders across films and series, in in-universe chronology.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default async function Page() {
   const franchises = await listScreen();
