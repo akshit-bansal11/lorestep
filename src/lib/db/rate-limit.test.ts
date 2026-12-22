@@ -75,6 +75,20 @@ describe("rateLimit", () => {
     });
   });
 
+  it("counts a batch by its cost and denies it once the budget is exhausted", async () => {
+    returning.mockResolvedValueOnce([{ count: 11 }]);
+
+    await expect(rateLimit("outbound:itad", 10, 60, NOW, 6)).resolves.toEqual({
+      allowed: false,
+      retryAfterSec: 29,
+    });
+    expect(values).toHaveBeenCalledWith({
+      bucket: "outbound:itad:60",
+      windowStart: MINUTE_START,
+      count: 6,
+    });
+  });
+
   it("fails open when the store is unreachable", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     returning.mockRejectedValueOnce(new Error("connection refused"));

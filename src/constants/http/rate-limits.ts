@@ -49,3 +49,21 @@ export const RATE_LIMITS = {
   /** Per client IP: public `/api/titles`, each cache miss spends one TMDB or IGDB call. */
   titles: { limit: 60, windowSec: 60 },
 };
+
+/**
+ * Outbound requests to each provider, counted across every caller (`lib/http/outbound-budget.ts`).
+ * A fixed window, so a burst inside it can still draw a provider 429.
+ */
+export const OUTBOUND_BUDGETS = {
+  /** 1000 per 5 minutes: https://docs.isthereanydeal.com/#section/Rate-Limiting */
+  itad: { limit: 1000, windowSec: 300 },
+  /** 4 per second, held over a minute: https://api-docs.igdb.com/#rate-limits */
+  igdb: { limit: 240, windowSec: 60 },
+  /** About 40 per second, held over a minute: https://developer.themoviedb.org/docs/rate-limiting */
+  tmdb: { limit: 2400, windowSec: 60 },
+  /** Our choice: Steam publishes no limit for the store's `appdetails`. */
+  steam: { limit: 200, windowSec: 300 },
+} as const;
+
+/** How long a failed lookup or an unknown id is remembered before a provider is asked again. */
+export const NEGATIVE_CACHE_TTL_MS = 10 * 60 * 1000;

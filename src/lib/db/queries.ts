@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { asc, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { franchises, games, screenFranchises } from "@/lib/db/schema";
 import type { Franchise } from "@/types/canon/canon";
@@ -61,6 +61,16 @@ export async function listFranchises(): Promise<Franchise[]> {
       ...(game.authored === null ? {} : { authored: game.authored }),
     })),
   }));
+}
+
+/** The ITAD search title of each catalog id that exists, so no caller chooses what is looked up. */
+export async function listPriceQueries(
+  ids: readonly string[],
+): Promise<{ id: string; query: string }[]> {
+  return db()
+    .select({ id: games.id, query: games.query })
+    .from(games)
+    .where(inArray(games.id, [...ids]));
 }
 
 /** Every screen chronology, in authored order. */
