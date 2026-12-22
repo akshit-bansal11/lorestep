@@ -1,6 +1,7 @@
 # State
 
 Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
+- Unchecked by CI (`feat/site-part-3-4`, to fold into PR #50): lighter pages (palette index and auth client load on demand), shared outbound budgets and negative caches, `/api/health`, CI concurrency.
 - In flight (`fix/order-row-synopsis`, not merged): canon titles moved into the main order, year/phase/platform/studio grouping, written row lines (`src/data/order-stories.json`, DC lines still missing). Owner approves the order list first; reseed after merge.
 - Marvel and DC are one order each (`/screen/marvel`, `/screen/dc`) with filter chips switched in place (no URL change; `?view=` is read once, so old links work). Marvel opens on MCU, DC on ALL; adjacent episodes of one show are one row, merged at view time. Rows still carry `recommended` and `impact`, unused by the UI. AC III is listed in two storylines. Old chronology URLs redirect.
 
