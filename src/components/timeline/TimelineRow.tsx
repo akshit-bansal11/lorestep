@@ -30,7 +30,10 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
 
   const hasDetail = detail !== undefined && detail !== null;
   // A merged row is named for the whole run, so its title card is too.
-  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.clamp ? "" : row.note } };
+  const shown = card && {
+    ...card,
+    info: { ...card.info, title: row.title, note: row.clamp ? "" : row.note },
+  };
 
   return (
     <li

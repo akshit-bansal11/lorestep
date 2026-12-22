@@ -42,7 +42,9 @@ test.describe("combined orders", () => {
     await expect(page.getByRole("radio", { name: /Recommended/ })).toHaveCount(0);
   });
 
-  test("chips switch in place: same URL, no page request, the page stays mounted", async ({ page }) => {
+  test("chips switch in place: same URL, no page request, the page stays mounted", async ({
+    page,
+  }) => {
     await page.goto("/screen/marvel");
     await page.waitForLoadState("networkidle");
     const url = page.url();

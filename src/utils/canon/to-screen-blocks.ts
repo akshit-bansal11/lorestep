@@ -48,7 +48,8 @@ function buildScreenBits(entry: MergedEntry, label: boolean): TimelineBit[] {
   }
   if (entry.seasons !== null) bits.push(["seasons", `${entry.seasons} seasons`]);
   if (entry.episodes !== null) bits.push(["episodes", `${entry.episodes} ep`]);
-  if (entry.tag !== null && !repeatsContinuity(entry.tag, entry.continuity)) bits.push(["tag", entry.tag]);
+  if (entry.tag !== null && !repeatsContinuity(entry.tag, entry.continuity))
+    bits.push(["tag", entry.tag]);
   return bits;
 }
 

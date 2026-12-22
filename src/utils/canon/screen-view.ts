@@ -122,7 +122,8 @@ export function buildScreenView(
     const label = chip.grouping.kind === "phase" && options.label;
     return sectionBlocks(chip.grouping.kind, entries, franchise.entries, { stories, label });
   }
-  if (chip.continuities?.length === 1) return toScreenBlocks({ ...franchise, entries }, { stories });
+  if (chip.continuities?.length === 1)
+    return toScreenBlocks({ ...franchise, entries }, { stories });
   return toScreenBlocks({ ...franchise, groups: [], entries }, options);
 }
 

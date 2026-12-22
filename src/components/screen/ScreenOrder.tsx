@@ -55,7 +55,9 @@ export default function ScreenOrder({ franchise, chips, cards, stories }: Screen
           count: chipCount(franchise, item),
         }))}
         grouped={grouped}
-        onChange={(chipId) => setChosen({ chipId, grouped: resolveChip(chips, chipId).grouping?.defaultOn === true })}
+        onChange={(chipId) =>
+          setChosen({ chipId, grouped: resolveChip(chips, chipId).grouping?.defaultOn === true })
+        }
         groupLabel={grouping?.label}
         onGroupedChange={(on) => setChosen({ chipId: chip.id, grouped: on })}
         value={chip.id}
