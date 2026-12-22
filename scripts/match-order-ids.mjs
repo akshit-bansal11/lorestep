@@ -4,7 +4,7 @@
 // src/data/order-ids.json: TMDB ids (with movie or tv) for src/data/screen.json entries, IGDB ids for
 // src/data/franchises.json games. Sure matches are written; anything unsure goes to
 // docs/order-id-review.md for a person. Ids already present are never touched, so a re-run only
-// fills gaps. The ids live in their own file so the catalog tables need no new column and no re-seed.
+// fills gaps (an override with an id may also replace one). The ids live in their own file so the catalog tables need no new column and no re-seed.
 //
 // Then resolves the poster URL of every matched id into src/data/order-posters.json. A failed lookup
 // keeps the old URL, and the run exits non-zero after writing.
@@ -20,6 +20,7 @@ import { TMDB_IMAGE_BASE } from "../src/constants/metadata/metadata.ts";
 import { IGDB_BATCH } from "../src/constants/titles/titles.ts";
 import { coverUrl } from "../src/utils/titles/image-url.ts";
 import {
+  auditRecord,
   classifyMatch,
   cleanTitle,
   normalizeTitle,
@@ -202,15 +203,18 @@ const screen = JSON.parse(readFileSync(SCREEN, "utf8"));
 for (const franchise of screen) {
   for (const entry of franchise.entries) {
     const key = `${franchise.id}/${entry.id}`;
-    if (entry.kind !== "title" || ids.screen[key] !== undefined) continue;
-
+    const stored = ids.screen[key];
     const override = SCREEN_OVERRIDES[key];
+    const replaces = override?.id !== undefined && stored?.id !== override.id;
+    if (entry.kind !== "title" || (stored !== undefined && !replaces)) continue;
+
     const chosen = override ? await verified(override, override.kind) : null;
     if (chosen !== null) {
       ids.screen[key] = { id: chosen.id, kind: chosen.kind };
       matched += 1;
       continue;
     }
+    if (stored !== undefined) continue;
 
     const cleaned = cleanTitle(entry.name);
     const kind =
@@ -248,16 +252,18 @@ for (const franchise of screen) {
 const franchises = JSON.parse(readFileSync(GAMES, "utf8"));
 for (const franchise of franchises) {
   for (const game of franchise.games) {
-    if (ids.games[game.id] !== undefined) continue;
-    // The enrichment run already stored some ids; the page falls back to those, so skip them.
-    if (typeof game.sources?.igdbId === "number") continue;
+    const stored = ids.games[game.id] ?? game.sources?.igdbId;
     const override = GAME_OVERRIDES[game.id];
+    const replaces = override?.id !== undefined && stored !== override.id;
+    // The enrichment run already stored some ids; the page falls back to those, so skip them.
+    if (stored !== undefined && stored !== null && !replaces) continue;
     const chosen = override ? await verified(override, "game") : null;
     if (chosen !== null) {
       ids.games[game.id] = chosen.id;
       matched += 1;
       continue;
     }
+    if (stored !== undefined && stored !== null) continue;
     const name = quoted(game.title);
     const result = await resolve({ name: game.title, year: game.year, kind: "game" }, [
       () => igdbQuery(`where name ~ "${name}"; limit 50;`),
@@ -294,13 +300,26 @@ const gameIds = [
   ]),
 ];
 const looked = new Map();
+const records = new Map();
 for (let start = 0; start < gameIds.length; start += IGDB_BATCH) {
   const batch = gameIds.slice(start, start + IGDB_BATCH);
   try {
     const games = await igdbGames(
-      `where id = (${batch.join(",")}); fields cover.url; limit ${IGDB_BATCH};`,
+      `where id = (${batch.join(",")}); fields cover.url,name,first_release_date,alternative_names.name; limit ${IGDB_BATCH};`,
     );
-    for (const game of games) looked.set(`igdb:${game.id}`, coverUrl(game.cover?.url));
+    for (const game of games) {
+      const poster = coverUrl(game.cover?.url);
+      looked.set(`igdb:${game.id}`, poster);
+      records.set(`igdb:${game.id}`, {
+        title: game.name ?? "",
+        altTitles: (game.alternative_names ?? []).map((alt) => alt.name).filter(Boolean),
+        year:
+          typeof game.first_release_date === "number"
+            ? new Date(game.first_release_date * 1000).getUTCFullYear()
+            : null,
+        poster,
+      });
+    }
   } catch (error) {
     console.warn(`IGDB posters failed: ${error.message}`);
   }
@@ -308,7 +327,9 @@ for (let start = 0; start < gameIds.length; start += IGDB_BATCH) {
 for (const [key, { id, kind }] of screenIds) {
   try {
     const data = await tmdb(`/${kind}/${id}`, {});
-    looked.set(key, data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : null);
+    const poster = data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : null;
+    looked.set(key, poster);
+    records.set(key, { ...toCandidate(data, kind, 0), poster });
   } catch (error) {
     console.warn(`${key} poster failed: ${error.message}`);
   }
@@ -326,6 +347,41 @@ if (failed.length > 0) {
   console.error(`poster lookups failed: ${failed.join(" ")}`);
   process.exitCode = 1;
 }
+
+// Audit: stored ids whose record does not look like the row. Listed for a person, never changed.
+const audit = [];
+const check = (section, row, key) => {
+  const record = records.get(key);
+  if (record === undefined) return;
+  const why = auditRecord(row, record);
+  if (why.length === 0) return;
+  const found = `${record.title} (${record.year ?? "?"}) ${key}`;
+  audit.push(`| ${section} | ${row.name} | ${row.year ?? "?"} | ${found} | ${why.join("; ")} |`);
+  console.log(`audit ${section} | ${row.name} (${row.year ?? "?"}) | ${found} | ${why.join("; ")}`);
+};
+for (const franchise of screen) {
+  for (const entry of franchise.entries) {
+    const hit = ids.screen[`${franchise.id}/${entry.id}`];
+    if (hit === undefined) continue;
+    const cleaned = cleanTitle(entry.name);
+    const aliases = (PREFIXES[franchise.id] ?? []).map((prefix) => `${prefix} ${cleaned.name}`);
+    const row = {
+      name: cleaned.name,
+      year: entry.year ?? cleaned.year,
+      series: cleaned.series,
+      aliases,
+    };
+    check(`Screen: ${franchise.title}`, row, `tmdb:${hit.kind}:${hit.id}`);
+  }
+}
+for (const franchise of franchises) {
+  for (const game of franchise.games) {
+    const id = ids.games[game.id] ?? game.sources?.igdbId;
+    const row = { name: game.title, year: game.year, series: false };
+    check(`Games: ${franchise.name}`, row, `igdb:${id}`);
+  }
+}
+console.log(`audit hits ${audit.length}`);
 
 const rows = review.map(({ section, title, year, result }) => {
   const guess =
@@ -347,6 +403,15 @@ writeFileSync(
     "| Where | Title | Year | Verdict | Closest record | Why |",
     "| --- | --- | --- | --- | --- | --- |",
     ...rows,
+    "",
+    "## Stored ids to check",
+    "",
+    `Stored ids whose provider record differs from the row: ${audit.length}. Re-releases and remasters can be`,
+    "right. A wrong one is replaced by an entry with an `id` in `scripts/order-id-overrides.mjs`.",
+    "",
+    "| Where | Title | Year | Stored record | Why |",
+    "| --- | --- | --- | --- | --- |",
+    ...audit,
     "",
   ].join("\n"),
 );
