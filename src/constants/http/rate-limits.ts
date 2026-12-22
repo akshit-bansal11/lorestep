@@ -44,6 +44,10 @@ export const RATE_LIMITS = {
   requestInbox: { limit: 60, windowSec: 60 },
   /** Per user: account erase and session sign-out. */
   accountWrite: { limit: 10, windowSec: 60 },
+  /** Per user: each hit mails a verification code. */
+  verifySend: { limit: 3, windowSec: 3600, failClosed: true },
+  /** Per user: guesses at a mailed code. */
+  verifyConfirm: { limit: 5, windowSec: 600, failClosed: true },
   /** Per user: each export reads every row the user owns. */
   accountExport: { limit: 10, windowSec: 3600 },
   /** Per user, extension sync (PLAN.md M13). */

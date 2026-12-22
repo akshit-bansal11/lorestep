@@ -1,6 +1,7 @@
 # State
 
 Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
+- In flight (branch `feat/verify-email`): email verification by mailed code on `/account`. Never run against real mail.
 - In flight (PR #51, branch `fix/double-header-account-crash`): one site frame on not-found pages, the account page survives a session that cannot list devices, the inbox logs why it refused a signed-in user.
 - In flight (PR #50, branch `fix/order-row-synopsis`, not merged; holds `feat/request-form`, `feat/site-part-1-2` and `feat/site-part-3-4`): screen order by year, phase, platform and studio with written row lines (some announced rows have none), request form and inbox, copy and name fixes, share images, status screens, name filters, "Recently deleted", lighter pages, shared outbound budgets, `/api/health`, CI concurrency. Before merge: migration 0009 and `ADMIN_EMAILS`; after: reseed (`OPEN_ITEMS.md`).
 - Marvel and DC are one order each (`/screen/marvel`, `/screen/dc`) with filter chips switched in place (no URL change; `?view=` is read once, so old links work). Marvel opens on MCU, DC on ALL; adjacent episodes of one show are one row, merged at view time. Rows still carry `recommended` and `impact`, unused by the UI. AC III is listed in two storylines. Old chronology URLs redirect.

@@ -10,6 +10,7 @@ interface AuthFieldProps {
   error: string | undefined;
   hint?: string;
   disabled: boolean;
+  inputMode?: "numeric";
 }
 
 /**
@@ -25,6 +26,7 @@ export default function AuthField({
   error,
   hint,
   disabled,
+  inputMode,
 }: AuthFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -44,6 +46,7 @@ export default function AuthField({
           autoComplete={autoComplete}
           className={cn(AUTH_INPUT_CLASS, error !== undefined && "border-danger")}
           disabled={disabled}
+          inputMode={inputMode}
           name={name}
           spellCheck={false}
           type={type}

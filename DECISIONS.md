@@ -1035,3 +1035,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `requireShare` (429): ITAD 300 per 5 minutes per IP or user, Steam 100 per 5 minutes per user (half the shared 200, since a share above the budget would guard nothing). A spent Steam budget is a 503 with `Retry-After`. Enrichment is charged one TMDB request per candidate.
 - Consequence: a very large Codex library fills its game info over several windows.
 - Revisit when: real use hits the shares.
+
+## 2026-12-22 Email verification through our own routes
+
+- Context: the request inbox needs a verified email and the site had no way to verify one.
+- Options: add `email-otp/*` to `AUTH_PROXY_PATHS` and call Neon from the browser; two session-only routes that call it server-side.
+- Choice: our routes. Through the proxy the browser would choose the email, so anyone could have codes mailed to any account.
+- Consequence: per-user limits (send 3/hour, confirm 5 per 10 minutes). Neon's own limits still apply and may count our server's IP, not the user's.
+- Revisit when: verification is needed at sign-up.

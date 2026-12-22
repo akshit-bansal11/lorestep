@@ -25,6 +25,8 @@ test.describe("account erasure", () => {
     await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
 
     await page.goto("/account");
+    // Never clicked: that would send real mail.
+    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
     const erase = page.getByRole("button", { name: "Delete account and all data" });
     await expect(erase).toBeDisabled();
     await page.getByLabel(`Type ${email} to confirm`).fill(email);
