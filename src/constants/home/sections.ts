@@ -2,10 +2,13 @@
 
 export const HERO_TITLE = "Every story, in the order it happened.";
 export const HERO_LEDE =
-  "Story-order guides for movies, series and games, a tracker that keeps your place, and an extension that marks what you watch.";
+  "Story-order guides for movies, series and games, a library that keeps your place
+, and an extension that marks what you watch.";
 export const HERO_ACTIONS = {
-  primary: { label: "Browse watch orders", href: "/screen" },
-  ghost: { label: "Browse the games", href: "/games" },
+  primary: { label: "Browse Movies & Series"
+, href: "/screen" },
+  ghost: { label: "Browse Games"
+, href: "/games" },
 } as const;
 
 /** Stat labels in display order. */

@@ -60,7 +60,7 @@ describe("EntryModal", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(onDelete).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "Delete Dune?" })).toBeTruthy();
-    expect(screen.getByText("It leaves your tracker.")).toBeTruthy();
+    expect(screen.getByText("It leaves your library.")).toBeTruthy();
 
     await user.click(screen.getAllByRole("button", { name: "Delete" }).at(-1) ?? document.body);
     expect(onDelete).toHaveBeenCalledWith(entry);

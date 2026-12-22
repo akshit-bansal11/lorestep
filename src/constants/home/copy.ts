@@ -8,15 +8,18 @@
 export const HOME_WAYS = [
   {
     id: "watch-orders",
-    title: "Watch orders",
-    body: "Story order for movies, series and games. Browsing needs no account. Tracking your progress on this site needs one; the browser extension works without it.
+    title: "Movies & Series",
+    body: "Story order for movies and series, and the same for Games. Browsing
+ needs no account. Tracking your progress on this site needs one; the browser extension works without it.
 ",
     href: "/screen",
   },
   {
     id: "tracker",
-    title: "Tracker",
-    body: "Keep a library of movies, series, anime, manga and games. Each title is Planned, Watching, Completed, On hold or Dropped, and you can group titles into lists. It needs an account.",
+    title: "Library",
+
+    body: "Keep track of movies,
+ series, anime, manga and games. Each title is Planned, Watching, Completed, On hold or Dropped, and you can group titles into lists. It needs an account.",
     href: "/library",
   },
   {
