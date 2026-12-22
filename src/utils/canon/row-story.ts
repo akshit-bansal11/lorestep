@@ -28,8 +28,9 @@ export function rowStory(
   if (parts.some((part) => seasonOf(part) !== season)) {
     return stories[`${franchiseId}/show:${base}`] ?? "";
   }
+  // Films and whole shows stand alone; parts name a season or an episode range.
   const split =
-    season === null
+    season === null && !/\(Ep /.test(first.name)
       ? [...parts]
       : all
           .filter((entry) => baseTitle(entry.name) === base && seasonOf(entry) === season)

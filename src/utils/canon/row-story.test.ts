@@ -25,6 +25,13 @@ describe("rowStory", () => {
     expect(c && rowStory(stories, "m", [c], all)).toBe("");
   });
 
+  it("treats an episode range with no season as parts of one show", () => {
+    const ranges = [entry("d", "Cartoon (Ep 1-31)", 3), entry("e", "Cartoon (Ep 32-85)", 4)];
+    const later = ranges[1];
+
+    expect(later && rowStory({ "m/d": "one line" }, "m", [later], ranges)).toBe("");
+  });
+
   it("uses the show's line for a row across seasons", () => {
     expect(b && c && rowStory(stories, "m", [b, c], all)).toBe("whole show");
   });
