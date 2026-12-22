@@ -2011,6 +2011,158 @@
     "dc/superman-lois-season-4": {
       "id": 95057,
       "kind": "tv"
+    },
+    "dc/batman-the-animated-series-ep-1-31": {
+      "id": 2098,
+      "kind": "tv"
+    },
+    "dc/batman-the-animated-series-ep-32-85": {
+      "id": 2098,
+      "kind": "tv"
+    },
+    "dc/superman-the-animated-series-ep-1-41": {
+      "id": 4303,
+      "kind": "tv"
+    },
+    "dc/superman-the-animated-series-ep-42-54": {
+      "id": 4303,
+      "kind": "tv"
+    },
+    "dc/static-shock-ep-1-33": {
+      "id": 1487,
+      "kind": "tv"
+    },
+    "dc/justice-league-ep-1-49": {
+      "id": 1618,
+      "kind": "tv"
+    },
+    "dc/static-shock-ep-34-52": {
+      "id": 1487,
+      "kind": "tv"
+    },
+    "dc/justice-league-ep-50-52": {
+      "id": 1618,
+      "kind": "tv"
+    },
+    "dc/justice-league-unlimited-ep-1-25": {
+      "id": 84200,
+      "kind": "tv"
+    },
+    "dc/justice-league-unlimited-ep-27-39": {
+      "id": 84200,
+      "kind": "tv"
+    },
+    "dc/batman-beyond-ep-1-28": {
+      "id": 513,
+      "kind": "tv"
+    },
+    "dc/batman-beyond-ep-29-52": {
+      "id": 513,
+      "kind": "tv"
+    },
+    "dc/the-flash-vs-arrow-the-flash-season-1-ep-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/the-brave-and-the-bold-arrow-season-3-ep-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/legends-of-today-the-flash-season-2-ep-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/legends-of-yesterday-arrow-season-4-ep-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/world-s-finest-supergirl-season-1-ep-18": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/medusa-supergirl-season-2-ep-8": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/invasion-the-flash-season-3-ep-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/invasion-arrow-season-5-ep-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/invasion-legends-of-tomorrow-season-2-ep-7": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/star-crossed-supergirl-season-2-ep-16": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/duet-the-flash-season-3-ep-17": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/crisis-on-earth-x-part-1-supergirl-season-3-ep-8": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/crisis-on-earth-x-part-2-arrow-season-6-ep-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/crisis-on-earth-x-part-3-the-flash-season-4-ep-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/crisis-on-earth-x-part-4-legends-of-tomorrow-season-3-ep-8": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/elseworlds-part-1-the-flash-season-5-ep-9": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/elseworlds-part-2-arrow-season-7-ep-9": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/elseworlds-part-3-supergirl-season-4-ep-9": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/crisis-on-infinite-earths-part-one-supergirl-season-5-ep-9": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/crisis-on-infinite-earths-part-two-batwoman-season-1-ep-9": {
+      "id": 89247,
+      "kind": "tv"
+    },
+    "dc/the-book-of-resistance-chapter-four-earth-crisis-black-lightning-season-3-ep-9": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/crisis-on-infinite-earths-part-three-the-flash-season-6-ep-9": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/crisis-on-infinite-earths-part-four-arrow-season-8-ep-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/crisis-on-infinite-earths-part-five-legends-of-tomorrow-season-5-ep-special": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/the-flash-armageddon-season-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/the-flash-it-s-my-party-and-i-ll-die-if-i-want-to-season-9-ep-9": {
+      "id": 60735,
+      "kind": "tv"
     }
   },
   "games": {
