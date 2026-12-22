@@ -4,6 +4,7 @@ import { SESSION_CACHE_COOKIES } from "@/constants/auth/auth";
 import { neonAuth } from "@/lib/auth/neon-auth";
 import { HttpError } from "@/lib/http/http-error";
 import { neonOtpResultSchema } from "@/schemas/account/verify-email";
+import type { OtpApi } from "@/types/account/account";
 
 const unavailable = () =>
   new HttpError(
@@ -61,6 +62,19 @@ async function dropSessionCache(): Promise<void> {
   }
 }
 
+const isOtpApi = (value: unknown): value is OtpApi =>
+  typeof value === "object" &&
+  value !== null &&
+  // Read, not `in`: the SDK's proxy only answers property reads.
+  typeof Reflect.get(value, "sendVerificationOtp") === "function" &&
+  typeof Reflect.get(value, "verifyEmail") === "function";
+
+function otpApi(): OtpApi {
+  const api: unknown = neonAuth().emailOtp;
+  if (!isOtpApi(api)) throw unavailable();
+  return api;
+}
+
 /** Await one `emailOtp` call: a throw or an unreadable answer is 503, a refusal ours. */
 async function checked(call: Promise<unknown>): Promise<void> {
   const answer = neonOtpResultSchema.safeParse(
@@ -79,7 +93,7 @@ export async function sendVerificationCode(): Promise<{ verified: boolean }> {
     await dropSessionCache();
     return { verified: true };
   }
-  await checked(neonAuth().emailOtp.sendVerificationOtp({ email, type: "email-verification" }));
+  await checked(otpApi().sendVerificationOtp({ email, type: "email-verification" }));
   return { verified: false };
 }
 
@@ -90,7 +104,7 @@ export async function sendVerificationCode(): Promise<{ verified: boolean }> {
 export async function confirmVerificationCode(otp: string): Promise<{ verified: boolean }> {
   const { email, emailVerified } = await freshUser();
   if (!emailVerified) {
-    await checked(neonAuth().emailOtp.verifyEmail({ email, otp }));
+    await checked(otpApi().verifyEmail({ email, otp }));
   }
   await dropSessionCache();
   return { verified: true };
