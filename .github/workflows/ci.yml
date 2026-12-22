@@ -5,11 +5,12 @@ on:
     branches: [main]
   pull_request:
 
-# A second push to the same branch cancels the first: the only run that matters
-# is the one for the newest commit.
+# A second push to a pull request cancels the first: the only run that matters
+# is the one for the newest commit. Every other run gets its own group, so runs
+# on main never cancel or replace each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -150,6 +151,8 @@ jobs:
     concurrency:
       group: ci-neon-database
       cancel-in-progress: false
+      # Wait in line: the default keeps one pending job and cancels the one it replaces.
+      queue: max
     runs-on: ubuntu-latest
     # Playwright builds and starts the app itself (see playwright.config.ts), and
     # the content pages read the database at build time, which makes this the

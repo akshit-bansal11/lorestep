@@ -2,15 +2,10 @@ import type { Game } from "@/types/canon/canon";
 import type { ScreenEntry } from "@/types/canon/screen";
 import type { TitleCardInfo } from "@/types/titles/title";
 import { gameRef, screenRef } from "@/utils/titles/order-refs";
+import { screenEntryCardInfo } from "@/utils/titles/screen-card-info";
 
 export function screenCardInfo(franchiseId: string, entry: ScreenEntry): TitleCardInfo {
-  return {
-    title: entry.name,
-    year: entry.year,
-    storyYear: entry.chronologicalYear,
-    note: "",
-    ref: screenRef(franchiseId, entry.id),
-  };
+  return screenEntryCardInfo(entry, screenRef(franchiseId, entry.id));
 }
 
 /** IGDB has no in-universe year, so a game's story year stays empty rather than guessed. */

@@ -1,10 +1,7 @@
-"use client";
-
-import { useMemo } from "react";
-import PriceCell from "@/components/canon/PriceCell";
+import LivePriceCell from "@/components/canon/LivePriceCell";
+import PriceRefresh from "@/components/canon/PriceRefresh";
 import GameEditions from "@/components/games/GameEditions";
 import Timeline from "@/components/timeline/Timeline";
-import { usePrices } from "@/hooks/canon/use-prices";
 import { PRICES_MAX_GAMES } from "@/schemas/canon/prices";
 import type { Franchise, Game } from "@/types/canon/canon";
 import type { TitleRowCard } from "@/types/titles/title";
@@ -20,30 +17,24 @@ function byOrder(left: Game, right: Game): number {
 }
 
 export default function GameTimeline({ franchise, cards }: GameTimelineProps) {
-  const blocks = useMemo(() => toGameBlocks(franchise), [franchise]);
-  const autoGames = useMemo(
-    () => [...franchise.games].sort(byOrder).slice(0, PRICES_MAX_GAMES),
-    [franchise],
-  );
-  const byId = useMemo(() => new Map(franchise.games.map((game) => [game.id, game])), [franchise]);
-  const { prices, status } = usePrices(autoGames);
+  const autoGames = [...franchise.games]
+    .sort(byOrder)
+    .slice(0, PRICES_MAX_GAMES)
+    .map(({ id, query }) => ({ id, query }));
+  const byId = new Map(franchise.games.map((game) => [game.id, game]));
 
   return (
     <div className="flex flex-col gap-4">
-      {status === "error" ? (
-        <p className="text-[12px] text-faint" role="status">
-          Live prices are unavailable; showing the last known price.
-        </p>
-      ) : null}
+      <PriceRefresh games={autoGames} />
       <Timeline
-        blocks={blocks}
+        blocks={toGameBlocks(franchise)}
         cards={cards}
         renderDetail={(row) => {
           const game = byId.get(row.sourceId ?? row.id);
           if (game === undefined) return null;
           return (
             <>
-              <PriceCell game={game} quote={prices[game.id]} />
+              <LivePriceCell game={game} />
               <GameEditions editions={game.editions} />
             </>
           );

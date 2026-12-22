@@ -44,6 +44,7 @@ export async function rateLimit(
   limit: number,
   windowSec: number,
   nowMs = Date.now(),
+  cost = 1,
 ): Promise<RateLimitResult> {
   const retryAfterSec = retryAfterFor(nowMs, windowSec);
   try {
@@ -52,11 +53,11 @@ export async function rateLimit(
       .values({
         bucket: bucketKey(bucket, windowSec),
         windowStart: windowStartFor(nowMs, windowSec),
-        count: 1,
+        count: cost,
       })
       .onConflictDoUpdate({
         target: [rateLimits.bucket, rateLimits.windowStart],
-        set: { count: sql`${rateLimits.count} + 1` },
+        set: { count: sql`${rateLimits.count} + ${cost}` },
       })
       .returning({ count: rateLimits.count });
     return { allowed: row !== undefined && row.count <= limit, retryAfterSec };

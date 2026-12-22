@@ -22,6 +22,6 @@ export async function DELETE(request: NextRequest, { params }: ListItemRouteCont
     }
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

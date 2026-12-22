@@ -25,6 +25,6 @@ export async function POST(request: NextRequest) {
     if (!body.success) throw new HttpError(400, "invalid_body", "Send the marks to import.");
     return ok(await importLocal(userId, body.data.entries));
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

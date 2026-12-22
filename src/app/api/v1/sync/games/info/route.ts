@@ -15,6 +15,6 @@ export async function GET(request: Request) {
     const keys = parseGameKeys(new URL(request.url).searchParams.get("games"));
     return ok({ items: keys.length === 0 ? [] : await codexGameInfo(keys) });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

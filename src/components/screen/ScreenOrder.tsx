@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import ScreenChips from "@/components/screen/ScreenChips";
 import Timeline from "@/components/timeline/Timeline";
 import { GROUP_PARAM, VIEW_PARAM } from "@/constants/canon/screen-views";
 import { PROSE_CLASS } from "@/constants/canon/ui";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip } from "@/types/canon/screen-view";
-import type { RowStories, TitleRowCard } from "@/types/titles/title";
+import type { RowStories, TitleRowMedia } from "@/types/titles/title";
 import { buildScreenView, chipCount, resolveChip } from "@/utils/canon/screen-view";
+import { screenEntryCardInfo } from "@/utils/titles/screen-card-info";
 
 interface ScreenOrderProps {
   franchise: ScreenFranchise;
   chips: readonly ScreenChip[];
-  cards?: Readonly<Record<string, TitleRowCard>>;
+  /** Poster and provider ref by entry id; the rest of each card is read off `franchise`. */
+  media?: Readonly<Record<string, TitleRowMedia>>;
   stories?: RowStories;
 }
 
@@ -21,7 +23,19 @@ interface ScreenOrderProps {
 const subscribe = () => () => {};
 
 /** A combined order (Marvel, DC): filter chips over one timeline, switched in place. */
-export default function ScreenOrder({ franchise, chips, cards, stories }: ScreenOrderProps) {
+export default function ScreenOrder({ franchise, chips, media, stories }: ScreenOrderProps) {
+  const cards = useMemo(
+    () =>
+      Object.fromEntries(
+        franchise.entries.flatMap((entry) => {
+          const row = media?.[entry.id];
+          return row === undefined
+            ? []
+            : [[entry.id, { info: screenEntryCardInfo(entry, row.ref), poster: row.poster }]];
+        }),
+      ),
+    [franchise, media],
+  );
   const [chosen, setChosen] = useState<{ chipId: string; grouped: boolean } | null>(null);
   // The prerendered HTML holds the default view (the server snapshot); after hydration an old or
   // shared link's `?view=` applies, with no mismatch and no request.

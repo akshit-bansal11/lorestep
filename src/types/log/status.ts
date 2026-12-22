@@ -2,7 +2,6 @@ import type {
   CANONICAL_STATUSES,
   EXTENSION_STATUSES,
   LIBRARY_STATUSES,
-  PLOTLINE_STATUSES,
   SHELVES,
 } from "@/constants/log/statuses";
 import type { MEDIA_KINDS } from "@/constants/metadata/metadata";
@@ -20,14 +19,7 @@ export type LibraryStatus = (typeof LIBRARY_STATUSES)[number];
 
 export type ExtensionStatus = (typeof EXTENSION_STATUSES)[number];
 
-export type PlotlineStatus = (typeof PLOTLINE_STATUSES)[number];
-
 export interface CanonicalState {
   status: CanonicalStatus | null;
   shelf: Shelf | null;
-}
-
-/** Plotline's re-watch / re-read / re-play ids are `in_progress` with `repeat`. */
-export interface PlotlineState extends CanonicalState {
-  repeat: boolean;
 }

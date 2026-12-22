@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchIgdbPosters } from "@/lib/titles/igdb-title";
-import { getPosters } from "@/lib/titles/title-details";
+import { getPosters, getTitleDetails } from "@/lib/titles/title-details";
 import { fetchTmdbTitle } from "@/lib/titles/tmdb-title";
 
 vi.mock("@/data/order-posters.json", () => ({
@@ -27,5 +27,16 @@ describe("getPosters", () => {
     ]);
     expect(fetchIgdbPosters).toHaveBeenCalledExactlyOnceWith([3]);
     expect(fetchTmdbTitle).not.toHaveBeenCalled();
+  });
+});
+
+describe("getTitleDetails", () => {
+  it("asks once for a title the provider has nothing for", async () => {
+    vi.mocked(fetchTmdbTitle).mockResolvedValue(null);
+    const ref = { source: "tmdb", kind: "movie", id: 404 } as const;
+
+    await expect(getTitleDetails(ref)).resolves.toBeNull();
+    await expect(getTitleDetails(ref)).resolves.toBeNull();
+    expect(fetchTmdbTitle).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AccountMenu from "@/components/auth/AccountMenu";
+import AccountMenuSlot from "@/components/auth/AccountMenuSlot";
 import Logo from "@/components/site/Logo";
 import SiteNav from "@/components/site/SiteNav";
 import { DISPLAY_CLASS, PAGE_CLASS } from "@/constants/canon/ui";
@@ -18,7 +18,7 @@ export default function SiteHeader() {
           <SiteNav />
         </div>
         <div className="ml-auto flex items-center gap-1.5 sm:ml-0">
-          <AccountMenu />
+          <AccountMenuSlot />
         </div>
       </div>
     </header>

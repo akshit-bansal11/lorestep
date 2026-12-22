@@ -34,6 +34,6 @@ export async function GET(request: Request) {
       ...(missingFields.length > 0 ? { missingFields } : {}),
     });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

@@ -24,6 +24,6 @@ export async function GET(request: Request) {
     if (data === null) throw new HttpError(404, "not_found", "No details found for this title.");
     return NextResponse.json({ data }, { headers: { "cache-control": TITLE_CACHE_CONTROL } });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

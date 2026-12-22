@@ -17,6 +17,6 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

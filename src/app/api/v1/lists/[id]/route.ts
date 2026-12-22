@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: ListRouteContext) {
     if (list === null) throw notFound();
     return ok(list);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest, context: ListRouteContext) {
     if (list === null) throw notFound();
     return ok(list);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -52,6 +52,6 @@ export async function DELETE(request: NextRequest, context: ListRouteContext) {
     if (!(await deleteList(userId, await listId(context)))) throw notFound();
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

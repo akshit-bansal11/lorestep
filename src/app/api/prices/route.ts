@@ -1,12 +1,20 @@
-import { RATE_LIMITS } from "@/constants/http/rate-limits";
+import { NEGATIVE_CACHE_TTL_MS, RATE_LIMITS } from "@/constants/http/rate-limits";
+import { CODEX_PRICES_CACHE_TTL_MS } from "@/constants/sync/codex";
+import { listPriceQueries } from "@/lib/db/queries";
 import { clientIp } from "@/lib/http/client-ip";
 import { enforceRateLimit } from "@/lib/http/enforce-rate-limit";
 import { HttpError } from "@/lib/http/http-error";
+import { requireBudget } from "@/lib/http/outbound-budget";
 import { readJson } from "@/lib/http/read-json";
 import { fail, ok } from "@/lib/http/respond";
+import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchItadPrices, httpsOnly, lookupId, mapLimited } from "@/lib/providers/itad";
 import { PRICES_MAX_GAMES, pricesBodySchema } from "@/schemas/canon/prices";
 import type { PriceMap, PriceQuote } from "@/types/canon/price";
+
+const quotes = createTtlCache<PriceQuote>(CODEX_PRICES_CACHE_TTL_MS);
+/** Ids with no catalog row or no ITAD listing. */
+const misses = createTtlCache<true>(NEGATIVE_CACHE_TTL_MS);
 
 /** 60 `{id, query}` pairs from today's catalog (~130 bytes each) fit several times over. */
 const BODY_BYTES = 32_768;
@@ -64,36 +72,60 @@ export async function POST(request: Request) {
         `Expected { games: [{ id, query }] } with 1-${PRICES_MAX_GAMES} entries.`,
       );
     }
-    return ok({ prices: await priceGames(body.data.games, key) });
+    const ids = [...new Set(body.data.games.map((game) => game.id))];
+    return ok({ prices: await priceGames(ids, key) });
   } catch (error) {
-    if (error instanceof HttpError) return fail(error);
+    if (error instanceof HttpError) return fail(error, request);
     console.error("Price lookup failed", error instanceof Error ? error.name : typeof error);
     return fail(new HttpError(502, "provider_unavailable", "Price lookup failed."));
   }
 }
 
-async function priceGames(
+/** Cached per id. The search title comes from the catalog; the caller's `query` is ignored. */
+async function priceGames(ids: readonly string[], key: string): Promise<PriceMap> {
+  const prices: PriceMap = {};
+  const uncached = ids.filter((id) => {
+    const hit = quotes.get(id);
+    if (hit !== undefined) prices[id] = hit;
+    return hit === undefined && misses.get(id) === undefined;
+  });
+  if (uncached.length === 0) return prices;
+
+  const games = await listPriceQueries(uncached);
+  if (games.length > 0) {
+    // One lookup per game, then one price call.
+    await requireBudget("itad", "IsThereAnyDeal", games.length + 1);
+    for (const [id, quote] of await fetchQuotes(games, key)) {
+      quotes.set(id, quote);
+      prices[id] = quote;
+    }
+  }
+  for (const id of uncached) if (prices[id] === undefined) misses.set(id, true);
+  return prices;
+}
+
+async function fetchQuotes(
   games: readonly { id: string; query: string }[],
   key: string,
-): Promise<PriceMap> {
+): Promise<Map<string, PriceQuote>> {
   const looked = await mapLimited(games, async (game) => ({
     game,
     itadId: await lookupId(game.query, key),
   }));
-  const byItadId = new Map<string, string>();
+  const byItadId = new Map<string, string[]>();
   for (const { game, itadId } of looked) {
-    if (itadId !== null && !byItadId.has(itadId)) byItadId.set(itadId, game.id);
+    if (itadId !== null) byItadId.set(itadId, [...(byItadId.get(itadId) ?? []), game.id]);
   }
-  if (byItadId.size === 0) return {};
+  const found = new Map<string, PriceQuote>();
+  if (byItadId.size === 0) return found;
 
   const payload = await fetchItadPrices([...byItadId.keys()], key);
-  const prices: PriceMap = {};
   if (Array.isArray(payload)) {
     for (const entry of payload) {
       const read = readQuote(entry);
-      const gameId = read === null ? undefined : byItadId.get(read.id);
-      if (read !== null && gameId !== undefined) prices[gameId] = read.quote;
+      if (read === null) continue;
+      for (const id of byItadId.get(read.id) ?? []) found.set(id, read.quote);
     }
   }
-  return prices;
+  return found;
 }

@@ -1,8 +1,10 @@
+import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/v1/sync/push/route";
 import { GET } from "@/app/api/v1/sync/route";
 import { HttpError } from "@/lib/http/http-error";
+import { enrichEntries } from "@/services/metadata/enrich-entries";
 
 const { verifyExtensionToken, getSession, rateLimit, pullChanges, pushAll } = vi.hoisted(() => ({
   verifyExtensionToken: vi.fn(),
@@ -74,6 +76,21 @@ describe("/api/v1/sync", () => {
     expect(response.status).toBe(200);
     expect(pullChanges.mock.calls[0]?.[0]).toBe(USER_ID);
     expect(rateLimit.mock.calls[0]?.[0]).toBe(`sync-pull:${USER_ID}`);
+  });
+
+  it("still accepts a push when the enrichment budget is spent", async () => {
+    rateLimit.mockImplementation((bucket: string) =>
+      Promise.resolve({ allowed: !bucket.startsWith("outbound:"), retryAfterSec: 30 }),
+    );
+    pushAll.mockResolvedValue({ applied: 1, skipped: 0, results: [] });
+
+    const response = await push(AUTH, [STREAM_MARK]);
+    const task = vi.mocked(after).mock.calls[0]?.[0];
+    if (typeof task === "function") await task();
+
+    expect(response.status).toBe(200);
+    expect(after).toHaveBeenCalledOnce();
+    expect(enrichEntries).not.toHaveBeenCalled();
   });
 
   it("refuses a session cookie on pull and push with 401, never reading the session", async () => {

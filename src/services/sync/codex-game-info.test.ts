@@ -234,9 +234,9 @@ describe("codexGameInfo", () => {
     expect(items[0]?.requirements).toBeUndefined();
     expect(items[0]?.summary).toBe("Portal summary");
 
-    // Not cached, so the next call asks the providers again.
-    await codexGameInfo([{ platform: "steam", platformId: "400" }]);
-    expect(mockResolveStoreGames).toHaveBeenCalledTimes(2);
+    // Negative-cached: the next call gets the same partial item without asking again.
+    await expect(codexGameInfo([{ platform: "steam", platformId: "400" }])).resolves.toEqual(items);
+    expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
   });
 
   it("answers 503 when IGDB resolution fails, even with other keys cached", async () => {
@@ -273,5 +273,7 @@ describe("codexGameInfo", () => {
     mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: false });
 
     expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([]);
+    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([]);
+    expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
   });
 });

@@ -84,7 +84,8 @@ export async function fetchGuardedText(
       url = next;
       continue;
     }
-    return res.ok ? readCapped(res) : null;
+    // The timeout signal also covers the body, so a read can fail after the headers arrived.
+    return res.ok ? readCapped(res).catch(() => null) : null;
   }
   throw new UnsafeUrlError("too many redirects");
 }
