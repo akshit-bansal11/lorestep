@@ -1,5 +1,5 @@
 import { CODEX_PRICES_CACHE_TTL_MS } from "@/constants/sync/codex";
-import { requireBudget } from "@/lib/http/outbound-budget";
+import { requireBudget, requireShare } from "@/lib/http/outbound-budget";
 import { providerUnavailable } from "@/lib/http/provider-unavailable";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchItadPrices, httpsOnly, lookupId, mapLimited } from "@/lib/providers/itad";
@@ -91,6 +91,7 @@ export function mapItadPriceEntry(
 export async function codexGamePrices(
   keys: readonly StoreKey[],
   country: string,
+  userId: string,
 ): Promise<CodexGamePrice[]> {
   const region = normalizeCountry(country);
   const ordered: string[] = [];
@@ -125,6 +126,7 @@ export async function codexGamePrices(
 
     // One lookup per title, then one price call.
     const cost = lookupTargets.length === 0 ? 0 : lookupTargets.length + 1;
+    await requireShare("itad", userId, cost);
     await requireBudget("itad", "IsThereAnyDeal", cost);
 
     // ITAD's own failures (429, 5xx) are HttpErrors and propagate; only "no such game" is absent.

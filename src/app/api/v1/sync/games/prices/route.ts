@@ -15,7 +15,8 @@ export async function GET(request: Request) {
     await enforceRateLimit(`codex-prices:${user.userId}`, RATE_LIMITS.codexPrices);
     const keys = parseGameKeys(new URL(request.url).searchParams.get("games"));
     const country = codexCountry(request.headers);
-    return ok({ items: keys.length === 0 ? [] : await codexGamePrices(keys, country) });
+    const items = keys.length === 0 ? [] : await codexGamePrices(keys, country, user.userId);
+    return ok({ items });
   } catch (error) {
     return fail(error, request);
   }

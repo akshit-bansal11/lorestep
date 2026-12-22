@@ -7,16 +7,22 @@ import {
   REQUEST_STATUSES,
 } from "@/constants/requests/requests";
 
+/** Length as Postgres `char_length` counts it: code points, not UTF-16 units. */
+const chars = (text: string) => [...text].length;
+
 /** Body of POST /api/v1/requests. Postgres refuses a NUL in text, so it is refused here. */
 export const requestCreateSchema = z.strictObject({
   kind: z.enum(REQUEST_KINDS),
   message: z
     .string()
     .trim()
-    .min(REQUEST_LIMITS.messageMin)
-    .max(REQUEST_LIMITS.messageMax)
+    .refine((text) => chars(text) >= REQUEST_LIMITS.messageMin)
+    .refine((text) => chars(text) <= REQUEST_LIMITS.messageMax)
     .refine((text) => !text.includes("\u0000"), "Remove the control characters."),
-  path: z.string().max(REQUEST_LIMITS.pathMax).regex(REQUEST_PATH_PATTERN),
+  path: z
+    .string()
+    .refine((text) => chars(text) <= REQUEST_LIMITS.pathMax)
+    .regex(REQUEST_PATH_PATTERN),
 });
 
 /** Body of PATCH /api/v1/requests/:id. */

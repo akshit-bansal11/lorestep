@@ -21,6 +21,11 @@ describe("requestCreateSchema", () => {
     expect(accepts({ message: "0123456789\u0000" })).toBe(false);
   });
 
+  it("counts characters as Postgres does, not UTF-16 units", () => {
+    expect(accepts({ message: "😀".repeat(9) })).toBe(false);
+    expect(accepts({ message: "😀".repeat(2000) })).toBe(true);
+  });
+
   it("accepts only a same-site path", () => {
     expect(accepts({ path: "/" })).toBe(true);
     for (const path of [

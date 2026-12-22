@@ -21,6 +21,9 @@ const state = vi.hoisted(() => ({
   retries: [] as (number | undefined)[],
 }));
 
+const { rateLimit } = vi.hoisted(() => ({ rateLimit: vi.fn() }));
+vi.mock("@/lib/db/rate-limit", () => ({ rateLimit }));
+
 vi.mock("@/lib/db/client", () => {
   const select = () => {
     const chain = {
@@ -102,6 +105,7 @@ const liveAction = (over: Record<string, unknown>) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30 });
   vi.stubEnv("TMDB_BEARER_TOKEN", "token");
   vi.stubEnv("TMDB_API_KEY", "");
   vi.stubEnv("MAL_CLIENT_ID", "");
@@ -118,6 +122,17 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+});
+
+describe("enrichEntries: budget", () => {
+  it("charges one request per candidate, and asks nothing once the budget is spent", async () => {
+    state.rows = [candidate({ title: "A", titleNorm: "a" }), candidate({ title: "B" })];
+    rateLimit.mockResolvedValue({ allowed: false, retryAfterSec: 30 });
+
+    await expect(enrichEntries("user-a")).resolves.toMatchObject({ scanned: 0 });
+    expect(rateLimit).toHaveBeenCalledWith("outbound:tmdb", 2400, 60, expect.any(Number), 2);
+    expect(state.urls).toEqual([]);
+  });
 });
 
 describe("enrichEntries: matching", () => {

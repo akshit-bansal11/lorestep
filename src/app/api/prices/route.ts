@@ -4,7 +4,7 @@ import { listPriceQueries } from "@/lib/db/queries";
 import { clientIp } from "@/lib/http/client-ip";
 import { enforceRateLimit } from "@/lib/http/enforce-rate-limit";
 import { HttpError } from "@/lib/http/http-error";
-import { requireBudget } from "@/lib/http/outbound-budget";
+import { requireBudget, requireShare } from "@/lib/http/outbound-budget";
 import { readJson } from "@/lib/http/read-json";
 import { fail, ok } from "@/lib/http/respond";
 import { createTtlCache } from "@/lib/metadata/cache";
@@ -12,7 +12,9 @@ import { fetchItadPrices, httpsOnly, lookupId, mapLimited } from "@/lib/provider
 import { PRICES_MAX_GAMES, pricesBodySchema } from "@/schemas/canon/prices";
 import type { PriceMap, PriceQuote } from "@/types/canon/price";
 
-const quotes = createTtlCache<PriceQuote>(CODEX_PRICES_CACHE_TTL_MS);
+/** Above the catalog's size, so one pass over every game does not evict its own start. */
+const QUOTE_CACHE_ENTRIES = 2000;
+const quotes = createTtlCache<PriceQuote>(CODEX_PRICES_CACHE_TTL_MS, QUOTE_CACHE_ENTRIES);
 /** Ids with no catalog row or no ITAD listing. */
 const misses = createTtlCache<true>(NEGATIVE_CACHE_TTL_MS);
 
@@ -73,7 +75,7 @@ export async function POST(request: Request) {
       );
     }
     const ids = [...new Set(body.data.games.map((game) => game.id))];
-    return ok({ prices: await priceGames(ids, key) });
+    return ok({ prices: await priceGames(ids, key, ip) });
   } catch (error) {
     if (error instanceof HttpError) return fail(error, request);
     console.error("Price lookup failed", error instanceof Error ? error.name : typeof error);
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
 }
 
 /** Cached per id. The search title comes from the catalog; the caller's `query` is ignored. */
-async function priceGames(ids: readonly string[], key: string): Promise<PriceMap> {
+async function priceGames(ids: readonly string[], key: string, ip: string): Promise<PriceMap> {
   const prices: PriceMap = {};
   const uncached = ids.filter((id) => {
     const hit = quotes.get(id);
@@ -94,6 +96,7 @@ async function priceGames(ids: readonly string[], key: string): Promise<PriceMap
   const games = await listPriceQueries(uncached);
   if (games.length > 0) {
     // One lookup per game, then one price call.
+    await requireShare("itad", ip, games.length + 1);
     await requireBudget("itad", "IsThereAnyDeal", games.length + 1);
     for (const [id, quote] of await fetchQuotes(games, key)) {
       quotes.set(id, quote);

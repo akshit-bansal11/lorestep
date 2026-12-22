@@ -10,6 +10,9 @@ import {
 } from "@/services/sync/codex-game-info";
 import { resolveStoreGames } from "@/services/sync/resolve-store-games";
 
+const { rateLimit } = vi.hoisted(() => ({ rateLimit: vi.fn() }));
+vi.mock("@/lib/db/rate-limit", () => ({ rateLimit }));
+
 vi.mock("@/lib/http/safe-fetch", () => ({
   safeFetchJson: vi.fn(),
 }));
@@ -36,6 +39,7 @@ beforeEach(() => {
   mockGetIgdbAccess.mockReset();
   mockResolveStoreGames.mockReset();
   vi.restoreAllMocks();
+  rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30 });
 });
 
 describe("stripHtmlToText", () => {
@@ -179,7 +183,7 @@ describe("codexGameInfo", () => {
       { platform: "steam", platformId: "620" },
       { platform: "gog", platformId: "1207658924" },
       { platform: "steam", platformId: "999999" },
-    ]);
+    ], "user-a");
 
     expect(items).toHaveLength(2);
     expect(items[0]).toMatchObject({
@@ -204,7 +208,7 @@ describe("codexGameInfo", () => {
   });
 
   it("reuses cached entries without re-calling providers", async () => {
-    const items = await codexGameInfo([{ platform: "steam", platformId: "620" }]);
+    const items = await codexGameInfo([{ platform: "steam", platformId: "620" }], "user-a");
 
     expect(items).toHaveLength(1);
     expect(items[0]?.key).toBe("steam:620");
@@ -228,14 +232,14 @@ describe("codexGameInfo", () => {
       return Promise.resolve({ ok: false, error: "Provider answered 500", status: 500 });
     });
 
-    const items = await codexGameInfo([{ platform: "steam", platformId: "400" }]);
+    const items = await codexGameInfo([{ platform: "steam", platformId: "400" }], "user-a");
 
     expect(items).toHaveLength(1);
     expect(items[0]?.requirements).toBeUndefined();
     expect(items[0]?.summary).toBe("Portal summary");
 
     // Negative-cached: the next call gets the same partial item without asking again.
-    await expect(codexGameInfo([{ platform: "steam", platformId: "400" }])).resolves.toEqual(items);
+    await expect(codexGameInfo([{ platform: "steam", platformId: "400" }], "user-a")).resolves.toEqual(items);
     expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
   });
 
@@ -246,7 +250,7 @@ describe("codexGameInfo", () => {
       codexGameInfo([
         { platform: "steam", platformId: "620" },
         { platform: "steam", platformId: "999" },
-      ]),
+      ], "user-a"),
     ).rejects.toMatchObject({ status: 503, code: "provider_unavailable" });
   });
 
@@ -256,14 +260,14 @@ describe("codexGameInfo", () => {
       failed: false,
     });
     mockGetIgdbAccess.mockResolvedValue(null);
-    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }])).rejects.toMatchObject({
+    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a")).rejects.toMatchObject({
       status: 503,
       code: "not_configured",
     });
 
     mockGetIgdbAccess.mockResolvedValue({ clientId: "cid", token: "tok" });
     mockSafeFetchJson.mockResolvedValue({ ok: false, error: "Provider answered 429", status: 429 });
-    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }])).rejects.toMatchObject({
+    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a")).rejects.toMatchObject({
       status: 503,
       code: "provider_unavailable",
     });
@@ -272,8 +276,26 @@ describe("codexGameInfo", () => {
   it("omits a game IGDB does not know without failing", async () => {
     mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: false });
 
-    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([]);
-    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([]);
+    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([], "user-a");
+    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([], "user-a");
     expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("codexGameInfo budgets", () => {
+  it("answers 503 with Retry-After, not a half item, once Steam's budget is spent", async () => {
+    mockResolveStoreGames.mockResolvedValue({
+      failed: false,
+      games: new Map([["steam:700", { igdbId: 70, title: "Seven" }]]),
+    });
+    mockGetIgdbAccess.mockResolvedValue({ clientId: "cid", token: "tok" });
+    mockSafeFetchJson.mockResolvedValue({ ok: true, data: [{ id: 70, summary: "S" }] });
+    rateLimit.mockImplementation((bucket: string) =>
+      Promise.resolve({ allowed: bucket !== "outbound:steam", retryAfterSec: 9 }),
+    );
+
+    await expect(
+      codexGameInfo([{ platform: "steam", platformId: "700" }], "user-a"),
+    ).rejects.toMatchObject({ status: 503, headers: { "Retry-After": "9" } });
   });
 });

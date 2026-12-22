@@ -57,8 +57,10 @@ export const RATE_LIMITS = {
 };
 
 /**
- * Outbound requests to each provider, counted across every caller (`lib/http/outbound-budget.ts`).
- * A fixed window, so a burst inside it can still draw a provider 429.
+ * Outbound requests to each provider (`lib/http/outbound-budget.ts`). Counted: `/api/prices`,
+ * `/api/titles` and posters, Codex info and prices, metadata enrichment. Not counted: the signed-in
+ * search, metadata, resolve-link and duplicate-check lookups (their per-user limits bound them) and
+ * the scripts. A fixed window, so a burst inside it can still draw a provider 429.
  */
 export const OUTBOUND_BUDGETS = {
   /** 1000 per 5 minutes: https://docs.isthereanydeal.com/#section/Rate-Limiting */
@@ -69,6 +71,15 @@ export const OUTBOUND_BUDGETS = {
   tmdb: { limit: 2400, windowSec: 60 },
   /** Our choice: Steam publishes no limit for the store's `appdetails`. */
   steam: { limit: 200, windowSec: 300 },
+} as const;
+
+/**
+ * What one caller (user or IP) may take of a shared budget, so none can empty it for everyone.
+ * Steam's is half its shared budget.
+ */
+export const CALLER_SHARES = {
+  itad: { limit: 300, windowSec: 300 },
+  steam: { limit: 100, windowSec: 300 },
 } as const;
 
 /** How long a failed lookup or an unknown id is remembered before a provider is asked again. */

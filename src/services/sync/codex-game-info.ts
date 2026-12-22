@@ -1,7 +1,7 @@
 import { NEGATIVE_CACHE_TTL_MS } from "@/constants/http/rate-limits";
 import { CODEX_INFO_CACHE_TTL_MS } from "@/constants/sync/codex";
 import { HttpError } from "@/lib/http/http-error";
-import { requireBudget, takeBudget } from "@/lib/http/outbound-budget";
+import { requireBudget, requireShare } from "@/lib/http/outbound-budget";
 import { providerUnavailable } from "@/lib/http/provider-unavailable";
 import { safeFetchJson } from "@/lib/http/safe-fetch";
 import { createTtlCache } from "@/lib/metadata/cache";
@@ -126,8 +126,6 @@ export function mapIgdbGameInfo(row: unknown): MappedIgdbGameInfo | null {
 interface SteamRequirements {
   requirements?: CodexGameRequirements;
   failed: boolean;
-  /** Steam was not asked (budget spent), so nothing about the item is cached. */
-  skipped?: boolean;
 }
 
 async function fetchSteamRequirements(appId: string): Promise<SteamRequirements> {
@@ -174,12 +172,15 @@ async function fetchIgdbGames(ids: readonly number[]): Promise<Map<number, Mappe
 
 /**
  * Fetch Codex game metadata for store keys, cached >= 24h per key in memory.
- * Steam keys additionally pull plain-text Windows `pc_requirements`; when Steam fails or its budget
- * is spent the item is returned without them. Unknown games are omitted. IGDB missing or failing is
- * a 503 (even when some keys were cached), so Codex never stores "no info" for an outage. Failures
- * and unknown keys are remembered for `NEGATIVE_CACHE_TTL_MS`.
+ * Steam keys additionally pull plain-text Windows `pc_requirements`; when Steam fails the item is
+ * returned without them. Unknown games are omitted. IGDB missing or failing is a 503 (even when
+ * some keys were cached), and so is a spent Steam budget, so Codex never stores "no info" or "no
+ * requirements" for an outage. Failures and unknown keys are remembered for `NEGATIVE_CACHE_TTL_MS`.
  */
-export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGameInfo[]> {
+export async function codexGameInfo(
+  keys: readonly StoreKey[],
+  userId: string,
+): Promise<CodexGameInfo[]> {
   const ordered: string[] = [];
   const seen = new Set<string>();
   const results = new Map<string, CodexGameInfo>();
@@ -235,13 +236,13 @@ export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGam
       });
 
     const steamCount = toHydrate.filter(({ key }) => key.platform === "steam").length;
-    const { allowed: steamAllowed } = await takeBudget("steam", steamCount);
-    const steamList = await mapLimited(toHydrate, ({ key }) => {
-      if (key.platform !== "steam") return Promise.resolve<SteamRequirements>({ failed: false });
-      return steamAllowed
+    await requireShare("steam", userId, steamCount);
+    await requireBudget("steam", "Steam", steamCount);
+    const steamList = await mapLimited(toHydrate, ({ key }) =>
+      key.platform === "steam"
         ? fetchSteamRequirements(key.platformId)
-        : Promise.resolve<SteamRequirements>({ failed: false, skipped: true });
-    });
+        : Promise.resolve<SteamRequirements>({ failed: false }),
+    );
 
     const updatedAt = new Date().toISOString();
     for (let i = 0; i < toHydrate.length; i += 1) {
@@ -259,7 +260,7 @@ export async function codexGameInfo(keys: readonly StoreKey[]): Promise<CodexGam
         ...(steam.requirements === undefined ? {} : { requirements: steam.requirements }),
       };
       if (steam.failed) partialCache.set(entry.keyStr, item);
-      else if (!steam.skipped) infoCache.set(entry.keyStr, item);
+      else infoCache.set(entry.keyStr, item);
       results.set(entry.keyStr, item);
     }
   }

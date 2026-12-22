@@ -10,6 +10,7 @@ import { ANIME_MOVABLE } from "@/lib/db/anime-movable";
 import { ANIME_TWIN } from "@/lib/db/anime-twin";
 import { db } from "@/lib/db/client";
 import { entries } from "@/lib/db/schema";
+import { takeBudget } from "@/lib/http/outbound-budget";
 import { LookupError } from "@/lib/metadata/lookup-error";
 import { matchMal } from "@/lib/metadata/mal-match";
 import { matchTmdb, tmdbConfigured } from "@/lib/metadata/tmdb-match";
@@ -109,6 +110,8 @@ export async function enrichEntries(userId?: string): Promise<EnrichResult> {
 
   const started = Date.now();
   const queue = await readCandidates(userId);
+  // Over budget, nothing is asked or marked, so a later run picks these entries up.
+  if (tmdbConfigured() && !(await takeBudget("tmdb", queue.length)).allowed) return result;
   let stop = false;
   const worker = async () => {
     while (!stop && Date.now() - started < ENRICH_TIME_BUDGET_MS) {

@@ -24,7 +24,7 @@ export default function RequestForm({ path }: RequestFormProps) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSent(false);
-    if (message.trim().length < REQUEST_LIMITS.messageMin) {
+    if ([...message.trim()].length < REQUEST_LIMITS.messageMin) {
       setError(REQUEST_COPY.tooShort);
       return;
     }
