@@ -29,7 +29,7 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
         <TitlePoster
           alt={`Poster for ${info.title}`}
           className="w-28"
-          sizes="112px"
+          slot="card"
           src={details?.poster ?? poster}
         />
         <div className="flex min-w-0 flex-col gap-2">

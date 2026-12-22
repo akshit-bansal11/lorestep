@@ -19,6 +19,10 @@ export interface TimelineRow {
   bits: TimelineBit[];
   note: string;
   log: TimelineLogTarget | null;
+  /** Extra ids that must land on this row (parts merged into it). */
+  anchors?: string[];
+  /** The id this row stands for, when its own id is a second listing of it. */
+  sourceId?: string;
 }
 
 export interface TimelineBlock {

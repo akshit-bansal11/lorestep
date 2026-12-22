@@ -39,11 +39,11 @@ export default function GameTimeline({ franchise, cards }: GameTimelineProps) {
         blocks={blocks}
         cards={cards}
         renderDetail={(row) => {
-          const game = byId.get(row.id);
+          const game = byId.get(row.sourceId ?? row.id);
           if (game === undefined) return null;
           return (
             <>
-              <PriceCell game={game} quote={prices[row.id]} />
+              <PriceCell game={game} quote={prices[game.id]} />
               <GameEditions editions={game.editions} />
             </>
           );

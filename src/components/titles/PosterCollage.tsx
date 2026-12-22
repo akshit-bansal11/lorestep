@@ -15,7 +15,7 @@ export default function PosterCollage({ posters }: PosterCollageProps) {
           alt=""
           className="-ml-3 w-14 border-2 border-surface shadow-[var(--tone-cast)]"
           key={src}
-          sizes="56px"
+          slot="collage"
           src={src}
         />
       ))}

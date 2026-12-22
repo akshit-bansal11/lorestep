@@ -6,9 +6,9 @@ Where each researched row came from, by franchise and continuity. Rows come from
 
 - Marvel: the Marvel.com timeline article (dated 22 Oct 2026 in search results) could not be opened (HTTP 403), so that date is unverified; story order leans on the MCU Fandom viewing timeline and Wikipedia.
 - Marvel: Avengers: Secret Wars, Black Panther 3, Shang-Chi 2, Nova and a few others have no researched date or status; they keep their old place with recommended unset.
-- DC: Recommended is a proposal for the owner to review, not a final call. Unreleased undated DCU projects are not listed.
+- DC: the `recommended` column is research only and the UI does not show it. Unreleased undated DCU projects are not listed.
 - DC: in ALL, continuities are listed one after another (DCEU, DCU, then the film lines, then animation, then Arrowverse); no source orders different universes against each other.
-- DC Recommended: kept only titles that connect to each other, grouped by universe (DCAU, Arrowverse, DC Animated Movies, DCU with two DCEU carry-overs). Dropped from the research list as not part of the connected story: Superman & Lois Season 2 (a different Earth from Earth-Prime) and the Black Lightning Book of Resistance Chapter Four tie-in (the research calls it optional). Both now show under Optional.
+- DC `recommended` data: kept only titles that connect to each other, grouped by universe (DCAU, Arrowverse, DC Animated Movies, DCU with two DCEU carry-overs). Dropped from the research list as not part of the connected story: Superman & Lois Season 2 (a different Earth from Earth-Prime) and the Black Lightning Book of Resistance Chapter Four tie-in (the research calls it optional). Both are marked not recommended.
 - DCAU: Superman TAS episode ranges 1-41 and 42-54 follow Wikipedia's count; dcanimated.com disagrees about where World's Finest ends.
 
 ## Rows

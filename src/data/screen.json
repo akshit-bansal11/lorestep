@@ -3,7 +3,7 @@
     "id": "marvel",
     "order": 0,
     "title": "Marvel on Screen",
-    "description": "Every Marvel film and series in one place, in story order: the MCU, the Netflix, ABC, Hulu and Freeform shows, and the Sony and Fox continuities. Recommended is the main story; Optional lists what you can skip. Pick a view with the chips above the list. Updated through December 2026.",
+    "description": "Every Marvel film and series in one place, in story order: the MCU, the Netflix, ABC, Hulu and Freeform shows, and the Sony and Fox continuities. Pick a view with the chips above the list. Updated through December 2026.",
     "source": "watch-orders",
     "groups": [],
     "entries": [
@@ -4102,7 +4102,7 @@
     "id": "dc",
     "order": 2,
     "title": "DC on Screen",
-    "description": "DC film and series in story order: the DC Extended Universe, the Gunn and Safran DC Universe, Arrowverse, DCAU and other live-action and animated lines. Recommended is a proposal for the main line; Optional lists what you can skip. Pick a view with the chips above the list. Updated through December 2026.",
+    "description": "DC film and series in story order: the DC Extended Universe, the Gunn and Safran DC Universe, Arrowverse, DCAU and other live-action and animated lines. Pick a view with the chips above the list. Updated through December 2026.",
     "source": "watch-orders",
     "groups": [],
     "entries": [

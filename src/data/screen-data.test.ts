@@ -74,12 +74,10 @@ describe("combined orders", () => {
     );
   });
 
-  it("gives every recommended DC row a universe section to appear in", () => {
-    const dc = screen.find((franchise) => franchise.id === "dc");
-    const shown = new Set(["dcau", "arrowverse", "dcamu", "dceu", "dcu"]);
+  it("lists Eyes of Wakanda in the MCU view", () => {
+    const marvel = screen.find((franchise) => franchise.id === "marvel");
+    const wakanda = marvel?.entries.find((entry) => entry.id === "eyes-of-wakanda");
 
-    for (const entry of dc?.entries ?? []) {
-      if (entry.recommended === true) expect(shown.has(entry.continuity)).toBe(true);
-    }
+    expect(wakanda?.continuity).toBe("mcu");
   });
 });

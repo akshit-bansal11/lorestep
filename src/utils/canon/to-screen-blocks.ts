@@ -1,28 +1,28 @@
 import { CONTINUITY_LABEL } from "@/constants/canon/continuity-label";
 import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
+import type { MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
+import { mergeEpisodeRuns } from "@/utils/canon/merge-episode-runs";
 import { kindForScreenType } from "@/utils/canon/screen-kind";
 
 export interface ScreenRowOptions {
   /** Tag each row with its continuity, for lists that mix several. */
   label?: boolean;
-  /** Show the row's impact line in place of its note, where it has one. */
-  impact?: boolean;
 }
 
 export function continuityLabel(id: string): string {
   return CONTINUITY_LABEL[id] ?? id;
 }
 
-function buildScreenBits(entry: ScreenEntry, label: boolean): TimelineBit[] {
+function buildScreenBits(entry: MergedEntry, label: boolean): TimelineBit[] {
   // Keyed by field, not by text: a film set in the year it came out would
   // otherwise render two identical bits under one key. That case shows once.
   const bits: TimelineBit[] = [];
   if (label) bits.push(["continuity", continuityLabel(entry.continuity)]);
   if (entry.type !== null) bits.push(["type", TYPE_LABEL[entry.type]]);
-  if (entry.year !== null) bits.push(["year", String(entry.year)]);
-  if (entry.chronologicalYear !== null && entry.chronologicalYear !== String(entry.year)) {
+  if (entry.yearText !== null) bits.push(["year", entry.yearText]);
+  if (entry.chronologicalYear !== null && entry.chronologicalYear !== entry.yearText) {
     bits.push(["chronologicalYear", entry.chronologicalYear]);
   }
   if (entry.seasons !== null) bits.push(["seasons", `${entry.seasons} seasons`]);
@@ -31,7 +31,7 @@ function buildScreenBits(entry: ScreenEntry, label: boolean): TimelineBit[] {
   return bits;
 }
 
-function toScreenRow(entry: ScreenEntry, options: ScreenRowOptions): TimelineRow {
+function toScreenRow(entry: MergedEntry, options: ScreenRowOptions): TimelineRow {
   if (entry.kind === "marker") {
     return {
       id: entry.id,
@@ -48,7 +48,8 @@ function toScreenRow(entry: ScreenEntry, options: ScreenRowOptions): TimelineRow
     kind: "title",
     title: entry.name,
     bits: buildScreenBits(entry, options.label === true),
-    note: options.impact === true && entry.impact !== null ? entry.impact : entry.note,
+    note: entry.note,
+    anchors: entry.absorbed,
     log: {
       title: entry.name,
       year: entry.year,
@@ -58,12 +59,13 @@ function toScreenRow(entry: ScreenEntry, options: ScreenRowOptions): TimelineRow
   };
 }
 
-/** Rows for a plain run of entries, already in the order to show them. */
+/** Rows for a plain run of entries, already in the order to show them. `all` as in merging. */
 export function toScreenRows(
   entries: readonly ScreenEntry[],
   options: ScreenRowOptions = {},
+  all: readonly ScreenEntry[] = entries,
 ): TimelineRow[] {
-  return entries.map((entry) => toScreenRow(entry, options));
+  return mergeEpisodeRuns(entries, all).map((entry) => toScreenRow(entry, options));
 }
 
 /** Converts a screen watch-order franchise into generic timeline blocks. */
@@ -91,7 +93,7 @@ export function toScreenBlocks(
       blurb: group?.blurb ?? "",
       collapsed: side,
       restart: side,
-      rows: toScreenRows(entries, options),
+      rows: toScreenRows(entries, options, franchise.entries),
     };
   });
 }
