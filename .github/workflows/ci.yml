@@ -128,50 +128,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  build:
-    name: Production build
-    timeout-minutes: 15
-    runs-on: ubuntu-latest
-    # The home, games and screen pages read the database at build time, so a
-    # build without a connection string fails by design rather than silently
-    # producing an empty site. Without the secret (a fork's pull request gets
-    # none) every step below is skipped with a notice, never faked.
-    steps:
-      - name: Check for the build database
-        id: db
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          if [ -n "$DATABASE_URL" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice title=Build skipped::DATABASE_URL is not set, so the production build did not run."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.db.outputs.ready == 'true'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.db.outputs.ready == 'true'
-        with:
-          node-version: 26.15.1
-          cache: npm
-
-      - run: npm ci
-        if: steps.db.outputs.ready == 'true'
-
-      - run: npm run build
-        if: steps.db.outputs.ready == 'true'
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-
-      - name: Assert the content routes are still prerendered
-        if: steps.db.outputs.ready == 'true'
-        run: npm run check:static
-
   dependency-review:
     name: Dependency review
     timeout-minutes: 10
@@ -196,8 +152,10 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     # Playwright builds and starts the app itself (see playwright.config.ts), and
-    # the content pages read the database at build time. The auth tests will sign
-    # users up, so they run against a Neon CI branch (DATABASE_URL_CI), never production:
+    # the content pages read the database at build time, which makes this the
+    # production build check too (check:static below). It uses only a Neon CI branch
+    # (DATABASE_URL_CI), never production: a repository secret is readable by any
+    # branch's run (DECISIONS.md), and the auth tests sign users up. So
     # the job migrates and seeds that branch first. Without both secrets every step
     # below is skipped with a notice, never faked. Runs on pushes and on this
     # repository's own pull requests; a fork's pull request gets no secrets and
@@ -276,6 +234,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_CI }}
 
+      # Reads the .next output of the build Playwright just made.
+      - name: Assert the content routes are still prerendered
+        if: steps.db.outputs.ready == 'true'
+        run: npm run check:static
+
       # `reporter: "list"` prints one line per failure and nothing else, which is
       # not enough to diagnose a failure that only reproduces on the runner. The
       # config traces on first retry; without this the trace is thrown away.
@@ -294,7 +257,7 @@ jobs:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     if: always()
-    needs: [check, extension, codex, build, dependency-review, e2e]
+    needs: [check, extension, codex, dependency-review, e2e]
     steps:
       - name: Fail if any job failed or was cancelled
         env:

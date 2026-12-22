@@ -995,3 +995,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: "Match order ids" writes `src/data/order-posters.json`; `getPosters` reads it first and looks up live only what it lacks.
 - Consequence: pages do not depend on a provider for posters. A changed poster shows only after the job is rerun and its output committed.
 - Revisit when: the file gets too large for the server bundle, or posters move to our own storage.
+
+## 2026-12-22 Pull request checks use only the test database
+
+- Context: the `build` job read production with the repository secret `DATABASE_URL`. A repository secret is readable by any branch's workflow run, and that login could write.
+- Options: a read-only production role for the build; build and check against the test database only.
+- Choice: test database only. The `e2e` job already migrates and seeds it and builds the app, so it runs `check:static`; the `build` job and the repository secret are gone. Rejected the read-only role: the seed drops and recreates the catalog tables, which loses their grants. `migrate.yml` keeps its own `DATABASE_URL` in the `production-migrations` environment.
+- Consequence: no pull request check proves the build against production data.
+- Revisit when: a failure shows up only with production data.
