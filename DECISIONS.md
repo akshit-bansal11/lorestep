@@ -979,3 +979,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: franchises `marvel` and `dc`; every row has `continuity`, `storyOrder` (position within its continuity), `recommended` (true, false, or null for not judged) and `impact`; a split season is several rows with `season` and `episodeRange`. Chips are a constant map in `src/constants/canon/screen-views.ts`, the chip is kept in `?view=`. `marvel` is the old chronology; the 84 MCU watch-order rows that duplicated it were dropped (their poster ids moved), and the 5 that it lacked were kept. Complete Marvel and ALL are one story-order list with a continuity label per row; `?group=continuity` switches to sections.
 - Consequence: the old URLs redirect permanently. The `order` field is the one story order across continuities; the research files define the order (Marvel: file order; DC: continuity after continuity, no source orders universes against each other). The shipped data came from a one-off merge (research wins, uncovered rows kept in place with recommended unset); `scripts/import-order-research.mjs` is the repeatable form for later rows.
 - Revisit when: the research data lands and the placement by year disagrees with the sources.
+
+## 2026-12-22 Watch-order poster URLs are stored
+
+- Context: about 126 game pages prerender at once and each asked IGDB (about 4 requests a second) for covers; 186 of 1,236 poster slots were empty on production and the pages were cached that way. Rate limiting is the likely cause, not proven from logs.
+- Options: live lookups with retries and pacing at build time; a shared runtime cache; URLs stored by the match job.
+- Choice: "Match order ids" writes `src/data/order-posters.json`; `getPosters` reads it first and looks up live only what it lacks.
+- Consequence: pages do not depend on a provider for posters. A changed poster shows only after the job is rerun and its output committed.
+- Revisit when: the file gets too large for the server bundle, or posters move to our own storage.

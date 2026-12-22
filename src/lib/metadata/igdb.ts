@@ -4,6 +4,7 @@ import { namesOf, round1 } from "@/lib/providers/format";
 import { getIgdbAccess, igdbHeaders } from "@/lib/providers/igdb-auth";
 import type { MetadataResult } from "@/types/metadata/metadata";
 import type { MetadataPerson } from "@/types/metadata/person";
+import { coverUrl, igdbImageUrl } from "@/utils/titles/image-url";
 
 export interface IgdbGameDetails {
   name?: string;
@@ -24,11 +25,7 @@ export interface IgdbGameDetails {
 const FIELDS =
   "name,summary,first_release_date,cover.url,genres.name,themes.name,aggregated_rating,rating,involved_companies.company.name,involved_companies.company.logo.url,involved_companies.developer,involved_companies.publisher";
 
-const igdbImageUrl = (url: string | undefined, size: string) =>
-  url ? `${url.startsWith("//") ? "https:" : ""}${url}`.replace("t_thumb", size) : null;
-
-/** IGDB covers arrive as protocol-relative thumbnails. */
-export const coverUrl = (url?: string) => igdbImageUrl(url, "t_cover_big");
+export { coverUrl };
 
 const logoUrl = (url?: string) => igdbImageUrl(url, "t_logo_med");
 

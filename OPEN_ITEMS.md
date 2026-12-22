@@ -4,6 +4,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
+- Stored poster URLs (`src/data/order-posters.json`): rerun "Match order ids" and commit its output at
+  least every 6 months. TMDB's caching limit is UNKNOWN, needs confirmation: its API terms page answered
+  403 to a scripted read (2026-12-22); check https://www.themoviedb.org/api-terms-of-use by hand.
+  Recurring; closes when a scheduled refresh exists.
 - Reseed after the "one Marvel, one DC" merge (`feat/combined-orders`): run "Migrate production" (seed) once it merges. Until then `/screen/marvel` and `/screen/dc` 404 on production and the old URLs redirect to them. Then run "Match order ids" for the new rows. The production build job fails until then, because it reads the production database (`MUST_BE_PRERENDERED` in `scripts/check-static.mjs`): reseed production BEFORE merging, then re-run CI. Closes when production serves `/screen/marvel`.
 - Watch-order provider ids: 37 titles are still unmatched (remasters whose year differs, ambiguous names,
   untitled films); list in `docs/order-id-review.md`. Add each id to `src/data/order-ids.json` by hand,

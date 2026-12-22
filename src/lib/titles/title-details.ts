@@ -1,9 +1,14 @@
+import orderPosters from "@/data/order-posters.json";
 import { POSTER_CONCURRENCY, TITLE_CACHE_TTL_MS } from "@/constants/titles/titles";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchIgdbPosters, fetchIgdbTitle } from "@/lib/titles/igdb-title";
 import { fetchTmdbTitle } from "@/lib/titles/tmdb-title";
 import type { TitleDetails, TitleRef } from "@/types/titles/title";
+import type { StoredPosters } from "@/utils/titles/merge-posters";
 import { refKey } from "@/utils/titles/ref-query";
+
+/** Resolved by scripts/match-order-ids.mjs, so a page build does not depend on provider rate limits. */
+const stored: StoredPosters = orderPosters;
 
 /** Per-instance and best-effort, like the metadata cache; the pages above it are ISR. */
 const details = createTtlCache<TitleDetails>(TITLE_CACHE_TTL_MS);
@@ -23,14 +28,15 @@ export async function getTitleDetails(ref: TitleRef): Promise<TitleDetails | nul
 }
 
 /**
- * Poster URL per ref key, for the refs that have one. A failure or a missing poster just leaves
+ * Poster URL per ref key, for the refs that have one: the stored URL first, a live lookup only for
+ * refs without one. A failure or a missing poster just leaves
  * the key out, so the page renders a placeholder instead of erroring.
  */
 export async function getPosters(refs: readonly TitleRef[]): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   const missing: TitleRef[] = [];
   for (const ref of refs) {
-    const hit = posters.get(refKey(ref));
+    const hit = stored[refKey(ref)] ?? posters.get(refKey(ref));
     if (hit === undefined) missing.push(ref);
     else found.set(refKey(ref), hit);
   }
