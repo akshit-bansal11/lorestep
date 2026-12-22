@@ -11,7 +11,8 @@
       "!**/test-results",
       "!**/playwright-report",
       "!**/scripts/.cache",
-      "!docs/design/v2-reference.html"
+      "!docs/design/v2-reference.html",
+      "!public/tmdb-logo.svg"
     ]
   },
   "formatter": {

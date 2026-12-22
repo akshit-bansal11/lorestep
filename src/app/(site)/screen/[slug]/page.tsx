@@ -99,10 +99,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       ) : (
         <ScreenOrder
           chips={chips}
-          // The page shows neither `note` nor `impact`, so they are not sent to the browser.
+          // The page shows none of `note`, `impact` or `recommended`, so they are not sent to the browser.
           franchise={{
             ...franchise,
-            entries: franchise.entries.map((entry) => ({ ...entry, note: "", impact: null })),
+            entries: franchise.entries.map((entry) => ({
+              ...entry,
+              note: "",
+              impact: null,
+              recommended: null,
+            })),
           }}
           // Title, year and story year are already in `franchise`; only these two are not.
           media={Object.fromEntries(
