@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import ProseSection from "@/components/site/ProseSection";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/ui";
@@ -121,6 +122,13 @@ export default function Page() {
                 TMDB
               </a>
               . This product uses the TMDB API but is not endorsed or certified by TMDB.
+              <Image
+                alt="TMDB"
+                className="mt-2 h-3 w-auto"
+                height={12}
+                src="/tmdb-logo.svg"
+                width={92}
+              />
             </li>
             <li>
               Game covers and details come from{" "}

@@ -95,3 +95,23 @@ describe("mergeEpisodeRuns", () => {
     expect(row?.log?.title).toBe(row?.title);
   });
 });
+
+describe("a merged row's story years", () => {
+  const rangeOf = (...years: (string | null)[]) =>
+    mergeEpisodeRuns(
+      years.map((chronologicalYear, index) =>
+        entry(`Show (Season 1, Ep ${index + 1})`, { chronologicalYear }),
+      ),
+    )[0]?.chronologicalYear;
+
+  it("runs from the first part's start to the last part's end", () => {
+    expect(rangeOf("2015–2016", "2017")).toBe("2015–2017");
+    expect(rangeOf("22–19 BBY", "19 BBY")).toBe("22–19 BBY");
+  });
+
+  it("never ends before it starts", () => {
+    expect(rangeOf("2091", "2017")).toBe("2091");
+    expect(rangeOf("2019", "1931 onward")).toBe("2019");
+    expect(rangeOf(null, "2018", "1931 onward")).toBe("2018");
+  });
+});
