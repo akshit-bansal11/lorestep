@@ -15,7 +15,11 @@ interface LogRowButtonProps {
 }
 
 /** Signed-in-only "+" trigger on a timeline row; mounts the log dialog only while open. */
-export default function LogRowButton({ target, className, name = target.title }: LogRowButtonProps) {
+export default function LogRowButton({
+  target,
+  className,
+  name = target.title,
+}: LogRowButtonProps) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);

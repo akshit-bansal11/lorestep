@@ -82,9 +82,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
           <TimelineMeta bits={row.bits} />
         </span>
         {row.note === "" ? null : (
-          <span className="max-w-prose text-[16px] text-muted leading-relaxed">
-            {row.note}
-          </span>
+          <span className="max-w-prose text-[16px] text-muted leading-relaxed">{row.note}</span>
         )}
         {hasDetail ? (
           <span className="flex flex-col items-start gap-2 lg:col-start-3 lg:items-end">

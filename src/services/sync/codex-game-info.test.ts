@@ -179,11 +179,14 @@ describe("codexGameInfo", () => {
       return Promise.resolve({ ok: false, error: "unexpected", status: 500 });
     });
 
-    const items = await codexGameInfo([
-      { platform: "steam", platformId: "620" },
-      { platform: "gog", platformId: "1207658924" },
-      { platform: "steam", platformId: "999999" },
-    ], "user-a");
+    const items = await codexGameInfo(
+      [
+        { platform: "steam", platformId: "620" },
+        { platform: "gog", platformId: "1207658924" },
+        { platform: "steam", platformId: "999999" },
+      ],
+      "user-a",
+    );
 
     expect(items).toHaveLength(2);
     expect(items[0]).toMatchObject({
@@ -239,7 +242,9 @@ describe("codexGameInfo", () => {
     expect(items[0]?.summary).toBe("Portal summary");
 
     // Negative-cached: the next call gets the same partial item without asking again.
-    await expect(codexGameInfo([{ platform: "steam", platformId: "400" }], "user-a")).resolves.toEqual(items);
+    await expect(
+      codexGameInfo([{ platform: "steam", platformId: "400" }], "user-a"),
+    ).resolves.toEqual(items);
     expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
   });
 
@@ -247,10 +252,13 @@ describe("codexGameInfo", () => {
     mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: true });
 
     await expect(
-      codexGameInfo([
-        { platform: "steam", platformId: "620" },
-        { platform: "steam", platformId: "999" },
-      ], "user-a"),
+      codexGameInfo(
+        [
+          { platform: "steam", platformId: "620" },
+          { platform: "steam", platformId: "999" },
+        ],
+        "user-a",
+      ),
     ).rejects.toMatchObject({ status: 503, code: "provider_unavailable" });
   });
 
@@ -260,14 +268,18 @@ describe("codexGameInfo", () => {
       failed: false,
     });
     mockGetIgdbAccess.mockResolvedValue(null);
-    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a")).rejects.toMatchObject({
+    await expect(
+      codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a"),
+    ).rejects.toMatchObject({
       status: 503,
       code: "not_configured",
     });
 
     mockGetIgdbAccess.mockResolvedValue({ clientId: "cid", token: "tok" });
     mockSafeFetchJson.mockResolvedValue({ ok: false, error: "Provider answered 429", status: 429 });
-    await expect(codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a")).rejects.toMatchObject({
+    await expect(
+      codexGameInfo([{ platform: "steam", platformId: "998" }], "user-a"),
+    ).rejects.toMatchObject({
       status: 503,
       code: "provider_unavailable",
     });
