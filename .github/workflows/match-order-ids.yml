@@ -1,7 +1,7 @@
 name: Match order ids
 
 # Matches watch-order titles to TMDB and IGDB ids once (scripts/match-order-ids.mjs). Manual only.
-# It never pushes: the updated id file and the review list come back as an artifact for a
+# It never pushes: the updated id and poster files and the review list come back as an artifact for a
 # person to review and commit.
 on:
   workflow_dispatch:
@@ -33,10 +33,13 @@ jobs:
           IGDB_CLIENT_ID: ${{ secrets.IGDB_CLIENT_ID }}
           IGDB_CLIENT_SECRET: ${{ secrets.IGDB_CLIENT_SECRET }}
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      # A failed poster lookup fails the run; the files it did write are still worth having.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: order-ids
           path: |
             src/data/order-ids.json
+            src/data/order-posters.json
             docs/order-id-review.md
           if-no-files-found: error

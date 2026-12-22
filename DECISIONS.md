@@ -987,3 +987,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: state only, with `?view=` and `?group=` read once after mount. Merging is a pure util over the visible rows, because adjacency depends on the chip. A second storyline for a game is a constant (`src/constants/canon/extra-arcs.ts`), not a second row or a migration.
 - Consequence: a chip choice is no longer shareable or undone by Back. Supersedes the Recommended default of 2026-12-21.
 - Revisit when: the owner wants a shareable view, or more games need a second storyline than a constant holds comfortably.
+
+## 2026-12-22 Watch-order poster URLs are stored
+
+- Context: about 126 game pages prerender at once and each asked IGDB (about 4 requests a second) for covers; 186 of 1,236 poster slots were empty on production and the pages were cached that way. Rate limiting is the likely cause, not proven from logs.
+- Options: live lookups with retries and pacing at build time; a shared runtime cache; URLs stored by the match job.
+- Choice: "Match order ids" writes `src/data/order-posters.json`; `getPosters` reads it first and looks up live only what it lacks.
+- Consequence: pages do not depend on a provider for posters. A changed poster shows only after the job is rerun and its output committed.
+- Revisit when: the file gets too large for the server bundle, or posters move to our own storage.

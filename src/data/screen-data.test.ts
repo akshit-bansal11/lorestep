@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import orderIds from "@/data/order-ids.json";
+import orderPosters from "@/data/order-posters.json";
 import screen from "@/data/screen.json";
 
 describe("screen.json", () => {
@@ -47,6 +48,17 @@ describe("screen.json", () => {
     for (const key of Object.keys(orderIds.screen)) {
       expect(keys.has(key), `${key} has no entry`).toBe(true);
     }
+  });
+});
+
+describe("order-posters.json", () => {
+  it("has a URL, or null for none at the provider, for every id in order-ids.json", () => {
+    const keys = [
+      ...Object.values(orderIds.screen).map(({ id, kind }) => `tmdb:${kind}:${id}`),
+      ...Object.values(orderIds.games).map((id) => `igdb:${id}`),
+    ];
+
+    expect(keys.filter((key) => !(key in orderPosters))).toEqual([]);
   });
 });
 
