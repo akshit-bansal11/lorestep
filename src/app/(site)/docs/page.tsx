@@ -67,8 +67,7 @@ export default function Page() {
           </p>
           <p className={PROSE_CLASS}>
             <strong className="font-medium text-ink">Movies &amp; Series</strong> lists each
-            chronology. Open one for its watch order, grouped into blocks, with placement notes that
-            set a run of episodes against the films around it.
+            chronology. Open one for its watch order, grouped into blocks, with combined Marvel and DC orders that you can filter and group.
           </p>
         </ProseSection>
 

@@ -50,10 +50,10 @@ export default function ScreenChips({
           </label>
         ))}
       </fieldset>
-      {onGroupedChange === undefined ? null : (
+      {groupLabel === undefined ? null : (
         <label className="flex cursor-pointer items-center gap-2 text-[14px] text-muted">
           <input
-            checked={grouped === true}
+            checked={grouped}
             onChange={(event) => onGroupedChange(event.target.checked)}
             type="checkbox"
           />

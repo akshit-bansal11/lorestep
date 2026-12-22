@@ -65,6 +65,8 @@ const MARVEL = new Set([
   "sony",
   "fox",
   "marvel-other",
+  "marvel-animation",
+  "other-studios",
 ]);
 
 const TYPE: Record<string, string> = {

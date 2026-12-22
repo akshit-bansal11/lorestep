@@ -8,7 +8,7 @@ export function screenCardInfo(franchiseId: string, entry: ScreenEntry): TitleCa
     title: entry.name,
     year: entry.year,
     storyYear: entry.chronologicalYear,
-    note: entry.note,
+    note: "",
     ref: screenRef(franchiseId, entry.id),
   };
 }

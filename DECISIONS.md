@@ -1003,3 +1003,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: test database only. The `e2e` job already migrates and seeds it and builds the app, so it runs `check:static`; the `build` job and the repository secret are gone. Rejected the read-only role: the seed drops and recreates the catalog tables, which loses their grants. `migrate.yml` keeps its own `DATABASE_URL` in the `production-migrations` environment.
 - Consequence: no pull request check proves the build against production data.
 - Revisit when: a failure shows up only with production data.
+
+## 2026-12-22 Canon stays in the main order; rows show a written line
+
+- Context: owner request. Canon titles sat in closed dropdowns, rows showed research notes, and Marvel mixed lists showed continuities where years were wanted.
+- Options: row text from the provider synopsis, or written lines in `src/data/order-stories.json`; phases as a DB column or a constant.
+- Choice: written lines, read server-side (the synopsis version was built and reverted on the owner's word). Phases and chapters are a sourced constant (`src/constants/canon/screen-eras.ts`). Each chip has one grouping config (year, phase, platform, studio). A closed section is only for another continuity or a stand-alone title, and a data test holds the allow-list. Supersedes the continuity grouping of 2026-12-22.
+- Consequence: a row without a written line shows none. The catalog must be reseeded after merge. `note` and `impact` of screen entries, and their DB columns, are unused by the UI.
+- Revisit when: the lines are written and the coverage warning becomes a failure.

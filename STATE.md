@@ -1,6 +1,7 @@
 # State
 
 Snapshot, rewritten in place (`.claude/CLAUDE.md` section 19).
+- In flight (`fix/order-row-synopsis`, not merged): canon titles moved into the main order, year/phase/platform/studio grouping, written row lines (`src/data/order-stories.json`, still empty). Owner approves the order list first; reseed after merge.
 - Marvel and DC are one order each (`/screen/marvel`, `/screen/dc`) with filter chips switched in place (no URL change; `?view=` is read once, so old links work). Marvel opens on MCU, DC on ALL; adjacent episodes of one show are one row, merged at view time. Rows still carry `recommended` and `impact`, unused by the UI. AC III is listed in two storylines. Old chronology URLs redirect.
 
 - Merged: PR #31 on 2026-12-21 (watch-order timelines, tracker editing, duplicate check, Codex sync API, Codex M0 to M8). Migration 0006 is applied to production. `CODEX_OAUTH_CLIENT_ID` is set in Vercel. PR #34 (Codex read-only fields, stars, Archive copy) and PR #37 (Vercel deploys production from `main` only) are merged. PR #36 (tracker badges, 5 half-step stars, "3/12" progress with `entries.progress_total`, popup redesign with title fallback for anime and manga, delete confirm dialog, archive with "Archived" filter, duplicate check on submit) is merged; migrations 0007 and 0008 were applied to production 2026-12-21.

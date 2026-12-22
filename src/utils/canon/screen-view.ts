@@ -1,7 +1,15 @@
+import { SCREEN_ERAS } from "@/constants/canon/screen-eras";
 import type { ScreenEntry, ScreenFranchise } from "@/types/canon/screen";
-import type { ScreenChip } from "@/types/canon/screen-view";
+import type { ScreenChip, ScreenGroupingKind } from "@/types/canon/screen-view";
 import type { TimelineBlock } from "@/types/canon/timeline";
-import { continuityLabel, toScreenBlocks, toScreenRows } from "@/utils/canon/to-screen-blocks";
+import type { RowStories } from "@/types/titles/title";
+import { FOLD_BEFORE, sortYear } from "@/utils/canon/story-year";
+import {
+  continuityLabel,
+  type ScreenRowOptions,
+  toScreenBlocks,
+  toScreenRows,
+} from "@/utils/canon/to-screen-blocks";
 
 /** The chip with this id, else the first (the default). */
 export function resolveChip(chips: readonly ScreenChip[], id: string | null): ScreenChip {
@@ -13,55 +21,114 @@ export function resolveChip(chips: readonly ScreenChip[], id: string | null): Sc
 /** The entries a chip shows, in story order. */
 export function chipEntries(entries: readonly ScreenEntry[], chip: ScreenChip): ScreenEntry[] {
   const ordered = [...entries].sort((left, right) => left.order - right.order);
-  const { continuities } = chip;
+  const continuities: readonly string[] | null = chip.continuities;
   return continuities === null
     ? ordered
     : ordered.filter((entry) => continuities.includes(entry.continuity));
 }
 
-/** Whether a chip mixes continuities, so rows carry a label and sections become possible. */
-export function isMixed(chip: ScreenChip): boolean {
-  return chip.continuities === null || chip.continuities.length > 1;
+/** Rows name their continuity where a chip mixes several and does not list them by year. */
+export function showsContinuity(chip: ScreenChip): boolean {
+  return chip.continuities?.length !== 1 && chip.grouping?.kind !== "year";
 }
 
-function continuityBlocks(
-  entries: readonly ScreenEntry[],
-  all: readonly ScreenEntry[],
-): TimelineBlock[] {
+/** One section of entries, in the order given. */
+interface Section {
+  title: string;
+  entries: ScreenEntry[];
+}
+
+function bucket(entries: readonly ScreenEntry[], titleOf: (entry: ScreenEntry) => string) {
   const sections = new Map<string, ScreenEntry[]>();
   for (const entry of entries) {
-    sections.set(entry.continuity, [...(sections.get(entry.continuity) ?? []), entry]);
+    const title = titleOf(entry);
+    sections.set(title, [...(sections.get(title) ?? []), entry]);
   }
-  return [...sections].map(([continuity, rows]) => ({
-    id: `continuity-${continuity}`,
-    title: continuityLabel(continuity),
+  return [...sections].map(([title, rows]): Section => ({ title, entries: rows }));
+}
+
+/** By label, not id, so two ids with one label (old and new catalog) share a section. */
+function continuitySections(entries: readonly ScreenEntry[]): Section[] {
+  return bucket(entries, (entry) => continuityLabel(entry.continuity));
+}
+
+/** Oldest first, story order kept inside a year. */
+function yearSections(entries: readonly ScreenEntry[]): Section[] {
+  const at = (entry: ScreenEntry) => sortYear(entry) ?? Number.POSITIVE_INFINITY;
+  return bucket(
+    [...entries].sort((left, right) => at(left) - at(right) || 0),
+    (entry) => {
+      const year = sortYear(entry);
+      if (year === null) return "Year not announced";
+      return year < FOLD_BEFORE ? `Before ${FOLD_BEFORE}` : String(year);
+    },
+  );
+}
+
+/** Phases in number order, each in release order; then what has none. */
+function phaseSections(entries: readonly ScreenEntry[]): Section[] {
+  const set = SCREEN_ERAS.find((item) => item.continuity === entries[0]?.continuity);
+  if (set === undefined) return [];
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const listed = new Set(set.eras.flatMap((era) => era.entryIds));
+  return [
+    ...set.eras.map((era) => ({
+      title: era.title,
+      entries: era.entryIds.flatMap((id) => byId.get(id) ?? []),
+    })),
+    { title: set.noneTitle, entries: entries.filter((entry) => !listed.has(entry.id)) },
+  ].filter((section) => section.entries.length > 0);
+}
+
+const SECTIONS: Record<ScreenGroupingKind, (entries: readonly ScreenEntry[]) => Section[]> = {
+  year: yearSections,
+  phase: phaseSections,
+  platform: continuitySections,
+  studio: continuitySections,
+};
+
+function sectionBlocks(
+  kind: ScreenGroupingKind,
+  entries: readonly ScreenEntry[],
+  all: readonly ScreenEntry[],
+  options: ScreenRowOptions,
+): TimelineBlock[] {
+  return SECTIONS[kind](entries).map((section) => ({
+    id: `${kind}-${section.title}`,
+    title: section.title,
     blurb: "",
     collapsed: false,
-    restart: true,
-    rows: toScreenRows(rows, {}, all),
+    // Years are one list cut into sections, so its stops keep counting.
+    restart: kind !== "year",
+    rows: toScreenRows(section.entries, options, all),
   }));
 }
 
 /**
- * The blocks for one chip. A mixed chip is one story-order list with a continuity label per row,
- * or one section per continuity when `grouped`; a single continuity keeps the franchise's own
- * blocks. Empty when nothing matches.
+ * The blocks for one chip: its grouping's sections when `grouped`, else one story-order list. A
+ * single continuity keeps the franchise's own blocks. Empty when nothing matches.
  */
 export function buildScreenView(
   franchise: ScreenFranchise,
   chip: ScreenChip,
   grouped: boolean,
+  stories?: RowStories,
 ): TimelineBlock[] {
   const entries = chipEntries(franchise.entries, chip);
   if (entries.length === 0) return [];
-  if (!isMixed(chip)) return toScreenBlocks({ ...franchise, entries });
-  if (grouped) return continuityBlocks(entries, franchise.entries);
-  return toScreenBlocks({ ...franchise, groups: [], entries }, { label: true });
+  const options = { stories, label: showsContinuity(chip) };
+  if (grouped && chip.grouping !== undefined) {
+    // Sections carry the platform or studio name, so their rows need no label.
+    const label = chip.grouping.kind === "phase" && options.label;
+    return sectionBlocks(chip.grouping.kind, entries, franchise.entries, { stories, label });
+  }
+  if (chip.continuities?.length === 1) return toScreenBlocks({ ...franchise, entries }, { stories });
+  return toScreenBlocks({ ...franchise, groups: [], entries }, options);
 }
 
 /** Rows a chip would show, for the count beside its label. Markers are not watchable. */
 export function chipCount(franchise: ScreenFranchise, chip: ScreenChip): number {
-  return buildScreenView(franchise, chip, false)
+  return buildScreenView(franchise, chip, chip.grouping?.defaultOn === true)
     .flatMap((block) => block.rows)
     .filter((row) => row.kind === "title").length;
 }

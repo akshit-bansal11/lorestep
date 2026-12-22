@@ -42,11 +42,11 @@ test.describe("combined orders", () => {
     await expect(page.getByRole("radio", { name: /Recommended/ })).toHaveCount(0);
   });
 
-  test("chips switch in place: same URL, no page request, rows stay mounted", async ({ page }) => {
+  test("chips switch in place: same URL, no page request, the page stays mounted", async ({ page }) => {
     await page.goto("/screen/marvel");
     await page.waitForLoadState("networkidle");
     const url = page.url();
-    const row = await page.locator("li#iron-man").elementHandle();
+    const heading = await page.getByRole("heading", { level: 1 }).elementHandle();
     const requests: string[] = [];
     page.on("request", (request) => {
       if (request.resourceType() === "document" || request.headers().rsc !== undefined) {
@@ -64,7 +64,7 @@ test.describe("combined orders", () => {
 
     expect(page.url()).toBe(url);
     expect(requests).toEqual([]);
-    expect(await row?.evaluate((node) => node.isConnected)).toBe(true);
+    expect(await heading?.evaluate((node) => node.isConnected)).toBe(true);
   });
 
   test("an old ?view= link opens that chip", async ({ page }) => {
@@ -81,11 +81,12 @@ test.describe("combined orders", () => {
     await expect(page.getByRole("radio", { name: /^DCU/ })).toBeChecked();
   });
 
-  test("a mixed view offers the continuity grouping switch", async ({ page }) => {
+  test("the year list opens grouped, and the switch stays out of the URL", async ({ page }) => {
     await page.goto("/screen/dc?view=all");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("checkbox", { name: "Group by continuity" }).click();
-    await expect(page.getByRole("heading", { name: "Arrowverse" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Before 1980" })).toBeVisible();
+    await page.getByRole("checkbox", { name: "Group by year" }).click();
+    await expect(page.getByRole("heading", { name: "Before 1980" })).toHaveCount(0);
     expect(page.url()).not.toContain("group=");
   });
 

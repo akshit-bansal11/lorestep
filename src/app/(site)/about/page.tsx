@@ -66,13 +66,9 @@ export default function Page() {
             Optional or Skippable.
           </p>
           <p className={PROSE_CLASS}>
-            Film and series chronologies are grouped into named blocks: phases, eras, sagas. Some
-            lines are not titles at all but placement notes, such as &ldquo;AoS S1 Ep 1–7 · Before
-            Thor: The Dark World&rdquo;, which set a run of episodes against the films around it.
-            They carry the order&apos;s reasoning and are not counted as things to watch. The MCU
-            watch order and the wider Marvel chronology are kept apart: one is the Disney canon, the
-            other spans Fox, Sony and the pre-MCU era, and merging them would mean inventing canon
-            judgements.
+            Film and series chronologies are grouped into named blocks such as eras and sagas, and
+            the Marvel and DC orders can be filtered and grouped. Titles that belong to another
+            continuity sit in their own closed section.
           </p>
         </ProseSection>
 

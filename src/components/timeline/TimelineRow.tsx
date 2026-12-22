@@ -30,7 +30,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
 
   const hasDetail = detail !== undefined && detail !== null;
   // A merged row is named for the whole run, so its title card is too.
-  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.note } };
+  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.clamp ? "" : row.note } };
 
   return (
     <li
@@ -75,7 +75,14 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
           <TimelineMeta bits={row.bits} />
         </span>
         {row.note === "" ? null : (
-          <span className="max-w-prose text-[16px] text-muted leading-relaxed">{row.note}</span>
+          <span
+            className={cn(
+              "max-w-prose text-[16px] text-muted leading-relaxed",
+              row.clamp && "line-clamp-2",
+            )}
+          >
+            {row.note}
+          </span>
         )}
         {hasDetail ? (
           <span className="flex flex-col items-start gap-2 lg:col-start-3 lg:items-end">

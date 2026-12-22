@@ -45,3 +45,6 @@ export interface TitleRowCard {
   info: TitleCardInfo;
   poster: string | null;
 }
+
+/** Written row lines, by story key or by row key. */
+export type RowStories = Readonly<Record<string, string>>;

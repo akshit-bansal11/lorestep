@@ -400,3 +400,18 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - marvel / sony: Spider-Man: Across the Spider-Verse: https://en.wikipedia.org/wiki/List_of_films_based_on_Marvel_Comics
 - marvel / sony: Kraven the Hunter: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
 - marvel / sony: Venom: The Last Dance: https://en.wikipedia.org/wiki/Sony's_Spider-Man_Universe
+
+## Placement and era sources, 2026-12-22
+
+- Star Wars story order and dates: Wikipedia, `Template:Timeline of Star Wars franchise` (https://en.wikipedia.org/wiki/Template:Timeline_of_Star_Wars_franchise). StarWars.com's own "movies in order" article returned a 404 when fetched. Section split is the owner's.
+  - Judgement: the three Tales anthologies span eras (Tales of the Jedi 36 to 5.5 BBY, Tales of the Empire 20.5 BBY to 9 ABY). Each stays where the owner placed it, near its first episodes. The source marks the Empire and Underworld years unconfirmed.
+  - Andor and Rebels both start in 5 BBY; Andor stays first. Ahsoka and Skeleton Crew are both 9 to 10 ABY; Ahsoka stays first.
+  - Resistance (33.5 to 34.5 ABY) starts before Episode VII (34 ABY), so it is listed before it.
+  - The Mandalorian is split into seasons 1–2 and 3 around The Book of Boba Fett (owner's brief; the source gives one range for both).
+- The Lord of the Rings: the in-universe years already in the data (Second Age; TA 2758; TA 2941; TA 3001 on).
+- John Wick: The Continental is set in 1975 (data). The animated prequel before John Wick, and Caine after Chapter 4, are the owner's judgement; neither has a release date.
+- Dune: Prophecy is set about 10,000 years before the films (the franchise's earlier blurb).
+- MonsterVerse: Skull Island is set in 1993 (Wikipedia, "Skull Island (TV series)", category "Television series set in 1993"), so it follows Kong: Skull Island (1973) and precedes Godzilla (2014).
+- MCU phases: Wikipedia, "Marvel Cinematic Universe: Phase One" to "Phase Six", including their short-film (One-Shots, I Am Groot) and special sections. Black Panther III, the Shang-Chi sequel and Nova are given no phase.
+- DCU Chapter One: Wikipedia, "DC Universe (franchise)", the "Chapter One: Gods and Monsters" film and series lists. Creature Commandos season 2 is listed under future series, so it has no chapter.
+- Marvel studios for the former "Other Marvel" rows: the studio tag each row already carried. "Fantastic Four" (2015, id `fantastic-four-2`) had no tag and points at the same TMDB record as `fantastic-four-2015`; it is filed under Fox and looks like a duplicate.

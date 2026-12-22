@@ -41,7 +41,8 @@ describe("ScreenTimeline", () => {
   it("shows a year once when a title is set in the year it came out", () => {
     render(<ScreenTimeline franchise={makeFranchise([makeEntry()])} />);
 
-    expect(screen.getAllByText("2016")).toHaveLength(1);
+    expect(screen.getAllByText("Released 2016")).toHaveLength(1);
+    expect(screen.queryByText("Set in 2016")).toBeNull();
   });
 
   it("shows both years when they differ", () => {
@@ -51,8 +52,8 @@ describe("ScreenTimeline", () => {
       />,
     );
 
-    expect(screen.getAllByText("2021")).toHaveLength(1);
-    expect(screen.getAllByText("2016")).toHaveLength(1);
+    expect(screen.getAllByText("Released 2021")).toHaveLength(1);
+    expect(screen.getAllByText("Set in 2016")).toHaveLength(1);
   });
 
   it("puts side groups in a collapsed dropdown after the main line", () => {
@@ -71,5 +72,17 @@ describe("ScreenTimeline", () => {
     expect(dropdown?.textContent).toContain("Side Film");
     expect(dropdown?.textContent).not.toContain("Main Film");
     expect(screen.getByText("Main Film")).toBeTruthy();
+  });
+
+  it("shows the written line of a row, never its note", () => {
+    render(
+      <ScreenTimeline
+        franchise={makeFranchise([makeEntry({ note: "Research note." })])}
+        stories={{ "civil-war": "Heroes split." }}
+      />,
+    );
+
+    expect(screen.getByText("Heroes split.")).toBeTruthy();
+    expect(screen.queryByText("Research note.")).toBeNull();
   });
 });

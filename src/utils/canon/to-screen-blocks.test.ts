@@ -124,12 +124,12 @@ describe("toScreenBlocks", () => {
 
     expect(blocks[0]?.rows[0]?.bits).toEqual([
       ["type", "film"],
-      ["year", "2016"],
+      ["year", "Released 2016"],
     ]);
     expect(blocks[0]?.rows[1]?.bits).toEqual([
       ["type", "film"],
-      ["year", "2021"],
-      ["chronologicalYear", "2016"],
+      ["year", "Released 2021"],
+      ["chronologicalYear", "Set in 2016"],
     ]);
   });
 
@@ -148,18 +148,18 @@ describe("toScreenBlocks", () => {
       }),
     ]);
 
-    const blocks = toScreenBlocks(franchise);
+    const blocks = toScreenBlocks(franchise, { stories: { andor: "A spy story." } });
     const row = blocks[0]?.rows[0];
 
     expect(row?.bits).toEqual([
       ["type", "series"],
-      ["year", "2022"],
-      ["chronologicalYear", "5 BBY"],
+      ["year", "Released 2022"],
+      ["chronologicalYear", "Set in 5 BBY"],
       ["seasons", "2 seasons"],
       ["episodes", "24 ep"],
       ["tag", "disney"],
     ]);
-    expect(row?.note).toBe("Start here.");
+    expect(row?.note).toBe("A spy story.");
     expect(row?.log).toEqual({
       title: "Andor",
       year: 2022,

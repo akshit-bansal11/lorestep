@@ -1,18 +1,37 @@
 import { CONTINUITY_LABEL } from "@/constants/canon/continuity-label";
+import { SCREEN_ERAS } from "@/constants/canon/screen-eras";
 import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
 import type { MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
+import type { RowStories } from "@/types/titles/title";
 import { mergeEpisodeRuns } from "@/utils/canon/merge-episode-runs";
+import { rowKey } from "@/utils/canon/row-story";
 import { kindForScreenType } from "@/utils/canon/screen-kind";
+import { setIn } from "@/utils/canon/story-year";
 
 export interface ScreenRowOptions {
   /** Tag each row with its continuity, for lists that mix several. */
   label?: boolean;
+  /** Written lines by `rowKey`, from the server. */
+  stories?: RowStories;
 }
 
 export function continuityLabel(id: string): string {
   return CONTINUITY_LABEL[id] ?? id;
+}
+
+/** A tag that only says the continuity again ("abc" under ABC) is noise. */
+function repeatsContinuity(tag: string, continuity: string): boolean {
+  const lower = tag.toLowerCase();
+  return lower === continuity || lower === continuityLabel(continuity).toLowerCase();
+}
+
+/** The official phase or chapter of an entry, if its studio announced one. */
+function eraTitle(entry: MergedEntry): string | undefined {
+  return SCREEN_ERAS.find((set) => set.continuity === entry.continuity)?.eras.find((era) =>
+    era.entryIds.includes(entry.id),
+  )?.title;
 }
 
 function buildScreenBits(entry: MergedEntry, label: boolean): TimelineBit[] {
@@ -20,14 +39,16 @@ function buildScreenBits(entry: MergedEntry, label: boolean): TimelineBit[] {
   // otherwise render two identical bits under one key. That case shows once.
   const bits: TimelineBit[] = [];
   if (label) bits.push(["continuity", continuityLabel(entry.continuity)]);
+  const era = eraTitle(entry);
+  if (era !== undefined) bits.push(["era", era]);
   if (entry.type !== null) bits.push(["type", TYPE_LABEL[entry.type]]);
-  if (entry.yearText !== null) bits.push(["year", entry.yearText]);
+  if (entry.yearText !== null) bits.push(["year", `Released ${entry.yearText}`]);
   if (entry.chronologicalYear !== null && entry.chronologicalYear !== entry.yearText) {
-    bits.push(["chronologicalYear", entry.chronologicalYear]);
+    bits.push(["chronologicalYear", setIn(entry.chronologicalYear)]);
   }
   if (entry.seasons !== null) bits.push(["seasons", `${entry.seasons} seasons`]);
   if (entry.episodes !== null) bits.push(["episodes", `${entry.episodes} ep`]);
-  if (entry.tag !== null) bits.push(["tag", entry.tag]);
+  if (entry.tag !== null && !repeatsContinuity(entry.tag, entry.continuity)) bits.push(["tag", entry.tag]);
   return bits;
 }
 
@@ -48,7 +69,8 @@ function toScreenRow(entry: MergedEntry, options: ScreenRowOptions): TimelineRow
     kind: "title",
     title: entry.name,
     bits: buildScreenBits(entry, options.label === true),
-    note: entry.note,
+    note: options.stories?.[rowKey(entry.id, entry.absorbed)] ?? "",
+    clamp: true,
     anchors: entry.absorbed,
     log: {
       title: entry.name,

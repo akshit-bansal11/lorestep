@@ -4,6 +4,8 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
+- Screen rows: `src/data/order-stories.json` is empty; `note` and `impact` (data and DB) are unused by the UI. The catalog needs a reseed after the order change is merged.
+
 - Stored poster URLs (`src/data/order-posters.json`): rerun "Match order ids" and commit its output at
   least every 6 months. TMDB's caching limit is UNKNOWN, needs confirmation: its API terms page answered
   403 to a scripted read (2026-12-22); check https://www.themoviedb.org/api-terms-of-use by hand.
