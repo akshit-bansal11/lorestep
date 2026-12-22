@@ -199,10 +199,10 @@ function pickOne(items: readonly Scored[]): Scored | null {
  * Picks the provider record for one title, or says why it could not.
  *
  * - match: the normalised name is identical (title, alternative, or the dataset's own subtitle) and
- *   the year is within one, or either side has no year, and one record wins by main release then
+ *   the year is within one, or the dataset has no year, and one record wins by main release then
  *   closest year. Failing that, a record whose longer title contains the dataset's name (no new
  *   number, year known and within one) when it is the only one.
- * - review: a name match with a distant year, equally good records, or a close name with a close
+ * - review: a name match with a distant or (when the dataset has one) missing provider year, equally good records, or a close name with a close
  *   year. A person decides these; the id is never written.
  * - none: nothing resembles the title.
  *
@@ -217,7 +217,11 @@ export function classifyMatch(
     target.kind === null ? candidates : candidates.filter((item) => item.kind === target.kind);
   const scored = pool.map((item) => score(target, item));
 
-  const sure = scored.filter((item) => item.exact && yearOk(item.gap));
+  // A record with no year, for a row that has one, is usually a stub or a namesake: never sure.
+  const sure = scored.filter(
+    (item) =>
+      item.exact && yearOk(item.gap) && (target.year === null || item.candidate.year !== null),
+  );
   if (sure.length > 0) {
     const one = pickOne(sure);
     if (one !== null) {
@@ -272,4 +276,49 @@ export function classifyMatch(
   }
 
   return { status: "none", candidate: null, reason: "no candidate resembles the title" };
+}
+
+/** What a stored id was matched from, and what the provider says it is. */
+export interface AuditRow {
+  name: string;
+  year: number | null;
+  /** A season or episode row: its year is when it aired, not when the show began. */
+  series: boolean;
+  aliases?: readonly string[];
+}
+
+export interface AuditRecord {
+  title: string;
+  altTitles: readonly string[];
+  year: number | null;
+  poster: string | null;
+}
+
+/** Titles sharing at least this much of their tokens are not "very different". */
+const ALIKE_OVERLAP = 0.5;
+
+function alike(left: string, right: string): boolean {
+  const [short, long] = [left, right].map((key) => key.split(" ")).sort((a, b) => a.length - b.length);
+  return (
+    (short ?? []).every((token) => long?.includes(token)) ||
+    tokenOverlap(left, right) >= ALIKE_OVERLAP
+  );
+}
+
+/** Why a stored id deserves a second look; empty when nothing stands out. Never changes an id. */
+export function auditRecord(row: AuditRow, record: AuditRecord): string[] {
+  const why: string[] = [];
+  if (record.year === null) why.push("no provider year");
+  else if (row.year !== null) {
+    if (row.series) {
+      if (row.year < record.year) why.push(`aired ${row.year}, show began ${record.year}`);
+    } else if (Math.abs(row.year - record.year) > YEAR_TOLERANCE) {
+      why.push(`years ${row.year} vs ${record.year}`);
+    }
+  }
+  const wanted = targetKeys({ name: row.name, year: row.year, kind: null, aliases: row.aliases });
+  const keys = nameKeys({ ...record, id: 0, kind: "movie" });
+  if (!keys.some((key) => wanted.some((name) => alike(name, key)))) why.push("different title");
+  if (record.poster === null) why.push("no poster");
+  return why;
 }

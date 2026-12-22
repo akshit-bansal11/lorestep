@@ -1,7 +1,20 @@
 // Titles the matcher cannot decide alone (remaster years, renamed or namesake records). Each entry
 // says what the provider must answer: the script writes an id only when the returned title and year
-// equal these. With `id` the record is fetched; without it, `title` is searched.
+// equal these. With `id` the record is fetched, and it also replaces a different stored id; without
+// it, `title` is searched and only fills a gap.
 export const SCREEN_OVERRIDES = {
+  "dc/birds-of-prey": {
+    id: 495764,
+    title: "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+    year: 2020,
+    kind: "movie",
+  },
+  "lord-of-the-rings/the-return-of-the-king": {
+    id: 122,
+    title: "The Lord of the Rings: The Return of the King",
+    year: 2003,
+    kind: "movie",
+  },
   "marvel/x2-x-men-united": { title: "X2", year: 2003, kind: "movie" },
   "star-wars/episode-iv-a-new-hope": { title: "Star Wars", year: 1977, kind: "movie" },
   "star-wars/the-clone-wars": {
