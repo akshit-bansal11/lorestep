@@ -288,8 +288,8 @@ describe("codexGameInfo", () => {
   it("omits a game IGDB does not know without failing", async () => {
     mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: false });
 
-    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([], "user-a");
-    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }])).toEqual([], "user-a");
+    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }], "user-a")).toEqual([]);
+    expect(await codexGameInfo([{ platform: "steam", platformId: "997" }], "user-a")).toEqual([]);
     expect(mockResolveStoreGames).toHaveBeenCalledTimes(1);
   });
 });
