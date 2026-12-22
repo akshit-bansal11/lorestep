@@ -1,3 +1,4 @@
+import { EXTRA_ARCS } from "@/constants/canon/extra-arcs";
 import { TIER_LABEL } from "@/constants/canon/tiers";
 import type { Entry, Franchise, Game } from "@/types/canon/canon";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
@@ -32,6 +33,12 @@ function toGameRow(game: Game): TimelineRow {
   };
 }
 
+/** A second listing in another storyline. Its own id stays unique; the game is still one game. */
+function extraRow(game: Game, arcId: string | undefined): TimelineRow[] {
+  if (arcId === undefined || EXTRA_ARCS[game.id]?.includes(arcId) !== true) return [];
+  return [{ ...toGameRow(game), id: `${game.id}--${arcId}`, sourceId: game.id }];
+}
+
 /** Converts a game franchise into generic timeline blocks grouped by storyline. */
 export function toGameBlocks(franchise: Franchise): TimelineBlock[] {
   const ordered = [...franchise.games].sort((left, right) => left.order - right.order);
@@ -44,6 +51,9 @@ export function toGameBlocks(franchise: Franchise): TimelineBlock[] {
     blurb: section.arc?.blurb ?? "",
     collapsed: false,
     restart: true,
-    rows: section.entries.map(({ game }) => toGameRow(game)),
+    rows: [
+      ...section.entries.map(({ game }) => toGameRow(game)),
+      ...ordered.flatMap((game) => extraRow(game, section.arc?.id)),
+    ],
   }));
 }

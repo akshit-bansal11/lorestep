@@ -160,3 +160,33 @@ describe("toGameBlocks", () => {
     });
   });
 });
+
+describe("toGameBlocks with a game in two storylines", () => {
+  const franchise = makeFranchise(
+    [
+      makeGame({ id: "revelations", order: 1, arc: "desmond" }),
+      makeGame({ id: "ac-assassins-creed-iii", order: 2, arc: "kenway" }),
+    ],
+    [
+      { id: "desmond", name: "The Desmond Saga", blurb: "" },
+      { id: "kenway", name: "The Kenway Line", blurb: "" },
+    ],
+  );
+
+  it("lists AC III last in Desmond and keeps its Kenway row", () => {
+    const [desmond, kenway] = toGameBlocks(franchise);
+
+    expect(desmond?.rows.map((row) => row.sourceId ?? row.id)).toEqual([
+      "revelations",
+      "ac-assassins-creed-iii",
+    ]);
+    expect(kenway?.rows.map((row) => row.id)).toEqual(["ac-assassins-creed-iii"]);
+  });
+
+  it("is still one game, under unique row ids", () => {
+    const rows = toGameBlocks(franchise).flatMap((block) => block.rows);
+
+    expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+    expect(new Set(rows.map((row) => row.log?.gameId)).size).toBe(franchise.games.length);
+  });
+});
