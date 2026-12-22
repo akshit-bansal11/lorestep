@@ -52,7 +52,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
         <TitlePoster
           alt={`Poster for ${row.title}`}
           className="w-9"
-          sizes="36px"
+          slot="row"
           src={card.poster}
         />
       )}

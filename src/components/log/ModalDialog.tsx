@@ -85,7 +85,7 @@ export default function ModalDialog({
       {open && (
         <div className="relative flex flex-col gap-4 p-5">
           <h2
-            className={cn(TITLE_CLASS, "pr-10 text-[22px] text-ink")}
+            className={cn(TITLE_CLASS, "pr-10 text-[22px] text-ink focus-visible:outline-none!")}
             id={headingId}
             ref={heading}
             tabIndex={-1}

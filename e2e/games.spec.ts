@@ -50,3 +50,18 @@ test("Ctrl+K jumps to a franchise from the palette", async ({ page }) => {
   await expect(page).toHaveURL(/\/games\/witcher$/);
   await expect(page.getByRole("heading", { level: 1, name: "The Witcher" })).toBeVisible();
 });
+
+test("the title card poster keeps its shape beside a long synopsis", async ({ page }) => {
+  const synopsis = "A long synopsis that keeps going. ".repeat(40);
+  const data = { title: "The Witcher", poster: null, synopsis, storyline: null, year: null };
+  await page.route("**/api/titles?**", (route) =>
+    route.fulfill({ json: { data: { ...data, cast: [] } } }),
+  );
+  await page.goto("/games/witcher");
+  await page.locator("main ol li#witcher-the-witcher button[aria-haspopup='dialog']").click();
+
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toContainText("A long synopsis");
+  const box = await dialog.locator("span.w-28").boundingBox();
+  expect((box?.height ?? 0) / (box?.width ?? 1)).toBeCloseTo(1.5, 1);
+});
