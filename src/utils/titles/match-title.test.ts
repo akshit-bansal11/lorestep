@@ -91,6 +91,19 @@ describe("cleanTitle and subtitleOf", () => {
     expect(cleanTitle("Iron Man")).toEqual({ name: "Iron Man", series: false, year: null });
   });
 
+  it.each([
+    ["Batman: The Animated Series (Ep 1-31)", "Batman: The Animated Series"],
+    ["Invasion! (Arrow) (Season 5, Ep 8)", "Arrow"],
+    [
+      "Crisis on Infinite Earths, Part Five (Legends of Tomorrow) (Season 5, Ep special)",
+      "DC's Legends of Tomorrow",
+    ],
+    ["The Flash (Armageddon) (Season 8)", "The Flash"],
+    ["The Flash: It's My Party and I'll Die If I Want To (Season 9, Ep 9)", "The Flash"],
+  ])("reads the show out of %s", (row, name) => {
+    expect(cleanTitle(row)).toEqual({ name, series: true, year: null });
+  });
+
   it("returns a subtitle only when it can stand alone", () => {
     expect(subtitleOf("Episode IV: A New Hope")).toBe("A New Hope");
     expect(subtitleOf("Thor: Ragnarok")).toBeNull();
@@ -103,6 +116,17 @@ describe("classifyMatch, failure classes from the first run", () => {
     expect(classifyMatch(loki, [show(1, "Loki", 2021)])).toMatchObject({ status: "match" });
     const defenders = { name: "The Defenders", year: 2017, kind: "tv", span: 15 } as const;
     expect(classifyMatch(defenders, [show(2, "The Defenders", 1961)]).status).not.toBe("match");
+  });
+
+  it("takes the 2014 Flash and the Supergirl series, not the 1990 show or the 1984 film", () => {
+    const flash = { name: "The Flash", year: 2023, kind: "tv", span: 15 } as const;
+    expect(
+      classifyMatch(flash, [show(1, "The Flash", 1990), show(2, "The Flash", 2014)]),
+    ).toMatchObject({ status: "match", candidate: { id: 2 } });
+    const supergirl = { name: "Supergirl", year: 2016, kind: "tv", span: 15 } as const;
+    expect(
+      classifyMatch(supergirl, [movie(3, "Supergirl", 1984), show(4, "Supergirl", 2015)]),
+    ).toMatchObject({ status: "match", candidate: { id: 4 } });
   });
 
   it("matches a subtitle against the full franchise title", () => {
