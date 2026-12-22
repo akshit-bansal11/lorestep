@@ -6,6 +6,9 @@
 // docs/order-id-review.md for a person. Ids already present are never touched, so a re-run only
 // fills gaps. The ids live in their own file so the catalog tables need no new column and no re-seed.
 //
+// Then resolves the poster URL of every matched id into src/data/order-posters.json. A failed lookup
+// keeps the old URL, and the run exits non-zero after writing.
+//
 // Runs in CI (.github/workflows/match-order-ids.yml), which uploads the result as an artifact.
 // Needs Node with type stripping (22.18+), because the matcher is TypeScript.
 //
@@ -13,7 +16,17 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { classifyMatch, cleanTitle, subtitleOf } from "../src/utils/titles/match-title.ts";
+import { TMDB_IMAGE_BASE } from "../src/constants/metadata/metadata.ts";
+import { IGDB_BATCH } from "../src/constants/titles/titles.ts";
+import { coverUrl } from "../src/utils/titles/image-url.ts";
+import {
+  classifyMatch,
+  cleanTitle,
+  normalizeTitle,
+  subtitleOf,
+} from "../src/utils/titles/match-title.ts";
+import { mergePosters } from "../src/utils/titles/merge-posters.ts";
+import { GAME_OVERRIDES, SCREEN_OVERRIDES } from "./order-id-overrides.mjs";
 
 const bearer = process.env.TMDB_BEARER_TOKEN;
 const clientId = process.env.IGDB_CLIENT_ID;
@@ -27,6 +40,7 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const SCREEN = path("../src/data/screen.json");
 const GAMES = path("../src/data/franchises.json");
 const IDS = path("../src/data/order-ids.json");
+const POSTERS = path("../src/data/order-posters.json");
 const REVIEW = path("../docs/order-id-review.md");
 
 /** Franchise names that provider titles carry but the dataset's short titles drop. */
@@ -102,7 +116,7 @@ const gamePriority = (item) => {
   return 3;
 };
 
-async function igdbQuery(where) {
+async function igdbGames(body) {
   const data = await getJson("https://api.igdb.com/v4/games", {
     method: "POST",
     headers: {
@@ -110,9 +124,16 @@ async function igdbQuery(where) {
       Authorization: `Bearer ${igdbToken}`,
       "Content-Type": "text/plain",
     },
-    body: `${where} fields name,first_release_date,alternative_names.name,game_type,version_parent,total_rating_count;`,
+    body,
   });
   await sleep(280);
+  return data;
+}
+
+async function igdbQuery(where) {
+  const data = await igdbGames(
+    `${where} fields name,first_release_date,alternative_names.name,game_type,version_parent,total_rating_count;`,
+  );
   return data.map((item) => ({
     id: item.id,
     kind: "game",
@@ -145,6 +166,33 @@ async function resolve(target, searches) {
   return best;
 }
 
+/** The override's record when the provider answers with exactly its title and year, else null. */
+async function verified(override, kind) {
+  let found;
+  if (override.id === undefined) {
+    found = await tmdbSearch(override.title, [kind]);
+  } else if (kind === "game") {
+    found = await igdbQuery(`where id = ${override.id};`);
+  } else {
+    found = [toCandidate(await tmdb(`/${kind}/${override.id}`, {}), kind, 0)];
+  }
+  const wanted = normalizeTitle(override.title);
+  const hit = found.find(
+    (item) =>
+      item.year === override.year &&
+      [item.title, ...item.altTitles].some((name) => normalizeTitle(name) === wanted),
+  );
+  if (hit === undefined) {
+    const got = found.slice(0, 3).map((item) => `${item.title} (${item.year}) ${item.id}`);
+    console.log(`override no  ${override.title} (${override.year}); got ${got.join(", ")}`);
+    return null;
+  }
+  console.log(
+    `override ok  ${override.title} (${override.year}) -> ${hit.title} (${hit.year}) ${hit.id}`,
+  );
+  return hit;
+}
+
 const ids = JSON.parse(readFileSync(IDS, "utf8"));
 const review = [];
 let matched = 0;
@@ -155,6 +203,14 @@ for (const franchise of screen) {
   for (const entry of franchise.entries) {
     const key = `${franchise.id}/${entry.id}`;
     if (entry.kind !== "title" || ids.screen[key] !== undefined) continue;
+
+    const override = SCREEN_OVERRIDES[key];
+    const chosen = override ? await verified(override, override.kind) : null;
+    if (chosen !== null) {
+      ids.screen[key] = { id: chosen.id, kind: chosen.kind };
+      matched += 1;
+      continue;
+    }
 
     const cleaned = cleanTitle(entry.name);
     const kind =
@@ -195,6 +251,13 @@ for (const franchise of franchises) {
     if (ids.games[game.id] !== undefined) continue;
     // The enrichment run already stored some ids; the page falls back to those, so skip them.
     if (typeof game.sources?.igdbId === "number") continue;
+    const override = GAME_OVERRIDES[game.id];
+    const chosen = override ? await verified(override, "game") : null;
+    if (chosen !== null) {
+      ids.games[game.id] = chosen.id;
+      matched += 1;
+      continue;
+    }
     const name = quoted(game.title);
     const result = await resolve({ name: game.title, year: game.year, kind: "game" }, [
       () => igdbQuery(`where name ~ "${name}"; limit 50;`),
@@ -213,6 +276,56 @@ for (const franchise of franchises) {
 }
 
 writeFileSync(IDS, `${JSON.stringify(ids, null, 2)}\n`);
+
+// Posters: every id the pages can ask for, keyed like refKey() in src/utils/titles/ref-query.ts.
+const screenIds = new Map(
+  Object.values(ids.screen).map(({ id, kind }) => [`tmdb:${kind}:${id}`, { id, kind }]),
+);
+const gameIds = [
+  ...new Set([
+    ...Object.values(ids.games),
+    ...franchises.flatMap((franchise) =>
+      franchise.games.flatMap((game) =>
+        ids.games[game.id] === undefined && typeof game.sources?.igdbId === "number"
+          ? [game.sources.igdbId]
+          : [],
+      ),
+    ),
+  ]),
+];
+const looked = new Map();
+for (let start = 0; start < gameIds.length; start += IGDB_BATCH) {
+  const batch = gameIds.slice(start, start + IGDB_BATCH);
+  try {
+    const games = await igdbGames(
+      `where id = (${batch.join(",")}); fields cover.url; limit ${IGDB_BATCH};`,
+    );
+    for (const game of games) looked.set(`igdb:${game.id}`, coverUrl(game.cover?.url));
+  } catch (error) {
+    console.warn(`IGDB posters failed: ${error.message}`);
+  }
+}
+for (const [key, { id, kind }] of screenIds) {
+  try {
+    const data = await tmdb(`/${kind}/${id}`, {});
+    looked.set(key, data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : null);
+  } catch (error) {
+    console.warn(`${key} poster failed: ${error.message}`);
+  }
+  await sleep(60);
+}
+
+const keys = [...screenIds.keys(), ...gameIds.map((id) => `igdb:${id}`)];
+const { posters, failed } = mergePosters(JSON.parse(readFileSync(POSTERS, "utf8")), keys, looked);
+writeFileSync(POSTERS, `${JSON.stringify(posters, null, 2)}\n`);
+const none = Object.keys(posters).filter((key) => posters[key] === null);
+console.log(
+  `posters: ids ${keys.length}, stored ${Object.keys(posters).length - none.length}, none ${none.join(" ") || "-"}`,
+);
+if (failed.length > 0) {
+  console.error(`poster lookups failed: ${failed.join(" ")}`);
+  process.exitCode = 1;
+}
 
 const rows = review.map(({ section, title, year, result }) => {
   const guess =

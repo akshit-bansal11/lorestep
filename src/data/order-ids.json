@@ -2163,6 +2163,30 @@
     "dc/the-flash-it-s-my-party-and-i-ll-die-if-i-want-to-season-9-ep-9": {
       "id": 60735,
       "kind": "tv"
+    },
+    "marvel/x2-x-men-united": {
+      "id": 36658,
+      "kind": "movie"
+    },
+    "star-wars/episode-iv-a-new-hope": {
+      "id": 11,
+      "kind": "movie"
+    },
+    "star-wars/the-clone-wars": {
+      "id": 12180,
+      "kind": "movie"
+    },
+    "planet-of-the-apes/planet-of-the-apes-1974-series": {
+      "id": 19,
+      "kind": "tv"
+    },
+    "wizarding-world/harry-potter-and-the-sorcerer-s-stone": {
+      "id": 671,
+      "kind": "movie"
+    },
+    "the-matrix/the-animatrix": {
+      "id": 55931,
+      "kind": "movie"
     }
   },
   "games": {
@@ -2764,6 +2788,15 @@
     "mortal-kombat-mortal-kombat-ii": 1619,
     "saints-row-saints-row-2": 826,
     "sonic-sonic-the-hedgehog": 3192,
-    "sonic-sonic-the-hedgehog-2": 4438
+    "sonic-sonic-the-hedgehog-2": 4438,
+    "ace-attorney-phoenix-wright-ace-attorney": 1426,
+    "ace-attorney-justice-for-all": 1427,
+    "ace-attorney-trials-and-tribulations": 1428,
+    "ace-attorney-investigations-2-prosecutors-gambit": 307145,
+    "dead-rising-dead-rising-case-zero": 20409,
+    "dead-rising-dead-rising-case-west": 21764,
+    "dragon-quest-dragon-quest-iii": 1814,
+    "dragon-quest-dragon-quest": 1812,
+    "dragon-quest-dragon-quest-ii": 1813
   }
 }
