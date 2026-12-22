@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FilterableCards from "@/components/site/FilterableCards";
 import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
@@ -34,7 +35,10 @@ export default async function Page() {
         </p>
       </header>
 
-      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <FilterableCards
+        label="Filter franchises by name"
+        names={franchises.map((franchise) => franchise.title)}
+      >
         {franchises.map((franchise, index) => {
           const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
           const facts = [`${titles} titles`];
@@ -52,7 +56,7 @@ export default async function Page() {
             </li>
           );
         })}
-      </ul>
+      </FilterableCards>
     </main>
   );
 }

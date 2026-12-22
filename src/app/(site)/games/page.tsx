@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ImportBanner from "@/components/auth/ImportBanner";
 import GamesPalette from "@/components/games/GamesPalette";
+import FilterableCards from "@/components/site/FilterableCards";
 import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
@@ -43,7 +44,10 @@ export default async function Page() {
 
       <ImportBanner />
 
-      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <FilterableCards
+        label="Filter franchises by name"
+        names={franchises.map((franchise) => franchise.name)}
+      >
         {franchises.map((franchise, index) => {
           const facts = [`${franchise.games.length} games`];
           if (franchise.arcs !== undefined && franchise.arcs.length > 0) {
@@ -62,7 +66,7 @@ export default async function Page() {
             </li>
           );
         })}
-      </ul>
+      </FilterableCards>
     </main>
   );
 }

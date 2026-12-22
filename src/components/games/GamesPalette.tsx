@@ -37,11 +37,20 @@ export default function GamesPalette({ franchises, className }: GamesPaletteProp
   return (
     <>
       <button
-        className={cn(CONTROL_CLASS, "inline-flex items-center gap-2 self-start", className)}
+        className={cn(
+          CONTROL_CLASS,
+          "inline-flex items-center gap-2 self-start text-[13px]",
+          className,
+        )}
+
         onClick={() => setOpen(true)}
         type="button"
       >
-        Search games <span className={cn(NUM_CLASS, "text-[10px] text-faint")}>(Ctrl K)</span>
+        Search games{" "}
+        <span className={cn(NUM_CLASS, "text-[13px] text-faint pointer-coarse:hidden")}>
+          (Ctrl K)
+        </span>
+
       </button>
 
       <ModalDialog
