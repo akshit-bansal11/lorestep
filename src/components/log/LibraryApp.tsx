@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import OptionSelect from "@/components/canon/OptionSelect";
 import KindTabs from "@/components/log/KindTabs";
 import LibraryTable from "@/components/log/LibraryTable";
+import RecentlyDeleted from "@/components/log/RecentlyDeleted";
 import EntryModal from "@/components/log/modal/EntryModal";
 import SearchAddDialog from "@/components/log/SearchAddDialog";
 import StatusSelect from "@/components/log/StatusSelect";
@@ -212,6 +213,7 @@ export default function LibraryApp() {
           value={library.sort === "updated" ? "" : library.sort}
         />
         <ViewSwitcher view={view} />
+        <RecentlyDeleted onRestore={restore} />
       </div>
 
       <div aria-live="polite" role="status">

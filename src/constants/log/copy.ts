@@ -91,6 +91,15 @@ export const LIBRARY_COPY = {
     restored: "Restored {title}.",
     dismiss: "Dismiss",
   },
+  deleted: {
+    open: "Recently deleted",
+    intro: "Deleted titles can be restored for {days} days.",
+    loading: "Loading deleted titles…",
+    empty: "Nothing was deleted in the last {days} days.",
+    deletedOn: "Deleted {date}",
+    restore: "Restore",
+    restoreLabel: "Restore {title}",
+  },
   addDialog: {
     title: "Add a title",
     searchLabel: "Title to search for",
