@@ -119,9 +119,17 @@ for (const path of [
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: "Not found" })).toBeVisible();
 
-    await expect(page).toHaveTitle("Not found — Lorestep");
     await expect(page.getByRole("banner")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Skip to content" })).toHaveCount(1);
+  });
+}
+
+// Not /lists/:id or the inbox: there the thrown 404 keeps the page's own metadata.
+for (const path of ["/nope", "/games/nope", "/screen/nope"]) {
+  test(`${path} is titled Not found`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page).toHaveTitle("Not found — Lorestep");
   });
 }
