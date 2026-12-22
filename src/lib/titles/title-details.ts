@@ -1,5 +1,5 @@
-import orderPosters from "@/data/order-posters.json";
 import { POSTER_CONCURRENCY, TITLE_CACHE_TTL_MS } from "@/constants/titles/titles";
+import orderPosters from "@/data/order-posters.json";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchIgdbPosters, fetchIgdbTitle } from "@/lib/titles/igdb-title";
 import { fetchTmdbTitle } from "@/lib/titles/tmdb-title";

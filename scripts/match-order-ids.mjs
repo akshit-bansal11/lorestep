@@ -16,8 +16,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { IGDB_BATCH } from "../src/constants/titles/titles.ts";
 import { TMDB_IMAGE_BASE } from "../src/constants/metadata/metadata.ts";
+import { IGDB_BATCH } from "../src/constants/titles/titles.ts";
 import { coverUrl } from "../src/utils/titles/image-url.ts";
 import {
   classifyMatch,
@@ -187,7 +187,9 @@ async function verified(override, kind) {
     console.log(`override no  ${override.title} (${override.year}); got ${got.join(", ")}`);
     return null;
   }
-  console.log(`override ok  ${override.title} (${override.year}) -> ${hit.title} (${hit.year}) ${hit.id}`);
+  console.log(
+    `override ok  ${override.title} (${override.year}) -> ${hit.title} (${hit.year}) ${hit.id}`,
+  );
   return hit;
 }
 
