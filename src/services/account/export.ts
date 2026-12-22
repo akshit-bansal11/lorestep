@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
-import { entries, entryLinks, listItems, lists } from "@/lib/db/schema";
+import { entries, entryLinks, listItems, lists, requests } from "@/lib/db/schema";
 import type { AccountExport } from "@/types/account/account";
 import type { SessionAccount } from "@/types/auth/auth";
 
@@ -13,11 +13,12 @@ import type { SessionAccount } from "@/types/auth/auth";
 export async function exportAccount(account: SessionAccount): Promise<AccountExport> {
   const client = db();
   const { userId } = account;
-  const [entryRows, linkRows, listRows, itemRows] = await client.batch([
+  const [entryRows, linkRows, listRows, itemRows, requestRows] = await client.batch([
     client.select().from(entries).where(eq(entries.userId, userId)),
     client.select().from(entryLinks).where(eq(entryLinks.userId, userId)),
     client.select().from(lists).where(eq(lists.userId, userId)),
     client.select().from(listItems).where(eq(listItems.userId, userId)),
+    client.select().from(requests).where(eq(requests.userId, userId)),
   ]);
 
   return {
@@ -27,5 +28,6 @@ export async function exportAccount(account: SessionAccount): Promise<AccountExp
     entryLinks: linkRows,
     lists: listRows,
     listItems: itemRows,
+    requests: requestRows,
   };
 }

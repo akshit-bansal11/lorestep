@@ -7,4 +7,10 @@
  * `<name>:<userId>`, matched by `userBucketNeedle`). Accounts, sessions and credentials live in
  * Neon Auth's managed schema and cascade from the `neon_auth."user"` row erase deletes (N-10).
  */
-export const USER_TABLES: readonly string[] = ["entry_links", "list_items", "lists", "entries"];
+export const USER_TABLES: readonly string[] = [
+  "entry_links",
+  "list_items",
+  "lists",
+  "entries",
+  "requests",
+];

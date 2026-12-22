@@ -1003,3 +1003,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: test database only. The `e2e` job already migrates and seeds it and builds the app, so it runs `check:static`; the `build` job and the repository secret are gone. Rejected the read-only role: the seed drops and recreates the catalog tables, which loses their grants. `migrate.yml` keeps its own `DATABASE_URL` in the `production-migrations` environment.
 - Consequence: no pull request check proves the build against production data.
 - Revisit when: a failure shows up only with production data.
+
+## 2026-12-22 Request inbox: an email allowlist, and the sender's email on the row
+
+- Context: signed-in visitors send requests; only the owner may read them. There are no roles.
+- Options: a role column or table; a server-only `ADMIN_EMAILS` list. For the sender's address: join `neon_auth."user"`; copy it onto the request.
+- Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The email is copied onto the row, so the app still never selects from `neon_auth`. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
+- Consequence: the address shown is the one used at sending. Changing the owner needs an env change and a redeploy.
+- Revisit when: a second kind of admin task or user appears.

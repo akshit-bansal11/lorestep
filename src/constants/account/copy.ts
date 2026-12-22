@@ -17,7 +17,7 @@ export const ACCOUNT_COPY = {
   },
   export: {
     title: "Export your data",
-    body: "Download your profile, entries, streaming links, lists and list items as one JSON file. Passwords and sign-in tokens are never included.",
+    body: "Download your profile, entries, streaming links, lists, list items and requests as one JSON file. Passwords and sign-in tokens are never included.",
     action: "Download JSON export",
   },
   erase: {
