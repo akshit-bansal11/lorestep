@@ -191,7 +191,7 @@ export function useLibrary() {
   }, []);
 
   const restore = useCallback(
-    async (entry: Entry): Promise<ApiResult<Entry>> => {
+    async (entry: Pick<Entry, "id">): Promise<ApiResult<Entry>> => {
       const result = await restoreEntry(entry.id);
       if (result.ok && matchesFilters(result.data, filters)) {
         const restored = result.data;

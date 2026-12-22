@@ -2,7 +2,7 @@
 export const AUTH_COPY = {
   signIn: {
     title: "Sign in",
-    lead: "Keep your tracking across devices.",
+    lead: "An account keeps a library of what you watch and play, with lists, on every device.",
     submit: "Sign in",
     pending: "Signing in…",
     done: "Signed in. Taking you to the site…",
@@ -12,7 +12,7 @@ export const AUTH_COPY = {
   },
   signUp: {
     title: "Create an account",
-    lead: "Your tracking stays on this device until you sign in; nothing is uploaded without you.",
+    lead: "Tracking on this site needs an account. The browser extension works without one.",
     submit: "Create account",
     pending: "Creating account…",
     done: "Account created. Taking you to the site…",
@@ -50,6 +50,10 @@ export const AUTH_COPY = {
     google: "Continue with Google",
     divider: "or use your email",
     pending: "Redirecting…",
+  },
+  signedOut: {
+    benefit: "With an account you can mark your progress here and keep it on every device.",
+    link: "Create an account",
   },
   menu: {
     signIn: "Sign in",

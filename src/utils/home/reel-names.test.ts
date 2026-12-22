@@ -33,7 +33,10 @@ describe("reelNames", () => {
     const franchises = Array.from({ length: REEL_GAME_COUNT + 6 }, (_, index) =>
       makeFranchise(`F${String(index).padStart(2, "0")}`, index + 1),
     );
-    const names = reelNames(franchises, [makeScreen("Star Wars", 2), makeScreen("MCU", 1)]);
+    const pills = reelNames(franchises, [makeScreen("Star Wars", 2), makeScreen("MCU", 1)]);
+    const names = pills.map((pill) => pill.name);
+    expect(pills[0]?.href).toBe("/games/F29");
+    expect(pills.at(-1)?.href).toBe("/screen/Star Wars");
 
     expect(names).toHaveLength(REEL_GAME_COUNT + 2);
     expect(names[0]).toBe("F29");
@@ -44,11 +47,14 @@ describe("reelNames", () => {
   it("breaks ties by name and gives the same answer on every call", () => {
     const franchises = [makeFranchise("B", 3), makeFranchise("A", 3), makeFranchise("C", 3)];
 
-    expect(reelNames(franchises, [])).toEqual(["A", "B", "C"]);
-    expect(reelNames([...franchises].reverse(), [])).toEqual(["A", "B", "C"]);
+    const names = (list: Franchise[]) => reelNames(list, []).map((pill) => pill.name);
+    expect(names(franchises)).toEqual(["A", "B", "C"]);
+    expect(names([...franchises].reverse())).toEqual(["A", "B", "C"]);
   });
 
   it("drops duplicate names", () => {
-    expect(reelNames([makeFranchise("Zelda", 1)], [makeScreen("Zelda", 1)])).toEqual(["Zelda"]);
+    expect(reelNames([makeFranchise("Zelda", 1)], [makeScreen("Zelda", 1)])).toEqual([
+      { name: "Zelda", href: "/games/Zelda" },
+    ]);
   });
 });

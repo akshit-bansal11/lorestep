@@ -59,3 +59,11 @@ export const FIELD_SECTION_CLASS = "bg-field text-field-ink";
 export const PAGE_CLASS = "mx-auto w-full max-w-[1760px] px-5 sm:px-8 lg:px-12 2xl:px-16";
 
 export const SECTION_TITLE_CLASS = `${DISPLAY_CLASS} self-start text-[28px] text-ink lg:text-[36px]`;
+
+/** The franchise cards on `/screen` and `/games`. */
+export const CARD_GRID_CLASS =
+  "grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
+
+/** The name filter above those cards. */
+export const FILTER_INPUT_CLASS =
+  "h-10 w-full max-w-sm rounded-control border border-edge bg-surface px-3 text-[16px] text-ink focus-visible:border-accent";

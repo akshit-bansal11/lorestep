@@ -306,6 +306,20 @@ pre {
   animation-play-state: paused;
 }
 
+/* A keyboard user on a pill gets every pill still and wrapped, so focus is never off screen. */
+.reel:has(:focus-visible) .reel-lane {
+  width: auto;
+  animation: none;
+}
+
+.reel:has(:focus-visible) ul {
+  flex-wrap: wrap;
+}
+
+.reel:has(:focus-visible) ul[aria-hidden="true"] {
+  display: none;
+}
+
 /* ── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   :root {

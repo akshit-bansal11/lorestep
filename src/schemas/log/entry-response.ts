@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { progressSchema } from "@/schemas/log/entry";
-import type { Entry, EntryPage } from "@/types/log/entry";
+import type { DeletedEntry, Entry, EntryPage } from "@/types/log/entry";
 import type { SearchResult } from "@/types/metadata/metadata";
 
 /** What the browser trusts about an entry coming back from `/api/v1/entries` (client-side parse). */
@@ -29,6 +29,10 @@ export const entryResponseSchema: z.ZodType<Entry> = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
 });
+
+export const deletedEntriesResponseSchema: z.ZodType<DeletedEntry[]> = z.array(
+  z.object({ id: z.string(), kind: z.string(), title: z.string(), deletedAt: z.string() }),
+);
 
 export const entryPageResponseSchema: z.ZodType<EntryPage> = z.object({
   items: z.array(entryResponseSchema),

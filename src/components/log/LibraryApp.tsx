@@ -5,6 +5,7 @@ import OptionSelect from "@/components/canon/OptionSelect";
 import KindTabs from "@/components/log/KindTabs";
 import LibraryTable from "@/components/log/LibraryTable";
 import EntryModal from "@/components/log/modal/EntryModal";
+import RecentlyDeleted from "@/components/log/RecentlyDeleted";
 import SearchAddDialog from "@/components/log/SearchAddDialog";
 import StatusSelect from "@/components/log/StatusSelect";
 import ToastRegion from "@/components/log/ToastRegion";
@@ -212,6 +213,7 @@ export default function LibraryApp() {
           value={library.sort === "updated" ? "" : library.sort}
         />
         <ViewSwitcher view={view} />
+        <RecentlyDeleted onRestore={restore} />
       </div>
 
       <div aria-live="polite" role="status">

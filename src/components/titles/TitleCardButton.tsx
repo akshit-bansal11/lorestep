@@ -17,11 +17,26 @@ export default function TitleCardButton({ card }: TitleCardButtonProps) {
     <>
       <button
         aria-haspopup="dialog"
-        className="rounded-control text-left text-[16px] text-ink leading-tight hover:text-accent focus-visible:text-accent"
+        className="group/title min-h-6 rounded-control text-left text-[16px] text-ink leading-tight hover:text-accent focus-visible:text-accent"
         onClick={() => setOpen(true)}
         type="button"
       >
-        {card.info.title}
+        <span className="underline decoration-edge underline-offset-4 group-hover/title:decoration-accent">
+          {card.info.title}
+        </span>
+        {/* The visible cue that the title opens details; `aria-haspopup` says it to a screen reader. */}
+        <svg
+          aria-hidden="true"
+          className="ml-1.5 inline size-3.5 align-[-2px] text-faint"
+          fill="none"
+          focusable="false"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path d="M12 16v-5M12 8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
       </button>
       <ModalDialog
         initialFocus="heading"

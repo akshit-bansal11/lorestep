@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import SignedOutNote from "@/components/auth/SignedOutNote";
 import GamesPalette from "@/components/games/GamesPalette";
 import GameTimeline from "@/components/games/GameTimeline";
 import RequestSection from "@/components/requests/RequestSection";
@@ -15,6 +16,9 @@ import { listFranchises } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+import { gamesDescription } from "@/utils/site/franchise-description";
+import { pageMetadata } from "@/utils/site/page-metadata";
 import { gameCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
@@ -38,11 +42,10 @@ export async function generateMetadata({
   const franchise = await findFranchise(slug);
   if (franchise === null) return { title: "Not found — Lorestep" };
 
-  return {
-    title: `${franchise.name} — Lorestep`,
-    description: franchise.scope,
-    openGraph: { title: `${franchise.name} — Lorestep`, description: franchise.scope },
-  };
+  return pageMetadata(
+    `${franchise.name} — Lorestep`,
+    gamesDescription(franchise.name, franchise.games.length),
+  );
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -64,16 +67,17 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </Link>
         <h1 className={PAGE_TITLE_CLASS}>{franchise.name}</h1>
         <p className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
-          <span>{franchise.games.length} games</span>
+          <span>{plural(franchise.games.length, "game")}</span>
           {storylines > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{storylines} storylines</span>
+              <span>{plural(storylines, "storyline")}</span>
             </>
           ) : null}
         </p>
         {franchise.scope === "" ? null : <p className={PROSE_CLASS}>{franchise.scope}</p>}
         {franchise.caveat === "" ? null : <p className={PROSE_CLASS}>{franchise.caveat}</p>}
+        <SignedOutNote />
         <GamesPalette franchises={toPaletteIndex(franchises)} />
       </header>
 

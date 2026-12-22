@@ -65,3 +65,16 @@ test("the title card poster keeps its shape beside a long synopsis", async ({ pa
   const box = await dialog.locator("span.w-28").boundingBox();
   expect((box?.height ?? 0) / (box?.width ?? 1)).toBeCloseTo(1.5, 1);
 });
+
+test("the games index filters franchises by name", async ({ page }) => {
+  await page.goto("/games");
+  const field = page.getByRole("searchbox", { name: "Filter franchises by name" });
+
+  // Retried: typing before hydration is not seen by React.
+  await expect(async () => {
+    await field.fill("");
+    await field.fill("witcher");
+    await expect(page.locator("main ul li a")).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+  await expect(page.getByRole("status").filter({ hasText: /^Showing 1 of/ })).toBeVisible();
+});

@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import ImportBanner from "@/components/auth/ImportBanner";
 import GamesPalette from "@/components/games/GamesPalette";
 import RequestSection from "@/components/requests/RequestSection";
+import FilterableCards from "@/components/site/FilterableCards";
 import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+import { pageMetadata } from "@/utils/site/page-metadata";
 import { gameRef } from "@/utils/titles/order-refs";
 
 /**
@@ -22,11 +25,7 @@ const TITLE = "Games — Lorestep";
 const DESCRIPTION =
   "Connected game franchises sorted by in-universe chronology rather than release order.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default async function Page() {
   const franchises = await listFranchises();
@@ -47,11 +46,14 @@ export default async function Page() {
 
       <ImportBanner />
 
-      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <FilterableCards
+        label="Filter franchises by name"
+        names={franchises.map((franchise) => franchise.name)}
+      >
         {franchises.map((franchise, index) => {
-          const facts = [`${franchise.games.length} games`];
+          const facts = [plural(franchise.games.length, "game")];
           if (franchise.arcs !== undefined && franchise.arcs.length > 0) {
-            facts.push(`${franchise.arcs.length} storylines`);
+            facts.push(plural(franchise.arcs.length, "storyline"));
           }
 
           return (
@@ -66,7 +68,7 @@ export default async function Page() {
             </li>
           );
         })}
-      </ul>
+      </FilterableCards>
 
       <RequestSection />
     </main>

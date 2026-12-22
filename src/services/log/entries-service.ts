@@ -11,6 +11,7 @@ import { HttpError } from "@/lib/http/http-error";
 import { ENTRY_COLUMNS, toEntry } from "@/mappers/log/entry-mapper";
 import { toCanonical } from "@/mappers/log/status-mapper";
 import type {
+  DeletedEntry,
   Entry,
   EntryCreate,
   EntryListQuery,
@@ -326,4 +327,25 @@ export async function restoreEntry(userId: string, id: string): Promise<Entry | 
     rethrowAsClientError(error);
   }
   return getEntry(userId, id);
+}
+
+/**
+ * The caller's tombstones that `restoreEntry` can still bring back, latest delete first.
+ * ponytail: one capped page, no cursor; add keyset pagination if anyone deletes more than that
+ * inside the window.
+ */
+export async function listDeletedEntries(userId: string): Promise<DeletedEntry[]> {
+  const cutoff = new Date(Date.now() - ENTRY_LIMITS.restoreWindowDays * 86_400_000);
+  const rows = await db()
+    .select({
+      id: entries.id,
+      kind: entries.kind,
+      title: entries.title,
+      deletedAt: entries.deletedAt,
+    })
+    .from(entries)
+    .where(and(eq(entries.userId, userId), gt(entries.deletedAt, cutoff)))
+    .orderBy(desc(entries.deletedAt))
+    .limit(ENTRY_LIMITS.pageMax);
+  return rows.map((row) => ({ ...row, deletedAt: iso(row.deletedAt) ?? "" }));
 }
