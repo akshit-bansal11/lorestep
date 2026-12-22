@@ -4,7 +4,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
-- Request form: apply `db/migrations/0009_requests.sql` ("Migrate production") BEFORE merging, or account erase and export fail on production. It is additive. Closes when 0009 is on production.
+- Request form: apply `db/migrations/0009_request_inbox.sql` ("Migrate production") BEFORE merging, or account erase and export fail on production. It is additive. Closes when 0009 is on production.
 - Request inbox: set `ADMIN_EMAILS` in Vercel (Production), then redeploy; until then nobody can open `/account/requests`. The account needs a verified email. Closes when the inbox opens for the owner.
 - Requests are kept until the sender deletes their account: no retention period or delete button yet. Closes when the owner picks one or accepts this.
 - Stored poster URLs (`src/data/order-posters.json`): rerun "Match order ids" and commit its output at

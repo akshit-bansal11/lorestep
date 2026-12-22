@@ -68,6 +68,9 @@ export default async function Page({
             <p className="whitespace-pre-wrap break-words text-[14px] text-ink">{row.message}</p>
             <p className={cn(ACCOUNT_BODY_CLASS, "break-all")}>
               {INBOX_COPY.from} {row.email}
+              {row.emailVerified ? null : (
+                <strong className="ml-2 text-ink">{INBOX_COPY.unverified}</strong>
+              )}
             </p>
             <p className={cn(ACCOUNT_BODY_CLASS, "break-all")}>
               {INBOX_COPY.page}{" "}

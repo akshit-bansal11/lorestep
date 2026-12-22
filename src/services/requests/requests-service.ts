@@ -1,11 +1,11 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
 
 import { REQUEST_LIMITS } from "@/constants/requests/requests";
 import { db } from "@/lib/db/client";
-import { requests } from "@/lib/db/schema";
+import { neonAuthUser, requests } from "@/lib/db/schema";
 import type { RequestPage, RequestRow, RequestStatus } from "@/types/requests/request";
 
-type NewRequest = Pick<RequestRow, "userId" | "email" | "kind" | "message" | "pagePath">;
+type NewRequest = Pick<RequestRow, "userId" | "kind" | "message" | "pagePath">;
 
 export async function createRequest(values: NewRequest): Promise<void> {
   await db().insert(requests).values(values);
@@ -22,8 +22,13 @@ export async function listRequests(status: RequestStatus, after?: string): Promi
       ? undefined
       : sql`(${requests.createdAt}, ${requests.id}) < (SELECT created_at, id FROM requests WHERE id = ${after})`;
   const rows = await db()
-    .select()
+    .select({
+      ...getTableColumns(requests),
+      email: neonAuthUser.email,
+      emailVerified: neonAuthUser.emailVerified,
+    })
     .from(requests)
+    .innerJoin(neonAuthUser, eq(neonAuthUser.id, requests.userId))
     .where(and(eq(requests.status, status), older))
     .orderBy(desc(requests.createdAt), desc(requests.id))
     .limit(REQUEST_LIMITS.pageSize + 1);

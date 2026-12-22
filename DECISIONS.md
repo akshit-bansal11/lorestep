@@ -1004,10 +1004,10 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Consequence: no pull request check proves the build against production data.
 - Revisit when: a failure shows up only with production data.
 
-## 2026-12-22 Request inbox: an email allowlist, and the sender's email on the row
+## 2026-12-22 Request inbox: an email allowlist, sender's email read from Neon Auth
 
 - Context: signed-in visitors send requests; only the owner may read them. There are no roles.
-- Options: a role column or table; a server-only `ADMIN_EMAILS` list. For the sender's address: join `neon_auth."user"`; copy it onto the request.
-- Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The email is copied onto the row, so the app still never selects from `neon_auth`. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
-- Consequence: the address shown is the one used at sending. Changing the owner needs an env change and a redeploy.
+- Options: a role column or table; a server-only `ADMIN_EMAILS` list. For the sender's address: join `neon_auth."user"`; copy the session's email onto the request.
+- Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The inbox joins `neon_auth."user"` for the current email and `emailVerified`, and labels an unverified address, because an account can be made with someone else's. No copy of the email is stored. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
+- Consequence: the app now reads two Neon Auth columns, which Neon may change (a database test covers the join). Changing the owner needs an env change and a redeploy.
 - Revisit when: a second kind of admin task or user appears.

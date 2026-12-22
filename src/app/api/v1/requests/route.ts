@@ -14,13 +14,13 @@ import { createRequest } from "@/services/requests/requests-service";
 /** Send a request to the owner. Signed-in browser users only, a few an hour. */
 export async function POST(request: NextRequest) {
   try {
-    const { userId, email } = await requireSessionAccount(request);
+    const { userId } = await requireSessionAccount(request);
     assertSameOrigin(request);
     await enforceRateLimit(`requests:${userId}`, RATE_LIMITS.requestSubmit);
     const body = requestCreateSchema.safeParse(await readJson(request, REQUEST_LIMITS.bodyBytes));
     if (!body.success) throw new HttpError(400, "invalid_body", "Check your request.");
     const { kind, message, path } = body.data;
-    await createRequest({ userId, email, kind, message, pagePath: path });
+    await createRequest({ userId, kind, message, pagePath: path });
     return ok({ received: true }, { status: 201 });
   } catch (error) {
     return fail(error);

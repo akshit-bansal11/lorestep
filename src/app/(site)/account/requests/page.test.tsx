@@ -1,3 +1,4 @@
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Page, { generateMetadata } from "@/app/(site)/account/requests/page";
@@ -32,6 +33,27 @@ describe("/account/requests", () => {
     optionalSession.mockResolvedValue({ user: OWNER });
     await open();
     expect(listRequests).toHaveBeenCalledWith("open", undefined);
+  });
+
+  it("labels an unverified sender in text, and not a verified one", async () => {
+    optionalSession.mockResolvedValue({ user: OWNER });
+    const row = { kind: "other", message: "Ten characters.", pagePath: "/games", status: "open" };
+    const sender = (email: string, emailVerified: boolean) => ({
+      ...row,
+      id: email,
+      email,
+      emailVerified,
+      createdAt: new Date(0),
+    });
+    listRequests.mockResolvedValue({
+      rows: [sender("sure@example.com", true), sender("claimed@example.com", false)],
+      next: null,
+    });
+    render(await open());
+    const [sure, claimed] = screen.getAllByRole("listitem");
+    if (sure === undefined || claimed === undefined) throw new Error("two rows expected");
+    expect(within(sure).queryByText("Unverified email")).toBeNull();
+    expect(within(claimed).getByText("Unverified email")).toBeDefined();
   });
 
   it.each([

@@ -7,9 +7,15 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
 export type RequestRow = typeof requests.$inferSelect;
 
+/** A request with its sender's current address, read from Neon Auth. */
+export interface InboxRequest extends RequestRow {
+  email: string;
+  emailVerified: boolean;
+}
+
 /** One inbox page; `next` is the cursor for the older ones, or null on the last page. */
 export interface RequestPage {
-  rows: RequestRow[];
+  rows: InboxRequest[];
   next: string | null;
 }
 

@@ -36,11 +36,10 @@ describe("POST /api/v1/requests", () => {
     rateLimit.mockResolvedValue({ allowed: true, retryAfterSec: 30 });
   });
 
-  it("saves the request under the session's id and email", async () => {
+  it("saves the request under the session's id, with no copy of the email", async () => {
     expect((await POST(post(VALID))).status).toBe(201);
     expect(createRequest).toHaveBeenCalledWith({
       userId: "user-a",
-      email: "a@example.com",
       kind: "change",
       message: VALID.message,
       pagePath: "/games/zelda",

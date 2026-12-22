@@ -122,14 +122,18 @@ export const screenFranchises = pgTable(
 );
 
 /**
- * Neon Auth's managed user table (PLAN.md section 12, N-8). Only the id is mirrored: it is the FK
- * target of `entries.user_id` and `lists.user_id`, and the app never selects from it (the managed
- * columns are camelCase and Neon's to change). Accounts, sessions and credentials live in
- * `neon_auth` and are never read here.
+ * Neon Auth's managed user table (PLAN.md section 12, N-8): the FK target of every `user_id`. The
+ * columns are camelCase and Neon's to change, so only what is used is mirrored, read-only: the
+ * owner's request inbox shows each sender's `email` and `emailVerified`. Accounts, sessions and
+ * credentials live in `neon_auth` and are never read here.
  */
 export const neonAuthUser = pgSchema("neon_auth").table("user", {
   /** @classification neither */
   id: uuid("id").primaryKey(),
+  /** @classification personal */
+  email: text("email").notNull(),
+  /** @classification neither */
+  emailVerified: boolean("emailVerified").notNull(),
 });
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -403,8 +407,6 @@ export const requests = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => neonAuthUser.id, { onDelete: "cascade" }),
-    /** @classification personal — the sender's address when sent. */
-    email: text("email").notNull(),
     /** @classification neither */
     kind: text("kind").$type<RequestKind>().notNull(),
     /** @classification personal — free text. */
@@ -422,7 +424,6 @@ export const requests = pgTable(
       sql`${table.kind} IN ('watch-order', 'change', 'feature', 'other')`,
     ),
     check("requests_status_check", sql`${table.status} IN ('open', 'done')`),
-    check("requests_email_length", sql`char_length(${table.email}) <= 320`),
     check("requests_message_length", sql`char_length(${table.message}) BETWEEN 10 AND 2000`),
     check("requests_page_path_length", sql`char_length(${table.pagePath}) BETWEEN 1 AND 200`),
     index("requests_status_created_idx").on(table.status, table.createdAt.desc(), table.id.desc()),
