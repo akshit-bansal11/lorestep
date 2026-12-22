@@ -95,13 +95,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <ScreenTimeline cards={cards} franchise={franchise} stories={stories} />
       ) : (
         <ScreenOrder
-          cards={cards}
           chips={chips}
           // The page shows neither `note` nor `impact`, so they are not sent to the browser.
           franchise={{
             ...franchise,
             entries: franchise.entries.map((entry) => ({ ...entry, note: "", impact: null })),
           }}
+          // Title, year and story year are already in `franchise`; only these two are not.
+          media={Object.fromEntries(
+            Object.entries(cards).map(([id, { info, poster }]) => [id, { ref: info.ref, poster }]),
+          )}
           stories={stories}
         />
       )}

@@ -46,5 +46,11 @@ export interface TitleRowCard {
   poster: string | null;
 }
 
+/** The two card inputs the page cannot derive in the browser. */
+export interface TitleRowMedia {
+  ref: TitleRef | null;
+  poster: string | null;
+}
+
 /** Written row lines, by story key or by row key. */
 export type RowStories = Readonly<Record<string, string>>;
