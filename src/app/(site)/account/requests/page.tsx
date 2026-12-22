@@ -6,7 +6,7 @@ import { ACCOUNT_BODY_CLASS, ACCOUNT_SECTION_CLASS } from "@/constants/account/c
 import { APP_TITLE_CLASS, PAGE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/ui";
 import { INBOX_COPY, INBOX_STATUS_LABELS, REQUEST_KIND_LABELS } from "@/constants/requests/copy";
 import { REQUEST_STATUSES } from "@/constants/requests/requests";
-import { isAdmin } from "@/lib/auth/admin";
+import { adminDenialReason, isAdmin } from "@/lib/auth/admin";
 import { optionalSession } from "@/lib/auth/page-session";
 import { requestIdSchema } from "@/schemas/requests/request";
 import { listRequests } from "@/services/requests/requests-service";
@@ -29,7 +29,10 @@ export default async function Page({
   searchParams: Promise<{ status?: string | string[]; after?: string | string[] }>;
 }) {
   const signedIn = await optionalSession();
-  if (!isAdmin(signedIn?.user)) notFound();
+  if (!isAdmin(signedIn?.user)) {
+    if (signedIn) console.warn("Inbox denied", { reason: adminDenialReason(signedIn.user) });
+    notFound();
+  }
 
   const query = await searchParams;
   const status = query.status === "done" ? "done" : "open";
