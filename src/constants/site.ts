@@ -13,8 +13,8 @@ export const STATIC_ROUTES = [
   "/",
   "/games",
   "/screen",
-  "/books",
   "/about",
+
   "/docs",
   "/extension",
 ] as const;

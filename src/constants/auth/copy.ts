@@ -12,7 +12,8 @@ export const AUTH_COPY = {
   },
   signUp: {
     title: "Create an account",
-    lead: "Your tracking stays on this device until you sign in; nothing is uploaded without you.",
+    lead: "Tracking on this site needs an account. The browser extension works without one."
+,
     submit: "Create account",
     pending: "Creating account…",
     done: "Account created. Taking you to the site…",

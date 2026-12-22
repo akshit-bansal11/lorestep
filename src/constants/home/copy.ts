@@ -9,7 +9,8 @@ export const HOME_WAYS = [
   {
     id: "watch-orders",
     title: "Watch orders",
-    body: "Story order for movies, series and games. Browsing needs no account, and your marks stay in this browser.",
+    body: "Story order for movies, series and games. Browsing needs no account. Tracking your progress on this site needs one; the browser extension works without it.
+",
     href: "/screen",
   },
   {

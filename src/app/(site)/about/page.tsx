@@ -75,8 +75,9 @@ export default function Page() {
         <ProseSection className="mb-14 break-inside-avoid" id="limits" title="What it does not do">
           <ul className={cn(PROSE_CLASS, "flex list-disc flex-col gap-2 pl-5")}>
             <li>
-              There are no accounts and no sync. What you track is kept in this browser only:
-              another browser or device starts empty, and clearing the site&apos;s data clears it.
+              Tracking on this site needs an account. The browser extension works without one and
+              keeps its marks in that browser until you connect it.
+
             </li>
             <li>Books has no dataset yet.</li>
             <li>
