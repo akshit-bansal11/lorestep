@@ -38,7 +38,8 @@ test.describe("combined orders", () => {
     await page.goto("/screen/marvel");
     await expect(page.getByRole("radio", { name: /^MCU/ })).toBeChecked();
     await page.goto("/screen/dc");
-    await expect(page.getByRole("radio", { name: /^ALL/ })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /^All/
+ })).toBeChecked();
     await expect(page.getByRole("radio", { name: /Recommended/ })).toHaveCount(0);
   });
 

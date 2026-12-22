@@ -15,7 +15,8 @@ export const HERO_ACTIONS = {
 export const HERO_STATS = [
   { id: "franchises", label: "Game franchises" },
   { id: "games", label: "Games" },
-  { id: "chronologies", label: "Screen chronologies" },
+  { id: "chronologies", label: "Watch orders"
+ },
   { id: "titles", label: "Movies and series" },
 ] as const;
 

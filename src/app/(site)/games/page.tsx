@@ -8,6 +8,8 @@ import { listFranchises } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+
 import { pageMetadata } from "@/utils/site/page-metadata";
 import { gameRef } from "@/utils/titles/order-refs";
 
@@ -49,9 +51,11 @@ export default async function Page() {
         names={franchises.map((franchise) => franchise.name)}
       >
         {franchises.map((franchise, index) => {
-          const facts = [`${franchise.games.length} games`];
+          const facts = [plural(franchise.games.length, "game")];
+
           if (franchise.arcs !== undefined && franchise.arcs.length > 0) {
-            facts.push(`${franchise.arcs.length} storylines`);
+            facts.push(plural(franchise.arcs.length, "storyline"));
+
           }
 
           return (

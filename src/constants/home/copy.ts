@@ -37,7 +37,8 @@ export const DEMO_NOTE =
 export const HOME_FACTS = [
   {
     title: "Free and open source",
-    body: "Lorestep is MIT licensed and has no payment dependency.",
+    body: "Lorestep costs nothing, and its code is open source under the MIT licence.",
+
   },
   {
     title: "No account to browse",
@@ -57,7 +58,8 @@ export const HOME_FAQ = [
   {
     question: "Does Lorestep cost anything?",
     answer:
-      "No. It is MIT licensed and has no payment dependency. You can browse the watch orders and the game orders without an account. The library, lists and sync need one.",
+      "No. The code is open source under the MIT licence. You can browse
+ the watch orders and the game orders without an account. The library, lists and sync need one.",
   },
   {
     question: "Which services does the extension work on?",
@@ -72,7 +74,8 @@ export const HOME_FAQ = [
   {
     question: "How does the extension connect to my account?",
     answer:
-      "In a browser window with a consent screen. The tokens stay in the extension's background worker. Once connected, marks sync every 30 minutes, when you open the extension library, and when you press Sync now.",
+      "A browser window opens and asks you to approve it. Once connected, marks sync every 30 minutes, when you open the extension library, and when you press Sync now.",
+
   },
   {
     question: "Can I take my data out or delete it?",

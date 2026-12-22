@@ -16,6 +16,8 @@ import { listFranchises } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+
 import { gamesDescription } from "@/utils/site/franchise-description";
 import { pageMetadata } from "@/utils/site/page-metadata";
 
@@ -68,11 +70,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </Link>
         <h1 className={PAGE_TITLE_CLASS}>{franchise.name}</h1>
         <p className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
-          <span>{franchise.games.length} games</span>
+          <span>{plural(franchise.games.length, "game")}</span>
+
           {storylines > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{storylines} storylines</span>
+              <span>{plural(storylines, "storyline")}</span>
+
             </>
           ) : null}
         </p>

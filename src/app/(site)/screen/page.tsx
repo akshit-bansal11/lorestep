@@ -5,6 +5,8 @@ import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui"
 import { listScreen } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+
 import { pageMetadata } from "@/utils/site/page-metadata";
 import { screenRef } from "@/utils/titles/order-refs";
 
@@ -30,8 +32,9 @@ export default async function Page() {
       <header className="flex flex-col gap-3">
         <h1 className={PAGE_TITLE_CLASS}>Movies &amp; Series</h1>
         <p className={PROSE_CLASS}>
-          Watch orders in in-universe chronology. Where a chronology interleaves a series with the
-          films around it, the placement is shown as its own line rather than folded into a title.
+          Watch orders in story order. Where a series belongs between films, it has its own line in
+          the list.
+
         </p>
       </header>
 
@@ -41,8 +44,9 @@ export default async function Page() {
       >
         {franchises.map((franchise, index) => {
           const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
-          const facts = [`${titles} titles`];
-          if (franchise.groups.length > 0) facts.push(`${franchise.groups.length} blocks`);
+          const facts = [plural(titles, "title")];
+          if (franchise.groups.length > 0) facts.push(plural(franchise.groups.length, "section"));
+
 
           return (
             <li className="contents" key={franchise.id}>

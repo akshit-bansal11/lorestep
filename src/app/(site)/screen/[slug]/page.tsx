@@ -17,6 +17,8 @@ import { listScreen } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
 import { screenStories } from "@/lib/titles/row-stories";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+
 import { screenDescription } from "@/utils/site/franchise-description";
 import { pageMetadata } from "@/utils/site/page-metadata";
 
@@ -75,17 +77,20 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </Link>
         <h1 className={PAGE_TITLE_CLASS}>{franchise.title}</h1>
         <p className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
-          <span>{titles} titles</span>
+          <span>{plural(titles, "title")}</span>
+
           {markers > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{markers} placement notes</span>
+              <span>{plural(markers, "placement note")}</span>
+
             </>
           ) : null}
           {franchise.groups.length > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{franchise.groups.length} blocks</span>
+              <span>{plural(franchise.groups.length, "section")}</span>
+
             </>
           ) : null}
         </p>
