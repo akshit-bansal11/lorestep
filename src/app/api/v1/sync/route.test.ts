@@ -78,10 +78,8 @@ describe("/api/v1/sync", () => {
     expect(rateLimit.mock.calls[0]?.[0]).toBe(`sync-pull:${USER_ID}`);
   });
 
-  it("still accepts a push when the enrichment budget is spent", async () => {
-    rateLimit.mockImplementation((bucket: string) =>
-      Promise.resolve({ allowed: !bucket.startsWith("outbound:"), retryAfterSec: 30 }),
-    );
+  it("still accepts a push when the enrichment after it fails", async () => {
+    vi.mocked(enrichEntries).mockRejectedValueOnce(new Error("provider down"));
     pushAll.mockResolvedValue({ applied: 1, skipped: 0, results: [] });
 
     const response = await push(AUTH, [STREAM_MARK]);
@@ -90,7 +88,7 @@ describe("/api/v1/sync", () => {
 
     expect(response.status).toBe(200);
     expect(after).toHaveBeenCalledOnce();
-    expect(enrichEntries).not.toHaveBeenCalled();
+    expect(enrichEntries).toHaveBeenCalledOnce();
   });
 
   it("refuses a session cookie on pull and push with 401, never reading the session", async () => {

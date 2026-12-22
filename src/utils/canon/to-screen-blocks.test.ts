@@ -133,6 +133,12 @@ describe("toScreenBlocks", () => {
     ]);
   });
 
+  it("shows nothing for a tag that has no proper name", () => {
+    const blocks = toScreenBlocks(makeFranchise([makeEntry({ id: "a", tag: "internal" })]));
+
+    expect(blocks[0]?.rows[0]?.bits.map(([field]) => field)).not.toContain("tag");
+  });
+
   it("maps tv row log kind to series and keeps metadata bits in order", () => {
     const franchise = makeFranchise([
       makeEntry({
@@ -143,7 +149,7 @@ describe("toScreenBlocks", () => {
         chronologicalYear: "5 BBY",
         seasons: 2,
         episodes: 24,
-        tag: "disney",
+        tag: "lionsgate",
         note: "Start here.",
       }),
     ]);
@@ -157,7 +163,7 @@ describe("toScreenBlocks", () => {
       ["chronologicalYear", "Set in 5 BBY"],
       ["seasons", "2 seasons"],
       ["episodes", "24 ep"],
-      ["tag", "disney"],
+      ["tag", "Lionsgate"],
     ]);
     expect(row?.note).toBe("A spy story.");
     expect(row?.log).toEqual({

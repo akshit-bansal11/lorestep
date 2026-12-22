@@ -1027,3 +1027,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `PLACED_YEAR` in `src/utils/canon/story-year.ts` for the two time-travel entries; an unreleased title with no story year sorts no earlier than what its continuity lists before it; released and unreleased parts never merge.
 - Consequence: a new time-travel season needs an entry in the map (`src/data/screen-order.test.ts` catches a show out of order).
 - Revisit when: a third case appears that the map does not express.
+
+## 2026-12-22 One caller's share of a shared provider budget
+
+- Context: review of PR #50. One IP or user could spend a whole shared ITAD or Steam budget, and a spent Steam budget returned game info without requirements, which the desktop app keeps for 7 days.
+- Options: per-request limits only; a per-caller charge of the same cost before the shared budget.
+- Choice: `requireShare` (429): ITAD 300 per 5 minutes per IP or user, Steam 100 per 5 minutes per user (half the shared 200, since a share above the budget would guard nothing). A spent Steam budget is a 503 with `Retry-After`. Enrichment is charged one TMDB request per candidate.
+- Consequence: a very large Codex library fills its game info over several windows.
+- Revisit when: real use hits the shares.
