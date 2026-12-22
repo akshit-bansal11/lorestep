@@ -56,7 +56,6 @@ test.describe("combined orders", () => {
 
     // Retried: a click before hydration only checks the native radio.
     await expect(async () => {
-      await page.getByRole("radio", { name: /^Netflix/ }).click({ force: true });
       await page.getByRole("radio", { name: /^Complete/ }).click({ force: true });
       await expect(page.locator("li#agent-carter-season-1")).toBeVisible({ timeout: 1000 });
     }).toPass();
