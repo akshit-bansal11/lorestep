@@ -42,7 +42,6 @@ export const SCREEN_OVERRIDES = {
 };
 
 export const GAME_OVERRIDES = {
-  "castlevania-castlevania": { id: 1128, title: "Castlevania", year: 1986 },
   "diablo-diablo": { id: 125, title: "Diablo", year: 1996 },
   "ace-attorney-phoenix-wright-ace-attorney": {
     id: 1426,
