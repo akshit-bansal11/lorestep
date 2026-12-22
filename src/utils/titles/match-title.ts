@@ -84,7 +84,24 @@ export function normalizeTitle(value: string): string {
     .join(" ");
 }
 
-/** A title minus a season, part or year suffix, and whether it names a series. */
+/** Show names as rows shorten them, where the provider's differs. */
+const SHOW_NAMES: Record<string, string> = {
+  "Legends of Tomorrow": "DC's Legends of Tomorrow",
+};
+
+/**
+ * The show a row names. Episode rows are written "Episode (Show)" or, for The Flash, "Show:
+ * Episode"; "Armageddon" is an arc of The Flash, not a show.
+ */
+function showOf(name: string, episode: boolean): string {
+  const unarced = name.replace(/^(The Flash) \(Armageddon\)$/, "$1");
+  if (!episode) return unarced;
+  const show = /\(([^()]+)\)$/.exec(unarced)?.[1];
+  if (show === undefined) return unarced.replace(/^(The Flash): .*$/, "$1");
+  return SHOW_NAMES[show] ?? show;
+}
+
+/** A title minus a season, part, episode or year suffix, and whether it names a series. */
 export function cleanTitle(name: string): { name: string; series: boolean; year: number | null } {
   let series = false;
   let year: number | null = null;
