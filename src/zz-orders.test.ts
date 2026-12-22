@@ -41,12 +41,19 @@ it("prints the orders for review", () => {
     const franchise = franchises.find((item) => item.id === id);
     if (franchise === undefined) continue;
     const chips = SCREEN_CHIPS[id];
-    if (chips === undefined) print(id, toScreenBlocks(franchise, { stories: screenStories(franchise) }));
+    if (chips === undefined)
+      print(id, toScreenBlocks(franchise, { stories: screenStories(franchise) }));
     for (const chip of chips ?? []) {
       const grouped = chip.grouping?.defaultOn === true;
-      print(`${id}: ${chip.label}`, buildScreenView(franchise, chip, grouped, screenStories(franchise)));
+      print(
+        `${id}: ${chip.label}`,
+        buildScreenView(franchise, chip, grouped, screenStories(franchise)),
+      );
       if (chip.grouping?.kind === "phase") {
-        print(`${id}: ${chip.label}, grouped by phase`, buildScreenView(franchise, chip, true, screenStories(franchise)));
+        print(
+          `${id}: ${chip.label}, grouped by phase`,
+          buildScreenView(franchise, chip, true, screenStories(franchise)),
+        );
       }
     }
   }
