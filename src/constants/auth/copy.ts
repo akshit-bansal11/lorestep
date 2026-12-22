@@ -3,7 +3,6 @@ export const AUTH_COPY = {
   signIn: {
     title: "Sign in",
     lead: "An account keeps a library of what you watch and play, with lists, on every device.",
-
     submit: "Sign in",
     pending: "Signing in…",
     done: "Signed in. Taking you to the site…",
@@ -13,8 +12,7 @@ export const AUTH_COPY = {
   },
   signUp: {
     title: "Create an account",
-    lead: "Tracking on this site needs an account. The browser extension works without one."
-,
+    lead: "Tracking on this site needs an account. The browser extension works without one.",
     submit: "Create account",
     pending: "Creating account…",
     done: "Account created. Taking you to the site…",
@@ -58,7 +56,6 @@ export const AUTH_COPY = {
     link: "Create an account",
   },
   menu: {
-
     signIn: "Sign in",
     open: "Account menu",
     signedInAs: "Signed in as",

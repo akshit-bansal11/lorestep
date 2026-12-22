@@ -42,7 +42,6 @@ export default function GamesPalette({ franchises, className }: GamesPaletteProp
           "inline-flex items-center gap-2 self-start text-[13px]",
           className,
         )}
-
         onClick={() => setOpen(true)}
         type="button"
       >
@@ -50,7 +49,6 @@ export default function GamesPalette({ franchises, className }: GamesPaletteProp
         <span className={cn(NUM_CLASS, "text-[13px] text-faint pointer-coarse:hidden")}>
           (Ctrl K)
         </span>
-
       </button>
 
       <ModalDialog

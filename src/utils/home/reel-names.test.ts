@@ -38,7 +38,6 @@ describe("reelNames", () => {
     expect(pills[0]?.href).toBe("/games/F29");
     expect(pills.at(-1)?.href).toBe("/screen/Star Wars");
 
-
     expect(names).toHaveLength(REEL_GAME_COUNT + 2);
     expect(names[0]).toBe("F29");
     expect(names).not.toContain("F00");
@@ -51,13 +50,11 @@ describe("reelNames", () => {
     const names = (list: Franchise[]) => reelNames(list, []).map((pill) => pill.name);
     expect(names(franchises)).toEqual(["A", "B", "C"]);
     expect(names([...franchises].reverse())).toEqual(["A", "B", "C"]);
-
   });
 
   it("drops duplicate names", () => {
     expect(reelNames([makeFranchise("Zelda", 1)], [makeScreen("Zelda", 1)])).toEqual([
       { name: "Zelda", href: "/games/Zelda" },
     ]);
-
   });
 });

@@ -2,7 +2,6 @@ import type { Franchise } from "@/types/canon/canon";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { ReelPill } from "@/types/home/franchise-reel-props";
 
-
 export const REEL_GAME_COUNT = 24;
 
 function byCountThenName(a: Franchise, b: Franchise): number {
@@ -19,7 +18,6 @@ export function reelNames(
   franchises: readonly Franchise[],
   screen: readonly ScreenFranchise[],
 ): ReelPill[] {
-
   const games = [...franchises]
     .sort(byCountThenName)
     .slice(0, REEL_GAME_COUNT)
@@ -32,5 +30,4 @@ export function reelNames(
     if (!byName.has(pill.name)) byName.set(pill.name, pill);
   }
   return [...byName.values()];
-
 }

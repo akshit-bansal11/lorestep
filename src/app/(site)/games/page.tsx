@@ -9,7 +9,6 @@ import { toCollages } from "@/lib/titles/row-cards";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
 import { plural } from "@/utils/plural";
-
 import { pageMetadata } from "@/utils/site/page-metadata";
 import { gameRef } from "@/utils/titles/order-refs";
 
@@ -52,10 +51,8 @@ export default async function Page() {
       >
         {franchises.map((franchise, index) => {
           const facts = [plural(franchise.games.length, "game")];
-
           if (franchise.arcs !== undefined && franchise.arcs.length > 0) {
             facts.push(plural(franchise.arcs.length, "storyline"));
-
           }
 
           return (

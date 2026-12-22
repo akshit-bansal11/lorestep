@@ -118,8 +118,7 @@ export const LIBRARY_COPY = {
     close: "Close",
     deleteAction: "Delete",
     deleteTitle: "Delete {title}?",
-    deleteBody: "It leaves your library.
-",
+    deleteBody: "It leaves your library.",
     cancel: "Cancel",
     archive: "Archive",
     unarchive: "Unarchive",

@@ -6,7 +6,6 @@ import { listScreen } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
 import { cn } from "@/utils/cn";
 import { plural } from "@/utils/plural";
-
 import { pageMetadata } from "@/utils/site/page-metadata";
 import { screenRef } from "@/utils/titles/order-refs";
 
@@ -34,7 +33,6 @@ export default async function Page() {
         <p className={PROSE_CLASS}>
           Watch orders in story order. Where a series belongs between films, it has its own line in
           the list.
-
         </p>
       </header>
 
@@ -46,7 +44,6 @@ export default async function Page() {
           const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
           const facts = [plural(titles, "title")];
           if (franchise.groups.length > 0) facts.push(plural(franchise.groups.length, "section"));
-
 
           return (
             <li className="contents" key={franchise.id}>

@@ -14,7 +14,6 @@ export const STATIC_ROUTES = [
   "/games",
   "/screen",
   "/about",
-
   "/docs",
   "/extension",
 ] as const;
@@ -36,10 +35,8 @@ export const EXTERNAL_LINKS = [
 /** The header's sections. */
 export const SITE_NAV = [
   { href: "/screen", label: "Movies & Series" },
-
   { href: "/games", label: "Games" },
   { href: "/library", label: "Library" },
-
   { href: "/extension", label: "Extension" },
 ] as const;
 
@@ -47,7 +44,6 @@ export const SITE_NAV = [
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     heading: "Story order",
-
     links: [
       { href: "/screen", label: "Movies & Series" },
       { href: "/games", label: "Games" },
@@ -56,7 +52,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
   {
     heading: "Library",
-
     links: [
       { href: "/library", label: "Library" },
       { href: "/lists", label: "Lists" },

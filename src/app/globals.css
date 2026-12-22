@@ -320,7 +320,6 @@ pre {
   display: none;
 }
 
-
 /* ── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   :root {

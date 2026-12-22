@@ -28,8 +28,7 @@ export const SCREEN_CHIPS: Readonly<Record<string, readonly ScreenChip[]>> = {
     },
   ],
   dc: [
-    { id: "all", label: "All"
-, continuities: null, grouping: BY_YEAR },
+    { id: "all", label: "All", continuities: null, grouping: BY_YEAR },
     { id: "dceu", label: "DCEU", continuities: ["dceu"] },
     { id: "dcu", label: "DCU", continuities: ["dcu"] },
     { id: "dcau", label: "DCAU", continuities: ["dcau"] },

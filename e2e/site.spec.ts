@@ -40,8 +40,7 @@ test("the header marks the current section", async ({ page }) => {
   await page.goto("/screen");
   const sections = page.getByRole("navigation", { name: "Sections" });
 
-  await expect(sections.getByRole("link", { name: "Movies & Series" })
-).toHaveAttribute(
+  await expect(sections.getByRole("link", { name: "Movies & Series" })).toHaveAttribute(
     "aria-current",
     "page",
   );

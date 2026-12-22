@@ -13,7 +13,6 @@ export default function StatusScreen({
   role = "status",
   children,
 }: StatusScreenProps) {
-
   return (
     <main
       className={cn(PAGE_CLASS, "flex flex-1 flex-col items-start justify-center gap-5 py-16")}

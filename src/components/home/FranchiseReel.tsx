@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-
 import { DISPLAY_CLASS, PAGE_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import {
   REEL_COPIES,
@@ -82,7 +81,6 @@ export default function FranchiseReel({ names, className }: FranchiseReelProps) 
                     </Link>
                   </li>
                 ))}
-
               </ul>
             ))}
           </div>

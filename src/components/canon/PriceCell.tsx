@@ -24,7 +24,6 @@ export default function PriceCell({ game, quote }: PriceCellProps) {
     >
       {shown === null ? (
         <span className="text-[13px] text-faint">No price, check store</span>
-
       ) : (
         <>
           <span className={cn(stored ? "text-muted" : "text-ink")}>
@@ -40,7 +39,6 @@ export default function PriceCell({ game, quote }: PriceCellProps) {
               Old price, {game.sources?.fetchedAt?.slice(0, 10) ?? "date unknown"}
             </span>
           ) : null}
-
         </>
       )}
     </a>

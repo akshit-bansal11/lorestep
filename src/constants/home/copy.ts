@@ -9,17 +9,13 @@ export const HOME_WAYS = [
   {
     id: "watch-orders",
     title: "Movies & Series",
-    body: "Story order for movies and series, and the same for Games. Browsing
- needs no account. Tracking your progress on this site needs one; the browser extension works without it.
-",
+    body: "Story order for movies and series, and the same for Games. Browsing needs no account. Tracking your progress on this site needs one; the browser extension works without it.",
     href: "/screen",
   },
   {
     id: "tracker",
     title: "Library",
-
-    body: "Keep track of movies,
- series, anime, manga and games. Each title is Planned, Watching, Completed, On hold or Dropped, and you can group titles into lists. It needs an account.",
+    body: "Keep track of movies, series, anime, manga and games. Each title is Planned, Watching, Completed, On hold or Dropped, and you can group titles into lists. It needs an account.",
     href: "/library",
   },
   {
@@ -38,7 +34,6 @@ export const HOME_FACTS = [
   {
     title: "Free and open source",
     body: "Lorestep costs nothing, and its code is open source under the MIT licence.",
-
   },
   {
     title: "No account to browse",
@@ -58,8 +53,7 @@ export const HOME_FAQ = [
   {
     question: "Does Lorestep cost anything?",
     answer:
-      "No. The code is open source under the MIT licence. You can browse
- the watch orders and the game orders without an account. The library, lists and sync need one.",
+      "No. The code is open source under the MIT licence. You can browse the watch orders and the game orders without an account. The library, lists and sync need one.",
   },
   {
     question: "Which services does the extension work on?",
@@ -75,7 +69,6 @@ export const HOME_FAQ = [
     question: "How does the extension connect to my account?",
     answer:
       "A browser window opens and asks you to approve it. Once connected, marks sync every 30 minutes, when you open the extension library, and when you press Sync now.",
-
   },
   {
     question: "Can I take my data out or delete it?",

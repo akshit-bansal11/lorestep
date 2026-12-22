@@ -2,21 +2,17 @@
 
 export const HERO_TITLE = "Every story, in the order it happened.";
 export const HERO_LEDE =
-  "Story-order guides for movies, series and games, a library that keeps your place
-, and an extension that marks what you watch.";
+  "Story-order guides for movies, series and games, a library that keeps your place, and an extension that marks what you watch.";
 export const HERO_ACTIONS = {
-  primary: { label: "Browse Movies & Series"
-, href: "/screen" },
-  ghost: { label: "Browse Games"
-, href: "/games" },
+  primary: { label: "Browse Movies & Series", href: "/screen" },
+  ghost: { label: "Browse Games", href: "/games" },
 } as const;
 
 /** Stat labels in display order. */
 export const HERO_STATS = [
   { id: "franchises", label: "Game franchises" },
   { id: "games", label: "Games" },
-  { id: "chronologies", label: "Watch orders"
- },
+  { id: "chronologies", label: "Watch orders" },
   { id: "titles", label: "Movies and series" },
 ] as const;
 
@@ -40,4 +36,3 @@ export const GAMES_ALL_LINK = "See every franchise";
 export const CLOSE_TITLE = "Start at step one.";
 export const CLOSE_LEDE = "Free and open source. Browsing needs no account.";
 export const CLOSE_ACTION = { label: "Browse Movies & Series", href: "/screen" } as const;
-

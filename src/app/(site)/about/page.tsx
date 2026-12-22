@@ -74,7 +74,6 @@ export default function Page() {
             <li>
               Tracking on this site needs an account. The browser extension works without one and
               keeps its marks in that browser until you connect it.
-
             </li>
             <li>Books has no dataset yet.</li>
             <li>

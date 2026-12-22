@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SignedOutNote from "@/components/auth/SignedOutNote";
-import ScreenOrder from
- "@/components/screen/ScreenOrder";
+import ScreenOrder from "@/components/screen/ScreenOrder";
 import ScreenTimeline from "@/components/screen/ScreenTimeline";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import {
@@ -18,10 +17,8 @@ import { toRowCards } from "@/lib/titles/row-cards";
 import { screenStories } from "@/lib/titles/row-stories";
 import { cn } from "@/utils/cn";
 import { plural } from "@/utils/plural";
-
 import { screenDescription } from "@/utils/site/franchise-description";
 import { pageMetadata } from "@/utils/site/page-metadata";
-
 import { screenCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
@@ -49,7 +46,6 @@ export async function generateMetadata({
 
   const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
   return pageMetadata(`${franchise.title} — Lorestep`, screenDescription(franchise.title, titles));
-
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -78,19 +74,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <h1 className={PAGE_TITLE_CLASS}>{franchise.title}</h1>
         <p className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
           <span>{plural(titles, "title")}</span>
-
           {markers > 0 ? (
             <>
               <span aria-hidden="true">·</span>
               <span>{plural(markers, "placement note")}</span>
-
             </>
           ) : null}
           {franchise.groups.length > 0 ? (
             <>
               <span aria-hidden="true">·</span>
               <span>{plural(franchise.groups.length, "section")}</span>
-
             </>
           ) : null}
         </p>
@@ -98,7 +91,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <p className={PROSE_CLASS}>{franchise.description}</p>
         )}
         <SignedOutNote />
-
       </header>
 
       {chips === undefined ? (
