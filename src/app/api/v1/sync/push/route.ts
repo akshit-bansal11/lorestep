@@ -43,6 +43,6 @@ export async function POST(request: Request) {
     }
     return ok(outcome);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

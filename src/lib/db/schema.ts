@@ -31,6 +31,7 @@ import type {
   Tier,
 } from "@/types/canon/canon";
 import type { ScreenEntry, ScreenGroup } from "@/types/canon/screen";
+import type { RequestKind, RequestStatus } from "@/types/requests/request";
 
 /**
  * Canon data in Neon Postgres — 126 franchises, 690 games, 6 screen chronologies.
@@ -121,14 +122,18 @@ export const screenFranchises = pgTable(
 );
 
 /**
- * Neon Auth's managed user table (PLAN.md section 12, N-8). Only the id is mirrored: it is the FK
- * target of `entries.user_id` and `lists.user_id`, and the app never selects from it (the managed
- * columns are camelCase and Neon's to change). Accounts, sessions and credentials live in
- * `neon_auth` and are never read here.
+ * Neon Auth's managed user table (PLAN.md section 12, N-8): the FK target of every `user_id`. The
+ * columns are camelCase and Neon's to change, so only what is used is mirrored, read-only: the
+ * owner's request inbox shows each sender's `email` and `emailVerified`. Accounts, sessions and
+ * credentials live in `neon_auth` and are never read here.
  */
 export const neonAuthUser = pgSchema("neon_auth").table("user", {
   /** @classification neither */
   id: uuid("id").primaryKey(),
+  /** @classification personal */
+  email: text("email").notNull(),
+  /** @classification neither */
+  emailVerified: boolean("emailVerified").notNull(),
 });
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -389,5 +394,39 @@ export const listItems = pgTable(
       .where(sql`${table.extId} IS NOT NULL`),
     index("list_items_list_sort_idx").on(table.listId, table.sortOrder),
     index("list_items_user_ext_idx").on(table.userId, table.extSource, table.extId),
+  ],
+);
+
+/** What visitors send from the form at the foot of the site (migration 0009). */
+export const requests = pgTable(
+  "requests",
+  {
+    /** @classification neither */
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** @classification personal — sender id. */
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => neonAuthUser.id, { onDelete: "cascade" }),
+    /** @classification neither */
+    kind: text("kind").$type<RequestKind>().notNull(),
+    /** @classification personal — free text. */
+    message: text("message").notNull(),
+    /** @classification neither — same-site path the form was on. */
+    pagePath: text("page_path").notNull(),
+    /** @classification neither */
+    status: text("status").$type<RequestStatus>().notNull().default("open"),
+    /** @classification neither */
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "requests_kind_check",
+      sql`${table.kind} IN ('watch-order', 'change', 'feature', 'other')`,
+    ),
+    check("requests_status_check", sql`${table.status} IN ('open', 'done')`),
+    check("requests_message_length", sql`char_length(${table.message}) BETWEEN 10 AND 2000`),
+    check("requests_page_path_length", sql`char_length(${table.pagePath}) BETWEEN 1 AND 200`),
+    index("requests_status_created_idx").on(table.status, table.createdAt.desc(), table.id.desc()),
+    index("requests_user_id_idx").on(table.userId),
   ],
 );

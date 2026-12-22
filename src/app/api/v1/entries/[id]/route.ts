@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: EntryRouteContext) {
     if (entry === null) throw notFound();
     return ok(entry);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest, context: EntryRouteContext) {
     if (entry === null) throw notFound();
     return ok(entry);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -52,6 +52,6 @@ export async function DELETE(request: NextRequest, context: EntryRouteContext) {
     if (!(await deleteEntry(userId, await entryId(context)))) throw notFound();
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

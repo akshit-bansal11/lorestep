@@ -50,6 +50,7 @@ describe("eraseStatement", () => {
       // is what reaches RegExp as `\$\d+`.
       expect(sql).toMatch(new RegExp(`DELETE FROM "${table}" WHERE user_id = \\$\\d+::uuid`));
     }
+    expect(USER_TABLES).toContain("requests");
     expect(sql).toMatch(/DELETE FROM rate_limits WHERE strpos\(bucket, \$\d+\) > 0\)/);
     expect(sql).toMatch(/DELETE FROM neon_auth\."user" WHERE id = \$\d+::uuid$/);
     expect(sql).not.toContain("erase_auth_");

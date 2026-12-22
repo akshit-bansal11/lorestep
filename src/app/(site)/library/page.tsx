@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import LibraryApp from "@/components/log/LibraryApp";
 import { pageSession } from "@/lib/auth/page-session";
 
+import Loading from "./loading";
+
 export const metadata: Metadata = {
   title: "Library — Lorestep",
   robots: { index: false, follow: false },
@@ -17,7 +19,7 @@ export default async function Page() {
   await pageSession("/library");
 
   return (
-    <Suspense fallback={<main className="flex-1" id="main" />}>
+    <Suspense fallback={<Loading />}>
       <LibraryApp />
     </Suspense>
   );

@@ -148,6 +148,7 @@ describe("codexGamePrices", () => {
         { platform: "gog", platformId: "1207658924" },
       ],
       "de",
+      "user-a",
     );
 
     expect(mockFetchItadPrices).toHaveBeenCalledWith(
@@ -170,7 +171,11 @@ describe("codexGamePrices", () => {
     mockLookupId.mockReset();
     mockFetchItadPrices.mockReset();
 
-    const cached = await codexGamePrices([{ platform: "steam", platformId: "620" }], "DE");
+    const cached = await codexGamePrices(
+      [{ platform: "steam", platformId: "620" }],
+      "DE",
+      "user-a",
+    );
     expect(cached).toHaveLength(1);
     expect(cached[0]?.currency).toBe("EUR");
     expect(mockResolveStoreGames).not.toHaveBeenCalled();
@@ -190,7 +195,11 @@ describe("codexGamePrices", () => {
       },
     ]);
 
-    const usItems = await codexGamePrices([{ platform: "steam", platformId: "620" }], "invalid");
+    const usItems = await codexGamePrices(
+      [{ platform: "steam", platformId: "620" }],
+      "invalid",
+      "user-a",
+    );
     expect(mockFetchItadPrices).toHaveBeenCalledWith(["itad-portal-2"], "test-itad-key", "US");
     expect(usItems[0]?.currency).toBe("USD");
   });
@@ -199,7 +208,7 @@ describe("codexGamePrices", () => {
     vi.stubEnv("ITAD_API_KEY", "");
 
     await expect(
-      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US", "user-a"),
     ).rejects.toMatchObject({ status: 503, code: "not_configured" });
     expect(mockResolveStoreGames).not.toHaveBeenCalled();
   });
@@ -208,7 +217,7 @@ describe("codexGamePrices", () => {
     mockResolveStoreGames.mockResolvedValue({ games: new Map(), failed: true });
 
     await expect(
-      codexGamePrices([{ platform: "steam", platformId: "400" }], "US"),
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US", "user-a"),
     ).rejects.toMatchObject({ status: 503, code: "provider_unavailable" });
   });
 
@@ -219,9 +228,9 @@ describe("codexGamePrices", () => {
     });
     mockLookupId.mockRejectedValue(new Error("boom"));
 
-    await expect(codexGamePrices([{ platform: "steam", platformId: "400" }], "US")).rejects.toThrow(
-      "boom",
-    );
+    await expect(
+      codexGamePrices([{ platform: "steam", platformId: "400" }], "US", "user-a"),
+    ).rejects.toThrow("boom");
   });
 
   it("omits a game ITAD does not know without failing", async () => {
@@ -231,6 +240,8 @@ describe("codexGamePrices", () => {
     });
     mockLookupId.mockResolvedValue(null);
 
-    expect(await codexGamePrices([{ platform: "steam", platformId: "401" }], "US")).toEqual([]);
+    expect(
+      await codexGamePrices([{ platform: "steam", platformId: "401" }], "US", "user-a"),
+    ).toEqual([]);
   });
 });

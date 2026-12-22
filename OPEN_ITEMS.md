@@ -4,6 +4,10 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Unprovisioned
 
+- Screen rows: `src/data/order-stories.json` lacks some rows (the test reports how many); `note` and `impact` (data and DB) are unused by the UI. The catalog needs a reseed after the order change is merged.
+- Request form: apply `db/migrations/0009_inbox_requests.sql` ("Migrate production") BEFORE merging, or account erase and export fail on production. It is additive. Closes when 0009 is on production.
+- Request inbox: set `ADMIN_EMAILS` in Vercel (Production), then redeploy; until then nobody can open `/account/requests`. The account needs a verified email. Closes when the inbox opens for the owner.
+- Requests are kept until the sender deletes their account: no retention period or delete button yet. Closes when the owner picks one or accepts this.
 - Stored poster URLs (`src/data/order-posters.json`): rerun "Match order ids" and commit its output at
   least every 6 months. TMDB's caching limit is UNKNOWN, needs confirmation: its API terms page answered
   403 to a scripted read (2026-12-22); check https://www.themoviedb.org/api-terms-of-use by hand.

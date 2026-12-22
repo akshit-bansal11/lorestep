@@ -40,7 +40,7 @@ test("the header marks the current section", async ({ page }) => {
   await page.goto("/screen");
   const sections = page.getByRole("navigation", { name: "Sections" });
 
-  await expect(sections.getByRole("link", { name: "Watch orders" })).toHaveAttribute(
+  await expect(sections.getByRole("link", { name: "Movies & Series" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -78,7 +78,31 @@ test("the home demo reorders to release order", async ({ page }) => {
   await expect(first).not.toContainText("Snake Eater");
 });
 
-test("the home page has exactly one Sign in link", async ({ page }) => {
+test("the home page has one Sign in link in the header and one at the request form", async ({
+  page,
+}) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(1);
+  const signIn = { name: "Sign in" };
+  await expect(page.getByRole("banner").getByRole("link", signIn)).toHaveCount(1);
+  const form = page.getByRole("region", { name: "Request something" });
+  await expect(form.getByRole("link", signIn)).toHaveCount(1);
+  await expect(page.getByRole("link", signIn)).toHaveCount(2);
+});
+
+for (const path of ["/", "/screen", "/screen/marvel", "/games", "/games/witcher"]) {
+  test(`${path} names a share image that loads`, async ({ page, request }) => {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    // Absolute on the production origin; fetch the same path from the server under test.
+    const response = await request.get(new URL(image ?? "").pathname);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  });
+}
+
+test("an unknown address answers 404 with ways back", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Not found" })).toBeVisible();
+  const ways = page.getByRole("navigation", { name: "Ways out" });
+  await expect(ways.getByRole("link")).toHaveText(["Home", "Movies & Series", "Games"]);
 });

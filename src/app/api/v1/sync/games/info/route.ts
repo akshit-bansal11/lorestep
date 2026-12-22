@@ -13,8 +13,8 @@ export async function GET(request: Request) {
     requireCodexClient(user);
     await enforceRateLimit(`codex-info:${user.userId}`, RATE_LIMITS.codexInfo);
     const keys = parseGameKeys(new URL(request.url).searchParams.get("games"));
-    return ok({ items: keys.length === 0 ? [] : await codexGameInfo(keys) });
+    return ok({ items: keys.length === 0 ? [] : await codexGameInfo(keys, user.userId) });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

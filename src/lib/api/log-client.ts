@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { apiRequest, apiSend } from "@/lib/api/api-request";
 import {
+  deletedEntriesResponseSchema,
   entryPageResponseSchema,
   entryResponseSchema,
   searchResultsResponseSchema,
@@ -13,7 +14,7 @@ import {
 } from "@/schemas/log/list-response";
 import { metadataResponseSchema } from "@/schemas/log/metadata-response";
 import type { ApiResult } from "@/types/api/api";
-import type { Entry, EntryPage } from "@/types/log/entry";
+import type { DeletedEntry, Entry, EntryPage } from "@/types/log/entry";
 import type { EntryCreateInput, EntryPatchInput } from "@/types/log/entry-input";
 import type { LibraryFilters } from "@/types/log/library";
 import type {
@@ -31,6 +32,7 @@ import { buildEntriesQuery } from "@/utils/log/entries-query";
 const entryEnvelope = z.object({ data: entryResponseSchema });
 const pageEnvelope = z.object({ data: entryPageResponseSchema });
 const searchEnvelope = z.object({ data: searchResultsResponseSchema });
+const deletedEnvelope = z.object({ data: deletedEntriesResponseSchema });
 
 async function unwrap<T>(result: Promise<ApiResult<{ data: T }>>): Promise<ApiResult<T>> {
   const settled = await result;
@@ -72,6 +74,11 @@ export function fetchMetadata(result: SearchResult): Promise<ApiResult<MetadataR
   const params = new URLSearchParams({ type: result.type, id: result.id, title: result.title });
   if (/^\d{4}$/.test(result.year)) params.set("year", result.year);
   return apiRequest(`/api/v1/metadata?${params.toString()}`, metadataResponseSchema);
+}
+
+/** Deleted entries that can still be restored, latest first. */
+export function fetchDeletedEntries(): Promise<ApiResult<DeletedEntry[]>> {
+  return unwrap(apiRequest("/api/v1/entries/deleted", deletedEnvelope));
 }
 
 /** Undo a delete: the same entry, with its id, links and list memberships, comes back. */

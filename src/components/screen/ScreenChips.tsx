@@ -11,9 +11,10 @@ interface ScreenChipsProps {
   chips: readonly ChipOption[];
   value: string;
   onChange: (id: string) => void;
-  /** Present only for a mixed list: the "Group by continuity" switch. */
-  grouped?: boolean;
-  onGroupedChange?: (grouped: boolean) => void;
+  /** The grouping switch; a chip with nothing to group by has no label and shows none. */
+  groupLabel?: string;
+  grouped: boolean;
+  onGroupedChange: (grouped: boolean) => void;
 }
 
 /** Native radios, so arrow keys, focus and the radio-group role come from the browser. */
@@ -21,6 +22,7 @@ export default function ScreenChips({
   chips,
   value,
   onChange,
+  groupLabel,
   grouped,
   onGroupedChange,
 }: ScreenChipsProps) {
@@ -50,14 +52,14 @@ export default function ScreenChips({
           </label>
         ))}
       </fieldset>
-      {onGroupedChange === undefined ? null : (
+      {groupLabel === undefined ? null : (
         <label className="flex cursor-pointer items-center gap-2 text-[14px] text-muted">
           <input
-            checked={grouped === true}
+            checked={grouped}
             onChange={(event) => onGroupedChange(event.target.checked)}
             type="checkbox"
           />
-          Group by continuity
+          {groupLabel}
         </label>
       )}
     </div>

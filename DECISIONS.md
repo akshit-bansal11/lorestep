@@ -1003,3 +1003,35 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: test database only. The `e2e` job already migrates and seeds it and builds the app, so it runs `check:static`; the `build` job and the repository secret are gone. Rejected the read-only role: the seed drops and recreates the catalog tables, which loses their grants. `migrate.yml` keeps its own `DATABASE_URL` in the `production-migrations` environment.
 - Consequence: no pull request check proves the build against production data.
 - Revisit when: a failure shows up only with production data.
+
+## 2026-12-22 Canon stays in the main order; rows show a written line
+
+- Context: owner request. Canon titles sat in closed dropdowns, rows showed research notes, and Marvel mixed lists showed continuities where years were wanted.
+- Options: row text from the provider synopsis, or written lines in `src/data/order-stories.json`; phases as a DB column or a constant.
+- Choice: written lines, read server-side (the synopsis version was built and reverted on the owner's word). Phases and chapters are a sourced constant (`src/constants/canon/screen-eras.ts`). Each chip has one grouping config (year, phase, platform, studio). A closed section is only for another continuity or a stand-alone title, and a data test holds the allow-list. Supersedes the continuity grouping of 2026-12-22.
+- Consequence: a row without a written line shows none. The catalog must be reseeded after merge. `note` and `impact` of screen entries, and their DB columns, are unused by the UI.
+- Revisit when: the lines are written and the coverage warning becomes a failure.
+
+## 2026-12-22 Request inbox: an email allowlist, sender's email read from Neon Auth
+
+- Context: signed-in visitors send requests; only the owner may read them. There are no roles.
+- Options: a role column or table; a server-only `ADMIN_EMAILS` list. For the sender's address: join `neon_auth."user"`; copy the session's email onto the request.
+- Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The inbox joins `neon_auth."user"` for the current email and `emailVerified`, and labels an unverified address, because an account can be made with someone else's. No copy of the email is stored. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
+- Consequence: the app now reads two Neon Auth columns, which Neon may change (a database test covers the join). Changing the owner needs an env change and a redeploy.
+- Revisit when: a second kind of admin task or user appears.
+
+## 2026-12-22 Where a row sits when its story year misleads
+
+- Context: owner review. Time-travel seasons of Agents of S.H.I.E.L.D. sorted by the year visited, and unreleased titles without a story year sorted by release year ahead of their predecessors.
+- Options: change the story years in the data (rows would stop saying when they are set); a placement rule in the year grouping.
+- Choice: `PLACED_YEAR` in `src/utils/canon/story-year.ts` for the two time-travel entries; an unreleased title with no story year sorts no earlier than what its continuity lists before it; released and unreleased parts never merge.
+- Consequence: a new time-travel season needs an entry in the map (`src/data/screen-order.test.ts` catches a show out of order).
+- Revisit when: a third case appears that the map does not express.
+
+## 2026-12-22 One caller's share of a shared provider budget
+
+- Context: review of PR #50. One IP or user could spend a whole shared ITAD or Steam budget, and a spent Steam budget returned game info without requirements, which the desktop app keeps for 7 days.
+- Options: per-request limits only; a per-caller charge of the same cost before the shared budget.
+- Choice: `requireShare` (429): ITAD 300 per 5 minutes per IP or user, Steam 100 per 5 minutes per user (half the shared 200, since a share above the budget would guard nothing). A spent Steam budget is a 503 with `Retry-After`. Enrichment is charged one TMDB request per candidate.
+- Consequence: a very large Codex library fills its game info over several windows.
+- Revisit when: real use hits the shares.

@@ -1,4 +1,5 @@
 import { CODEX_PRICES_CACHE_TTL_MS } from "@/constants/sync/codex";
+import { requireBudget, requireShare } from "@/lib/http/outbound-budget";
 import { providerUnavailable } from "@/lib/http/provider-unavailable";
 import { createTtlCache } from "@/lib/metadata/cache";
 import { fetchItadPrices, httpsOnly, lookupId, mapLimited } from "@/lib/providers/itad";
@@ -90,6 +91,7 @@ export function mapItadPriceEntry(
 export async function codexGamePrices(
   keys: readonly StoreKey[],
   country: string,
+  userId: string,
 ): Promise<CodexGamePrice[]> {
   const region = normalizeCountry(country);
   const ordered: string[] = [];
@@ -112,6 +114,7 @@ export async function codexGamePrices(
     const itadKey = process.env.ITAD_API_KEY;
     if (itadKey === undefined || itadKey === "") throw providerUnavailable("IsThereAnyDeal", false);
 
+    await requireBudget("igdb", "IGDB", 1);
     const { games: resolved, failed } = await resolveStoreGames(uncached);
     if (failed) throw providerUnavailable("IGDB");
     const lookupTargets: { keyStr: string; title: string }[] = [];
@@ -120,6 +123,11 @@ export async function codexGamePrices(
       const game = resolved.get(keyStr);
       if (game !== undefined) lookupTargets.push({ keyStr, title: game.title });
     }
+
+    // One lookup per title, then one price call.
+    const cost = lookupTargets.length === 0 ? 0 : lookupTargets.length + 1;
+    await requireShare("itad", userId, cost);
+    await requireBudget("itad", "IsThereAnyDeal", cost);
 
     // ITAD's own failures (429, 5xx) are HttpErrors and propagate; only "no such game" is absent.
     const looked = await mapLimited(lookupTargets, async ({ keyStr, title }) => ({

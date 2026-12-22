@@ -9,15 +9,7 @@ export const SITE_DESCRIPTION =
   "Story order for connected franchises — what to play, watch and read in in-universe chronology rather than release order.";
 
 /** Every route that exists independently of the dataset. Per-chronology pages are added from the database. */
-export const STATIC_ROUTES = [
-  "/",
-  "/games",
-  "/screen",
-  "/books",
-  "/about",
-  "/docs",
-  "/extension",
-] as const;
+export const STATIC_ROUTES = ["/", "/games", "/screen", "/about", "/docs", "/extension"] as const;
 
 export const REPO_URL = "https://github.com/akshit-bansal11/lorestep";
 
@@ -35,24 +27,23 @@ export const EXTERNAL_LINKS = [
 
 /** The header's sections. */
 export const SITE_NAV = [
-  { href: "/screen", label: "Watch orders" },
+  { href: "/screen", label: "Movies & Series" },
   { href: "/games", label: "Games" },
-  { href: "/library", label: "Tracker" },
+  { href: "/library", label: "Library" },
   { href: "/extension", label: "Extension" },
 ] as const;
 
 /** The footer's four columns. */
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
-    heading: "Watch orders",
+    heading: "Story order",
     links: [
       { href: "/screen", label: "Movies & Series" },
       { href: "/games", label: "Games" },
-      { href: "/books", label: "Books" },
     ],
   },
   {
-    heading: "Tracker",
+    heading: "Library",
     links: [
       { href: "/library", label: "Library" },
       { href: "/lists", label: "Lists" },
@@ -68,3 +59,10 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
   { heading: SITE_NAME, links: [...PAGE_LINKS, ...EXTERNAL_LINKS] },
 ];
+
+/** Ways out of the not-found, error and loading screens. */
+export const SECTION_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/screen", label: "Movies & Series" },
+  { href: "/games", label: "Games" },
+] as const;

@@ -28,6 +28,6 @@ export async function DELETE(request: NextRequest) {
     await eraseAccount(account, body.data.confirm);
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

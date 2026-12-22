@@ -18,6 +18,10 @@ export interface TimelineRow {
   title: string;
   bits: TimelineBit[];
   note: string;
+  /** A written line, kept out of the title card. */
+  noteOnly?: boolean;
+  /** Read out after the title, where another row has the same one (" (1975)"). */
+  nameSuffix?: string;
   log: TimelineLogTarget | null;
   /** Extra ids that must land on this row (parts merged into it). */
   anchors?: string[];

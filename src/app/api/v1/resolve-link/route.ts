@@ -33,6 +33,6 @@ export async function POST(request: NextRequest) {
     if (error instanceof UnsafeUrlError) {
       return fail(new HttpError(422, "unsupported_host", UNSUPPORTED));
     }
-    return fail(error);
+    return fail(error, request);
   }
 }

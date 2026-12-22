@@ -1,26 +1,41 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import ScreenChips from "@/components/screen/ScreenChips";
 import Timeline from "@/components/timeline/Timeline";
 import { GROUP_PARAM, VIEW_PARAM } from "@/constants/canon/screen-views";
 import { PROSE_CLASS } from "@/constants/canon/ui";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip } from "@/types/canon/screen-view";
-import type { TitleRowCard } from "@/types/titles/title";
-import { buildScreenView, chipCount, isMixed, resolveChip } from "@/utils/canon/screen-view";
+import type { RowStories, TitleRowMedia } from "@/types/titles/title";
+import { buildScreenView, chipCount, resolveChip } from "@/utils/canon/screen-view";
+import { screenEntryCardInfo } from "@/utils/titles/screen-card-info";
 
 interface ScreenOrderProps {
   franchise: ScreenFranchise;
   chips: readonly ScreenChip[];
-  cards?: Readonly<Record<string, TitleRowCard>>;
+  /** Poster and provider ref by entry id; the rest of each card is read off `franchise`. */
+  media?: Readonly<Record<string, TitleRowMedia>>;
+  stories?: RowStories;
 }
 
 /** The address is read, never written, so there is nothing to subscribe to. */
 const subscribe = () => () => {};
 
 /** A combined order (Marvel, DC): filter chips over one timeline, switched in place. */
-export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProps) {
+export default function ScreenOrder({ franchise, chips, media, stories }: ScreenOrderProps) {
+  const cards = useMemo(
+    () =>
+      Object.fromEntries(
+        franchise.entries.flatMap((entry) => {
+          const row = media?.[entry.id];
+          return row === undefined
+            ? []
+            : [[entry.id, { info: screenEntryCardInfo(entry, row.ref), poster: row.poster }]];
+        }),
+      ),
+    [franchise, media],
+  );
   const [chosen, setChosen] = useState<{ chipId: string; grouped: boolean } | null>(null);
   // The prerendered HTML holds the default view (the server snapshot); after hydration an old or
   // shared link's `?view=` applies, with no mismatch and no request.
@@ -38,9 +53,12 @@ export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProp
 
   const params = new URLSearchParams(search);
   const chip = resolveChip(chips, chosen?.chipId ?? params.get(VIEW_PARAM));
-  const mixed = isMixed(chip);
-  const grouped = mixed && (chosen?.grouped ?? params.get(GROUP_PARAM) === "continuity");
-  const blocks = buildScreenView(franchise, chip, grouped);
+  const { grouping } = chip;
+  const param = params.get(GROUP_PARAM);
+  const grouped =
+    grouping !== undefined &&
+    (chosen?.grouped ?? (param === null ? grouping.defaultOn : param !== "off"));
+  const blocks = buildScreenView(franchise, chip, grouped, stories);
 
   return (
     <div className="flex flex-col gap-7">
@@ -51,8 +69,11 @@ export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProp
           count: chipCount(franchise, item),
         }))}
         grouped={grouped}
-        onChange={(chipId) => setChosen({ chipId, grouped: false })}
-        onGroupedChange={mixed ? (on) => setChosen({ chipId: chip.id, grouped: on }) : undefined}
+        onChange={(chipId) =>
+          setChosen({ chipId, grouped: resolveChip(chips, chipId).grouping?.defaultOn === true })
+        }
+        groupLabel={grouping?.label}
+        onGroupedChange={(on) => setChosen({ chipId: chip.id, grouped: on })}
         value={chip.id}
       />
       {blocks.length === 0 ? (

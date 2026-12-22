@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import ProseSection from "@/components/site/ProseSection";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/ui";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 
 const TITLE = "About — Lorestep";
 const DESCRIPTION =
   "What Lorestep is, how its story order is decided, what it does not do, and where its data comes from.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default function Page() {
   return (
@@ -66,21 +64,17 @@ export default function Page() {
             Optional or Skippable.
           </p>
           <p className={PROSE_CLASS}>
-            Film and series chronologies are grouped into named blocks: phases, eras, sagas. Some
-            lines are not titles at all but placement notes, such as &ldquo;AoS S1 Ep 1–7 · Before
-            Thor: The Dark World&rdquo;, which set a run of episodes against the films around it.
-            They carry the order&apos;s reasoning and are not counted as things to watch. The MCU
-            watch order and the wider Marvel chronology are kept apart: one is the Disney canon, the
-            other spans Fox, Sony and the pre-MCU era, and merging them would mean inventing canon
-            judgements.
+            Film and series chronologies are grouped into named blocks such as eras and sagas, and
+            the Marvel and DC orders can be filtered and grouped. Titles that belong to another
+            continuity sit in their own closed section.
           </p>
         </ProseSection>
 
         <ProseSection className="mb-14 break-inside-avoid" id="limits" title="What it does not do">
           <ul className={cn(PROSE_CLASS, "flex list-disc flex-col gap-2 pl-5")}>
             <li>
-              There are no accounts and no sync. What you track is kept in this browser only:
-              another browser or device starts empty, and clearing the site&apos;s data clears it.
+              Tracking on this site needs an account. The browser extension works without one and
+              keeps its marks in that browser until you connect it.
             </li>
             <li>Books has no dataset yet.</li>
             <li>
@@ -121,6 +115,27 @@ export default function Page() {
               The film and series orders were merged from two source lists, kept apart where they
               disagree about scope. Where those lists originated is not recorded, so they are not
               credited to anyone here.
+            </li>
+            <li>
+              Posters, cast and synopses for films and series come from{" "}
+              <a className={TEXT_LINK_CLASS} href="https://www.themoviedb.org">
+                TMDB
+              </a>
+              . This product uses the TMDB API but is not endorsed or certified by TMDB.
+              <Image
+                alt="TMDB"
+                className="mt-2 h-3 w-auto"
+                height={12}
+                src="/tmdb-logo.svg"
+                width={92}
+              />
+            </li>
+            <li>
+              Game covers and details come from{" "}
+              <a className={TEXT_LINK_CLASS} href="https://www.igdb.com">
+                IGDB.com
+              </a>
+              .
             </li>
             <li>
               The code is open source under the MIT License, on{" "}

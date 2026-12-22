@@ -50,3 +50,9 @@ export interface AuthRouteContext {
 }
 
 export type AuthRouteHandler = (request: Request, context: AuthRouteContext) => Promise<Response>;
+
+/** The two session fields `isAdmin` decides on. */
+export interface AdminCandidate {
+  email?: string | null;
+  emailVerified?: boolean | null;
+}

@@ -37,6 +37,8 @@ export interface TitleCardInfo {
   /** In-universe year, from the data. Never filled from a provider. */
   storyYear: string | null;
   note: string;
+  /** Set only while the title is not out, so its year reads "Due". */
+  unreleased?: true;
   ref: TitleRef | null;
 }
 
@@ -45,3 +47,12 @@ export interface TitleRowCard {
   info: TitleCardInfo;
   poster: string | null;
 }
+
+/** The two card inputs the page cannot derive in the browser. */
+export interface TitleRowMedia {
+  ref: TitleRef | null;
+  poster: string | null;
+}
+
+/** Written row lines, by story key or by row key. */
+export type RowStories = Readonly<Record<string, string>>;

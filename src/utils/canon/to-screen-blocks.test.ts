@@ -124,13 +124,19 @@ describe("toScreenBlocks", () => {
 
     expect(blocks[0]?.rows[0]?.bits).toEqual([
       ["type", "film"],
-      ["year", "2016"],
+      ["year", "Released 2016"],
     ]);
     expect(blocks[0]?.rows[1]?.bits).toEqual([
       ["type", "film"],
-      ["year", "2021"],
-      ["chronologicalYear", "2016"],
+      ["year", "Released 2021"],
+      ["chronologicalYear", "Set in 2016"],
     ]);
+  });
+
+  it("shows nothing for a tag that has no proper name", () => {
+    const blocks = toScreenBlocks(makeFranchise([makeEntry({ id: "a", tag: "internal" })]));
+
+    expect(blocks[0]?.rows[0]?.bits.map(([field]) => field)).not.toContain("tag");
   });
 
   it("maps tv row log kind to series and keeps metadata bits in order", () => {
@@ -143,23 +149,23 @@ describe("toScreenBlocks", () => {
         chronologicalYear: "5 BBY",
         seasons: 2,
         episodes: 24,
-        tag: "disney",
+        tag: "lionsgate",
         note: "Start here.",
       }),
     ]);
 
-    const blocks = toScreenBlocks(franchise);
+    const blocks = toScreenBlocks(franchise, { stories: { andor: "A spy story." } });
     const row = blocks[0]?.rows[0];
 
     expect(row?.bits).toEqual([
       ["type", "series"],
-      ["year", "2022"],
-      ["chronologicalYear", "5 BBY"],
+      ["year", "Released 2022"],
+      ["chronologicalYear", "Set in 5 BBY"],
       ["seasons", "2 seasons"],
       ["episodes", "24 ep"],
-      ["tag", "disney"],
+      ["tag", "Lionsgate"],
     ]);
-    expect(row?.note).toBe("Start here.");
+    expect(row?.note).toBe("A spy story.");
     expect(row?.log).toEqual({
       title: "Andor",
       year: 2022,

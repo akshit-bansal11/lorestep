@@ -10,7 +10,10 @@ export interface TtlCache<V> {
  * cold start, so it trims provider calls but never guarantees a hit. Bounded by evicting the
  * oldest entry; a Map iterates in insertion order.
  */
-export function createTtlCache<V>(ttlMs: number = CACHE_TTL_MS): TtlCache<V> {
+export function createTtlCache<V>(
+  ttlMs: number = CACHE_TTL_MS,
+  maxEntries: number = CACHE_MAX_ENTRIES,
+): TtlCache<V> {
   const entries = new Map<string, { at: number; value: V }>();
   return {
     get(key) {
@@ -26,7 +29,7 @@ export function createTtlCache<V>(ttlMs: number = CACHE_TTL_MS): TtlCache<V> {
       entries.delete(key);
       entries.set(key, { at: Date.now(), value });
       const oldest = entries.keys().next();
-      if (entries.size > CACHE_MAX_ENTRIES && !oldest.done) entries.delete(oldest.value);
+      if (entries.size > maxEntries && !oldest.done) entries.delete(oldest.value);
     },
   };
 }

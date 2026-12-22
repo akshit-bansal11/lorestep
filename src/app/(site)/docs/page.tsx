@@ -13,16 +13,13 @@ import { DOCS_SECTIONS } from "@/constants/docs/sections";
 import { HOME_WAYS } from "@/constants/home/copy";
 import { REPO_URL } from "@/constants/site";
 import { cn } from "@/utils/cn";
+import { pageMetadata } from "@/utils/site/page-metadata";
 
 const TITLE = "Docs — Lorestep";
 const DESCRIPTION =
   "How to use Lorestep, its keyboard shortcuts, where its data comes from, how to report a wrong entry, and how to work on the code.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default function Page() {
   return (
@@ -67,8 +64,8 @@ export default function Page() {
           </p>
           <p className={PROSE_CLASS}>
             <strong className="font-medium text-ink">Movies &amp; Series</strong> lists each
-            chronology. Open one for its watch order, grouped into blocks, with placement notes that
-            set a run of episodes against the films around it.
+            chronology. Open one for its watch order, grouped into blocks, with combined Marvel and
+            DC orders that you can filter and group.
           </p>
         </ProseSection>
 

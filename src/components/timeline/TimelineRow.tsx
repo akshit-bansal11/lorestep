@@ -29,8 +29,12 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
   }
 
   const hasDetail = detail !== undefined && detail !== null;
+  const name = `${row.title}${row.nameSuffix ?? ""}`;
   // A merged row is named for the whole run, so its title card is too.
-  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.note } };
+  const shown = card && {
+    ...card,
+    info: { ...card.info, title: row.title, note: row.noteOnly ? "" : row.note },
+  };
 
   return (
     <li
@@ -54,7 +58,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
         {position}
       </span>
       {card === undefined ? null : (
-        <TitlePoster alt={`Poster for ${row.title}`} className="w-9" slot="row" src={card.poster} />
+        <TitlePoster alt={`Poster for ${name}`} className="w-9" slot="row" src={card.poster} />
       )}
       {/* Title and details on the left, the note beside them from lg up, so a
           wide screen spreads each row across instead of leaving it empty. */}
@@ -68,9 +72,12 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
       >
         <span className="flex flex-col gap-1">
           {shown === undefined ? (
-            <span className="text-[16px] text-ink leading-tight">{row.title}</span>
+            <span className="text-[16px] text-ink leading-tight">
+              {row.title}
+              <span className="sr-only">{row.nameSuffix}</span>
+            </span>
           ) : (
-            <TitleCardButton card={shown} />
+            <TitleCardButton card={shown} nameSuffix={row.nameSuffix} />
           )}
           <TimelineMeta bits={row.bits} />
         </span>
@@ -84,7 +91,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
         ) : null}
       </span>
       {row.log !== null ? (
-        <LogRowButton className="absolute top-2 right-2" target={row.log} />
+        <LogRowButton className="absolute top-2 right-2" name={name} target={row.log} />
       ) : null}
     </li>
   );

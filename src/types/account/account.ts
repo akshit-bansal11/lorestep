@@ -1,4 +1,4 @@
-import type { entries, entryLinks, listItems, lists } from "@/lib/db/schema";
+import type { entries, entryLinks, listItems, lists, requests } from "@/lib/db/schema";
 
 /** One signed-in session as the account page shows it. No token ever leaves the server. */
 export interface DeviceSession {
@@ -23,6 +23,7 @@ export interface AccountExport {
   entryLinks: (typeof entryLinks.$inferSelect)[];
   lists: (typeof lists.$inferSelect)[];
   listItems: (typeof listItems.$inferSelect)[];
+  requests: (typeof requests.$inferSelect)[];
 }
 
 /** Rows hard-deleted by one purge run, per table. A type alias, so it fits `execute<Row>`. */

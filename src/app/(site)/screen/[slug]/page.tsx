@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import SignedOutNote from "@/components/auth/SignedOutNote";
+import RequestSection from "@/components/requests/RequestSection";
 import ScreenOrder from "@/components/screen/ScreenOrder";
 import ScreenTimeline from "@/components/screen/ScreenTimeline";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
@@ -13,7 +15,11 @@ import {
 } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
+import { screenStories } from "@/lib/titles/row-stories";
 import { cn } from "@/utils/cn";
+import { plural } from "@/utils/plural";
+import { screenDescription } from "@/utils/site/franchise-description";
+import { pageMetadata } from "@/utils/site/page-metadata";
 import { screenCardInfo } from "@/utils/titles/card-info";
 
 export const revalidate = 3600;
@@ -39,11 +45,8 @@ export async function generateMetadata({
   const franchise = await findFranchise(slug);
   if (franchise === null) return { title: "Not found — Lorestep" };
 
-  return {
-    title: `${franchise.title} — Lorestep`,
-    description: franchise.description,
-    openGraph: { title: `${franchise.title} — Lorestep`, description: franchise.description },
-  };
+  const titles = franchise.entries.filter((entry) => entry.kind === "title").length;
+  return pageMetadata(`${franchise.title} — Lorestep`, screenDescription(franchise.title, titles));
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -61,6 +64,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         .map((entry) => [entry.id, screenCardInfo(franchise.id, entry)]),
     ),
   );
+  const stories = screenStories(franchise);
 
   return (
     <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
@@ -70,38 +74,50 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </Link>
         <h1 className={PAGE_TITLE_CLASS}>{franchise.title}</h1>
         <p className={cn(NUM_CLASS, "flex flex-wrap items-center gap-x-2 text-[14px] text-faint")}>
-          <span>{titles} titles</span>
+          <span>{plural(titles, "title")}</span>
           {markers > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{markers} placement notes</span>
+              <span>{plural(markers, "placement note")}</span>
             </>
           ) : null}
-          {franchise.groups.length > 0 ? (
+          {chips === undefined && franchise.groups.length > 0 ? (
             <>
               <span aria-hidden="true">·</span>
-              <span>{franchise.groups.length} blocks</span>
+              <span>{plural(franchise.groups.length, "section")}</span>
             </>
           ) : null}
         </p>
         {franchise.description === "" ? null : (
           <p className={PROSE_CLASS}>{franchise.description}</p>
         )}
+        <SignedOutNote />
       </header>
 
       {chips === undefined ? (
-        <ScreenTimeline cards={cards} franchise={franchise} />
+        <ScreenTimeline cards={cards} franchise={franchise} stories={stories} />
       ) : (
         <ScreenOrder
-          cards={cards}
           chips={chips}
-          // The page no longer shows `impact`, so it is not sent to the browser.
+          // The page shows none of `note`, `impact` or `recommended`, so they are not sent to the browser.
           franchise={{
             ...franchise,
-            entries: franchise.entries.map((entry) => ({ ...entry, impact: null })),
+            entries: franchise.entries.map((entry) => ({
+              ...entry,
+              note: "",
+              impact: null,
+              recommended: null,
+            })),
           }}
+          // Title, year and story year are already in `franchise`; only these two are not.
+          media={Object.fromEntries(
+            Object.entries(cards).map(([id, { info, poster }]) => [id, { ref: info.ref, poster }]),
+          )}
+          stories={stories}
         />
       )}
+
+      <RequestSection subject={franchise.title} />
     </main>
   );
 }

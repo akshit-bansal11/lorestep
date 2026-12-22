@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import GameTimeline from "@/components/games/GameTimeline";
 import { usePrices } from "@/hooks/canon/use-prices";
 import type { Franchise, Game } from "@/types/canon/canon";
+import { mergePrices } from "@/utils/canon/prices-store";
 
 vi.mock("@/hooks/canon/use-prices", () => ({
   usePrices: vi.fn(),
@@ -42,16 +43,17 @@ function makeFranchise(games: Game[]): Franchise {
 describe("GameTimeline", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(usePrices).mockReturnValue({
-      prices: {
-        "witcher-3": {
-          amount: 9.99,
-          currency: "USD",
-          shop: "Steam",
-          cut: 75,
-          url: "https://store.steampowered.com/app/292030",
-        },
+    mergePrices({
+      "witcher-3": {
+        amount: 9.99,
+        currency: "USD",
+        shop: "Steam",
+        cut: 75,
+        url: "https://store.steampowered.com/app/292030",
       },
+    });
+    vi.mocked(usePrices).mockReturnValue({
+      prices: {},
       fetchedAt: null,
       status: "ready",
       message: "",

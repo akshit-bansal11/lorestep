@@ -24,6 +24,8 @@ export const RATE_LIMITS = {
   authSession: { limit: 120, windowSec: 60 },
   /** Per client IP. */
   authProviders: { limit: 30, windowSec: 60 },
+  /** Per client IP: GET `/api/health`, each call one `select 1`. */
+  health: { limit: 30, windowSec: 60 },
   /** Per client IP: public `/api/prices`, each call up to 60 ITAD lookups on our key. */
   prices: { limit: 30, windowSec: 60 },
   /** Per user: each call fans out to paid or quota-limited third-party APIs. */
@@ -36,6 +38,10 @@ export const RATE_LIMITS = {
   entriesCheck: { limit: 30, windowSec: 60 },
   /** Per user: a one-off bulk insert of up to 1000 rows. */
   importLocal: { limit: 10, windowSec: 3600 },
+  /** Per user: the request form. Strict: each one is read by a person. */
+  requestSubmit: { limit: 5, windowSec: 3600 },
+  /** Per user: the owner marking requests done or open. */
+  requestInbox: { limit: 60, windowSec: 60 },
   /** Per user: account erase and session sign-out. */
   accountWrite: { limit: 10, windowSec: 60 },
   /** Per user: each export reads every row the user owns. */
@@ -49,3 +55,32 @@ export const RATE_LIMITS = {
   /** Per client IP: public `/api/titles`, each cache miss spends one TMDB or IGDB call. */
   titles: { limit: 60, windowSec: 60 },
 };
+
+/**
+ * Outbound requests to each provider (`lib/http/outbound-budget.ts`). Counted: `/api/prices`,
+ * `/api/titles` and posters, Codex info and prices, metadata enrichment. Not counted: the signed-in
+ * search, metadata, resolve-link and duplicate-check lookups (their per-user limits bound them) and
+ * the scripts. A fixed window, so a burst inside it can still draw a provider 429.
+ */
+export const OUTBOUND_BUDGETS = {
+  /** 1000 per 5 minutes: https://docs.isthereanydeal.com/#section/Rate-Limiting */
+  itad: { limit: 1000, windowSec: 300 },
+  /** 4 per second, held over a minute: https://api-docs.igdb.com/#rate-limits */
+  igdb: { limit: 240, windowSec: 60 },
+  /** About 40 per second, held over a minute: https://developer.themoviedb.org/docs/rate-limiting */
+  tmdb: { limit: 2400, windowSec: 60 },
+  /** Our choice: Steam publishes no limit for the store's `appdetails`. */
+  steam: { limit: 200, windowSec: 300 },
+} as const;
+
+/**
+ * What one caller (user or IP) may take of a shared budget, so none can empty it for everyone.
+ * Steam's is half its shared budget.
+ */
+export const CALLER_SHARES = {
+  itad: { limit: 300, windowSec: 300 },
+  steam: { limit: 100, windowSec: 300 },
+} as const;
+
+/** How long a failed lookup or an unknown id is remembered before a provider is asked again. */
+export const NEGATIVE_CACHE_TTL_MS = 10 * 60 * 1000;

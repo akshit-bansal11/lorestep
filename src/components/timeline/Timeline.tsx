@@ -25,6 +25,15 @@ export default function Timeline({ blocks, renderDetail, cards }: TimelineProps)
     }
   }
 
+  const counts = new Map<string, number>();
+  for (const { title } of blocks.flatMap((block) => block.rows)) {
+    counts.set(title, (counts.get(title) ?? 0) + 1);
+  }
+  const named = (row: TimelineRowData): TimelineRowData =>
+    (counts.get(row.title) ?? 0) > 1 && row.log?.year != null
+      ? { ...row, nameSuffix: ` (${row.log.year})` }
+      : row;
+
   return (
     <div className="flex flex-col gap-7">
       <ToastRegion />
@@ -39,7 +48,7 @@ export default function Timeline({ blocks, renderDetail, cards }: TimelineProps)
                   detail={row.kind === "title" ? renderDetail?.(row) : undefined}
                   key={row.id}
                   position={positions.get(`${block.id}/${row.id}`) ?? 0}
-                  row={row}
+                  row={named(row)}
                 />
               );
             })}

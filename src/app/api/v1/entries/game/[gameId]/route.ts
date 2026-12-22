@@ -25,6 +25,6 @@ export async function PUT(request: NextRequest, { params }: GameEntryRouteContex
     const entry = await setGameEntry(userId, gameId.data, body.data);
     return entry === null ? noContent() : ok(entry);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

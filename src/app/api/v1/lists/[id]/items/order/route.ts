@@ -23,6 +23,6 @@ export async function PUT(request: NextRequest, { params }: ListRouteContext) {
     await reorderListItems(userId, id, body.data.ids);
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

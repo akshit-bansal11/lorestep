@@ -6,6 +6,12 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **Attribution** to TMDB and IGDB on `/about`; the footer no longer links the empty Books page.
+- **Request form.** Signed-in visitors can ask for a watch order, a change or a feature from the foot of the home, order and franchise pages; the owner reads them at `/account/requests`.
+- **Recently deleted** in the library: entries deleted in the last 30 days can be restored.
+- A name filter on Movies & Series and Games; branded not-found, error and loading screens.
+- Title rows show that they open details, home franchise pills are links, and signed-out visitors are told what an account adds. Prices say in words when they are old or missing.
+
 - **Codex fields are read-only until clicked.** Rating shows as stars (half steps) and folders as labels; clicking opens the editor. "Hide" is now "Archive" in the copy; stored names are unchanged.
 - **`/games/[slug]` static timeline pages** built on a shared `Timeline` component, with per-row game editions kept as a native `<details>` disclosure (`Editions (n)`).
 - **Signed-in `+` quick-log button** on title rows in `/screen/[slug]` and `/games/[slug]`, opening a dialog to add the entry directly to your library; saving closes it and shows a toast bottom right.

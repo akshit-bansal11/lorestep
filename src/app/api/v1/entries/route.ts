@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     }
     return ok(await listEntries(userId, query.data));
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -35,6 +35,6 @@ export async function POST(request: NextRequest) {
     const entry = await createEntry(userId, body.data);
     return ok(entry, { status: 201, headers: { Location: `/api/v1/entries/${entry.id}` } });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

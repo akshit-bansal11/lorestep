@@ -25,6 +25,6 @@ export async function DELETE(request: NextRequest, { params }: SessionRouteConte
     }
     return noContent();
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

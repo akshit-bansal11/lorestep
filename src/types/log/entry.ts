@@ -68,3 +68,11 @@ export interface EntryRouteContext {
 export interface GameEntryRouteContext {
   params: Promise<{ gameId: string }>;
 }
+
+/** A soft-deleted entry that can still be restored. */
+export interface DeletedEntry {
+  id: string;
+  kind: string;
+  title: string;
+  deletedAt: string;
+}

@@ -7,6 +7,7 @@ import {
   createEntry,
   deleteEntry,
   getEntry,
+  listDeletedEntries,
   listEntries,
   restoreEntry,
   setGameEntry,
@@ -174,6 +175,15 @@ describe("entries service", () => {
     expect(sql).toContain('"entries"."user_id" = $');
     expect(sql).toContain('"entries"."deleted_at" > $');
     expect(params).toEqual(expect.arrayContaining([ID, USER_B]));
+  });
+
+  it("lists only the caller's tombstones inside the purge window", async () => {
+    await listDeletedEntries(USER_B);
+
+    const { sql, params } = lastWhere();
+    expect(sql).toContain('"entries"."user_id" = $');
+    expect(sql).toContain('"entries"."deleted_at" > $');
+    expect(params).toEqual(expect.arrayContaining([USER_B]));
   });
 
   it("restore answers 409 limit when the tombstone exists but the library is full", async () => {

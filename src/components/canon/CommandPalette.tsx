@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 import { searchHits } from "@/utils/canon/search-hits";
 import { cn } from "@/utils/cn";
@@ -18,6 +18,10 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
   const [cursor, setCursor] = useState(0);
   const listId = useId();
   const countId = useId();
+  const input = useRef<HTMLInputElement>(null);
+
+  // The dialog may already be open (the index was still loading), so the field takes focus itself.
+  useEffect(() => input.current?.focus(), []);
 
   const hits = searchHits(query, franchises, LIMIT);
   const active = Math.min(cursor, Math.max(hits.length - 1, 0));
@@ -54,13 +58,14 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
         aria-describedby={countId}
         aria-expanded={hits.length > 0}
         aria-label="Search franchises and games"
-        className="h-12 w-full border-line border-b bg-transparent px-4 text-[14px] text-ink outline-offset-[-2px] placeholder:text-faint"
+        className="h-12 w-full border-line border-b bg-transparent px-4 text-[13px] text-ink outline-offset-[-2px] placeholder:text-faint"
         onChange={(event) => {
           setQuery(event.target.value);
           setCursor(0);
         }}
         onKeyDown={onKeyDown}
         placeholder="Jump to a franchise or game…"
+        ref={input}
         role="combobox"
         type="text"
         value={query}
@@ -68,7 +73,7 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
 
       <div className="max-h-80 overflow-y-auto p-1.5" id={listId} role="listbox">
         {hits.length === 0 ? (
-          <div className="px-3 py-6 text-center text-[12px] text-faint">
+          <div className="px-3 py-6 text-center text-[13px] text-faint">
             {query.trim() === "" ? "Start typing a series or game title." : "Nothing matches."}
           </div>
         ) : (
@@ -88,11 +93,11 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
                 tabIndex={-1}
                 type="button"
               >
-                <span className="w-14 shrink-0 text-[9px] text-faint uppercase tracking-[0.12em]">
+                <span className="w-16 shrink-0 text-[13px] text-faint">
                   {hit.kind === "franchise" ? "Series" : "Game"}
                 </span>
                 <span className="flex-1 truncate text-[13px] text-ink">{hit.label}</span>
-                <span className="shrink-0 text-[10px] text-faint tabular-nums">{hit.sub}</span>
+                <span className="shrink-0 text-[13px] text-faint tabular-nums">{hit.sub}</span>
               </button>
             </div>
           ))
@@ -101,7 +106,7 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
 
       <p
         aria-live="polite"
-        className="border-line border-t px-3 py-1.5 text-[10px] text-faint"
+        className="border-line border-t px-3 py-1.5 text-[13px] text-faint"
         id={countId}
       >
         {hits.length === 0 ? "No matches" : `${hits.length} matches`} · ↑↓ to move · Enter to open ·

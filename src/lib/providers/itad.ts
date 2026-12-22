@@ -1,3 +1,4 @@
+import { FETCH_TIMEOUT_MS } from "@/constants/metadata/metadata";
 import { HttpError } from "@/lib/http/http-error";
 
 const LOOKUP_URL = "https://api.isthereanydeal.com/games/lookup/v1";
@@ -9,12 +10,37 @@ const RETRY_DELAY_MS = 1200;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-const rateLimited = () =>
+const rateLimited = (response: Response) =>
   new HttpError(
     429,
     "provider_rate_limited",
     "IsThereAnyDeal is rate limiting this key. Wait a minute and try again.",
+    { "Retry-After": response.headers.get("retry-after") ?? "60" },
   );
+
+const unreachable = () =>
+  new HttpError(503, "provider_unavailable", "IsThereAnyDeal did not answer.", {
+    "Retry-After": "60",
+  });
+
+/** One ITAD call with a timeout; a network error or timeout is a 503. */
+async function send(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch {
+    throw unreachable();
+  }
+}
+
+/** The body as JSON; a read that times out or is cut short is the same 503. */
+const body = (response: Response): Promise<unknown> =>
+  response.json().catch(() => {
+    throw unreachable();
+  });
 
 const unavailable = (status: number) =>
   new HttpError(502, "provider_unavailable", `IsThereAnyDeal responded ${status}.`);
@@ -32,7 +58,7 @@ export const httpsOnly = (url: string) =>
 export async function lookupId(title: string, key: string): Promise<string | null> {
   const url = `${LOOKUP_URL}?key=${key}&title=${encodeURIComponent(title)}`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await send(url);
 
     // A throttled lookup is not "this game has no price" — reporting it as such
     // turns a fixable rate limit into a silent empty result. Retry once, then
@@ -42,12 +68,12 @@ export async function lookupId(title: string, key: string): Promise<string | nul
         await sleep(RETRY_DELAY_MS);
         continue;
       }
-      throw rateLimited();
+      throw rateLimited(response);
     }
 
     if (response.status >= 500) throw unavailable(response.status);
     if (!response.ok) return null;
-    const payload: unknown = await response.json();
+    const payload = await body(response);
     const game = isRecord(payload) && isRecord(payload.game) ? payload.game : null;
     return game !== null && typeof game.id === "string" ? game.id : null;
   }
@@ -90,13 +116,12 @@ export async function fetchItadPrices(
   capacity = 1,
 ): Promise<unknown> {
   const params = `key=${key}&country=${encodeURIComponent(country)}&capacity=${capacity}`;
-  const response = await fetch(`${PRICES_URL}?${params}`, {
+  const response = await send(`${PRICES_URL}?${params}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(itadIds),
-    cache: "no-store",
   });
-  if (response.status === 429) throw rateLimited();
+  if (response.status === 429) throw rateLimited(response);
   if (!response.ok) throw unavailable(response.status);
-  return response.json();
+  return body(response);
 }

@@ -1,5 +1,6 @@
 import type { EpisodeSpan, MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry } from "@/types/canon/screen";
+import { isUnreleased } from "@/utils/canon/story-year";
 
 /** "Show (Season 2, Ep 1-3)". A named episode, "Invasion! (Arrow) (…)", keeps a "(" in its base. */
 const SUFFIX = /^([^(]+) \((?:Season (\d+))?(?:, )?(?:Ep (\d+)(?:[-–](\d+))?)?\)$/;
@@ -55,13 +56,26 @@ function yearRange(parts: readonly ScreenEntry[]): string | null {
   return low === high ? String(low) : `${low}–${high}`;
 }
 
-/** Parts arrive in story order, so the range runs from the first's start to the last's end. */
+/** A year in a story-year text as a number, BC and BBY counting down. */
+function yearNumber(text: string): number {
+  const year = Number(/\d+/.exec(text)?.[0]);
+  return /BC|BBY/.test(text) ? -year : year;
+}
+
+/**
+ * Parts arrive in story order, so the range runs from the first's start to the last's end. Where
+ * that end is before the start (time travel), only the first part's text is shown.
+ */
 function storyRange(parts: readonly ScreenEntry[]): string | null {
   const values = parts.flatMap((part) => part.chronologicalYear ?? []);
-  if (new Set(values).size <= 1) return values[0] ?? null;
+  const first = values[0] ?? null;
+  if (new Set(values).size <= 1) return first;
   const start = values[0]?.split("–")[0] ?? "";
   const end = values.at(-1)?.split("–").at(-1) ?? "";
-  return start === end ? start : `${start}–${end}`;
+  if (start === end) return start;
+  // "22–19 BBY" names its era once, at the end.
+  const era = /BC|BBY/.exec(start) === null ? (/BC|BBY/.exec(values[0] ?? "")?.[0] ?? "") : "";
+  return yearNumber(end) < yearNumber(`${start} ${era}`) ? first : `${start}–${end}`;
 }
 
 function toMerged(
@@ -106,6 +120,8 @@ export function mergeEpisodeRuns(
       run !== undefined &&
       previous !== undefined &&
       run.parts[0].continuity === entry.continuity &&
+      // An unreleased part keeps its own row, so its tag is not hidden.
+      isUnreleased(run.parts[0]) === isUnreleased(entry) &&
       follows(previous, span, known)
     ) {
       run.parts.push(entry);
