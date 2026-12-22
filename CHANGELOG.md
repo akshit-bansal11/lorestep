@@ -6,6 +6,7 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **Attribution** to TMDB and IGDB on `/about`; the footer no longer links the empty Books page.
 - **Request form.** Signed-in visitors can ask for a watch order, a change or a feature from the foot of the home, order and franchise pages; the owner reads them at `/account/requests`.
 - **Recently deleted** in the library: entries deleted in the last 30 days can be restored.
 - A name filter on Movies & Series and Games; branded not-found, error and loading screens.

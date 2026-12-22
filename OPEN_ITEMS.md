@@ -5,6 +5,7 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 ## Unprovisioned
 
 - Screen rows: `src/data/order-stories.json` lacks some rows (the test reports how many); `note` and `impact` (data and DB) are unused by the UI. The catalog needs a reseed after the order change is merged.
+- TMDB attribution: the text notice is on `/about`, but the API FAQ also requires the TMDB logo there, less prominent than our own mark. Not added (no logo file without the owner's word). Closes when an approved logo is on `/about`.
 - Request form: apply `db/migrations/0009_inbox_requests.sql` ("Migrate production") BEFORE merging, or account erase and export fail on production. It is additive. Closes when 0009 is on production.
 - Request inbox: set `ADMIN_EMAILS` in Vercel (Production), then redeploy; until then nobody can open `/account/requests`. The account needs a verified email. Closes when the inbox opens for the owner.
 - Requests are kept until the sender deletes their account: no retention period or delete button yet. Closes when the owner picks one or accepts this.

@@ -1019,3 +1019,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The inbox joins `neon_auth."user"` for the current email and `emailVerified`, and labels an unverified address, because an account can be made with someone else's. No copy of the email is stored. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
 - Consequence: the app now reads two Neon Auth columns, which Neon may change (a database test covers the join). Changing the owner needs an env change and a redeploy.
 - Revisit when: a second kind of admin task or user appears.
+
+## 2026-12-22 Where a row sits when its story year misleads
+
+- Context: owner review. Time-travel seasons of Agents of S.H.I.E.L.D. sorted by the year visited, and unreleased titles without a story year sorted by release year ahead of their predecessors.
+- Options: change the story years in the data (rows would stop saying when they are set); a placement rule in the year grouping.
+- Choice: `PLACED_YEAR` in `src/utils/canon/story-year.ts` for the two time-travel entries; an unreleased title with no story year sorts no earlier than what its continuity lists before it; released and unreleased parts never merge.
+- Consequence: a new time-travel season needs an entry in the map (`src/data/screen-order.test.ts` catches a show out of order).
+- Revisit when: a third case appears that the map does not express.
