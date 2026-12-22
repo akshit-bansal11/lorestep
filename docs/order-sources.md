@@ -415,3 +415,4 @@ Where each researched row came from, by franchise and continuity. Rows come from
 - MCU phases: Wikipedia, "Marvel Cinematic Universe: Phase One" to "Phase Six", including their short-film (One-Shots, I Am Groot) and special sections. Black Panther III, the Shang-Chi sequel and Nova are given no phase.
 - DCU Chapter One: Wikipedia, "DC Universe (franchise)", the "Chapter One: Gods and Monsters" film and series lists. Creature Commandos season 2 is listed under future series, so it has no chapter.
 - Marvel studios for the former "Other Marvel" rows: the studio tag each row already carried. "Fantastic Four" (2015, id `fantastic-four-2`) had no tag and points at the same TMDB record as `fantastic-four-2015`; it is filed under Fox and looks like a duplicate.
+- `fantastic-four-2` removed as a duplicate of `fantastic-four-2015`; no entry alias mechanism exists, so an old `#fantastic-four-2` link lands on the top of the page.

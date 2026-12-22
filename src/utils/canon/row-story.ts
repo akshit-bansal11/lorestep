@@ -28,11 +28,14 @@ export function rowStory(
   if (parts.some((part) => seasonOf(part) !== season)) {
     return stories[`${franchiseId}/show:${base}`] ?? "";
   }
-  const shared =
+  const split =
     season === null
-      ? []
-      : all.filter((entry) => baseTitle(entry.name) === base && seasonOf(entry) === season);
-  const found = [...parts, ...shared].find((entry) => stories[`${franchiseId}/${entry.id}`]);
+      ? [...parts]
+      : all
+          .filter((entry) => baseTitle(entry.name) === base && seasonOf(entry) === season)
+          .sort((left, right) => left.order - right.order);
+  if (!parts.some((part) => part.id === split[0]?.id)) return "";
+  const found = split.find((entry) => stories[`${franchiseId}/${entry.id}`]);
   return found === undefined ? "" : (stories[`${franchiseId}/${found.id}`] ?? "");
 }
 

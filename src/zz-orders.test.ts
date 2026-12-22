@@ -1,6 +1,7 @@
 import { it } from "vitest";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import data from "@/data/screen.json";
+import { screenStories } from "@/lib/titles/row-stories";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { TimelineBlock } from "@/types/canon/timeline";
 import { buildScreenView } from "@/utils/canon/screen-view";
@@ -27,7 +28,7 @@ function print(view: string, blocks: TimelineBlock[]) {
       const bit = (field: string) => row.bits.find(([name]) => name === field)?.[1] ?? "-";
       const section = `${block.title ?? "-"}${block.collapsed ? " (closed)" : ""}`;
       lines.push(
-        `ORD|${position} | ${row.title} | ${bit("year")} | ${bit("chronologicalYear")} | ${section} | ${row.id}`,
+        `ORD|${position} | ${row.title} | ${bit("year")} | ${bit("chronologicalYear")} | ${section} | ${row.id} | ${row.note}`,
       );
     }
   }
@@ -40,12 +41,12 @@ it("prints the orders for review", () => {
     const franchise = franchises.find((item) => item.id === id);
     if (franchise === undefined) continue;
     const chips = SCREEN_CHIPS[id];
-    if (chips === undefined) print(id, toScreenBlocks(franchise));
+    if (chips === undefined) print(id, toScreenBlocks(franchise, { stories: screenStories(franchise) }));
     for (const chip of chips ?? []) {
       const grouped = chip.grouping?.defaultOn === true;
-      print(`${id}: ${chip.label}`, buildScreenView(franchise, chip, grouped));
+      print(`${id}: ${chip.label}`, buildScreenView(franchise, chip, grouped, screenStories(franchise)));
       if (chip.grouping?.kind === "phase") {
-        print(`${id}: ${chip.label}, grouped by phase`, buildScreenView(franchise, chip, true));
+        print(`${id}: ${chip.label}, grouped by phase`, buildScreenView(franchise, chip, true, screenStories(franchise)));
       }
     }
   }

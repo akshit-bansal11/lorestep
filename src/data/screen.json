@@ -3004,26 +3004,8 @@
         "impact": "Same as The Amazing Spider-Man."
       },
       {
-        "id": "fantastic-four-2",
-        "order": 160,
-        "group": null,
-        "kind": "title",
-        "name": "Fantastic Four",
-        "type": "movie",
-        "year": 2015,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": "Existing site data lists it as 'Fantastic Four (2015)'.",
-        "continuity": "fox",
-        "storyOrder": 15,
-        "recommended": false,
-        "impact": "2015 reboot; separate from Earth-828."
-      },
-      {
         "id": "deadpool",
-        "order": 161,
+        "order": 160,
         "group": null,
         "kind": "title",
         "name": "Deadpool",
@@ -3035,13 +3017,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 16,
+        "storyOrder": 15,
         "recommended": false,
         "impact": "Not required for Deadpool & Wolverine in the sources read."
       },
       {
         "id": "venom",
-        "order": 162,
+        "order": 161,
         "group": null,
         "kind": "title",
         "name": "Venom",
@@ -3059,7 +3041,7 @@
       },
       {
         "id": "deadpool-2",
-        "order": 163,
+        "order": 162,
         "group": null,
         "kind": "title",
         "name": "Deadpool 2",
@@ -3071,13 +3053,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 17,
+        "storyOrder": 16,
         "recommended": false,
         "impact": "Same as Deadpool."
       },
       {
         "id": "spider-man-into-the-spider-verse",
-        "order": 164,
+        "order": 163,
         "group": null,
         "kind": "title",
         "name": "Spider-Man: Into the Spider-Verse",
@@ -3095,7 +3077,7 @@
       },
       {
         "id": "helstrom-season-1",
-        "order": 165,
+        "order": 164,
         "group": null,
         "kind": "title",
         "name": "Helstrom (Season 1)",
@@ -3114,7 +3096,7 @@
       },
       {
         "id": "the-new-mutants",
-        "order": 166,
+        "order": 165,
         "group": null,
         "kind": "title",
         "name": "The New Mutants",
@@ -3126,13 +3108,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 18,
+        "storyOrder": 17,
         "recommended": false,
         "impact": "Standalone; no MCU dependency."
       },
       {
         "id": "m-o-d-o-k",
-        "order": 167,
+        "order": 166,
         "group": null,
         "kind": "title",
         "name": "M.O.D.O.K.",
@@ -3151,7 +3133,7 @@
       },
       {
         "id": "hit-monkey",
-        "order": 168,
+        "order": 167,
         "group": null,
         "kind": "title",
         "name": "Hit-Monkey",
@@ -3170,7 +3152,7 @@
       },
       {
         "id": "venom-let-there-be-carnage",
-        "order": 169,
+        "order": 168,
         "group": null,
         "kind": "title",
         "name": "Venom: Let There Be Carnage",
@@ -3188,7 +3170,7 @@
       },
       {
         "id": "morbius",
-        "order": 170,
+        "order": 169,
         "group": null,
         "kind": "title",
         "name": "Morbius",
@@ -3206,7 +3188,7 @@
       },
       {
         "id": "spider-man-across-the-spider-verse",
-        "order": 171,
+        "order": 170,
         "group": null,
         "kind": "title",
         "name": "Spider-Man: Across the Spider-Verse",
@@ -3224,7 +3206,7 @@
       },
       {
         "id": "x-men-97-season-1",
-        "order": 172,
+        "order": 171,
         "group": null,
         "kind": "title",
         "name": "X-Men '97 (Season 1)",
@@ -3243,7 +3225,7 @@
       },
       {
         "id": "kraven-the-hunter",
-        "order": 173,
+        "order": 172,
         "group": null,
         "kind": "title",
         "name": "Kraven the Hunter",
@@ -3261,7 +3243,7 @@
       },
       {
         "id": "venom-the-last-dance",
-        "order": 174,
+        "order": 173,
         "group": null,
         "kind": "title",
         "name": "Venom: The Last Dance",
@@ -3279,7 +3261,7 @@
       },
       {
         "id": "spider-man-beyond-the-spider-verse",
-        "order": 175,
+        "order": 174,
         "group": null,
         "kind": "title",
         "name": "Spider-Man: Beyond the Spider-Verse",
@@ -3297,7 +3279,7 @@
       },
       {
         "id": "x-men-97-season-2",
-        "order": 176,
+        "order": 175,
         "group": null,
         "kind": "title",
         "name": "X-Men '97 (Season 2)",
@@ -3316,7 +3298,7 @@
       },
       {
         "id": "logan",
-        "order": 177,
+        "order": 176,
         "group": null,
         "kind": "title",
         "name": "Logan",
@@ -3328,7 +3310,7 @@
         "tag": "fox",
         "note": "2029 from existing site data, not re-checked.",
         "continuity": "fox",
-        "storyOrder": 19,
+        "storyOrder": 18,
         "recommended": false,
         "impact": "Wolverine's Fox ending; Deadpool & Wolverine refers to it."
       }
