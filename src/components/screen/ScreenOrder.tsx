@@ -52,9 +52,7 @@ export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProp
         }))}
         grouped={grouped}
         onChange={(chipId) => setChosen({ chipId, grouped: false })}
-        onGroupedChange={
-          mixed ? (on) => setChosen({ chipId: chip.id, grouped: on }) : undefined
-        }
+        onGroupedChange={mixed ? (on) => setChosen({ chipId: chip.id, grouped: on }) : undefined}
         value={chip.id}
       />
       {blocks.length === 0 ? (
