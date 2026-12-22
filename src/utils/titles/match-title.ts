@@ -298,7 +298,9 @@ export interface AuditRecord {
 const ALIKE_OVERLAP = 0.5;
 
 function alike(left: string, right: string): boolean {
-  const [short, long] = [left, right].map((key) => key.split(" ")).sort((a, b) => a.length - b.length);
+  const [short, long] = [left, right]
+    .map((key) => key.split(" "))
+    .sort((a, b) => a.length - b.length);
   return (
     (short ?? []).every((token) => long?.includes(token)) ||
     tokenOverlap(left, right) >= ALIKE_OVERLAP
