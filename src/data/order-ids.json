@@ -1387,6 +1387,630 @@
     "dc/lanterns-season-1-ep-6-8": {
       "id": 95350,
       "kind": "tv"
+    },
+    "marvel/marvel-one-shot-agent-carter": {
+      "id": 211387,
+      "kind": "movie"
+    },
+    "marvel/marvel-one-shot-a-funny-thing-happened-on-the-way-to-thor-s-hammer": {
+      "id": 76535,
+      "kind": "movie"
+    },
+    "marvel/marvel-one-shot-the-consultant": {
+      "id": 76122,
+      "kind": "movie"
+    },
+    "marvel/marvel-one-shot-item-47": {
+      "id": 119569,
+      "kind": "movie"
+    },
+    "marvel/marvel-one-shot-all-hail-the-king": {
+      "id": 253980,
+      "kind": "movie"
+    },
+    "marvel/i-am-groot-season-1": {
+      "id": 232125,
+      "kind": "tv"
+    },
+    "marvel/i-am-groot-season-2": {
+      "id": 232125,
+      "kind": "tv"
+    },
+    "marvel/fantastic-four-2": {
+      "id": 166424,
+      "kind": "movie"
+    },
+    "marvel/helstrom-season-1": {
+      "id": 88987,
+      "kind": "tv"
+    },
+    "dc/batman-begins": {
+      "id": 272,
+      "kind": "movie"
+    },
+    "dc/the-dark-knight": {
+      "id": 155,
+      "kind": "movie"
+    },
+    "dc/the-dark-knight-rises": {
+      "id": 49026,
+      "kind": "movie"
+    },
+    "dc/batman": {
+      "id": 268,
+      "kind": "movie"
+    },
+    "dc/batman-returns": {
+      "id": 364,
+      "kind": "movie"
+    },
+    "dc/batman-forever": {
+      "id": 414,
+      "kind": "movie"
+    },
+    "dc/batman-robin": {
+      "id": 415,
+      "kind": "movie"
+    },
+    "dc/superman-2": {
+      "id": 1924,
+      "kind": "movie"
+    },
+    "dc/superman-ii": {
+      "id": 8536,
+      "kind": "movie"
+    },
+    "dc/superman-iii": {
+      "id": 9531,
+      "kind": "movie"
+    },
+    "dc/supergirl-2": {
+      "id": 9651,
+      "kind": "movie"
+    },
+    "dc/superman-iv-the-quest-for-peace": {
+      "id": 11411,
+      "kind": "movie"
+    },
+    "dc/superman-returns": {
+      "id": 1452,
+      "kind": "movie"
+    },
+    "dc/swamp-thing": {
+      "id": 17918,
+      "kind": "movie"
+    },
+    "dc/the-return-of-swamp-thing": {
+      "id": 19142,
+      "kind": "movie"
+    },
+    "dc/steel": {
+      "id": 8854,
+      "kind": "movie"
+    },
+    "dc/catwoman": {
+      "id": 314,
+      "kind": "movie"
+    },
+    "dc/constantine": {
+      "id": 561,
+      "kind": "movie"
+    },
+    "dc/watchmen": {
+      "id": 13183,
+      "kind": "movie"
+    },
+    "dc/jonah-hex": {
+      "id": 20533,
+      "kind": "movie"
+    },
+    "dc/green-lantern": {
+      "id": 44912,
+      "kind": "movie"
+    },
+    "dc/adventures-of-superman": {
+      "id": 12662,
+      "kind": "tv"
+    },
+    "dc/batman-2": {
+      "id": 2287,
+      "kind": "tv"
+    },
+    "dc/wonder-woman-2": {
+      "id": 4331,
+      "kind": "tv"
+    },
+    "dc/superboy": {
+      "id": 4532,
+      "kind": "tv"
+    },
+    "dc/swamp-thing-2": {
+      "id": 13989,
+      "kind": "tv"
+    },
+    "dc/the-flash-2": {
+      "id": 236,
+      "kind": "tv"
+    },
+    "dc/lois-clark-the-new-adventures-of-superman": {
+      "id": 4515,
+      "kind": "tv"
+    },
+    "dc/smallville": {
+      "id": 4604,
+      "kind": "tv"
+    },
+    "dc/birds-of-prey-2": {
+      "id": 1469,
+      "kind": "tv"
+    },
+    "dc/gotham": {
+      "id": 60708,
+      "kind": "tv"
+    },
+    "dc/lucifer": {
+      "id": 63174,
+      "kind": "tv"
+    },
+    "dc/titans": {
+      "id": 75450,
+      "kind": "tv"
+    },
+    "dc/krypton": {
+      "id": 71340,
+      "kind": "tv"
+    },
+    "dc/doom-patrol": {
+      "id": 79501,
+      "kind": "tv"
+    },
+    "dc/pennyworth": {
+      "id": 79588,
+      "kind": "tv"
+    },
+    "dc/swamp-thing-3": {
+      "id": 79240,
+      "kind": "tv"
+    },
+    "dc/watchmen-2": {
+      "id": 79788,
+      "kind": "tv"
+    },
+    "dc/stargirl": {
+      "id": 80986,
+      "kind": "tv"
+    },
+    "dc/gotham-knights": {
+      "id": 195868,
+      "kind": "tv"
+    },
+    "dc/justice-league-the-flashpoint-paradox": {
+      "id": 183011,
+      "kind": "movie"
+    },
+    "dc/justice-league-war": {
+      "id": 217993,
+      "kind": "movie"
+    },
+    "dc/son-of-batman": {
+      "id": 251519,
+      "kind": "movie"
+    },
+    "dc/justice-league-throne-of-atlantis": {
+      "id": 297556,
+      "kind": "movie"
+    },
+    "dc/batman-vs-robin": {
+      "id": 321528,
+      "kind": "movie"
+    },
+    "dc/batman-bad-blood": {
+      "id": 366924,
+      "kind": "movie"
+    },
+    "dc/justice-league-vs-teen-titans": {
+      "id": 379291,
+      "kind": "movie"
+    },
+    "dc/justice-league-dark": {
+      "id": 408220,
+      "kind": "movie"
+    },
+    "dc/constantine-city-of-demons": {
+      "id": 78081,
+      "kind": "tv"
+    },
+    "dc/teen-titans-the-judas-contract": {
+      "id": 408647,
+      "kind": "movie"
+    },
+    "dc/suicide-squad-hell-to-pay": {
+      "id": 487242,
+      "kind": "movie"
+    },
+    "dc/the-death-of-superman": {
+      "id": 487670,
+      "kind": "movie"
+    },
+    "dc/reign-of-the-supermen": {
+      "id": 487672,
+      "kind": "movie"
+    },
+    "dc/batman-hush": {
+      "id": 537056,
+      "kind": "movie"
+    },
+    "dc/wonder-woman-bloodlines": {
+      "id": 537055,
+      "kind": "movie"
+    },
+    "dc/justice-league-dark-apokolips-war": {
+      "id": 618344,
+      "kind": "movie"
+    },
+    "dc/constantine-the-house-of-mystery": {
+      "id": 791348,
+      "kind": "movie"
+    },
+    "dc/batman-mask-of-the-phantasm": {
+      "id": 14919,
+      "kind": "movie"
+    },
+    "dc/batman-mr-freeze-subzero": {
+      "id": 15805,
+      "kind": "movie"
+    },
+    "dc/the-new-batman-adventures": {
+      "id": 4625,
+      "kind": "tv"
+    },
+    "dc/gotham-girls": {
+      "id": 15185,
+      "kind": "tv"
+    },
+    "dc/batman-mystery-of-the-batwoman": {
+      "id": 21683,
+      "kind": "movie"
+    },
+    "dc/batman-and-harley-quinn": {
+      "id": 408648,
+      "kind": "movie"
+    },
+    "dc/justice-league-vs-the-fatal-five": {
+      "id": 537059,
+      "kind": "movie"
+    },
+    "dc/the-zeta-project": {
+      "id": 4508,
+      "kind": "tv"
+    },
+    "dc/batman-beyond-return-of-the-joker": {
+      "id": 16234,
+      "kind": "movie"
+    },
+    "dc/justice-league-unlimited-season-2-ep-26": {
+      "id": 84200,
+      "kind": "tv"
+    },
+    "dc/harley-quinn-season-1": {
+      "id": 74440,
+      "kind": "tv"
+    },
+    "dc/harley-quinn-season-2": {
+      "id": 74440,
+      "kind": "tv"
+    },
+    "dc/harley-quinn-season-3": {
+      "id": 74440,
+      "kind": "tv"
+    },
+    "dc/harley-quinn-season-4": {
+      "id": 74440,
+      "kind": "tv"
+    },
+    "dc/kite-man-hell-yeah-season-1": {
+      "id": 200753,
+      "kind": "tv"
+    },
+    "dc/harley-quinn-season-5": {
+      "id": 74440,
+      "kind": "tv"
+    },
+    "dc/arrow-season-1": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/arrow-season-2": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-1-ep-1-7": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-3-ep-1-7": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-1-ep-9-23": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-3-ep-9-23": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/constantine-season-1": {
+      "id": 60743,
+      "kind": "tv"
+    },
+    "dc/vixen-season-1": {
+      "id": 62125,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-2-ep-1-7": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-4-ep-1-7": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-2-ep-9-17": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-4-ep-9-23": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-1-ep-1-17": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-2-ep-18-23": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-1-ep-19-20": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-1": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/vixen-season-2": {
+      "id": 62125,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-3-ep-1-7": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-5-ep-1-7": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-2-ep-1-6": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-2-ep-1-7": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-3-ep-9-16": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-5-ep-9-23": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-2-ep-8-17": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-2-ep-9-15": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-3-ep-18-23": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-2-ep-17-22": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-3-ep-1-7": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-4-ep-1-7": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-3-ep-1-7": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/arrow-season-6-ep-1-7": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/freedom-fighters-the-ray-season-1": {
+      "id": 75486,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-3-ep-9-23": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-4-ep-9-23": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-3-ep-9-18": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/arrow-season-6-ep-9-23": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/black-lightning-season-1": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/freedom-fighters-the-ray-season-2": {
+      "id": 75486,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-5-ep-1-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-4-ep-1-8": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/arrow-season-7-ep-1-8": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-5-ep-10-22": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-4-ep-10-22": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/arrow-season-7-ep-10-22": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/black-lightning-season-2": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-4": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-5-ep-1-8": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/batwoman-season-1-ep-1-8": {
+      "id": 89247,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-6-ep-1-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/arrow-season-8-ep-1-7": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/black-lightning-season-3-ep-1-8": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/arrow-season-8-ep-9-10": {
+      "id": 1412,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-5-ep-10-19": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/batwoman-season-1-ep-10-20": {
+      "id": 89247,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-6-ep-10-19": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-5": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/black-lightning-season-3-ep-10-16": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/stargirl-season-1": {
+      "id": 80986,
+      "kind": "tv"
+    },
+    "dc/batwoman-season-2": {
+      "id": 89247,
+      "kind": "tv"
+    },
+    "dc/black-lightning-season-4": {
+      "id": 71663,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-7": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/supergirl-season-6": {
+      "id": 62688,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-6": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/superman-lois-season-1": {
+      "id": 95057,
+      "kind": "tv"
+    },
+    "dc/stargirl-season-2": {
+      "id": 80986,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-8-ep-6-20": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/dc-s-legends-of-tomorrow-season-7": {
+      "id": 62643,
+      "kind": "tv"
+    },
+    "dc/batwoman-season-3": {
+      "id": 89247,
+      "kind": "tv"
+    },
+    "dc/superman-lois-season-2": {
+      "id": 95057,
+      "kind": "tv"
+    },
+    "dc/stargirl-season-3": {
+      "id": 80986,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-9-ep-1-8": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/the-flash-season-9-ep-10-13": {
+      "id": 60735,
+      "kind": "tv"
+    },
+    "dc/superman-lois-season-3": {
+      "id": 95057,
+      "kind": "tv"
+    },
+    "dc/superman-lois-season-4": {
+      "id": 95057,
+      "kind": "tv"
     }
   },
   "games": {
