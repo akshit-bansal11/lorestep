@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+
 import Logo from "@/components/site/Logo";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/ui";
 import { SECTION_LINKS } from "@/constants/site";
@@ -7,7 +7,13 @@ import type { StatusScreenProps } from "@/types/site/status-screen";
 import { cn } from "@/utils/cn";
 
 /** The one frame for not-found, error and loading: brand, what happened, and ways out. */
-export default function StatusScreen({ title, message, role = "status", children }: StatusScreenProps): ReactNode {
+export default function StatusScreen({
+  title,
+  message,
+  role = "status",
+  children,
+}: StatusScreenProps) {
+
   return (
     <main
       className={cn(PAGE_CLASS, "flex flex-1 flex-col items-start justify-center gap-5 py-16")}

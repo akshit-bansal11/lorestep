@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import LibraryApp from "@/components/log/LibraryApp";
-import Loading from "@/app/(site)/library/loading";
 import { pageSession } from "@/lib/auth/page-session";
+
+import Loading from "./loading";
 
 export const metadata: Metadata = {
   title: "Library — Lorestep",

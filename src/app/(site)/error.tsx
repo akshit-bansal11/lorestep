@@ -19,11 +19,7 @@ export default function ErrorScreen({ reset }: { reset: () => void }) {
 
   return (
     <StatusScreen message="This page did not load." role="alert" title="Something broke">
-      <button
-        className={cn(ACTION_CLASS, ACTION_PRIMARY_CLASS)}
-        onClick={retry}
-        type="button"
-      >
+      <button className={cn(ACTION_CLASS, ACTION_PRIMARY_CLASS)} onClick={retry} type="button">
         Try again
       </button>
     </StatusScreen>
