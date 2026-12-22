@@ -54,12 +54,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
         {position}
       </span>
       {card === undefined ? null : (
-        <TitlePoster
-          alt={`Poster for ${row.title}`}
-          className="w-9"
-          slot="row"
-          src={card.poster}
-        />
+        <TitlePoster alt={`Poster for ${row.title}`} className="w-9" slot="row" src={card.poster} />
       )}
       {/* Title and details on the left, the note beside them from lg up, so a
           wide screen spreads each row across instead of leaving it empty. */}

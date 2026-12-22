@@ -3,8 +3,8 @@ import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
 import type { MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
-import { kindForScreenType } from "@/utils/canon/screen-kind";
 import { mergeEpisodeRuns } from "@/utils/canon/merge-episode-runs";
+import { kindForScreenType } from "@/utils/canon/screen-kind";
 
 export interface ScreenRowOptions {
   /** Tag each row with its continuity, for lists that mix several. */
