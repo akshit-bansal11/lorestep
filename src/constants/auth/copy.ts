@@ -2,7 +2,8 @@
 export const AUTH_COPY = {
   signIn: {
     title: "Sign in",
-    lead: "Keep your tracking across devices.",
+    lead: "An account keeps a library of what you watch and play, with lists, on every device.",
+
     submit: "Sign in",
     pending: "Signing in…",
     done: "Signed in. Taking you to the site…",
@@ -52,7 +53,12 @@ export const AUTH_COPY = {
     divider: "or use your email",
     pending: "Redirecting…",
   },
+  signedOut: {
+    benefit: "With an account you can mark your progress here and keep it on every device.",
+    link: "Create an account",
+  },
   menu: {
+
     signIn: "Sign in",
     open: "Account menu",
     signedInAs: "Signed in as",

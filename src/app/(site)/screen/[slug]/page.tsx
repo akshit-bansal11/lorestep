@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ScreenOrder from "@/components/screen/ScreenOrder";
+import SignedOutNote from "@/components/auth/SignedOutNote";
+import ScreenOrder from
+ "@/components/screen/ScreenOrder";
 import ScreenTimeline from "@/components/screen/ScreenTimeline";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import {
@@ -90,6 +92,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {franchise.description === "" ? null : (
           <p className={PROSE_CLASS}>{franchise.description}</p>
         )}
+        <SignedOutNote />
+
       </header>
 
       {chips === undefined ? (

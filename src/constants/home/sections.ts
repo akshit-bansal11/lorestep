@@ -38,4 +38,5 @@ export const GAMES_ALL_LINK = "See every franchise";
 
 export const CLOSE_TITLE = "Start at step one.";
 export const CLOSE_LEDE = "Free and open source. Browsing needs no account.";
-export const CLOSE_ACTION = { label: "Create an account", href: "/sign-up" } as const;
+export const CLOSE_ACTION = { label: "Browse Movies & Series", href: "/screen" } as const;
+

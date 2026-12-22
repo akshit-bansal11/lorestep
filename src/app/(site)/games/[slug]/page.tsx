@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import GamesPalette from "@/components/games/GamesPalette";
+import SignedOutNote from "@/components/auth/SignedOutNote";
+import GamesPalette from
+ "@/components/games/GamesPalette";
 import GameTimeline from "@/components/games/GameTimeline";
 import {
   CONTROL_CLASS,
@@ -76,6 +78,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </p>
         {franchise.scope === "" ? null : <p className={PROSE_CLASS}>{franchise.scope}</p>}
         {franchise.caveat === "" ? null : <p className={PROSE_CLASS}>{franchise.caveat}</p>}
+        <SignedOutNote />
+
         <GamesPalette franchises={toPaletteIndex(franchises)} />
       </header>
 

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+
 import { DISPLAY_CLASS, PAGE_CLASS, TITLE_CLASS } from "@/constants/canon/ui";
 import {
   REEL_COPIES,
@@ -64,18 +66,23 @@ export default function FranchiseReel({ names, className }: FranchiseReelProps) 
                   copy === "copy" && "motion-reduce:hidden",
                 )}
               >
-                {lane.map((name, index) => (
-                  <li
-                    key={`${copy}-${name}`}
-                    className={cn(
-                      REEL_TILE_CLASS,
-                      index % 2 === 0 ? DISPLAY_CLASS : TITLE_CLASS,
-                      reelTileFill(index),
-                    )}
-                  >
-                    {name}
+                {lane.map(({ name, href }, index) => (
+                  <li key={`${copy}-${name}`} className="flex">
+                    <Link
+                      className={cn(
+                        REEL_TILE_CLASS,
+                        index % 2 === 0 ? DISPLAY_CLASS : TITLE_CLASS,
+                        reelTileFill(index),
+                      )}
+                      href={href}
+                      // The loop's hidden copy is clickable but never a second tab stop.
+                      tabIndex={copy === "copy" ? -1 : undefined}
+                    >
+                      {name}
+                    </Link>
                   </li>
                 ))}
+
               </ul>
             ))}
           </div>
