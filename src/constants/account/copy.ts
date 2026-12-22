@@ -4,6 +4,18 @@ export const ACCOUNT_COPY = {
   profile: {
     title: "Profile",
   },
+  verify: {
+    unverified: "Your email is not verified.",
+    send: "Send code",
+    again: "Send a new code",
+    label: "Verification code",
+    submit: "Verify",
+    sending: "Sending…",
+    verifying: "Verifying…",
+    sent: "We sent a code to your email. It expires after a few minutes.",
+    badCode: "Type the code from the email, digits only.",
+    done: "Email verified.",
+  },
   devices: {
     title: "Signed-in devices",
     body: "Each browser or extension signed in to your account. Signing one out ends its session at once.",

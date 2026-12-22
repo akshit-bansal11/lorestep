@@ -42,6 +42,15 @@ export const AUTH_EMAIL_LIMITED_PATHS: readonly string[] = [
 /** Largest body `readEmailBody` reads from an email-limited POST before answering 413 (API-08). */
 export const AUTH_BODY_BYTES = 8192;
 
+/**
+ * The cached session payloads: the SDK's own (`sessionDataTtl`) and Neon Auth's. Expired after
+ * email verification so the next read is fresh.
+ */
+export const SESSION_CACHE_COOKIES = [
+  "__Secure-neon-auth.local.session_data",
+  "__Secure-neon-auth.session_data",
+] as const;
+
 /** Characters a decoded auth path segment may never contain (traversal and double encoding). */
 export const AUTH_SEGMENT_FORBIDDEN = /[/\\%]/;
 

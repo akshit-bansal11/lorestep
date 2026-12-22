@@ -1,3 +1,4 @@
+import EmailVerification from "@/components/account/EmailVerification";
 import Avatar from "@/components/auth/Avatar";
 import {
   ACCOUNT_BODY_CLASS,
@@ -10,10 +11,11 @@ import { cn } from "@/utils/cn";
 
 interface ProfileCardProps {
   user: SessionUser;
+  emailVerified: boolean;
 }
 
-/** Who is signed in. */
-export default function ProfileCard({ user }: ProfileCardProps) {
+/** Who is signed in, and the way to verify an unverified email. */
+export default function ProfileCard({ user, emailVerified }: ProfileCardProps) {
   return (
     <section aria-labelledby="account-profile" className={ACCOUNT_SECTION_CLASS}>
       <h2 className={ACCOUNT_HEADING_CLASS} id="account-profile">
@@ -26,6 +28,7 @@ export default function ProfileCard({ user }: ProfileCardProps) {
           <p className={cn("truncate", ACCOUNT_BODY_CLASS)}>{user.email}</p>
         </div>
       </div>
+      <EmailVerification verified={emailVerified} />
     </section>
   );
 }

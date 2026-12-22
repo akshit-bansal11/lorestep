@@ -48,3 +48,9 @@ export type NeonAuthUserTable = {
   table_name: string;
   column_name: string;
 };
+
+/** Neon Auth's `emailOtp` calls. The SDK serves them at runtime but leaves them out of its type. */
+export interface OtpApi {
+  sendVerificationOtp(body: { email: string; type: "email-verification" }): Promise<unknown>;
+  verifyEmail(body: { email: string; otp: string }): Promise<unknown>;
+}
