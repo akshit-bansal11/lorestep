@@ -114,7 +114,7 @@ export function withAuthLimit(handler: AuthRouteHandler): AuthRouteHandler {
         }
       }
     } catch (error) {
-      return fail(error);
+      return fail(error, request);
     }
     return handler(request, context);
   };

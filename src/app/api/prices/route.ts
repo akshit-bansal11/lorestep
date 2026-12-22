@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     const ids = [...new Set(body.data.games.map((game) => game.id))];
     return ok({ prices: await priceGames(ids, key) });
   } catch (error) {
-    if (error instanceof HttpError) return fail(error);
+    if (error instanceof HttpError) return fail(error, request);
     console.error("Price lookup failed", error instanceof Error ? error.name : typeof error);
     return fail(new HttpError(502, "provider_unavailable", "Price lookup failed."));
   }

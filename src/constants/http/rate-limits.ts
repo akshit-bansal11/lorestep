@@ -24,6 +24,8 @@ export const RATE_LIMITS = {
   authSession: { limit: 120, windowSec: 60 },
   /** Per client IP. */
   authProviders: { limit: 30, windowSec: 60 },
+  /** Per client IP: GET `/api/health`, each call one `select 1`. */
+  health: { limit: 30, windowSec: 60 },
   /** Per client IP: public `/api/prices`, each call up to 60 ITAD lookups on our key. */
   prices: { limit: 30, windowSec: 60 },
   /** Per user: each call fans out to paid or quota-limited third-party APIs. */

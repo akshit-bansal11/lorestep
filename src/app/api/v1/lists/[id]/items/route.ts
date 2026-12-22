@@ -22,6 +22,6 @@ export async function POST(request: NextRequest, { params }: ListRouteContext) {
     if (!body.success) throw new HttpError(400, "invalid_body", "Check the title's fields.");
     return ok(await addListItem(userId, id, body.data), { status: 201 });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

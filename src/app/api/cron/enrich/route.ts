@@ -8,6 +8,6 @@ export async function GET(request: Request) {
     assertCronSecret(request);
     return ok({ enriched: await enrichEntries() });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

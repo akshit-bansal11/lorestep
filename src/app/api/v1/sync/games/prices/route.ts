@@ -17,6 +17,6 @@ export async function GET(request: Request) {
     const country = codexCountry(request.headers);
     return ok({ items: keys.length === 0 ? [] : await codexGamePrices(keys, country) });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

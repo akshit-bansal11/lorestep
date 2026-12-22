@@ -8,6 +8,6 @@ export async function GET(request: Request) {
     assertCronSecret(request);
     return ok({ purged: await purgeExpired(new Date()) });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

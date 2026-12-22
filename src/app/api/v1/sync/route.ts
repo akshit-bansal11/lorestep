@@ -28,6 +28,6 @@ export async function GET(request: Request) {
     const kinds = query.data.kinds ?? (user.client === "codex" ? undefined : [...SYNC_KINDS]);
     return ok(await pullChanges(userId, { ...query.data, kinds }));
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

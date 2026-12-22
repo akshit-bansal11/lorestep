@@ -19,6 +19,6 @@ export async function POST(request: NextRequest, { params }: EntryRouteContext) 
     }
     return ok(entry);
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

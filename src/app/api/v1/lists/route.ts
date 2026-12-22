@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const { userId } = await requireUser(request);
     return ok(await listLists(userId));
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
 
@@ -29,6 +29,6 @@ export async function POST(request: NextRequest) {
     const list = await createList(userId, body.data);
     return ok(list, { status: 201, headers: { Location: `/api/v1/lists/${list.id}` } });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }

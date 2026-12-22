@@ -20,6 +20,6 @@ export async function POST(request: NextRequest) {
     if (!body.success) throw new HttpError(400, "invalid_body", "Check the title, kind and ids.");
     return ok({ matches: await findDuplicatesFor(userId, body.data) });
   } catch (error) {
-    return fail(error);
+    return fail(error, request);
   }
 }
