@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { SCREEN_ERAS } from "@/constants/canon/screen-eras";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import screen from "@/data/screen.json";
+import type { ScreenEntry } from "@/types/canon/screen";
 
-const entries = screen.flatMap((franchise) => franchise.entries);
+const entries: Pick<ScreenEntry, "id" | "continuity">[] = screen.flatMap((franchise) => franchise.entries);
 
 /** Every collapsed section, with why it is outside the main story. A canon title never goes here. */
 const COLLAPSED: Readonly<Record<string, string>> = {
