@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  auditRecord,
   classifyMatch,
   cleanTitle,
   type MatchCandidate,
@@ -171,5 +172,38 @@ describe("classifyMatch, failure classes from the first run", () => {
       status: "match",
       candidate: { id: 2 },
     });
+  });
+});
+
+describe("records without a year", () => {
+  it("go to review when the row has one, and match when it has none", () => {
+    const row = { name: "Birds of Prey", year: 2020, kind: "movie" } as const;
+    expect(classifyMatch(row, [movie(1, "Birds of Prey", null)]).status).toBe("review");
+    expect(classifyMatch({ ...row, year: null }, [movie(1, "Birds of Prey", null)]).status).toBe(
+      "match",
+    );
+  });
+});
+
+describe("auditRecord", () => {
+  const record = { title: "Loki", altTitles: [], year: 2021, poster: "p" };
+
+  it("passes a season row aired after the show began", () => {
+    expect(auditRecord({ name: "Loki", year: 2023, series: true }, record)).toEqual([]);
+  });
+
+  it("lists a distant year, a season before the show, another title and no poster", () => {
+    expect(auditRecord({ name: "Loki", year: 2023, series: false }, record)).toEqual([
+      "years 2023 vs 2021",
+    ]);
+    expect(auditRecord({ name: "Loki", year: 2019, series: true }, record)).toEqual([
+      "aired 2019, show began 2021",
+    ]);
+    expect(
+      auditRecord(
+        { name: "Thor", year: 2021, series: false },
+        { ...record, year: null, poster: null },
+      ),
+    ).toEqual(["no provider year", "different title", "no poster"]);
   });
 });
