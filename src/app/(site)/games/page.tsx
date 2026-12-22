@@ -7,7 +7,6 @@ import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
 import { toCollages } from "@/lib/titles/row-cards";
-import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
 import { plural } from "@/utils/plural";
 import { pageMetadata } from "@/utils/site/page-metadata";
@@ -29,7 +28,6 @@ export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION);
 
 export default async function Page() {
   const franchises = await listFranchises();
-  const palette = toPaletteIndex(franchises);
   const collages = await toCollages(
     franchises.map((franchise) => franchise.games.map((game) => gameRef(game))),
   );
@@ -41,7 +39,7 @@ export default async function Page() {
         <p className={PROSE_CLASS}>
           Connected game franchises sorted by in-universe chronology rather than release order.
         </p>
-        <GamesPalette franchises={palette} />
+        <GamesPalette />
       </header>
 
       <ImportBanner />

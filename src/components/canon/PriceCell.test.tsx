@@ -30,7 +30,7 @@ describe("PriceCell", () => {
   it("says in text that a stored price is old", () => {
     render(
       <PriceCell
-        game={{ ...game, market: { best: 5, shop: "Steam", cut: 0, url: "" } }}
+        game={{ ...game, market: { regular: null, best: 5, shop: "Steam", cut: 0, historicalLow: null, url: "" } }}
         quote={undefined}
       />,
     );
