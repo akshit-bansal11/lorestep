@@ -170,7 +170,11 @@ async function resolve(target, searches) {
 /** The override's record when the provider answers with exactly its title and year, else null. */
 async function verified(override, kind) {
   let found;
-  if (override.id === undefined) {
+  if (override.id === undefined && kind === "game") {
+    // A searched game must be the main release: priority below 1000 is game_type 0.
+    const hits = await igdbQuery(`where name ~ "${quoted(override.title)}"; limit 50;`);
+    found = hits.filter((item) => item.priority < 1000);
+  } else if (override.id === undefined) {
     found = await tmdbSearch(override.title, [kind]);
   } else if (kind === "game") {
     found = await igdbQuery(`where id = ${override.id};`);
@@ -254,7 +258,8 @@ for (const franchise of franchises) {
   for (const game of franchise.games) {
     const stored = ids.games[game.id] ?? game.sources?.igdbId;
     const override = GAME_OVERRIDES[game.id];
-    const replaces = override?.id !== undefined && stored !== override.id;
+    const wrong = override?.wrong !== undefined && stored === override.wrong;
+    const replaces = wrong || (override?.id !== undefined && stored !== override.id);
     // The enrichment run already stored some ids; the page falls back to those, so skip them.
     if (stored !== undefined && stored !== null && !replaces) continue;
     const chosen = override ? await verified(override, "game") : null;
@@ -263,7 +268,9 @@ for (const franchise of franchises) {
       matched += 1;
       continue;
     }
-    if (stored !== undefined && stored !== null) continue;
+    // A known wrong id goes, so the row is matched afresh or listed for review.
+    if (wrong) delete ids.games[game.id];
+    else if (stored !== undefined && stored !== null) continue;
     const name = quoted(game.title);
     const result = await resolve({ name: game.title, year: game.year, kind: "game" }, [
       () => igdbQuery(`where name ~ "${name}"; limit 50;`),

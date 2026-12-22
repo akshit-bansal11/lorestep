@@ -42,6 +42,8 @@ export const SCREEN_OVERRIDES = {
 };
 
 export const GAME_OVERRIDES = {
+  // 323636 is a cancelled game. Searched by title and year; `wrong` is removed even if nothing fits.
+  "castlevania-castlevania": { title: "Castlevania", year: 1986, wrong: 323636 },
   "diablo-diablo": { id: 125, title: "Diablo", year: 1996 },
   "ace-attorney-phoenix-wright-ace-attorney": {
     id: 1426,

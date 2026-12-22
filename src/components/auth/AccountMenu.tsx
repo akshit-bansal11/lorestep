@@ -85,13 +85,13 @@ export default function AccountMenu() {
       <button
         aria-controls="account-menu"
         aria-expanded={open}
-        aria-label={copy.open}
         className="inline-flex items-center gap-1.5 rounded-full py-0.5 pr-1 pl-0.5"
         onClick={() => setOpen((value) => !value)}
         ref={trigger}
         type="button"
       >
         <Avatar user={user} />
+        <span className="sr-only">{copy.open}</span>
         <svg
           aria-hidden="true"
           className="size-3 text-muted"
