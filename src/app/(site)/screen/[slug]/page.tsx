@@ -13,7 +13,6 @@ import {
 } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
-import { screenSynopses } from "@/lib/titles/row-synopses";
 import { cn } from "@/utils/cn";
 import { screenCardInfo } from "@/utils/titles/card-info";
 
@@ -62,7 +61,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         .map((entry) => [entry.id, screenCardInfo(franchise.id, entry)]),
     ),
   );
-  const synopses = screenSynopses(franchise);
 
   return (
     <main id="main" className={cn(PAGE_CLASS, "flex flex-1 flex-col gap-8 py-12 lg:py-16")}>
@@ -92,17 +90,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </header>
 
       {chips === undefined ? (
-        <ScreenTimeline cards={cards} franchise={franchise} synopses={synopses} />
+        <ScreenTimeline cards={cards} franchise={franchise} />
       ) : (
         <ScreenOrder
           cards={cards}
           chips={chips}
-          // The page shows neither `note` nor `impact`, so they are not sent to the browser.
+          // The page no longer shows `impact`, so it is not sent to the browser.
           franchise={{
             ...franchise,
-            entries: franchise.entries.map((entry) => ({ ...entry, note: "", impact: null })),
+            entries: franchise.entries.map((entry) => ({ ...entry, impact: null })),
           }}
-          synopses={synopses}
         />
       )}
     </main>

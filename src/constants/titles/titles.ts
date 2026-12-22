@@ -22,6 +22,3 @@ export const POSTER_SLOTS = {
   collage: { sizes: "56px", tmdb: "w185", igdb: "t_cover_small_2x" },
   card: { sizes: "112px", tmdb: "w342", igdb: "t_cover_big" },
 } as const;
-
-/** Longest synopsis stored for a watch-order row (src/data/order-synopses.json). */
-export const SYNOPSIS_MAX = 220;

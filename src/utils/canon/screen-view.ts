@@ -38,7 +38,7 @@ function continuityBlocks(
     blurb: "",
     collapsed: false,
     restart: true,
-    rows: toScreenRows(rows, { synopses }, all),
+    rows: toScreenRows(rows, {}, all),
   }));
 }
 
@@ -54,9 +54,9 @@ export function buildScreenView(
 ): TimelineBlock[] {
   const entries = chipEntries(franchise.entries, chip);
   if (entries.length === 0) return [];
-  if (!isMixed(chip)) return toScreenBlocks({ ...franchise, entries }, { synopses });
-  if (grouped) return continuityBlocks(entries, franchise.entries, synopses);
-  return toScreenBlocks({ ...franchise, groups: [], entries }, { label: true, synopses });
+  if (!isMixed(chip)) return toScreenBlocks({ ...franchise, entries });
+  if (grouped) return continuityBlocks(entries, franchise.entries);
+  return toScreenBlocks({ ...franchise, groups: [], entries }, { label: true });
 }
 
 /** Rows a chip would show, for the count beside its label. Markers are not watchable. */

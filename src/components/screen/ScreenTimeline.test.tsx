@@ -72,16 +72,4 @@ describe("ScreenTimeline", () => {
     expect(dropdown?.textContent).not.toContain("Main Film");
     expect(screen.getByText("Main Film")).toBeTruthy();
   });
-
-  it("shows the synopsis of a row, never its note", () => {
-    render(
-      <ScreenTimeline
-        franchise={makeFranchise([makeEntry({ note: "Research note." })])}
-        synopses={{ "civil-war": "Heroes split." }}
-      />,
-    );
-
-    expect(screen.getByText("Heroes split.")).toBeTruthy();
-    expect(screen.queryByText("Research note.")).toBeNull();
-  });
 });

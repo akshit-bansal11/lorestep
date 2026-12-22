@@ -3,16 +3,12 @@ import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
 import type { MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
-import type { RowSynopses } from "@/types/titles/title";
 import { mergeEpisodeRuns } from "@/utils/canon/merge-episode-runs";
 import { kindForScreenType } from "@/utils/canon/screen-kind";
-import { rowKey } from "@/utils/titles/synopsis";
 
 export interface ScreenRowOptions {
   /** Tag each row with its continuity, for lists that mix several. */
   label?: boolean;
-  /** Row text by `rowKey`, from the server. */
-  synopses?: RowSynopses;
 }
 
 export function continuityLabel(id: string): string {
@@ -42,7 +38,7 @@ function toScreenRow(entry: MergedEntry, options: ScreenRowOptions): TimelineRow
       kind: "marker",
       title: entry.name,
       bits: [],
-      synopsis: "",
+      note: "",
       log: null,
     };
   }
@@ -52,7 +48,7 @@ function toScreenRow(entry: MergedEntry, options: ScreenRowOptions): TimelineRow
     kind: "title",
     title: entry.name,
     bits: buildScreenBits(entry, options.label === true),
-    synopsis: options.synopses?.[rowKey(entry.id, entry.absorbed)] ?? "",
+    note: entry.note,
     anchors: entry.absorbed,
     log: {
       title: entry.name,

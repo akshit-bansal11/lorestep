@@ -9,7 +9,7 @@ function makeRow(overrides: Partial<TimelineRow> = {}): TimelineRow {
     kind: "title",
     title: "First Title",
     bits: [],
-    synopsis: "",
+    note: "",
     log: null,
     ...overrides,
   };

@@ -17,8 +17,7 @@ export interface TimelineRow {
   kind: "title" | "marker";
   title: string;
   bits: TimelineBit[];
-  /** Two-line text under the row; empty shows nothing. */
-  synopsis: string;
+  note: string;
   log: TimelineLogTarget | null;
   /** Extra ids that must land on this row (parts merged into it). */
   anchors?: string[];

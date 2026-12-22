@@ -159,8 +159,7 @@ describe("toScreenBlocks", () => {
       ["episodes", "24 ep"],
       ["tag", "disney"],
     ]);
-    expect(row?.synopsis).toBe("A spy story.");
-    expect(row).not.toHaveProperty("note");
+    expect(row?.note).toBe("Start here.");
     expect(row?.log).toEqual({
       title: "Andor",
       year: 2022,

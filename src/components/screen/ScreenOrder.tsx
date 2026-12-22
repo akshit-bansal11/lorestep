@@ -7,7 +7,7 @@ import { GROUP_PARAM, VIEW_PARAM } from "@/constants/canon/screen-views";
 import { PROSE_CLASS } from "@/constants/canon/ui";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip } from "@/types/canon/screen-view";
-import type { RowSynopses, TitleRowCard } from "@/types/titles/title";
+import type { TitleRowCard } from "@/types/titles/title";
 import { buildScreenView, chipCount, isMixed, resolveChip } from "@/utils/canon/screen-view";
 
 interface ScreenOrderProps {
@@ -20,7 +20,7 @@ interface ScreenOrderProps {
 const subscribe = () => () => {};
 
 /** A combined order (Marvel, DC): filter chips over one timeline, switched in place. */
-export default function ScreenOrder({ franchise, chips, cards, synopses }: ScreenOrderProps) {
+export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProps) {
   const [chosen, setChosen] = useState<{ chipId: string; grouped: boolean } | null>(null);
   // The prerendered HTML holds the default view (the server snapshot); after hydration an old or
   // shared link's `?view=` applies, with no mismatch and no request.
@@ -40,7 +40,7 @@ export default function ScreenOrder({ franchise, chips, cards, synopses }: Scree
   const chip = resolveChip(chips, chosen?.chipId ?? params.get(VIEW_PARAM));
   const mixed = isMixed(chip);
   const grouped = mixed && (chosen?.grouped ?? params.get(GROUP_PARAM) === "continuity");
-  const blocks = buildScreenView(franchise, chip, grouped, synopses);
+  const blocks = buildScreenView(franchise, chip, grouped);
 
   return (
     <div className="flex flex-col gap-7">
