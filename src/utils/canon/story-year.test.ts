@@ -9,7 +9,9 @@ describe("sortYear", () => {
   });
 
   it("falls back to the release year", () => {
-    expect(sortYear({ id: "x", chronologicalYear: "Outside the Sacred Timeline", year: 2021 })).toBe(2021);
+    expect(
+      sortYear({ id: "x", chronologicalYear: "Outside the Sacred Timeline", year: 2021 }),
+    ).toBe(2021);
     expect(sortYear({ id: "x", chronologicalYear: null, year: null })).toBeNull();
   });
 });
