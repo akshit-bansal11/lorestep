@@ -425,11 +425,7 @@ export const requests = pgTable(
     check("requests_email_length", sql`char_length(${table.email}) <= 320`),
     check("requests_message_length", sql`char_length(${table.message}) BETWEEN 10 AND 2000`),
     check("requests_page_path_length", sql`char_length(${table.pagePath}) BETWEEN 1 AND 200`),
-    index("requests_status_created_idx").on(
-      table.status,
-      table.createdAt.desc(),
-      table.id.desc(),
-    ),
+    index("requests_status_created_idx").on(table.status, table.createdAt.desc(), table.id.desc()),
     index("requests_user_id_idx").on(table.userId),
   ],
 );
