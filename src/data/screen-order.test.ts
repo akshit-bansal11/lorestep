@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
 import screen from "@/data/screen.json";
+import { screenStories } from "@/lib/titles/row-stories";
 import type { ScreenEntry, ScreenFranchise } from "@/types/canon/screen";
+import { rowKey } from "@/utils/canon/row-story";
 import { buildScreenView } from "@/utils/canon/screen-view";
 import { toScreenBlocks } from "@/utils/canon/to-screen-blocks";
 
@@ -56,6 +58,23 @@ describe("screen order", () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  it("shows no line twice in one list", () => {
+    const stories = new Map(franchises.map((item) => [item.id, screenStories(item)]));
+    const twice: string[] = [];
+    for (const list of lists) {
+      const texts = stories.get(list.name.split("/")[0] ?? "") ?? {};
+      const seen = new Set<string>();
+      for (const row of list.rows) {
+        const [head, ...tail] = row.parts.map((part) => part.id);
+        const text = head === undefined ? undefined : texts[rowKey(head, tail)];
+        if (text === undefined) continue;
+        if (seen.has(text)) twice.push(`${list.name}: ${row.title}`);
+        seen.add(text);
+      }
+    }
+    expect(twice).toEqual([]);
   });
 
   it("never merges a released part with an unreleased one", () => {

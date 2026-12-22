@@ -7,7 +7,7 @@ function entry(id: string, name: string, order: number): ScreenEntry {
   const [franchise] = screen;
   const base = franchise?.entries[0];
   if (base === undefined) throw new Error("No screen data.");
-  return { ...base, id, name, order, kind: "title", type: "tv", season: undefined };
+  return { ...base, id, name, order, kind: "title", type: "tv", tag: null, season: undefined };
 }
 
 const all = [
@@ -16,23 +16,31 @@ const all = [
   entry("c", "Show (Season 2)", 2),
 ];
 const [a, b, c] = all;
-const stories = { "m/a": "first season", "m/show:Show": "whole show" };
+const stories = { "m/a": "start", "m/b": "rest", "m/c": "second", "m/show:Show": "whole show" };
+const line = (...parts: (ScreenEntry | undefined)[]) =>
+  rowStory(
+    stories,
+    "m",
+    parts.filter((part) => part !== undefined),
+    all,
+  );
 
 describe("rowStory", () => {
-  it("shows a split season's line on its first row only", () => {
-    expect(a && rowStory(stories, "m", [a], all)).toBe("first season");
-    expect(b && rowStory(stories, "m", [b], all)).toBe("");
-    expect(c && rowStory(stories, "m", [c], all)).toBe("");
+  it("shows each part of a split season its own line", () => {
+    expect(line(a)).toBe("start");
+    expect(line(b)).toBe("rest");
   });
 
-  it("treats an episode range with no season as parts of one show", () => {
-    const ranges = [entry("d", "Cartoon (Ep 1-31)", 3), entry("e", "Cartoon (Ep 32-85)", 4)];
-    const later = ranges[1];
-
-    expect(later && rowStory({ "m/d": "one line" }, "m", [later], ranges)).toBe("");
+  it("uses the show's line only for a row covering every released season", () => {
+    expect(line(a, b, c)).toBe("whole show");
+    expect(line(b, c)).toBe("whole show");
+    expect(line(a, b)).toBe("start");
   });
 
-  it("uses the show's line for a row across seasons", () => {
-    expect(b && c && rowStory(stories, "m", [b, c], all)).toBe("whole show");
+  it("counts parts, not seasons, for a show without season numbers", () => {
+    const ranges = [entry("d", "Toon (Ep 1-31)", 3), entry("e", "Toon (Ep 32-85)", 4)];
+    const texts = { "m/d": "early", "m/show:Toon": "all of it" };
+
+    expect(rowStory(texts, "m", ranges, ranges)).toBe("all of it");
   });
 });

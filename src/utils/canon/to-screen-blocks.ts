@@ -71,7 +71,7 @@ function toScreenRow(entry: MergedEntry, options: ScreenRowOptions): TimelineRow
     title: entry.name,
     bits: buildScreenBits(entry, options.label === true),
     note: options.stories?.[rowKey(entry.id, entry.absorbed)] ?? "",
-    clamp: true,
+    noteOnly: true,
     anchors: entry.absorbed,
     log: {
       title: entry.name,

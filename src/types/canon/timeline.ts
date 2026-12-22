@@ -18,8 +18,8 @@ export interface TimelineRow {
   title: string;
   bits: TimelineBit[];
   note: string;
-  /** A written line, clamped to two lines and kept out of the title card. */
-  clamp?: boolean;
+  /** A written line, kept out of the title card. */
+  noteOnly?: boolean;
   log: TimelineLogTarget | null;
   /** Extra ids that must land on this row (parts merged into it). */
   anchors?: string[];
