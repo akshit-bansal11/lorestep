@@ -2183,6 +2183,14 @@
     "the-matrix/the-animatrix": {
       "id": 55931,
       "kind": "movie"
+    },
+    "marvel/legion": {
+      "id": 67195,
+      "kind": "tv"
+    },
+    "marvel/the-gifted": {
+      "id": 69629,
+      "kind": "tv"
     }
   },
   "games": {
