@@ -3,7 +3,7 @@
 -- additive, so the running code is unaffected; apply it BEFORE deploying the code that reads it.
 -- No email column: the inbox joins neon_auth."user" for the sender's current address and whether
 -- it is verified, so no second copy of it exists. The DROP COLUMN is a no-op on a database without
--- the column; it repairs the CI branch, which ran an earlier draft of this file.
+-- the column; it repairs the CI branch, which ran earlier drafts of this file under other names.
 -- Rows cascade with the account. Mirrored in src/lib/db/schema.ts. Re-runnable (DB-D06).
 CREATE TABLE IF NOT EXISTS requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),           -- neither

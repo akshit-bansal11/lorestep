@@ -78,7 +78,13 @@ test("the home demo reorders to release order", async ({ page }) => {
   await expect(first).not.toContainText("Snake Eater");
 });
 
-test("the home page has exactly one Sign in link", async ({ page }) => {
+test("the home page has one Sign in link in the header and one at the request form", async ({
+  page,
+}) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(1);
+  const signIn = { name: "Sign in" };
+  await expect(page.getByRole("banner").getByRole("link", signIn)).toHaveCount(1);
+  const form = page.getByRole("region", { name: "Request something" });
+  await expect(form.getByRole("link", signIn)).toHaveCount(1);
+  await expect(page.getByRole("link", signIn)).toHaveCount(2);
 });
