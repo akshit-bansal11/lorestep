@@ -68,3 +68,10 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
   { heading: SITE_NAME, links: [...PAGE_LINKS, ...EXTERNAL_LINKS] },
 ];
+
+/** Ways out of the not-found, error and loading screens. */
+export const SECTION_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/screen", label: "Movies & Series" },
+  { href: "/games", label: "Games" },
+] as const;
