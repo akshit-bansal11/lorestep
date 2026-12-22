@@ -19,4 +19,3 @@ export const BETTER_STACK_ERRORS_TOKEN = process.env.NEXT_PUBLIC_BETTER_STACK_ER
 export const BETTER_STACK_SOURCE_TOKEN = process.env.NEXT_PUBLIC_BETTER_STACK_SOURCE_TOKEN ?? "";
 
 export const errorsEnabled = BETTER_STACK_ERRORS_TOKEN !== "";
-export const logsEnabled = BETTER_STACK_SOURCE_TOKEN !== "";

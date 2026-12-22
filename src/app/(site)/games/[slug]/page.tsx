@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import GamesPalette from "@/components/games/GamesPalette";
 import GameTimeline from "@/components/games/GameTimeline";
 import {
@@ -22,10 +23,11 @@ export async function generateStaticParams() {
   return franchises.map((franchise) => ({ slug: franchise.id }));
 }
 
-async function findFranchise(slug: string) {
+/** One read per request, shared by the metadata and the page. */
+const findFranchise = cache(async (slug: string) => {
   const franchises = await listFranchises();
   return franchises.find((franchise) => franchise.id === slug) ?? null;
-}
+});
 
 export async function generateMetadata({
   params,
@@ -45,8 +47,7 @@ export async function generateMetadata({
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const franchises = await listFranchises();
-  const franchise = franchises.find((item) => item.id === slug) ?? null;
+  const franchise = await findFranchise(slug);
   if (franchise === null) notFound();
 
   const storylines = franchise.arcs?.length ?? 0;
