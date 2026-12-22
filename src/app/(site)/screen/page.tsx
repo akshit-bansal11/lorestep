@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RequestSection from "@/components/requests/RequestSection";
 import SectionCard from "@/components/site/SectionCard";
 import { PAGE_CLASS, PAGE_TITLE_CLASS, PROSE_CLASS } from "@/constants/canon/ui";
 import { listScreen } from "@/lib/db/queries";
@@ -56,6 +57,8 @@ export default async function Page() {
           );
         })}
       </ul>
+
+      <RequestSection />
     </main>
   );
 }

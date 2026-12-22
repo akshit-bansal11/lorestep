@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import DeleteAccount from "@/components/account/DeleteAccount";
 import DevicesList from "@/components/account/DevicesList";
 import ExportButton from "@/components/account/ExportButton";
 import ProfileCard from "@/components/account/ProfileCard";
+import {
+  ACCOUNT_BODY_CLASS,
+  ACCOUNT_HEADING_CLASS,
+  ACCOUNT_SECTION_CLASS,
+} from "@/constants/account/classes";
 import { ACCOUNT_COPY } from "@/constants/account/copy";
-import { APP_TITLE_CLASS, PAGE_CLASS } from "@/constants/canon/ui";
+import { APP_TITLE_CLASS, PAGE_CLASS, TEXT_LINK_CLASS } from "@/constants/canon/ui";
+import { INBOX_COPY } from "@/constants/requests/copy";
+import { isAdmin } from "@/lib/auth/admin";
 import { pageSession } from "@/lib/auth/page-session";
 import { listDeviceSessions } from "@/services/account/sessions";
 import { cn } from "@/utils/cn";
@@ -31,6 +39,16 @@ export default async function Page() {
       <h1 className={APP_TITLE_CLASS}>{ACCOUNT_COPY.title}</h1>
       <ProfileCard user={{ name: user.name, email: user.email, image: user.image ?? null }} />
       <DevicesList currentId={session.id} devices={devices} />
+      {isAdmin(user) ? (
+        <section className={ACCOUNT_SECTION_CLASS}>
+          <h2 className={ACCOUNT_HEADING_CLASS}>
+            <Link className={TEXT_LINK_CLASS} href="/account/requests">
+              {INBOX_COPY.link}
+            </Link>
+          </h2>
+          <p className={ACCOUNT_BODY_CLASS}>{INBOX_COPY.linkBody}</p>
+        </section>
+      ) : null}
       <ExportButton />
       <DeleteAccount email={user.email} />
     </main>

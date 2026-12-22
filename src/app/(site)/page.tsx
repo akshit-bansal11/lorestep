@@ -9,6 +9,8 @@ import HomeHero from "@/components/home/HomeHero";
 import OrderDemo from "@/components/home/OrderDemo";
 import ThreeWays from "@/components/home/ThreeWays";
 import TrackerSection from "@/components/home/TrackerSection";
+import RequestSection from "@/components/requests/RequestSection";
+import { PAGE_CLASS } from "@/constants/canon/ui";
 import { DEMO_NOTE_FRANCHISE_ID } from "@/constants/home/order-demo";
 import { listFranchises, listScreen, sectionCounts } from "@/lib/db/queries";
 import { buildDemo } from "@/utils/home/order-demo";
@@ -45,6 +47,9 @@ export default async function Page() {
       <DataSection />
       <FaqSection />
       <CloseSection />
+      <div className={PAGE_CLASS}>
+        <RequestSection />
+      </div>
     </main>
   );
 }

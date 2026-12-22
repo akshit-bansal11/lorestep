@@ -65,7 +65,7 @@ test.describe("with a database behind the app", () => {
     await expect(menu).toBeVisible();
     await menu.click();
     await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
 
     await open(page, "/sign-in");
     await page.getByLabel("Email", { exact: true }).fill(email);
