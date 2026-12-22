@@ -12,7 +12,6 @@ import {
 } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
-import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
 import { gameCardInfo } from "@/utils/titles/card-info";
 
@@ -73,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </p>
         {franchise.scope === "" ? null : <p className={PROSE_CLASS}>{franchise.scope}</p>}
         {franchise.caveat === "" ? null : <p className={PROSE_CLASS}>{franchise.caveat}</p>}
-        <GamesPalette franchises={toPaletteIndex(franchises)} />
+        <GamesPalette />
       </header>
 
       <GameTimeline cards={cards} franchise={franchise} />

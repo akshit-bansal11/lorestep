@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { PaletteFranchise, SearchHit } from "@/types/canon/search";
 import { searchHits } from "@/utils/canon/search-hits";
 import { cn } from "@/utils/cn";
@@ -18,6 +18,10 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
   const [cursor, setCursor] = useState(0);
   const listId = useId();
   const countId = useId();
+  const input = useRef<HTMLInputElement>(null);
+
+  // The dialog may already be open (the index was still loading), so the field takes focus itself.
+  useEffect(() => input.current?.focus(), []);
 
   const hits = searchHits(query, franchises, LIMIT);
   const active = Math.min(cursor, Math.max(hits.length - 1, 0));
@@ -61,6 +65,7 @@ export default function CommandPalette({ franchises, onPick }: CommandPalettePro
         }}
         onKeyDown={onKeyDown}
         placeholder="Jump to a franchise or game…"
+        ref={input}
         role="combobox"
         type="text"
         value={query}
