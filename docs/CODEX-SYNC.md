@@ -50,7 +50,8 @@ running is unaffected by it.
 
 `games/info` and `games/prices` answer 503 (`provider_unavailable`, or `not_configured` for a
 missing key) when IGDB or ITAD fails, even if some keys were cached;
-only an unknown game is omitted. A failed Steam requirements fetch returns the item without
+only an unknown game is omitted. A spent Steam budget is a 503 (429 past the per-user share). A
+failed Steam requirements fetch returns the item without
 `requirements` and does not cache it. A failed IGDB lookup during push is treated as "unresolved":
 the push still works by link and title.
 
