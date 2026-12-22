@@ -5,7 +5,7 @@ import screen from "@/data/screen.json";
 import type { ScreenEntry } from "@/types/canon/screen";
 
 const entries: Pick<ScreenEntry, "id" | "continuity">[] = screen.flatMap(
-  (franchise) => franchise.entries,
+  (franchise): Pick<ScreenEntry, "id" | "continuity">[] => franchise.entries,
 );
 
 /** Every collapsed section, with why it is outside the main story. A canon title never goes here. */
