@@ -29,15 +29,20 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
   }
 
   const hasDetail = detail !== undefined && detail !== null;
+  // A merged row is named for the whole run, so its title card is too.
+  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.note } };
 
   return (
     <li
       className={cn(
-        "group relative flex scroll-mt-24 gap-3 rounded-card py-2 transition-colors duration-[160ms] target:bg-surface hover:bg-surface motion-reduce:transition-none",
+        "group relative flex scroll-mt-24 gap-3 rounded-card py-2 transition-colors duration-[160ms] target:bg-surface has-[:target]:bg-surface hover:bg-surface motion-reduce:transition-none",
         row.log === null ? "pr-2" : "pr-12",
       )}
       id={row.id}
     >
+      {row.anchors?.map((anchor) => (
+        <span className="absolute top-0 scroll-mt-24" id={anchor} key={anchor} />
+      ))}
       <span
         className={cn(
           TITLE_CLASS,
@@ -67,10 +72,10 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
         )}
       >
         <span className="flex flex-col gap-1">
-          {card === undefined ? (
+          {shown === undefined ? (
             <span className="text-[16px] text-ink leading-tight">{row.title}</span>
           ) : (
-            <TitleCardButton card={card} />
+            <TitleCardButton card={shown} />
           )}
           <TimelineMeta bits={row.bits} />
         </span>

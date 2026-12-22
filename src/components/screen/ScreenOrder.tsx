@@ -1,9 +1,9 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import ScreenChips from "@/components/screen/ScreenChips";
 import Timeline from "@/components/timeline/Timeline";
-import { GROUP_PARAM, RECOMMENDED_CHIP_ID, VIEW_PARAM } from "@/constants/canon/screen-views";
+import { GROUP_PARAM, VIEW_PARAM } from "@/constants/canon/screen-views";
 import { PROSE_CLASS } from "@/constants/canon/ui";
 import type { ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip } from "@/types/canon/screen-view";
@@ -16,24 +16,31 @@ interface ScreenOrderProps {
   cards?: Readonly<Record<string, TitleRowCard>>;
 }
 
-/** A combined order (Marvel, DC): filter chips over one timeline, the chip kept in `?view=`. */
+/** A combined order (Marvel, DC): filter chips over one timeline, switched in place. */
 export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const [chipId, setChipId] = useState<string | null>(null);
+  const [wantsGroups, setWantsGroups] = useState(false);
+  const [fromLink, setFromLink] = useState(false);
 
-  const chip = resolveChip(chips, params.get(VIEW_PARAM));
+  // Read once, after mount: the prerendered HTML holds the default view, and an old or shared
+  // link's `?view=` then applies without a hydration mismatch or a request.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setChipId(params.get(VIEW_PARAM));
+    setWantsGroups(params.get(GROUP_PARAM) === "continuity");
+    setFromLink(true);
+  }, []);
+
+  // A `#row` link into a view other than the default has its row only now.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (fromLink && id !== "") document.getElementById(id)?.scrollIntoView();
+  }, [fromLink]);
+
+  const chip = resolveChip(chips, chipId);
   const mixed = isMixed(chip);
-  const grouped = mixed && params.get(GROUP_PARAM) === "continuity";
+  const grouped = mixed && wantsGroups;
   const blocks = buildScreenView(franchise, chip, grouped);
-
-  function go(update: (next: URLSearchParams) => void) {
-    const next = new URLSearchParams(params.toString());
-    update(next);
-    const query = next.toString();
-    // push, not replace: the back button steps through the views a reader tried.
-    router.push(query === "" ? pathname : `${pathname}?${query}`, { scroll: false });
-  }
 
   return (
     <div className="flex flex-col gap-7">
@@ -41,32 +48,19 @@ export default function ScreenOrder({ franchise, chips, cards }: ScreenOrderProp
         chips={chips.map((item) => ({
           id: item.id,
           label: item.label,
-          count: chipCount(franchise.entries, item),
+          count: chipCount(franchise, item),
         }))}
         grouped={grouped}
-        onChange={(id) =>
-          go((next) => {
-            if (id === RECOMMENDED_CHIP_ID) next.delete(VIEW_PARAM);
-            else next.set(VIEW_PARAM, id);
-            next.delete(GROUP_PARAM);
-          })
-        }
-        onGroupedChange={
-          mixed
-            ? (on) =>
-                go((next) => {
-                  if (on) next.set(GROUP_PARAM, "continuity");
-                  else next.delete(GROUP_PARAM);
-                })
-            : undefined
-        }
+        onChange={(id) => {
+          setChipId(id);
+          setWantsGroups(false);
+        }}
+        onGroupedChange={mixed ? setWantsGroups : undefined}
         value={chip.id}
       />
       {blocks.length === 0 ? (
         <p className={PROSE_CLASS} role="status">
-          {chip.id === RECOMMENDED_CHIP_ID
-            ? "Recommended order is being researched."
-            : `${chip.label} has no titles yet; it is being researched.`}
+          {chip.label} has no titles yet; it is being researched.
         </p>
       ) : (
         <Timeline blocks={blocks} cards={cards} />
