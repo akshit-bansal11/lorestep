@@ -47,6 +47,8 @@ All notable changes to Lorestep. The format follows [Keep a Changelog](https://k
 
 ### Fixed
 
+- A not-found page under the site's frame shows one header and footer, not two.
+- The account page no longer fails when the device list cannot be read, for example a day after signing in; it says what to do, and the rest of the page works.
 - The command palette, shortcuts list, game detail and mobile franchise list are real modal dialogs (focus kept inside, background inert, focus returned), and the palette is a labelled combobox with a visible focus ring.
 - A skip link and `id="main"` on every page; the active franchise is marked with `aria-current`; the "Every game" view has a heading.
 - Clearing all tracked games names the count and offers Undo; a failed CSV copy and price errors are announced.

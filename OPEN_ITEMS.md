@@ -85,6 +85,11 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
   Unit tests mock `neonAuth()`. Closes when the e2e (sign-up, sessions list, revoke, erase)
   passes on the CI branch and a real extension token passes `requireBearerUser`.
 
+- The not-fresh session answer is read from `@neon/auth` 0.8.2 and `better-auth` source (403, "Session is not
+  fresh"), UNVERIFIED against production. Closes when an account signed in for over a day sees the
+  sign-in-again notice on `/account`; if it sees "did not load", read `Neon Auth list-sessions failed` in
+  the logs.
+
 - The `/api/auth/*` path allowlist (`AUTH_PROXY_PATHS`, docs/ROUTE-REGISTER.md) was derived by
   reading `@neon/auth` 0.8.2's client and every `authClient` call in `src/`. UNVERIFIED live:
   that social sign-in callbacks and password-reset links land on the Neon Auth URL and never on
