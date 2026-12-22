@@ -19,7 +19,7 @@ const rateLimited = () =>
 const unavailable = (status: number) =>
   new HttpError(502, "provider_unavailable", `IsThereAnyDeal responded ${status}.`);
 
-const sleep =(ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A provider deal link, kept only when it is https (it lands in an `href`, SEC-28). */
 export const httpsOnly = (url: string) =>
