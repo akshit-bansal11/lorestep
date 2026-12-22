@@ -15,5 +15,8 @@ export const verificationResponseSchema = z.object({
 
 /** An `emailOtp` call's answer, which the SDK types as `unknown`. */
 export const neonOtpResultSchema = z.object({
-  error: z.object({ status: z.number(), code: z.string(), message: z.string() }).partial().nullish(),
+  error: z
+    .object({ status: z.number(), code: z.string(), message: z.string() })
+    .partial()
+    .nullish(),
 });
