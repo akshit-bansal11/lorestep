@@ -30,7 +30,9 @@ describe("DeletedList", () => {
     render(<DeletedList onRestore={onRestore} />);
     fireEvent.click(await screen.findByRole("button", { name: "Restore Dune" }));
 
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Your library is full."));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe("Your library is full."),
+    );
     expect(screen.getByRole("button", { name: "Restore Dune" })).toBeTruthy();
   });
 });

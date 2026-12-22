@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import OptionSelect from "@/components/canon/OptionSelect";
 import KindTabs from "@/components/log/KindTabs";
 import LibraryTable from "@/components/log/LibraryTable";
-import RecentlyDeleted from "@/components/log/RecentlyDeleted";
 import EntryModal from "@/components/log/modal/EntryModal";
+import RecentlyDeleted from "@/components/log/RecentlyDeleted";
 import SearchAddDialog from "@/components/log/SearchAddDialog";
 import StatusSelect from "@/components/log/StatusSelect";
 import ToastRegion from "@/components/log/ToastRegion";
