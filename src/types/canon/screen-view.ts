@@ -11,6 +11,8 @@ export interface ScreenGrouping {
 interface ScreenChipBase {
   id: string;
   label: string;
+  /** Entries the chip shows besides its continuities. */
+  entryIds?: readonly string[];
 }
 
 /** One filter chip on a combined order page (Marvel, DC). A chip that mixes continuities must group. */

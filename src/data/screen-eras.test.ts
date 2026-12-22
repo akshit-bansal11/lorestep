@@ -12,6 +12,7 @@ const entries: Pick<ScreenEntry, "id" | "continuity">[] = screen.flatMap(
 const COLLAPSED: Readonly<Record<string, string>> = {
   "star-wars/others": "Legends, non-canon and stand-alone preschool titles",
   "lord-of-the-rings/bakshi-rankinbass": "earlier animated films, separate continuity",
+  "dc/dceu-other-versions": "another version of a film already in the line",
   "dune/earlier-adaptations": "earlier adaptations of the same books",
   "planet-of-the-apes/earlier-continuities": "other continuities",
   "wizarding-world/reboot": "reboot",

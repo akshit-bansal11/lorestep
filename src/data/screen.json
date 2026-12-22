@@ -1020,7 +1020,7 @@
         "episodes": 10,
         "tag": "freeform",
         "note": "Fandom: February 2017, after Doctor Strange.",
-        "continuity": "hulu",
+        "continuity": "freeform",
         "storyOrder": 1,
         "recommended": false,
         "impact": "Not on Disney+'s line; not confirmed canon.",
@@ -1199,7 +1199,7 @@
         "tag": "hulu",
         "note": "Fandom: October 2017.",
         "continuity": "hulu",
-        "storyOrder": 2,
+        "storyOrder": 1,
         "recommended": false,
         "impact": "Not on Disney+'s line; not confirmed canon.",
         "season": 1
@@ -1238,7 +1238,7 @@
         "tag": "hulu",
         "note": "Before Cloak & Dagger S2 in Fandom.",
         "continuity": "hulu",
-        "storyOrder": 3,
+        "storyOrder": 2,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 2,
@@ -1277,8 +1277,8 @@
         "episodes": null,
         "tag": "freeform",
         "note": "Interleaves with Daredevil S3 eps 8-13 in Fandom; kept as a block.",
-        "continuity": "hulu",
-        "storyOrder": 4,
+        "continuity": "freeform",
+        "storyOrder": 2,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 2,
@@ -1318,7 +1318,7 @@
         "tag": null,
         "note": "",
         "continuity": "hulu",
-        "storyOrder": 5,
+        "storyOrder": 3,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 2,
@@ -1337,8 +1337,8 @@
         "episodes": null,
         "tag": null,
         "note": "",
-        "continuity": "hulu",
-        "storyOrder": 6,
+        "continuity": "freeform",
+        "storyOrder": 3,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 2,
@@ -1358,7 +1358,7 @@
         "tag": null,
         "note": "",
         "continuity": "hulu",
-        "storyOrder": 7,
+        "storyOrder": 4,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 2,
@@ -1378,7 +1378,7 @@
         "tag": "hulu",
         "note": "Fandom dates it Nov 2017 to May 2018; existing site data said 2019.",
         "continuity": "hulu",
-        "storyOrder": 8,
+        "storyOrder": 5,
         "recommended": false,
         "impact": "Not confirmed canon.",
         "season": 3
@@ -1664,8 +1664,8 @@
         "episodes": 9,
         "tag": null,
         "note": "Disney+ places it after Loki S1.",
-        "continuity": "marvel-animation",
-        "storyOrder": 2,
+        "continuity": "mcu",
+        "storyOrder": 33,
         "recommended": false,
         "impact": "Alternate-universe anthology; Wikipedia places it outside the Sacred Timeline.",
         "season": 1
@@ -1683,8 +1683,8 @@
         "episodes": 4,
         "tag": null,
         "note": "Disney+ places it after What If…? S1.",
-        "continuity": "marvel-animation",
-        "storyOrder": 3,
+        "continuity": "mcu",
+        "storyOrder": 34,
         "recommended": false,
         "impact": "Alternate-reality spin-off from a What If…? episode.",
         "season": 1
@@ -1703,7 +1703,7 @@
         "tag": "mcu",
         "note": "Weeks after Endgame.",
         "continuity": "mcu",
-        "storyOrder": 33,
+        "storyOrder": 35,
         "recommended": true,
         "impact": "Wanda's arc to Multiverse of Madness and Agatha; Vision to VisionQuest.",
         "season": 1
@@ -1722,7 +1722,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 34,
+        "storyOrder": 36,
         "recommended": true,
         "impact": "Ten Rings, Wong and Abomination; appears in later crossovers."
       },
@@ -1740,7 +1740,7 @@
         "tag": "mcu",
         "note": "Six months after the Blip.",
         "continuity": "mcu",
-        "storyOrder": 35,
+        "storyOrder": 37,
         "recommended": true,
         "impact": "Sam Wilson becomes Captain America; leads to Brave New World.",
         "season": 1
@@ -1759,7 +1759,7 @@
         "tag": "mcu",
         "note": "Eight months after the Blip.",
         "continuity": "mcu",
-        "storyOrder": 36,
+        "storyOrder": 38,
         "recommended": true,
         "impact": "Mysterio reveal; sets up No Way Home."
       },
@@ -1777,7 +1777,7 @@
         "tag": "mcu",
         "note": "Weakest tie to later plot; included because it is on the Disney+ line.",
         "continuity": "mcu",
-        "storyOrder": 37,
+        "storyOrder": 39,
         "recommended": true,
         "impact": "Celestials and Eternals; Dane Whitman and Kro, a hook for later titles."
       },
@@ -1795,7 +1795,7 @@
         "tag": "mcu",
         "note": "Picks up minutes after Far From Home.",
         "continuity": "mcu",
-        "storyOrder": 38,
+        "storyOrder": 40,
         "recommended": true,
         "impact": "Multiverse breaks open; Peter erased from memory; leads to Brand New Day."
       },
@@ -1813,7 +1813,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 39,
+        "storyOrder": 41,
         "recommended": true,
         "impact": "Wanda's fate, incursions, Illuminati."
       },
@@ -1831,7 +1831,7 @@
         "tag": "mcu",
         "note": "Christmas, about a year after the Blip.",
         "continuity": "mcu",
-        "storyOrder": 40,
+        "storyOrder": 42,
         "recommended": true,
         "impact": "Kate Bishop and Yelena; Kingpin's return, leading to Echo and Born Again.",
         "season": 1
@@ -1850,7 +1850,7 @@
         "tag": "mcu",
         "note": "On Disney+'s line, so an owner call.",
         "continuity": "mcu",
-        "storyOrder": 41,
+        "storyOrder": 43,
         "recommended": false,
         "impact": "Self-contained Egyptian-gods story; no crossover into later projects found.",
         "season": 1
@@ -1869,7 +1869,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 42,
+        "storyOrder": 44,
         "recommended": true,
         "impact": "New Black Panther, Namor and Talokan; Riri Williams introduced (Ironheart)."
       },
@@ -1887,7 +1887,7 @@
         "tag": "mcu",
         "note": "Picks up five months after Hawkeye.",
         "continuity": "mcu",
-        "storyOrder": 43,
+        "storyOrder": 45,
         "recommended": true,
         "impact": "Maya Lopez and Kingpin; connects to Daredevil: Born Again.",
         "season": 1
@@ -1906,7 +1906,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 44,
+        "storyOrder": 46,
         "recommended": true,
         "impact": "Matt Murdock returns (leads to Born Again); Abomination, Wong, Hulk arc.",
         "season": 1
@@ -1925,7 +1925,7 @@
         "tag": "mcu",
         "note": "Its finale leads into The Marvels.",
         "continuity": "mcu",
-        "storyOrder": 45,
+        "storyOrder": 47,
         "recommended": true,
         "impact": "Kamala Khan; direct setup for The Marvels.",
         "season": 1
@@ -1944,7 +1944,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 46,
+        "storyOrder": 48,
         "recommended": true,
         "impact": "Thor's arc after Endgame; Gorr; Jane Foster."
       },
@@ -1962,7 +1962,7 @@
         "tag": "mcu",
         "note": "Weakly justified; owner call.",
         "continuity": "mcu",
-        "storyOrder": 47,
+        "storyOrder": 49,
         "recommended": true,
         "impact": "Riri Williams and the Hood; low tie to later plot, but on the Disney+ line.",
         "season": 1
@@ -1981,7 +1981,7 @@
         "tag": "mcu",
         "note": "Marvel's book places it late 2025 with uncertainty.",
         "continuity": "mcu",
-        "storyOrder": 48,
+        "storyOrder": 50,
         "recommended": false,
         "impact": "Standalone horror special; no impact on the main story."
       },
@@ -1999,7 +1999,7 @@
         "tag": "mcu",
         "note": "TV special, set before Vol. 3.",
         "continuity": "mcu",
-        "storyOrder": 49,
+        "storyOrder": 51,
         "recommended": false,
         "impact": "Light holiday special between Love and Thunder and Vol. 3; no plot dependency."
       },
@@ -2017,7 +2017,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 50,
+        "storyOrder": 52,
         "recommended": true,
         "impact": "Introduces Kang the Conqueror (Multiverse Saga villain)."
       },
@@ -2035,7 +2035,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 51,
+        "storyOrder": 53,
         "recommended": true,
         "impact": "Closes the Guardians arc; Rocket's story."
       },
@@ -2053,7 +2053,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 52,
+        "storyOrder": 54,
         "recommended": true,
         "impact": "Skrulls on Earth; Fury; leads to The Marvels. Contested quality, but story-relevant.",
         "season": 1
@@ -2072,7 +2072,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 53,
+        "storyOrder": 55,
         "recommended": true,
         "impact": "Carol, Monica and Kamala team-up; Kamala in the Young Avengers set-up."
       },
@@ -2090,7 +2090,7 @@
         "tag": "mcu",
         "note": "Outside normal time (TVA).",
         "continuity": "mcu",
-        "storyOrder": 54,
+        "storyOrder": 56,
         "recommended": true,
         "impact": "Sets up the Sacred Timeline's multiverse role; links to Deadpool & Wolverine.",
         "season": 2
@@ -2108,8 +2108,8 @@
         "episodes": 9,
         "tag": null,
         "note": "Disney+ places it after Loki S2.",
-        "continuity": "marvel-animation",
-        "storyOrder": 4,
+        "continuity": "mcu",
+        "storyOrder": 57,
         "recommended": false,
         "impact": "Same as S1.",
         "season": 2
@@ -2128,7 +2128,7 @@
         "tag": "mcu",
         "note": "Disney+ places it after Loki S2; set partly on Earth-10005 and the Void.",
         "continuity": "mcu",
-        "storyOrder": 55,
+        "storyOrder": 58,
         "recommended": true,
         "impact": "Deadpool and Wolverine enter Earth-616; TVA and Void; Fox X-Men return links to Doomsday."
       },
@@ -2146,7 +2146,7 @@
         "tag": "mcu",
         "note": "Three years after WandaVision.",
         "continuity": "mcu",
-        "storyOrder": 56,
+        "storyOrder": 59,
         "recommended": true,
         "impact": "Wanda aftermath, Vision's fate (ties to VisionQuest); witchcraft side of the MCU.",
         "season": 1
@@ -2164,8 +2164,8 @@
         "episodes": 8,
         "tag": null,
         "note": "Disney+ places it after Agatha All Along.",
-        "continuity": "marvel-animation",
-        "storyOrder": 5,
+        "continuity": "mcu",
+        "storyOrder": 60,
         "recommended": false,
         "impact": "Same as S1.",
         "season": 3
@@ -2184,7 +2184,7 @@
         "tag": "mcu",
         "note": "Prologue (ep 1) is set late 2025/2026, eps 2-9 in 2027 per Wikipedia.",
         "continuity": "mcu",
-        "storyOrder": 57,
+        "storyOrder": 61,
         "recommended": true,
         "impact": "Continues Netflix Daredevil in Earth-616; Kingpin as NYC mayor.",
         "season": 1
@@ -2203,7 +2203,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 58,
+        "storyOrder": 62,
         "recommended": true,
         "impact": "Sam Wilson's Captain America; Ross as President; leads to Thunderbolts* and Doomsday."
       },
@@ -2221,7 +2221,7 @@
         "tag": "mcu",
         "note": "",
         "continuity": "mcu",
-        "storyOrder": 59,
+        "storyOrder": 63,
         "recommended": true,
         "impact": "New Avengers formed; Bob/Sentry and the Void; leads to Doomsday (Wikipedia names the New Avengers)."
       },
@@ -2239,7 +2239,7 @@
         "tag": "mcu",
         "note": "Set on Earth-828, not the Sacred Timeline.",
         "continuity": "mcu",
-        "storyOrder": 60,
+        "storyOrder": 64,
         "recommended": true,
         "impact": "Earth-828; the Fantastic Four are confirmed in Avengers: Doomsday."
       },
@@ -2257,7 +2257,7 @@
         "tag": "mcu",
         "note": "Owner call: relevance to Doomsday not confirmed.",
         "continuity": "mcu",
-        "storyOrder": 61,
+        "storyOrder": 65,
         "recommended": true,
         "impact": "Trevor Slattery return; on the official line. Link to later plot not established in the sources read.",
         "season": 1
@@ -2276,7 +2276,7 @@
         "tag": "mcu",
         "note": "Jessica Jones returns.",
         "continuity": "mcu",
-        "storyOrder": 62,
+        "storyOrder": 66,
         "recommended": true,
         "impact": "Jessica Jones returns; continues the Netflix line (Luke Cage revealed as father of her child).",
         "season": 2
@@ -2295,7 +2295,7 @@
         "tag": "mcu",
         "note": "TV special. Frank Castle after Born Again Season 2.",
         "continuity": "mcu",
-        "storyOrder": 63,
+        "storyOrder": 67,
         "recommended": true,
         "impact": "Frank Castle's story continues from Netflix Punisher and Born Again."
       },
@@ -2313,7 +2313,7 @@
         "tag": "mcu",
         "note": "Four years after No Way Home, with the world still unaware who Peter is.",
         "continuity": "mcu",
-        "storyOrder": 64,
+        "storyOrder": 68,
         "recommended": true,
         "impact": "Peter Parker after No Way Home; Spider-Man's new status quo."
       },
@@ -2331,7 +2331,7 @@
         "tag": "mcu",
         "note": "Release date not confirmed in the sources read; season 1 treated as 2026 per existing site data.",
         "continuity": "mcu",
-        "storyOrder": 65,
+        "storyOrder": 69,
         "recommended": true,
         "impact": "Vision's story; last title on Marvel.com's Disney+ line (22 Oct 2026).",
         "season": 1
@@ -2347,10 +2347,10 @@
         "chronologicalYear": "2028",
         "seasons": null,
         "episodes": null,
-        "tag": "upcoming",
+        "tag": null,
         "note": "Releases Dec 18, 2026.",
         "continuity": "mcu",
-        "storyOrder": 66,
+        "storyOrder": 70,
         "recommended": true,
         "impact": "Avengers, Fantastic Four (Earth-828) and Fox X-Men (Earth-10005) collide; in theaters 18 Dec 2026."
       },
@@ -2368,7 +2368,7 @@
         "tag": "upcoming",
         "note": "Renewed; releases March 2027.",
         "continuity": "mcu",
-        "storyOrder": 67,
+        "storyOrder": 71,
         "recommended": null,
         "impact": "Unreleased; confirmed as the final season, with Luke Cage returning.",
         "season": 3
@@ -2387,7 +2387,7 @@
         "tag": "upcoming",
         "note": "Dated Dec 17, 2027. Disney reaffirmed it in November 2026, but production reports suggest it could slip.",
         "continuity": "mcu",
-        "storyOrder": 68,
+        "storyOrder": 72,
         "recommended": null,
         "impact": null
       },
@@ -2405,7 +2405,7 @@
         "tag": "upcoming",
         "note": "Releases Dec 15, 2028. Ryan Coogler returns to direct.",
         "continuity": "mcu",
-        "storyOrder": 69,
+        "storyOrder": 73,
         "recommended": null,
         "impact": null
       },
@@ -2423,7 +2423,7 @@
         "tag": "upcoming",
         "note": "In development, no date.",
         "continuity": "mcu",
-        "storyOrder": 70,
+        "storyOrder": 74,
         "recommended": null,
         "impact": null
       },
@@ -2441,7 +2441,7 @@
         "tag": "upcoming",
         "note": "In early development, no date.",
         "continuity": "mcu",
-        "storyOrder": 71,
+        "storyOrder": 75,
         "recommended": null,
         "impact": null
       },
@@ -2459,7 +2459,7 @@
         "tag": null,
         "note": "Continues X-Men: The Animated Series. Not on the Sacred Timeline; watch any time.",
         "continuity": "marvel-animation",
-        "storyOrder": 6,
+        "storyOrder": 2,
         "recommended": false,
         "impact": "Own universe; the Doomsday X-Men are the Fox actors, not this cast.",
         "season": 1
@@ -2478,7 +2478,7 @@
         "tag": null,
         "note": "Picks up from Season 1's cliffhanger in the past.",
         "continuity": "marvel-animation",
-        "storyOrder": 7,
+        "storyOrder": 3,
         "recommended": false,
         "impact": "Same as S1.",
         "season": 2
@@ -2497,7 +2497,7 @@
         "tag": "upcoming",
         "note": "Was slated for late 2026; no confirmed date.",
         "continuity": "marvel-animation",
-        "storyOrder": 8,
+        "storyOrder": 4,
         "recommended": null,
         "impact": null
       },
@@ -2515,7 +2515,7 @@
         "tag": "upcoming",
         "note": "Announced, no date.",
         "continuity": "marvel-animation",
-        "storyOrder": 9,
+        "storyOrder": 5,
         "recommended": null,
         "impact": null
       },
@@ -2533,13 +2533,31 @@
         "tag": "upcoming",
         "note": "In development, no date.",
         "continuity": "marvel-animation",
-        "storyOrder": 10,
+        "storyOrder": 6,
         "recommended": null,
         "impact": null
       },
       {
-        "id": "x-men-first-class",
+        "id": "x-men-origins-wolverine",
         "order": 134,
+        "group": null,
+        "kind": "title",
+        "name": "X-Men Origins: Wolverine",
+        "type": "movie",
+        "year": 2009,
+        "chronologicalYear": "1845–1979",
+        "seasons": null,
+        "episodes": null,
+        "tag": "fox",
+        "note": "",
+        "continuity": "fox",
+        "storyOrder": 1,
+        "recommended": false,
+        "impact": "Wolverine trilogy; no MCU dependency."
+      },
+      {
+        "id": "x-men-first-class",
+        "order": 135,
         "group": null,
         "kind": "title",
         "name": "X-Men: First Class",
@@ -2551,13 +2569,13 @@
         "tag": "fox",
         "note": "1962 comes from existing site data; only the 1973 and 1983-1992 dates were checked against a source.",
         "continuity": "fox",
-        "storyOrder": 1,
+        "storyOrder": 2,
         "recommended": false,
         "impact": "Fox X-Men; separate Earth-10005. Not required for Doomsday."
       },
       {
         "id": "x-men-days-of-future-past",
-        "order": 135,
+        "order": 136,
         "group": null,
         "kind": "title",
         "name": "X-Men: Days of Future Past",
@@ -2569,13 +2587,13 @@
         "tag": "fox",
         "note": "Creates the second timeline.",
         "continuity": "fox",
-        "storyOrder": 2,
+        "storyOrder": 3,
         "recommended": false,
         "impact": "Optional context: Doomsday brings back Stewart, McKellen, Marsden, Romijn, Cumming and Grammer."
       },
       {
         "id": "x-men-apocalypse",
-        "order": 136,
+        "order": 137,
         "group": null,
         "kind": "title",
         "name": "X-Men: Apocalypse",
@@ -2587,13 +2605,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 3,
+        "storyOrder": 4,
         "recommended": false,
         "impact": "Fox continuity; no MCU dependency."
       },
       {
         "id": "dark-phoenix",
-        "order": 137,
+        "order": 138,
         "group": null,
         "kind": "title",
         "name": "Dark Phoenix",
@@ -2605,13 +2623,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 4,
+        "storyOrder": 5,
         "recommended": false,
         "impact": "Fox continuity; no MCU dependency."
       },
       {
         "id": "blade",
-        "order": 138,
+        "order": 139,
         "group": null,
         "kind": "title",
         "name": "Blade",
@@ -2629,7 +2647,7 @@
       },
       {
         "id": "x-men",
-        "order": 139,
+        "order": 140,
         "group": null,
         "kind": "title",
         "name": "X-Men",
@@ -2641,13 +2659,13 @@
         "tag": "fox",
         "note": "\"The not too distant future.\"",
         "continuity": "fox",
-        "storyOrder": 5,
+        "storyOrder": 6,
         "recommended": false,
         "impact": "Optional context for Doomsday's returning Fox cast."
       },
       {
         "id": "spider-man",
-        "order": 140,
+        "order": 141,
         "group": null,
         "kind": "title",
         "name": "Spider-Man",
@@ -2665,7 +2683,7 @@
       },
       {
         "id": "blade-ii",
-        "order": 141,
+        "order": 142,
         "group": null,
         "kind": "title",
         "name": "Blade II",
@@ -2683,7 +2701,7 @@
       },
       {
         "id": "x2-x-men-united",
-        "order": 142,
+        "order": 143,
         "group": null,
         "kind": "title",
         "name": "X2: X-Men United",
@@ -2695,13 +2713,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 6,
+        "storyOrder": 7,
         "recommended": false,
         "impact": "Optional context for Doomsday's returning Fox cast (Cumming's Nightcrawler)."
       },
       {
         "id": "hulk",
-        "order": 143,
+        "order": 144,
         "group": null,
         "kind": "title",
         "name": "Hulk",
@@ -2719,7 +2737,7 @@
       },
       {
         "id": "daredevil",
-        "order": 144,
+        "order": 145,
         "group": null,
         "kind": "title",
         "name": "Daredevil",
@@ -2731,13 +2749,13 @@
         "tag": "fox",
         "note": "Ben Affleck. Elektra cameos in Deadpool & Wolverine.",
         "continuity": "fox",
-        "storyOrder": 7,
+        "storyOrder": 8,
         "recommended": false,
         "impact": "2003 film; separate from Netflix and the MCU."
       },
       {
         "id": "madame-web",
-        "order": 145,
+        "order": 146,
         "group": null,
         "kind": "title",
         "name": "Madame Web",
@@ -2755,7 +2773,7 @@
       },
       {
         "id": "spider-man-2",
-        "order": 146,
+        "order": 147,
         "group": null,
         "kind": "title",
         "name": "Spider-Man 2",
@@ -2773,7 +2791,7 @@
       },
       {
         "id": "blade-trinity",
-        "order": 147,
+        "order": 148,
         "group": null,
         "kind": "title",
         "name": "Blade: Trinity",
@@ -2791,7 +2809,7 @@
       },
       {
         "id": "the-punisher",
-        "order": 148,
+        "order": 149,
         "group": null,
         "kind": "title",
         "name": "The Punisher",
@@ -2809,7 +2827,7 @@
       },
       {
         "id": "elektra",
-        "order": 149,
+        "order": 150,
         "group": null,
         "kind": "title",
         "name": "Elektra",
@@ -2821,13 +2839,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 8,
+        "storyOrder": 9,
         "recommended": false,
         "impact": "Separate from the MCU."
       },
       {
         "id": "fantastic-four",
-        "order": 150,
+        "order": 151,
         "group": null,
         "kind": "title",
         "name": "Fantastic Four",
@@ -2839,13 +2857,13 @@
         "tag": "fox",
         "note": "Chris Evans' Johnny Storm returns in Deadpool & Wolverine.",
         "continuity": "fox",
-        "storyOrder": 9,
+        "storyOrder": 10,
         "recommended": false,
         "impact": "2005 Fox film; separate from Earth-828."
       },
       {
         "id": "x-men-the-last-stand",
-        "order": 151,
+        "order": 152,
         "group": null,
         "kind": "title",
         "name": "X-Men: The Last Stand",
@@ -2857,13 +2875,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 10,
+        "storyOrder": 11,
         "recommended": false,
         "impact": "Optional context for Doomsday's returning Fox cast."
       },
       {
         "id": "spider-man-3",
-        "order": 152,
+        "order": 153,
         "group": null,
         "kind": "title",
         "name": "Spider-Man 3",
@@ -2881,7 +2899,7 @@
       },
       {
         "id": "ghost-rider",
-        "order": 153,
+        "order": 154,
         "group": null,
         "kind": "title",
         "name": "Ghost Rider",
@@ -2899,7 +2917,7 @@
       },
       {
         "id": "fantastic-four-rise-of-the-silver-surfer",
-        "order": 154,
+        "order": 155,
         "group": null,
         "kind": "title",
         "name": "Fantastic Four: Rise of the Silver Surfer",
@@ -2911,13 +2929,13 @@
         "tag": "fox",
         "note": "",
         "continuity": "fox",
-        "storyOrder": 11,
+        "storyOrder": 12,
         "recommended": false,
         "impact": "Separate from Earth-828."
       },
       {
         "id": "punisher-war-zone",
-        "order": 155,
+        "order": 156,
         "group": null,
         "kind": "title",
         "name": "Punisher: War Zone",
@@ -2932,24 +2950,6 @@
         "storyOrder": 6,
         "recommended": false,
         "impact": "Separate from the MCU."
-      },
-      {
-        "id": "x-men-origins-wolverine",
-        "order": 156,
-        "group": null,
-        "kind": "title",
-        "name": "X-Men Origins: Wolverine",
-        "type": "movie",
-        "year": 2009,
-        "chronologicalYear": "1845–1979",
-        "seasons": null,
-        "episodes": null,
-        "tag": "fox",
-        "note": "",
-        "continuity": "fox",
-        "storyOrder": 12,
-        "recommended": false,
-        "impact": "Wolverine trilogy; no MCU dependency."
       },
       {
         "id": "the-amazing-spider-man",
@@ -3127,7 +3127,7 @@
         "tag": null,
         "note": "",
         "continuity": "hulu",
-        "storyOrder": 9,
+        "storyOrder": 6,
         "recommended": false,
         "impact": "Showrunner said it is not part of the MCU and tells a standalone story.",
         "season": 1
@@ -3164,7 +3164,7 @@
         "tag": null,
         "note": "Hulu adult animation. Its own continuity, set apart from the MCU films.",
         "continuity": "hulu",
-        "storyOrder": 10,
+        "storyOrder": 7,
         "recommended": false,
         "impact": "Adult-animated Hulu comedy; no tie to the main story found.",
         "season": 1
@@ -3183,7 +3183,7 @@
         "tag": null,
         "note": "Existing site data carries it as 2 seasons; not re-researched.",
         "continuity": "hulu",
-        "storyOrder": 11,
+        "storyOrder": 8,
         "recommended": false,
         "impact": "Adult-animated Hulu series; no tie to the main story found.",
         "season": 1
@@ -3313,6 +3313,42 @@
         "storyOrder": 18,
         "recommended": false,
         "impact": "Wolverine's Fox ending; Deadpool & Wolverine refers to it."
+      },
+      {
+        "id": "legion",
+        "order": 177,
+        "group": null,
+        "kind": "title",
+        "name": "Legion",
+        "type": "tv",
+        "year": 2017,
+        "chronologicalYear": null,
+        "seasons": 3,
+        "episodes": 27,
+        "tag": "fox",
+        "note": "X-Men television series.",
+        "continuity": "fox",
+        "storyOrder": 19,
+        "recommended": null,
+        "impact": null
+      },
+      {
+        "id": "the-gifted",
+        "order": 178,
+        "group": null,
+        "kind": "title",
+        "name": "The Gifted",
+        "type": "tv",
+        "year": 2017,
+        "chronologicalYear": null,
+        "seasons": 2,
+        "episodes": 29,
+        "tag": "fox",
+        "note": "X-Men television series.",
+        "continuity": "fox",
+        "storyOrder": 20,
+        "recommended": null,
+        "impact": null
       }
     ]
   },
@@ -4096,7 +4132,14 @@
     "title": "DC on Screen",
     "description": "DC film and series in story order: the DC Extended Universe, the Gunn and Safran DC Universe, Arrowverse, DCAU and other live-action and animated lines. Pick a view with the chips above the list. Updated through December 2026.",
     "source": "watch-orders",
-    "groups": [],
+    "groups": [
+      {
+        "id": "dceu-other-versions",
+        "name": "Other versions",
+        "blurb": "Another cut of a film already in the line above.",
+        "side": true
+      }
+    ],
     "entries": [
       {
         "id": "wonder-woman",
@@ -4117,8 +4160,26 @@
         "impact": "DCEU-only origin story; Gunn's DCU keeps no DCEU events unless a DCU project references them."
       },
       {
-        "id": "wonder-woman-1984",
+        "id": "wonder-woman-2",
         "order": 1,
+        "group": null,
+        "kind": "title",
+        "name": "Wonder Woman",
+        "type": "tv",
+        "year": 1975,
+        "chronologicalYear": "1942 onward",
+        "seasons": null,
+        "episodes": null,
+        "tag": null,
+        "note": "3 seasons, 1975-1979.",
+        "continuity": "dc-tv-other",
+        "storyOrder": 1,
+        "recommended": false,
+        "impact": "Separate Lynda Carter show; 3 seasons (1975-1979)."
+      },
+      {
+        "id": "wonder-woman-1984",
+        "order": 2,
         "group": null,
         "kind": "title",
         "name": "Wonder Woman 1984",
@@ -4136,7 +4197,7 @@
       },
       {
         "id": "man-of-steel",
-        "order": 2,
+        "order": 3,
         "group": null,
         "kind": "title",
         "name": "Man of Steel",
@@ -4154,7 +4215,7 @@
       },
       {
         "id": "batman-v-superman-dawn-of-justice",
-        "order": 3,
+        "order": 4,
         "group": null,
         "kind": "title",
         "name": "Batman v Superman: Dawn of Justice",
@@ -4172,7 +4233,7 @@
       },
       {
         "id": "suicide-squad",
-        "order": 4,
+        "order": 5,
         "group": null,
         "kind": "title",
         "name": "Suicide Squad",
@@ -4190,7 +4251,7 @@
       },
       {
         "id": "justice-league",
-        "order": 5,
+        "order": 6,
         "group": null,
         "kind": "title",
         "name": "Justice League",
@@ -4208,7 +4269,7 @@
       },
       {
         "id": "aquaman",
-        "order": 6,
+        "order": 7,
         "group": null,
         "kind": "title",
         "name": "Aquaman",
@@ -4226,7 +4287,7 @@
       },
       {
         "id": "shazam",
-        "order": 7,
+        "order": 8,
         "group": null,
         "kind": "title",
         "name": "Shazam!",
@@ -4244,7 +4305,7 @@
       },
       {
         "id": "birds-of-prey",
-        "order": 8,
+        "order": 9,
         "group": null,
         "kind": "title",
         "name": "Birds of Prey",
@@ -4262,7 +4323,7 @@
       },
       {
         "id": "the-suicide-squad",
-        "order": 9,
+        "order": 10,
         "group": null,
         "kind": "title",
         "name": "The Suicide Squad",
@@ -4280,7 +4341,7 @@
       },
       {
         "id": "peacemaker-season-1",
-        "order": 10,
+        "order": 11,
         "group": null,
         "kind": "title",
         "name": "Peacemaker (Season 1)",
@@ -4299,7 +4360,7 @@
       },
       {
         "id": "black-adam",
-        "order": 11,
+        "order": 12,
         "group": null,
         "kind": "title",
         "name": "Black Adam",
@@ -4317,7 +4378,7 @@
       },
       {
         "id": "shazam-fury-of-the-gods",
-        "order": 12,
+        "order": 13,
         "group": null,
         "kind": "title",
         "name": "Shazam! Fury of the Gods",
@@ -4335,7 +4396,7 @@
       },
       {
         "id": "the-flash",
-        "order": 13,
+        "order": 14,
         "group": null,
         "kind": "title",
         "name": "The Flash",
@@ -4353,7 +4414,7 @@
       },
       {
         "id": "blue-beetle",
-        "order": 14,
+        "order": 15,
         "group": null,
         "kind": "title",
         "name": "Blue Beetle",
@@ -4371,7 +4432,7 @@
       },
       {
         "id": "aquaman-and-the-lost-kingdom",
-        "order": 15,
+        "order": 16,
         "group": null,
         "kind": "title",
         "name": "Aquaman and the Lost Kingdom",
@@ -4389,8 +4450,8 @@
       },
       {
         "id": "zack-snyders-justice-league",
-        "order": 16,
-        "group": null,
+        "order": 17,
+        "group": "dceu-other-versions",
         "kind": "title",
         "name": "Zack Snyder's Justice League",
         "type": "movie",
@@ -4398,7 +4459,7 @@
         "chronologicalYear": null,
         "seasons": null,
         "episodes": null,
-        "tag": null,
+        "tag": "Alternate version",
         "note": "Director's cut. An alternate version of the same events; watch this or the theatrical cut.",
         "continuity": "dceu",
         "storyOrder": 17,
@@ -4407,7 +4468,7 @@
       },
       {
         "id": "lanterns",
-        "order": 17,
+        "order": 18,
         "group": null,
         "kind": "title",
         "name": "Lanterns (Season 1, Ep 1-5)",
@@ -4427,7 +4488,7 @@
       },
       {
         "id": "clayface",
-        "order": 18,
+        "order": 19,
         "group": null,
         "kind": "title",
         "name": "Clayface",
@@ -4445,7 +4506,7 @@
       },
       {
         "id": "creature-commandos",
-        "order": 19,
+        "order": 20,
         "group": null,
         "kind": "title",
         "name": "Creature Commandos",
@@ -4464,7 +4525,7 @@
       },
       {
         "id": "superman",
-        "order": 20,
+        "order": 21,
         "group": null,
         "kind": "title",
         "name": "Superman",
@@ -4482,7 +4543,7 @@
       },
       {
         "id": "peacemaker-season-2",
-        "order": 21,
+        "order": 22,
         "group": null,
         "kind": "title",
         "name": "Peacemaker (Season 2)",
@@ -4501,7 +4562,7 @@
       },
       {
         "id": "supergirl",
-        "order": 22,
+        "order": 23,
         "group": null,
         "kind": "title",
         "name": "Supergirl",
@@ -4519,7 +4580,7 @@
       },
       {
         "id": "lanterns-season-1-ep-6-8",
-        "order": 23,
+        "order": 24,
         "group": null,
         "kind": "title",
         "name": "Lanterns (Season 1, Ep 6-8)",
@@ -4539,7 +4600,7 @@
       },
       {
         "id": "man-of-tomorrow",
-        "order": 24,
+        "order": 25,
         "group": null,
         "kind": "title",
         "name": "Man of Tomorrow",
@@ -4557,7 +4618,7 @@
       },
       {
         "id": "creature-commandos-season-2",
-        "order": 25,
+        "order": 26,
         "group": null,
         "kind": "title",
         "name": "Creature Commandos (Season 2)",
@@ -4576,7 +4637,7 @@
       },
       {
         "id": "batman-begins",
-        "order": 26,
+        "order": 27,
         "group": null,
         "kind": "title",
         "name": "Batman Begins",
@@ -4594,7 +4655,7 @@
       },
       {
         "id": "the-dark-knight",
-        "order": 27,
+        "order": 28,
         "group": null,
         "kind": "title",
         "name": "The Dark Knight",
@@ -4612,7 +4673,7 @@
       },
       {
         "id": "the-dark-knight-rises",
-        "order": 28,
+        "order": 29,
         "group": null,
         "kind": "title",
         "name": "The Dark Knight Rises",
@@ -4630,7 +4691,7 @@
       },
       {
         "id": "batman",
-        "order": 29,
+        "order": 30,
         "group": null,
         "kind": "title",
         "name": "Batman",
@@ -4648,7 +4709,7 @@
       },
       {
         "id": "batman-returns",
-        "order": 30,
+        "order": 31,
         "group": null,
         "kind": "title",
         "name": "Batman Returns",
@@ -4666,7 +4727,7 @@
       },
       {
         "id": "batman-forever",
-        "order": 31,
+        "order": 32,
         "group": null,
         "kind": "title",
         "name": "Batman Forever",
@@ -4684,7 +4745,7 @@
       },
       {
         "id": "batman-robin",
-        "order": 32,
+        "order": 33,
         "group": null,
         "kind": "title",
         "name": "Batman & Robin",
@@ -4702,7 +4763,7 @@
       },
       {
         "id": "superman-2",
-        "order": 33,
+        "order": 34,
         "group": null,
         "kind": "title",
         "name": "Superman",
@@ -4720,7 +4781,7 @@
       },
       {
         "id": "superman-ii",
-        "order": 34,
+        "order": 35,
         "group": null,
         "kind": "title",
         "name": "Superman II",
@@ -4738,7 +4799,7 @@
       },
       {
         "id": "superman-iii",
-        "order": 35,
+        "order": 36,
         "group": null,
         "kind": "title",
         "name": "Superman III",
@@ -4756,7 +4817,7 @@
       },
       {
         "id": "supergirl-2",
-        "order": 36,
+        "order": 37,
         "group": null,
         "kind": "title",
         "name": "Supergirl",
@@ -4774,7 +4835,7 @@
       },
       {
         "id": "superman-iv-the-quest-for-peace",
-        "order": 37,
+        "order": 38,
         "group": null,
         "kind": "title",
         "name": "Superman IV: The Quest for Peace",
@@ -4792,7 +4853,7 @@
       },
       {
         "id": "superman-returns",
-        "order": 38,
+        "order": 39,
         "group": null,
         "kind": "title",
         "name": "Superman Returns",
@@ -4810,7 +4871,7 @@
       },
       {
         "id": "the-batman",
-        "order": 39,
+        "order": 40,
         "group": null,
         "kind": "title",
         "name": "The Batman",
@@ -4828,7 +4889,7 @@
       },
       {
         "id": "the-penguin",
-        "order": 40,
+        "order": 41,
         "group": null,
         "kind": "title",
         "name": "The Penguin",
@@ -4847,7 +4908,7 @@
       },
       {
         "id": "the-batman-part-ii",
-        "order": 41,
+        "order": 42,
         "group": null,
         "kind": "title",
         "name": "The Batman Part II",
@@ -4865,7 +4926,7 @@
       },
       {
         "id": "swamp-thing",
-        "order": 42,
+        "order": 43,
         "group": null,
         "kind": "title",
         "name": "Swamp Thing",
@@ -4883,7 +4944,7 @@
       },
       {
         "id": "the-return-of-swamp-thing",
-        "order": 43,
+        "order": 44,
         "group": null,
         "kind": "title",
         "name": "The Return of Swamp Thing",
@@ -4901,7 +4962,7 @@
       },
       {
         "id": "steel",
-        "order": 44,
+        "order": 45,
         "group": null,
         "kind": "title",
         "name": "Steel",
@@ -4919,7 +4980,7 @@
       },
       {
         "id": "catwoman",
-        "order": 45,
+        "order": 46,
         "group": null,
         "kind": "title",
         "name": "Catwoman",
@@ -4937,7 +4998,7 @@
       },
       {
         "id": "constantine",
-        "order": 46,
+        "order": 47,
         "group": null,
         "kind": "title",
         "name": "Constantine",
@@ -4955,7 +5016,7 @@
       },
       {
         "id": "watchmen",
-        "order": 47,
+        "order": 48,
         "group": null,
         "kind": "title",
         "name": "Watchmen",
@@ -4973,7 +5034,7 @@
       },
       {
         "id": "jonah-hex",
-        "order": 48,
+        "order": 49,
         "group": null,
         "kind": "title",
         "name": "Jonah Hex",
@@ -4991,7 +5052,7 @@
       },
       {
         "id": "green-lantern",
-        "order": 49,
+        "order": 50,
         "group": null,
         "kind": "title",
         "name": "Green Lantern",
@@ -5009,7 +5070,7 @@
       },
       {
         "id": "joker",
-        "order": 50,
+        "order": 51,
         "group": null,
         "kind": "title",
         "name": "Joker",
@@ -5027,7 +5088,7 @@
       },
       {
         "id": "joker-folie-deux",
-        "order": 51,
+        "order": 52,
         "group": null,
         "kind": "title",
         "name": "Joker: Folie à Deux",
@@ -5045,7 +5106,7 @@
       },
       {
         "id": "dynamic-duo",
-        "order": 52,
+        "order": 53,
         "group": null,
         "kind": "title",
         "name": "Dynamic Duo",
@@ -5063,7 +5124,7 @@
       },
       {
         "id": "adventures-of-superman",
-        "order": 53,
+        "order": 54,
         "group": null,
         "kind": "title",
         "name": "Adventures of Superman",
@@ -5075,13 +5136,13 @@
         "tag": null,
         "note": "6 seasons, 1952-1958.",
         "continuity": "dc-tv-other",
-        "storyOrder": 1,
+        "storyOrder": 2,
         "recommended": false,
         "impact": "Separate classic show; 6 seasons (1952-1958)."
       },
       {
         "id": "batman-2",
-        "order": 54,
+        "order": 55,
         "group": null,
         "kind": "title",
         "name": "Batman",
@@ -5093,27 +5154,9 @@
         "tag": null,
         "note": "3 seasons, 1966-1968. The 1966 feature film (Batman: The Movie) belongs here.",
         "continuity": "dc-tv-other",
-        "storyOrder": 2,
-        "recommended": false,
-        "impact": "Separate camp Adam West show; 3 seasons (1966-1968). Spawned the 1966 film."
-      },
-      {
-        "id": "wonder-woman-2",
-        "order": 55,
-        "group": null,
-        "kind": "title",
-        "name": "Wonder Woman",
-        "type": "tv",
-        "year": 1975,
-        "chronologicalYear": null,
-        "seasons": null,
-        "episodes": null,
-        "tag": null,
-        "note": "3 seasons, 1975-1979.",
-        "continuity": "dc-tv-other",
         "storyOrder": 3,
         "recommended": false,
-        "impact": "Separate Lynda Carter show; 3 seasons (1975-1979)."
+        "impact": "Separate camp Adam West show; 3 seasons (1966-1968). Spawned the 1966 film."
       },
       {
         "id": "superboy",
@@ -7707,7 +7750,7 @@
         "order": 191,
         "group": null,
         "kind": "title",
-        "name": "Crisis on Infinite Earths, Part Five (Legends of Tomorrow) (Season 5, Ep special)",
+        "name": "Crisis on Infinite Earths, Part Five (Legends of Tomorrow) (Season 5, Special)",
         "type": "tv",
         "year": 2020,
         "chronologicalYear": null,
@@ -9366,7 +9409,7 @@
         "chronologicalYear": null,
         "seasons": null,
         "episodes": null,
-        "tag": "upcoming",
+        "tag": null,
         "note": "Releases Dec 18, 2026. Adapts Dune Messiah.",
         "continuity": "dune",
         "storyOrder": 5,

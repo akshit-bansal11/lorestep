@@ -1,6 +1,7 @@
 import { CONTINUITY_LABEL } from "@/constants/canon/continuity-label";
 import { SCREEN_ERAS } from "@/constants/canon/screen-eras";
 import { TYPE_LABEL } from "@/constants/canon/screen-type-label";
+import { TAG_LABEL } from "@/constants/canon/tag-label";
 import type { MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry, ScreenFranchise, ScreenGroup } from "@/types/canon/screen";
 import type { TimelineBit, TimelineBlock, TimelineRow } from "@/types/canon/timeline";
@@ -8,7 +9,7 @@ import type { RowStories } from "@/types/titles/title";
 import { mergeEpisodeRuns } from "@/utils/canon/merge-episode-runs";
 import { rowKey } from "@/utils/canon/row-story";
 import { kindForScreenType } from "@/utils/canon/screen-kind";
-import { setIn } from "@/utils/canon/story-year";
+import { isUnreleased, setIn } from "@/utils/canon/story-year";
 
 export interface ScreenRowOptions {
   /** Tag each row with its continuity, for lists that mix several. */
@@ -21,10 +22,11 @@ export function continuityLabel(id: string): string {
   return CONTINUITY_LABEL[id] ?? id;
 }
 
-/** A tag that only says the continuity again ("abc" under ABC) is noise. */
-function repeatsContinuity(tag: string, continuity: string): boolean {
+/** The tag as a row shows it: none when it only says the continuity again ("abc" under ABC). */
+function tagLabel(tag: string, continuity: string): string | undefined {
   const lower = tag.toLowerCase();
-  return lower === continuity || lower === continuityLabel(continuity).toLowerCase();
+  const repeats = lower === continuity || lower === continuityLabel(continuity).toLowerCase();
+  return repeats ? undefined : TAG_LABEL[tag];
 }
 
 /** The official phase or chapter of an entry, if its studio announced one. */
@@ -42,14 +44,15 @@ function buildScreenBits(entry: MergedEntry, label: boolean): TimelineBit[] {
   const era = eraTitle(entry);
   if (era !== undefined) bits.push(["era", era]);
   if (entry.type !== null) bits.push(["type", TYPE_LABEL[entry.type]]);
-  if (entry.yearText !== null) bits.push(["year", `Released ${entry.yearText}`]);
+  const released = isUnreleased(entry) ? "Due" : "Released";
+  if (entry.yearText !== null) bits.push(["year", `${released} ${entry.yearText}`]);
   if (entry.chronologicalYear !== null && entry.chronologicalYear !== entry.yearText) {
     bits.push(["chronologicalYear", setIn(entry.chronologicalYear)]);
   }
   if (entry.seasons !== null) bits.push(["seasons", `${entry.seasons} seasons`]);
   if (entry.episodes !== null) bits.push(["episodes", `${entry.episodes} ep`]);
-  if (entry.tag !== null && !repeatsContinuity(entry.tag, entry.continuity))
-    bits.push(["tag", entry.tag]);
+  const tag = entry.tag === null ? undefined : tagLabel(entry.tag, entry.continuity);
+  if (tag !== undefined) bits.push(["tag", tag]);
   return bits;
 }
 

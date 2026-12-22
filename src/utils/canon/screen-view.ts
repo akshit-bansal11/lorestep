@@ -24,7 +24,10 @@ export function chipEntries(entries: readonly ScreenEntry[], chip: ScreenChip): 
   const continuities: readonly string[] | null = chip.continuities;
   return continuities === null
     ? ordered
-    : ordered.filter((entry) => continuities.includes(entry.continuity));
+    : ordered.filter(
+        (entry) =>
+          continuities.includes(entry.continuity) || chip.entryIds?.includes(entry.id) === true,
+      );
 }
 
 /** Rows name their continuity where a chip mixes several and does not list them by year. */

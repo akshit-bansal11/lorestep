@@ -7,10 +7,12 @@ import type { TitleRowCard } from "@/types/titles/title";
 
 interface TitleCardButtonProps {
   card: TitleRowCard;
+  /** Part of the accessible name only. */
+  nameSuffix?: string;
 }
 
 /** A timeline row's title. Opens the title card; the native dialog returns focus here on close. */
-export default function TitleCardButton({ card }: TitleCardButtonProps) {
+export default function TitleCardButton({ card, nameSuffix }: TitleCardButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -24,6 +26,7 @@ export default function TitleCardButton({ card }: TitleCardButtonProps) {
         <span className="underline decoration-edge underline-offset-4 group-hover/title:decoration-accent">
           {card.info.title}
         </span>
+        {nameSuffix === undefined ? null : <span className="sr-only">{nameSuffix}</span>}
         {/* The visible cue that the title opens details; `aria-haspopup` says it to a screen reader. */}
         <svg
           aria-hidden="true"

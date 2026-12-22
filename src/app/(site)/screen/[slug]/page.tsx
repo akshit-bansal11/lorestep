@@ -81,7 +81,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <span>{plural(markers, "placement note")}</span>
             </>
           ) : null}
-          {franchise.groups.length > 0 ? (
+          {chips === undefined && franchise.groups.length > 0 ? (
             <>
               <span aria-hidden="true">·</span>
               <span>{plural(franchise.groups.length, "section")}</span>

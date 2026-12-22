@@ -123,3 +123,26 @@ describe("screen order", () => {
     );
   });
 });
+
+describe("review fixes", () => {
+  const rows = (name: string) => lists.find((list) => list.name === name)?.rows ?? [];
+  const ids = (name: string) => rows(name).map((row) => row.entry.id);
+
+  it("shows What If in the MCU, and the MCU's animation in Marvel Animation", () => {
+    expect(ids("marvel/mcu")).toContain("what-if-season-1");
+    expect(ids("marvel/animation")).toEqual(
+      expect.arrayContaining(["eyes-of-wakanda", "i-am-groot-season-1", "what-if-season-1"]),
+    );
+  });
+
+  it("starts Sony and Fox with Origins and lists Legion and The Gifted", () => {
+    expect(ids("marvel/sony-fox")[0]).toBe("x-men-origins-wolverine");
+    expect(ids("marvel/sony-fox")).toEqual(expect.arrayContaining(["legion", "the-gifted"]));
+    expect(ids("marvel/complete")).toEqual(expect.arrayContaining(["legion", "the-gifted"]));
+  });
+
+  it("places the 1975 Wonder Woman series after the 2017 film by story year", () => {
+    const all = ids("dc/all/grouped");
+    expect(all.indexOf("wonder-woman")).toBeLessThan(all.indexOf("wonder-woman-2"));
+  });
+});

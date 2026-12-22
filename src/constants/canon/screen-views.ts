@@ -14,11 +14,25 @@ export const SCREEN_CHIPS: Readonly<Record<string, readonly ScreenChip[]>> = {
     { id: "complete", label: "Complete Marvel", continuities: null, grouping: BY_YEAR },
     {
       id: "tv",
-      label: "Netflix / ABC / Hulu",
+      label: "Netflix, ABC, Hulu and Freeform",
       continuities: ["netflix", "abc", "hulu", "freeform"],
       grouping: { kind: "platform", label: "Group by platform", defaultOn: false },
     },
-    { id: "animation", label: "Marvel Animation", continuities: ["marvel-animation"] },
+    {
+      id: "animation",
+      label: "Marvel Animation",
+      continuities: ["marvel-animation"],
+      // Animated titles the MCU list also holds.
+      entryIds: [
+        "eyes-of-wakanda",
+        "i-am-groot-season-1",
+        "i-am-groot-season-2",
+        "what-if-season-1",
+        "what-if-season-2",
+        "what-if-season-3",
+        "marvel-zombies",
+      ],
+    },
     {
       id: "sony-fox",
       label: "Sony, Fox and other studios",

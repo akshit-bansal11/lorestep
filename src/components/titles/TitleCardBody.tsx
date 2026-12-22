@@ -18,7 +18,7 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
   const details = state.status === "ready" ? state.details : null;
 
   const facts = [
-    info.year === null ? null : `Released ${info.year}`,
+    info.year === null ? null : `${info.unreleased ? "Due" : "Released"} ${info.year}`,
     info.storyYear === null ? null : `Story year ${info.storyYear}`,
   ].filter((fact): fact is string => fact !== null);
   const synopsis = details?.synopsis || info.note;

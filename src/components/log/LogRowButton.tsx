@@ -10,10 +10,12 @@ import { cn } from "@/utils/cn";
 interface LogRowButtonProps {
   target: TimelineLogTarget;
   className?: string;
+  /** The title as the button names it, when another row shares it. */
+  name?: string;
 }
 
 /** Signed-in-only "+" trigger on a timeline row; mounts the log dialog only while open. */
-export default function LogRowButton({ target, className }: LogRowButtonProps) {
+export default function LogRowButton({ target, className, name = target.title }: LogRowButtonProps) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -28,7 +30,7 @@ export default function LogRowButton({ target, className }: LogRowButtonProps) {
 
   if (user === null) return null;
 
-  const label = LOG_FORM_COPY.dialog.rowButton.replace("{title}", target.title);
+  const label = LOG_FORM_COPY.dialog.rowButton.replace("{title}", name);
 
   return (
     <>

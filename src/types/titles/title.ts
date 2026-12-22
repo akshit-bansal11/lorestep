@@ -37,6 +37,8 @@ export interface TitleCardInfo {
   /** In-universe year, from the data. Never filled from a provider. */
   storyYear: string | null;
   note: string;
+  /** Set only while the title is not out, so its year reads "Due". */
+  unreleased?: true;
   ref: TitleRef | null;
 }
 
