@@ -16,13 +16,19 @@ const rateLimited = () =>
     "IsThereAnyDeal is rate limiting this key. Wait a minute and try again.",
   );
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const unavailable = (status: number) =>
+  new HttpError(502, "provider_unavailable", `IsThereAnyDeal responded ${status}.`);
+
+const sleep =(ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A provider deal link, kept only when it is https (it lands in an `href`, SEC-28). */
 export const httpsOnly = (url: string) =>
   URL.canParse(url) && new URL(url).protocol === "https:" ? url : "";
 
-/** Look up an ITAD game UUID by title. Retries once on 429, then throws `HttpError(429)`. */
+/**
+ * Look up an ITAD game UUID by title. Retries once on 429, then throws `HttpError(429)`. A 5xx throws
+ * `HttpError(502)` without a retry; any other non-ok status is `null`.
+ */
 export async function lookupId(title: string, key: string): Promise<string | null> {
   const url = `${LOOKUP_URL}?key=${key}&title=${encodeURIComponent(title)}`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -39,6 +45,7 @@ export async function lookupId(title: string, key: string): Promise<string | nul
       throw rateLimited();
     }
 
+    if (response.status >= 500) throw unavailable(response.status);
     if (!response.ok) return null;
     const payload: unknown = await response.json();
     const game = isRecord(payload) && isRecord(payload.game) ? payload.game : null;
@@ -90,12 +97,6 @@ export async function fetchItadPrices(
     cache: "no-store",
   });
   if (response.status === 429) throw rateLimited();
-  if (!response.ok) {
-    throw new HttpError(
-      502,
-      "provider_unavailable",
-      `IsThereAnyDeal responded ${response.status}.`,
-    );
-  }
+  if (!response.ok) throw unavailable(response.status);
   return response.json();
 }
