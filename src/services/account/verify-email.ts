@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { SESSION_CACHE_COOKIES } from "@/constants/auth/auth";
 import { neonAuth } from "@/lib/auth/neon-auth";
 import { HttpError } from "@/lib/http/http-error";
+import { neonOtpResultSchema } from "@/schemas/account/verify-email";
 
 const unavailable = () =>
   new HttpError(
@@ -60,6 +61,17 @@ async function dropSessionCache(): Promise<void> {
   }
 }
 
+/** Await one `emailOtp` call: a throw or an unreadable answer is 503, a refusal ours. */
+async function checked(call: Promise<unknown>): Promise<void> {
+  const answer = neonOtpResultSchema.safeParse(
+    await call.catch(() => {
+      throw unavailable();
+    }),
+  );
+  if (!answer.success) throw unavailable();
+  if (answer.data.error) throw refused(answer.data.error);
+}
+
 /** Mail a code to the session's email, unless it is already verified. */
 export async function sendVerificationCode(): Promise<{ verified: boolean }> {
   const { email, emailVerified } = await freshUser();
@@ -67,12 +79,7 @@ export async function sendVerificationCode(): Promise<{ verified: boolean }> {
     await dropSessionCache();
     return { verified: true };
   }
-  const { error } = await neonAuth()
-    .emailOtp.sendVerificationOtp({ email, type: "email-verification" })
-    .catch(() => {
-      throw unavailable();
-    });
-  if (error) throw refused(error);
+  await checked(neonAuth().emailOtp.sendVerificationOtp({ email, type: "email-verification" }));
   return { verified: false };
 }
 
@@ -83,12 +90,7 @@ export async function sendVerificationCode(): Promise<{ verified: boolean }> {
 export async function confirmVerificationCode(otp: string): Promise<{ verified: boolean }> {
   const { email, emailVerified } = await freshUser();
   if (!emailVerified) {
-    const { error } = await neonAuth()
-      .emailOtp.verifyEmail({ email, otp })
-      .catch(() => {
-        throw unavailable();
-      });
-    if (error) throw refused(error);
+    await checked(neonAuth().emailOtp.verifyEmail({ email, otp }));
   }
   await dropSessionCache();
   return { verified: true };
