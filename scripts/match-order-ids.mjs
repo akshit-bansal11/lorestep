@@ -8,6 +8,8 @@
 //
 // Then resolves the poster URL of every matched id into src/data/order-posters.json. A failed lookup
 // keeps the old URL, and the run exits non-zero after writing.
+// Synopses go the same way into src/data/order-synopses.json: show, season, named episode, film
+// and game text, cut to SYNOPSIS_MAX.
 //
 // Runs in CI (.github/workflows/match-order-ids.yml), which uploads the result as an artifact.
 // Needs Node with type stripping (22.18+), because the matcher is TypeScript.
@@ -17,7 +19,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { TMDB_IMAGE_BASE } from "../src/constants/metadata/metadata.ts";
-import { IGDB_BATCH } from "../src/constants/titles/titles.ts";
+import { IGDB_BATCH, SYNOPSIS_MAX } from "../src/constants/titles/titles.ts";
 import { coverUrl } from "../src/utils/titles/image-url.ts";
 import {
   auditRecord,
@@ -27,6 +29,7 @@ import {
   subtitleOf,
 } from "../src/utils/titles/match-title.ts";
 import { mergePosters } from "../src/utils/titles/merge-posters.ts";
+import { synopsisKeys, toSynopsis } from "../src/utils/titles/synopsis.ts";
 import { GAME_OVERRIDES, SCREEN_OVERRIDES } from "./order-id-overrides.mjs";
 
 const bearer = process.env.TMDB_BEARER_TOKEN;
@@ -42,6 +45,7 @@ const SCREEN = path("../src/data/screen.json");
 const GAMES = path("../src/data/franchises.json");
 const IDS = path("../src/data/order-ids.json");
 const POSTERS = path("../src/data/order-posters.json");
+const SYNOPSES = path("../src/data/order-synopses.json");
 const REVIEW = path("../docs/order-id-review.md");
 
 /** Franchise names that provider titles carry but the dataset's short titles drop. */
@@ -308,15 +312,17 @@ const gameIds = [
 ];
 const looked = new Map();
 const records = new Map();
+const texts = new Map();
 for (let start = 0; start < gameIds.length; start += IGDB_BATCH) {
   const batch = gameIds.slice(start, start + IGDB_BATCH);
   try {
     const games = await igdbGames(
-      `where id = (${batch.join(",")}); fields cover.url,name,first_release_date,alternative_names.name; limit ${IGDB_BATCH};`,
+      `where id = (${batch.join(",")}); fields cover.url,name,summary,first_release_date,alternative_names.name; limit ${IGDB_BATCH};`,
     );
     for (const game of games) {
       const poster = coverUrl(game.cover?.url);
       looked.set(`igdb:${game.id}`, poster);
+      texts.set(`igdb:${game.id}`, toSynopsis(game.summary, SYNOPSIS_MAX));
       records.set(`igdb:${game.id}`, {
         title: game.name ?? "",
         altTitles: (game.alternative_names ?? []).map((alt) => alt.name).filter(Boolean),
@@ -336,6 +342,7 @@ for (const [key, { id, kind }] of screenIds) {
     const data = await tmdb(`/${kind}/${id}`, {});
     const poster = data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : null;
     looked.set(key, poster);
+    texts.set(key, toSynopsis(data.overview, SYNOPSIS_MAX));
     records.set(key, { ...toCandidate(data, kind, 0), poster });
   } catch (error) {
     console.warn(`${key} poster failed: ${error.message}`);
@@ -352,6 +359,53 @@ console.log(
 );
 if (failed.length > 0) {
   console.error(`poster lookups failed: ${failed.join(" ")}`);
+  process.exitCode = 1;
+}
+
+// Synopses: the show, film and game texts came with the posters; seasons and named episodes need
+// one request per season. A season the provider does not have simply has no text.
+const wanted = new Set();
+for (const franchise of screen) {
+  for (const entry of franchise.entries) {
+    const hit = ids.screen[`${franchise.id}/${entry.id}`];
+    if (entry.kind !== "title" || hit === undefined) continue;
+    for (const key of synopsisKeys(`tmdb:${hit.kind}:${hit.id}`, [entry])) wanted.add(key);
+  }
+}
+const seasons = new Map();
+for (const key of [...wanted]) {
+  const [, id, season, episode] = /^tmdb:tv:(\d+):s(\d+)(?:e(\d+))?$/.exec(key) ?? [];
+  if (id === undefined) continue;
+  const seasonKey = `tmdb:tv:${id}:s${season}`;
+  const request = seasons.get(seasonKey) ?? { route: `/tv/${id}/season/${season}`, episodes: [] };
+  if (episode !== undefined) request.episodes.push({ key, number: Number(episode) });
+  seasons.set(seasonKey, request);
+  wanted.add(seasonKey);
+}
+for (const [seasonKey, { route, episodes }] of seasons) {
+  let data = null;
+  try {
+    data = await tmdb(route, {});
+  } catch (error) {
+    if (!error.message.startsWith("404 ")) {
+      console.warn(`${route} synopsis failed: ${error.message}`);
+      continue;
+    }
+  }
+  texts.set(seasonKey, toSynopsis(data?.overview, SYNOPSIS_MAX));
+  for (const { key, number } of episodes) {
+    const found = data?.episodes?.find((item) => item.episode_number === number);
+    texts.set(key, toSynopsis(found?.overview, SYNOPSIS_MAX));
+  }
+  await sleep(60);
+}
+const textKeys = [...new Set([...keys, ...wanted])];
+const merged = mergePosters(JSON.parse(readFileSync(SYNOPSES, "utf8")), textKeys, texts);
+const synopses = Object.fromEntries(Object.entries(merged.posters).filter(([, text]) => text));
+writeFileSync(SYNOPSES, `${JSON.stringify(synopses, null, 2)}\n`);
+console.log(`synopses: keys ${textKeys.length}, stored ${Object.keys(synopses).length}`);
+if (merged.failed.length > 0) {
+  console.error(`synopsis lookups failed: ${merged.failed.join(" ")}`);
   process.exitCode = 1;
 }
 

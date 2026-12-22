@@ -60,7 +60,7 @@ export default function Page() {
             <strong className="font-medium text-ink">Games</strong> opens on every franchise. Pick
             one (such as <code className={CODE_CLASS}>/games/witcher</code>) to read its storylines
             in order. Each row shows the release year, platform, best version, hours, current price,
-            editions and a note on why it sits where it does. Press{" "}
+            editions and a short synopsis; its title card adds a note on why it sits where it does. Press{" "}
             <kbd className={CODE_CLASS}>Ctrl</kbd> / <kbd className={CODE_CLASS}>⌘ K</kbd> to jump
             to any franchise or game, and signed-in readers can add any row to their library with{" "}
             <code className={CODE_CLASS}>+</code>.

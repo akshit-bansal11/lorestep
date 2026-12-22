@@ -30,7 +30,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
 
   const hasDetail = detail !== undefined && detail !== null;
   // A merged row is named for the whole run, so its title card is too.
-  const shown = card && { ...card, info: { ...card.info, title: row.title, note: row.note } };
+  const shown = card && { ...card, info: { ...card.info, title: row.title } };
 
   return (
     <li
@@ -56,7 +56,7 @@ export default function TimelineRow({ row, position, detail, card }: TimelineRow
       {card === undefined ? null : (
         <TitlePoster alt={`Poster for ${row.title}`} className="w-9" slot="row" src={card.poster} />
       )}
-      {/* Title and details on the left, the note beside them from lg up, so a
+      {/* Title and details on the left, the synopsis beside them from lg up, so a
           wide screen spreads each row across instead of leaving it empty. */}
       <span
         className={cn(

@@ -62,7 +62,7 @@ export default function Page() {
             Zelda&apos;s branching timeline and Mega Man&apos;s far-future chain. Those declare
             their storylines, the games of each one sit together in the order, and the page breaks
             into a section per storyline. Each game also carries a note on why it sits where it
-            does, shown under &ldquo;Why here&rdquo; in its detail panel, and is marked Core,
+            does, shown in its title card, and is marked Core,
             Optional or Skippable.
           </p>
           <p className={PROSE_CLASS}>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { SYNOPSIS_MAX } from "@/constants/titles/titles";
+import { SYNOPSIS_MAX } from "@/constants/titles/titles";
 import orderIds from "@/data/order-ids.json";
 import orderPosters from "@/data/order-posters.json";
+import orderSynopses from "@/data/order-synopses.json";
 import screen from "@/data/screen.json";
 
 describe("screen.json", () => {
@@ -59,6 +62,22 @@ describe("order-posters.json", () => {
     ];
 
     expect(keys.filter((key) => !(key in orderPosters))).toEqual([]);
+  });
+});
+
+describe("order-synopses.json", () => {
+  it("stores no synopsis over the limit, and no empty one", () => {
+    const texts: string[] = Object.values(orderSynopses);
+
+    expect(texts.filter((text) => text === "" || text.length > SYNOPSIS_MAX)).toEqual([]);
+  });
+});
+
+describe("order-synopses.json", () => {
+  it("stores no synopsis over the limit, and no empty one", () => {
+    const texts: string[] = Object.values(orderSynopses);
+
+    expect(texts.filter((text) => text === "" || text.length > SYNOPSIS_MAX)).toEqual([]);
   });
 });
 

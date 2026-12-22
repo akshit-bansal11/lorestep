@@ -21,7 +21,7 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
     info.year === null ? null : `Released ${info.year}`,
     info.storyYear === null ? null : `Story year ${info.storyYear}`,
   ].filter((fact): fact is string => fact !== null);
-  const synopsis = details?.synopsis || info.note;
+  const synopsis = details?.synopsis ?? "";
 
   return (
     <div className="flex flex-col gap-4">
@@ -42,6 +42,9 @@ export default function TitleCardBody({ info, poster }: TitleCardBodyProps) {
           {details?.storyline ? (
             <p className="text-[16px] text-muted leading-relaxed">{details.storyline}</p>
           ) : null}
+          {info.note === "" ? null : (
+            <p className="text-[16px] text-muted leading-relaxed">{info.note}</p>
+          )}
         </div>
       </div>
 

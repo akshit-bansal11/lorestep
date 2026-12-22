@@ -12,6 +12,7 @@ import {
 } from "@/constants/canon/ui";
 import { listFranchises } from "@/lib/db/queries";
 import { toRowCards } from "@/lib/titles/row-cards";
+import { gameSynopses } from "@/lib/titles/row-synopses";
 import { toPaletteIndex } from "@/utils/canon/palette-index";
 import { cn } from "@/utils/cn";
 import { gameCardInfo } from "@/utils/titles/card-info";
@@ -76,7 +77,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <GamesPalette franchises={toPaletteIndex(franchises)} />
       </header>
 
-      <GameTimeline cards={cards} franchise={franchise} />
+      <GameTimeline
+        cards={cards}
+        franchise={franchise}
+        synopses={gameSynopses(franchise.games)}
+      />
     </main>
   );
 }

@@ -30,6 +30,15 @@ export interface OrderIds {
   games: Record<string, number>;
 }
 
+/** Row text per row key, or stored text per synopsis key. */
+export type RowSynopses = Readonly<Record<string, string>>;
+
+/** What picking a synopsis needs from an entry. */
+export interface SynopsisPart {
+  name: string;
+  season?: number;
+}
+
 /** What a timeline row hands the title card: local facts, plus the provider ref when one exists. */
 export interface TitleCardInfo {
   title: string;

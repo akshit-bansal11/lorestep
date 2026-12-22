@@ -142,14 +142,15 @@ describe("toGameBlocks", () => {
       }),
     ]);
 
-    const blocks = toGameBlocks(franchise);
+    const blocks = toGameBlocks(franchise, { "witcher-3": "A hunter rides." });
     const row = blocks[0]?.rows[0];
 
+    expect(row).not.toHaveProperty("note");
     expect(row).toMatchObject({
       id: "witcher-3",
       kind: "title",
       title: "The Witcher 3: Wild Hunt",
-      note: "Start here.",
+      synopsis: "A hunter rides.",
       log: {
         title: "The Witcher 3: Wild Hunt",
         year: 2015,
