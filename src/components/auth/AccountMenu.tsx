@@ -11,6 +11,7 @@ import { useSession } from "@/hooks/auth/use-session";
 import { callAuth } from "@/lib/auth/auth-call";
 import { authClient } from "@/lib/auth/auth-client";
 import { failureMessage } from "@/utils/auth/auth-failure";
+import { initials } from "@/utils/auth/initials";
 import { cn } from "@/utils/cn";
 
 const copy = AUTH_COPY.menu;
@@ -85,7 +86,8 @@ export default function AccountMenu() {
       <button
         aria-controls="account-menu"
         aria-expanded={open}
-        aria-label={copy.open}
+        // The initials drawn on the button must be part of its name (WCAG 2.5.3).
+        aria-label={`${copy.open}, ${initials(user.name, user.email)}`}
         className="inline-flex items-center gap-1.5 rounded-full py-0.5 pr-1 pl-0.5"
         onClick={() => setOpen((value) => !value)}
         ref={trigger}

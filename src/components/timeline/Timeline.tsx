@@ -35,7 +35,7 @@ export default function Timeline({ blocks, renderDetail, cards }: TimelineProps)
             {block.rows.map((row) => {
               return (
                 <TimelineRow
-                  card={cards?.[row.id]}
+                  card={cards?.[row.sourceId ?? row.id]}
                   detail={row.kind === "title" ? renderDetail?.(row) : undefined}
                   key={row.id}
                   position={positions.get(`${block.id}/${row.id}`) ?? 0}

@@ -26,7 +26,10 @@ export default function EntryPoster({
   textClassName,
   sizes = POSTER_SIZES.card,
 }: EntryPosterProps) {
-  const frame = cn("aspect-[2/3] shrink-0 overflow-hidden rounded-control bg-raise", className);
+  const frame = cn(
+    "aspect-[2/3] shrink-0 self-start overflow-hidden rounded-control bg-raise",
+    className,
+  );
   if (entry.imageUrl !== null) {
     return (
       <span className={cn(frame, "relative block")}>

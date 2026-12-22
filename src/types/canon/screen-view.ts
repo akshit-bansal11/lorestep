@@ -2,6 +2,6 @@
 export interface ScreenChip {
   id: string;
   label: string;
-  /** Continuities the chip shows; null shows every one. Ignored by the recommended chip. */
+  /** Continuities the chip shows; null shows every one. */
   continuities: readonly string[] | null;
 }

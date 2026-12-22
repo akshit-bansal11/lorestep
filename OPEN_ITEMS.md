@@ -57,6 +57,9 @@ Register: deferred, accepted, unprovisioned. Delete an entry when it closes.
 
 ## Deferred
 
+- `recommended` and `impact` on screen rows (`src/data/screen.json`) are unused by the UI. No migration drops them. Closes when the owner asks to remove or reuse them.
+- The Marvel and DC descriptions in the production database still mention Recommended. Closes when "Migrate production" runs with seed.
+
 - No script CSP (SEC-15): `next.config.ts` sends only `frame-ancestors 'none'` plus HSTS, nosniff,
   Referrer-Policy and Permissions-Policy. A nonce-based `script-src` needs a per-request nonce set
   in the proxy and read by every inline script, and pages rendering per request. Closes when the

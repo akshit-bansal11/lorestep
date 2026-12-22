@@ -34,30 +34,59 @@ test("a screen timeline hides log buttons when signed out", async ({ page }) => 
 });
 
 test.describe("combined orders", () => {
-  test("a chip puts the view in the URL and the back button undoes it", async ({ page }) => {
+  test("each order opens on its default chip", async ({ page }) => {
     await page.goto("/screen/marvel");
-    await expect(page.getByRole("radio", { name: /^Recommended/ })).toBeChecked();
-
-    await page.getByRole("radio", { name: /^MCU/ }).click({ force: true });
-    await expect(page).toHaveURL(/\?view=mcu$/);
     await expect(page.getByRole("radio", { name: /^MCU/ })).toBeChecked();
+    await page.goto("/screen/dc");
+    await expect(page.getByRole("radio", { name: /^ALL/ })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /Recommended/ })).toHaveCount(0);
+  });
 
-    await page.goBack();
-    await expect(page.getByRole("radio", { name: /^Recommended/ })).toBeChecked();
+  test("chips switch in place: same URL, no page request, rows stay mounted", async ({ page }) => {
+    await page.goto("/screen/marvel");
+    await page.waitForLoadState("networkidle");
+    const url = page.url();
+    const row = await page.locator("li#iron-man").elementHandle();
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "document" || request.headers().rsc !== undefined) {
+        requests.push(request.url());
+      }
+    });
+
+    // Retried: a click before hydration only checks the native radio.
+    await expect(async () => {
+      await page.getByRole("radio", { name: /^Complete/ }).click({ force: true });
+      await expect(page.locator("li#agent-carter-season-1")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByRole("radio", { name: /^MCU/ }).click({ force: true });
+    await expect(page.locator("li#agent-carter-season-1")).toHaveCount(0);
+
+    expect(page.url()).toBe(url);
+    expect(requests).toEqual([]);
+    expect(await row?.evaluate((node) => node.isConnected)).toBe(true);
+  });
+
+  test("an old ?view= link opens that chip", async ({ page }) => {
+    await page.goto("/screen/dc?view=dceu");
+    await expect(page.getByRole("radio", { name: /^DCEU/ })).toBeChecked();
   });
 
   test("the chip row is keyboard operable", async ({ page }) => {
-    await page.goto("/screen/dc");
-    await page.getByRole("radio", { name: /^Recommended/ }).focus();
+    await page.goto("/screen/dc?view=dceu");
+    const dceu = page.getByRole("radio", { name: /^DCEU/ });
+    await expect(dceu).toBeChecked();
+    await dceu.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(page).toHaveURL(/\?view=dceu$/);
+    await expect(page.getByRole("radio", { name: /^DCU/ })).toBeChecked();
   });
 
   test("a mixed view offers the continuity grouping switch", async ({ page }) => {
     await page.goto("/screen/dc?view=all");
-    const toggle = page.getByRole("checkbox", { name: "Group by continuity" });
-    await toggle.click();
-    await expect(page).toHaveURL(/group=continuity/);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("checkbox", { name: "Group by continuity" }).click();
+    await expect(page.getByRole("heading", { name: "Arrowverse" })).toBeVisible();
+    expect(page.url()).not.toContain("group=");
   });
 
   for (const [from, to] of [
