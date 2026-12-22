@@ -420,5 +420,5 @@ Where each researched row came from, by franchise and continuity. Rows come from
 ## Review of 2026-12-22
 
 - MCU phases of the animated series: What If...? Season 1 is Phase Four, Seasons 2 and 3 Phase Five (https://en.wikipedia.org/wiki/What_If...%3F_(TV_series)); Marvel Zombies is Phase Six (https://en.wikipedia.org/wiki/Marvel_Zombies_(TV_series)). marvel.com answered 403 to a scripted read, so no Marvel page was read.
-- Iron Man 3 keeps its place. It is said to be set in December 2012, which would put it before Thor: The Dark World and Agents of S.H.I.E.L.D. Season 1, but no official source could be read (marvel.com 403). Move it once one is cited.
+- Iron Man 3 keeps its place. It is said to be set in December 2012, which would put it before Thor: The Dark World and Agents of S.H.I.E.L.D. Season 1. Sources conflict (the row's research note has Marvel.com placing it after The Dark World, Fandom before), and marvel.com answered 403, so no official page was read. Move it once one is cited.
 - Out since 18 December 2026: Dune: Part Three (https://en.wikipedia.org/wiki/Dune:_Part_Three), Avengers: Doomsday (https://en.wikipedia.org/wiki/Avengers:_Doomsday).
