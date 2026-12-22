@@ -27,8 +27,7 @@ export default function TitlePoster({ src, alt, slot, className }: TitlePosterPr
       <Image
         alt={alt}
         className="object-cover"
-        // A poster already in the browser cache paints at once when a row remounts.
-        decoding="sync"
+        decoding="async"
         fill
         sizes={POSTER_SLOTS[slot].sizes}
         src={rendition ?? src}

@@ -13,12 +13,15 @@ import {
   subscribePrices,
 } from "@/utils/canon/prices-store";
 
+/** All a price lookup reads off a game. */
+type PricedGame = Pick<Game, "id" | "query">;
+
 function getServerFetchedAt(): number | null {
   return null;
 }
 
 /** Rejects with the server's own sentence, else a plain one. */
-async function loadPrices(games: readonly Game[]): Promise<PriceMap> {
+async function loadPrices(games: readonly PricedGame[]): Promise<PriceMap> {
   const result = await fetchPrices(games);
   if (result.ok) return result.data;
   const { status, message } = result.failure;
@@ -31,10 +34,10 @@ export interface UsePrices {
   fetchedAt: number | null;
   status: PriceStatus;
   message: string;
-  refresh: (games: readonly Game[]) => void;
+  refresh: (games: readonly PricedGame[]) => void;
 }
 
-export function usePrices(autoGames: readonly Game[]): UsePrices {
+export function usePrices(autoGames: readonly PricedGame[]): UsePrices {
   const prices = useSyncExternalStore(subscribePrices, getPricesSnapshot, getServerPricesSnapshot);
   const fetchedAt = useSyncExternalStore(subscribePrices, getFetchedAt, getServerFetchedAt);
   const [status, setStatus] = useState<PriceStatus>("idle");
@@ -53,7 +56,7 @@ export function usePrices(autoGames: readonly Game[]): UsePrices {
   }, []);
 
   const refresh = useCallback(
-    (games: readonly Game[]) => {
+    (games: readonly PricedGame[]) => {
       if (games.length === 0) return;
       setStatus("loading");
       setMessage("");
