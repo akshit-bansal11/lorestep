@@ -3,7 +3,7 @@ import type { ScreenEntry, ScreenFranchise } from "@/types/canon/screen";
 import type { ScreenChip, ScreenGroupingKind } from "@/types/canon/screen-view";
 import type { TimelineBlock } from "@/types/canon/timeline";
 import type { RowStories } from "@/types/titles/title";
-import { FOLD_BEFORE, sortYear } from "@/utils/canon/story-year";
+import { FOLD_BEFORE, isUnreleased, sortYear } from "@/utils/canon/story-year";
 import {
   continuityLabel,
   type ScreenRowOptions,
@@ -52,13 +52,26 @@ function continuitySections(entries: readonly ScreenEntry[]): Section[] {
   return bucket(entries, (entry) => continuityLabel(entry.continuity));
 }
 
-/** Oldest first, story order kept inside a year. */
+/**
+ * Oldest first, story order kept inside a year. A release year standing in for the story year of an
+ * unreleased title is only a guess, so it never sorts before what its continuity lists ahead of it.
+ */
 function yearSections(entries: readonly ScreenEntry[]): Section[] {
-  const at = (entry: ScreenEntry) => sortYear(entry) ?? Number.POSITIVE_INFINITY;
+  const years = new Map<string, number | null>();
+  const reached = new Map<string, number>();
+  for (const entry of entries) {
+    let year = sortYear(entry);
+    if (year !== null && entry.chronologicalYear === null && isUnreleased(entry)) {
+      year = Math.max(year, reached.get(entry.continuity) ?? year);
+    }
+    if (year !== null) reached.set(entry.continuity, year);
+    years.set(entry.id, year);
+  }
+  const at = (entry: ScreenEntry) => years.get(entry.id) ?? Number.POSITIVE_INFINITY;
   return bucket(
     [...entries].sort((left, right) => at(left) - at(right) || 0),
     (entry) => {
-      const year = sortYear(entry);
+      const year = years.get(entry.id) ?? null;
       if (year === null) return "Year not announced";
       return year < FOLD_BEFORE ? `Before ${FOLD_BEFORE}` : String(year);
     },

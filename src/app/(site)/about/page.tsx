@@ -116,6 +116,20 @@ export default function Page() {
               credited to anyone here.
             </li>
             <li>
+              Posters, cast and synopses for films and series come from{" "}
+              <a className={TEXT_LINK_CLASS} href="https://www.themoviedb.org">
+                TMDB
+              </a>
+              . This product uses the TMDB API but is not endorsed or certified by TMDB.
+            </li>
+            <li>
+              Game covers and details come from{" "}
+              <a className={TEXT_LINK_CLASS} href="https://www.igdb.com">
+                IGDB.com
+              </a>
+              .
+            </li>
+            <li>
               The code is open source under the MIT License, on{" "}
               <a className={TEXT_LINK_CLASS} href={REPO_URL}>
                 GitHub

@@ -3,14 +3,14 @@ import { setIn, sortYear } from "@/utils/canon/story-year";
 
 describe("sortYear", () => {
   it("takes the first year of the story year, BC as negative", () => {
-    expect(sortYear({ chronologicalYear: "1260 BC–1896", year: 2025 })).toBe(-1260);
-    expect(sortYear({ chronologicalYear: "1943–1945", year: 2011 })).toBe(1943);
-    expect(sortYear({ chronologicalYear: "1931 onward", year: 2020 })).toBe(1931);
+    expect(sortYear({ id: "x", chronologicalYear: "1260 BC–1896", year: 2025 })).toBe(-1260);
+    expect(sortYear({ id: "x", chronologicalYear: "1943–1945", year: 2011 })).toBe(1943);
+    expect(sortYear({ id: "x", chronologicalYear: "1931 onward", year: 2020 })).toBe(1931);
   });
 
   it("falls back to the release year", () => {
-    expect(sortYear({ chronologicalYear: "Outside the Sacred Timeline", year: 2021 })).toBe(2021);
-    expect(sortYear({ chronologicalYear: null, year: null })).toBeNull();
+    expect(sortYear({ id: "x", chronologicalYear: "Outside the Sacred Timeline", year: 2021 })).toBe(2021);
+    expect(sortYear({ id: "x", chronologicalYear: null, year: null })).toBeNull();
   });
 });
 

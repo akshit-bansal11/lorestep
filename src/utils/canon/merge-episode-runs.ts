@@ -1,5 +1,6 @@
 import type { EpisodeSpan, MergedEntry } from "@/types/canon/merged-entry";
 import type { ScreenEntry } from "@/types/canon/screen";
+import { isUnreleased } from "@/utils/canon/story-year";
 
 /** "Show (Season 2, Ep 1-3)". A named episode, "Invasion! (Arrow) (…)", keeps a "(" in its base. */
 const SUFFIX = /^([^(]+) \((?:Season (\d+))?(?:, )?(?:Ep (\d+)(?:[-–](\d+))?)?\)$/;
@@ -106,6 +107,8 @@ export function mergeEpisodeRuns(
       run !== undefined &&
       previous !== undefined &&
       run.parts[0].continuity === entry.continuity &&
+      // An unreleased part keeps its own row, so its tag is not hidden.
+      isUnreleased(run.parts[0]) === isUnreleased(entry) &&
       follows(previous, span, known)
     ) {
       run.parts.push(entry);

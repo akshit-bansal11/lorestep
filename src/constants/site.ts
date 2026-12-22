@@ -40,7 +40,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { href: "/screen", label: "Movies & Series" },
       { href: "/games", label: "Games" },
-      { href: "/books", label: "Books" },
     ],
   },
   {
