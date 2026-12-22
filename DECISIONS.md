@@ -1011,3 +1011,11 @@ Append only (`.claude/CLAUDE.md` section 19). Context / options / choice / conse
 - Choice: written lines, read server-side (the synopsis version was built and reverted on the owner's word). Phases and chapters are a sourced constant (`src/constants/canon/screen-eras.ts`). Each chip has one grouping config (year, phase, platform, studio). A closed section is only for another continuity or a stand-alone title, and a data test holds the allow-list. Supersedes the continuity grouping of 2026-12-22.
 - Consequence: a row without a written line shows none. The catalog must be reseeded after merge. `note` and `impact` of screen entries, and their DB columns, are unused by the UI.
 - Revisit when: the lines are written and the coverage warning becomes a failure.
+
+## 2026-12-22 Request inbox: an email allowlist, sender's email read from Neon Auth
+
+- Context: signed-in visitors send requests; only the owner may read them. There are no roles.
+- Options: a role column or table; a server-only `ADMIN_EMAILS` list. For the sender's address: join `neon_auth."user"`; copy the session's email onto the request.
+- Choice: `ADMIN_EMAILS`, matched against a verified email, fail closed, 404 to everyone else. The inbox joins `neon_auth."user"` for the current email and `emailVerified`, and labels an unverified address, because an account can be made with someone else's. No copy of the email is stored. The inbox reads in the server component (keyset by row id), so it needs no list endpoint.
+- Consequence: the app now reads two Neon Auth columns, which Neon may change (a database test covers the join). Changing the owner needs an env change and a redeploy.
+- Revisit when: a second kind of admin task or user appears.

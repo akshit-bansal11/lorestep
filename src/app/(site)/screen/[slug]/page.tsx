@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import RequestSection from "@/components/requests/RequestSection";
 import ScreenOrder from "@/components/screen/ScreenOrder";
 import ScreenTimeline from "@/components/screen/ScreenTimeline";
 import { SCREEN_CHIPS } from "@/constants/canon/screen-views";
@@ -105,6 +106,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           stories={stories}
         />
       )}
+
+      <RequestSection subject={franchise.title} />
     </main>
   );
 }

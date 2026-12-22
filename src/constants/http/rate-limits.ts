@@ -36,6 +36,10 @@ export const RATE_LIMITS = {
   entriesCheck: { limit: 30, windowSec: 60 },
   /** Per user: a one-off bulk insert of up to 1000 rows. */
   importLocal: { limit: 10, windowSec: 3600 },
+  /** Per user: the request form. Strict: each one is read by a person. */
+  requestSubmit: { limit: 5, windowSec: 3600 },
+  /** Per user: the owner marking requests done or open. */
+  requestInbox: { limit: 60, windowSec: 60 },
   /** Per user: account erase and session sign-out. */
   accountWrite: { limit: 10, windowSec: 60 },
   /** Per user: each export reads every row the user owns. */

@@ -147,6 +147,8 @@ Vercel, with the default Next build. The only variable the build needs is **`DAT
 
 `ITAD_API_KEY` is needed at runtime for the price route.
 
+`ADMIN_EMAILS` (server only, comma separated) names who may open the request inbox at `/account/requests`. The account's email must be verified. Unset or empty means nobody.
+
 ## Observability
 
 Errors and logs go to **Better Stack**; traffic goes to **Vercel Web Analytics**.

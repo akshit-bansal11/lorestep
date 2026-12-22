@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import GamesPalette from "@/components/games/GamesPalette";
 import GameTimeline from "@/components/games/GameTimeline";
+import RequestSection from "@/components/requests/RequestSection";
 import {
   CONTROL_CLASS,
   NUM_CLASS,
@@ -77,6 +78,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </header>
 
       <GameTimeline cards={cards} franchise={franchise} />
+
+      <RequestSection subject={franchise.name} />
     </main>
   );
 }

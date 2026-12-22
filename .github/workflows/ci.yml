@@ -212,8 +212,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_CI }}
 
-      # The sync SQL on real Postgres; every other unit test mocks the database and skips this file.
-      - run: npx vitest run --project unit src/services/sync/push-games.db.test.ts
+      # The sync and inbox SQL on real Postgres; every other unit test mocks the database and skips these.
+      - run: npx vitest run --project unit src/services/sync/push-games.db.test.ts src/services/requests/requests-service.db.test.ts
         if: steps.db.outputs.ready == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_CI }}
